@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<script>(function(){var t='dark';try{var v=localStorage.getItem('egr-theme');if(v==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול שיעור 1 — קורס SQL | שאלות אמריקאיות עם הסברים | אלירן גרוסמן</title>
+<meta name="description" content="תרגול שיעור 1 בקורס SQL: 20 שאלות תיאוריה ו-20 שאלות קוד על SELECT, חישובים, DISTINCT, ORDER BY, LIMIT ופונקציות מחרוזת. הסבר מלא לכל תשובה, בעברית ובחינם.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://egrosman.co.il/tirgul-kurs.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  /* אותם גוונים כמו בשאר האתר */
+  --bg:#070a0c;--surface:#0c1114;--surface2:#11181c;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#f0f5f7;--text2:#a8b4ba;--text3:#8a969e;
+  --accent:#00d4c8;--on-accent:#04211f;
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.09);
+  --red:#ff6b7a;--red-soft:rgba(255,107,122,.09);
+  --code-bg:#070a0c;
+  --font:'Heebo',-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+/* מצב בהיר: אותו מפתח שמירה כמו בשאר האתר (egr-theme) */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f7;--surface:#edeff1;--surface2:#e6e9eb;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.20);
+  --text:#2a3438;--text2:#3d525b;--text3:#58636a;
+  --accent:#135854;--on-accent:#ffffff;
+  --green:#0b6e4a;--green-soft:rgba(11,110,74,.09);
+  --red:#b4223f;--red-soft:rgba(180,34,63,.08);
+  --code-bg:#f4f6f7;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+code,pre{font-family:var(--mono)}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em;font-weight:500;white-space:nowrap;color:inherit}
+button{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:8px 0 20px;text-align:center}
+.crumbs{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;font-weight:500}
+.crumbs a{white-space:nowrap;color:var(--text2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.crumbs a:hover{color:var(--text)}
+.crumbs-end{display:flex;align-items:center;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);direction:ltr}
+.theme button{appearance:none;border:0;background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:600 12px/1 var(--font)}
+.theme button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.theme button:hover{color:var(--text)}
+@media (max-width:640px){.theme .tl{display:none}.theme button{padding:0;font-size:15px}}
+.crumbs a.home-btn{border:1px solid var(--line2);border-radius:999px;padding:0 16px;color:var(--text);font-weight:600}
+.crumbs a.home-btn:hover{border-color:var(--accent)}
+.badge{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--text3);direction:ltr}
+h1{font-size:clamp(24px,6vw,32px);font-weight:700;margin:8px 0 6px;line-height:1.25}
+.sub{color:var(--text2);font-size:15px;max-width:540px;margin:0 auto}
+
+/* sticky score bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .bar-in{padding:10px 16px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.tab{appearance:none;border:0;background:none;color:var(--text2);font-size:15px;font-weight:600;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.tab small{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--text3);direction:ltr}
+.tab[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px}
+.stat b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.stat span{font-size:13px;color:var(--text2)}
+.stat.ok b{color:var(--green)} .stat.no b{color:var(--red)}
+.reset-btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text2);font-size:13px;font-weight:600;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.reset-btn:hover{color:var(--text);border-color:var(--text3)}
+.track{height:4px;border-radius:999px;background:var(--surface2);margin-top:6px;display:flex;overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;transition:width .3s}
+.track .g{background:var(--green)} .track .r{background:var(--red)}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:5px}
+.pct b{color:var(--text2);font-family:var(--mono);font-weight:600}
+.confirm{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);font-size:14px}
+.confirm.show{display:flex}
+.confirm div{display:flex;gap:8px}
+.note{display:none;margin-top:8px;font-size:13.5px;color:var(--text2);text-align:center}
+.note.show{display:block}
+
+/* questions */
+main{padding:20px 0 60px}
+.intro{color:var(--text2);font-size:14.5px;margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:170px}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text3)}
+.q-num{font-family:var(--mono);direction:ltr}
+.q-topic{font-weight:500}
+.q-head code{font-size:1em}
+.q-res{margin-right:auto;font-size:12.5px;font-weight:700}
+.q-res.ok{color:var(--green)} .q-res.no{color:var(--red)}
+.q-text{font-size:17px;font-weight:600;line-height:1.55;margin-bottom:14px}
+pre{direction:ltr;text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.q-code{margin-bottom:14px}
+pre .cl{display:block;padding-left:3ch;text-indent:-3ch;min-height:1.55em}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;width:100%;text-align:right;border:1px solid var(--line2);background:none;color:var(--text);font-size:15.5px;line-height:1.5;padding:12px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface2)}
+.opt:disabled{cursor:default;opacity:1}
+.mark{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text3);flex:none}
+.opt-body{min-width:0}
+.opt-body pre{background:none;border:0;padding:3px 0 0}
+.opt-body .ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;display:block;padding-top:2px}
+.why{display:none;margin-top:6px;font-size:14px;line-height:1.55;color:var(--text2)}
+.why b{font-weight:700}
+.opt.is-ok,.opt.is-no{}
+.opt.is-ok .why,.opt.is-no .why{display:block}
+/* הנכונה: ירוק. שגויות: סימון אדום עדין. הבחירה השגויה שלך: מודגשת */
+.opt.is-ok{border-color:var(--green);background:var(--green-soft)}
+.opt.is-ok .mark{background:var(--green);border-color:var(--green);color:var(--bg)}
+.opt.is-ok .why b{color:var(--green)}
+.opt.is-no .mark{border-color:var(--red);color:var(--red)}
+.opt.is-no .why b{color:var(--red)}
+.opt.is-no.picked{border-color:var(--red);background:var(--red-soft)}
+.opt.is-no.picked .mark{background:var(--red);color:var(--bg)}
+.yours{display:inline-block;font-size:12px;font-weight:700;margin-bottom:2px;color:var(--red)}
+.opt.is-ok .yours{color:var(--green)}
+.sum{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2)}
+.sum b{color:var(--text)}
+.q.answered .sum{display:block}
+
+/* end card */
+.end{display:none;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:24px 16px;margin-bottom:14px}
+.end.show{display:block}
+.end h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.end .big{font-family:var(--mono);font-size:42px;font-weight:600;direction:ltr;line-height:1.2}
+.end p{color:var(--text2);font-size:15px;margin:6px 0 16px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text);font-weight:600;font-size:15px;padding:0 18px;border-radius:999px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--text3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{font-size:14px;padding:0 14px}
+.foot-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;text-align:center;color:var(--text3);font-size:13px}
+footer a{color:var(--text2)}
+
+@media (max-width:380px){.crumbs{font-size:12.5px}.crumbs a.home-btn{padding:0 11px}.crumbs-end{gap:6px}
+  .stat{gap:4px}.stat b{font-size:18px}.stat span{font-size:12px}.reset-btn{padding:0 10px}}
+@media (max-width:420px){
+  .q{padding:14px 12px}.q-text{font-size:16px}.opt{font-size:15px;padding:11px 10px}
+  pre,.opt-body pre{font-size:12.5px}
+}
+/* טלפון במצב שוכב: שורה אחת */
+@media (max-height:520px) and (min-width:560px){
+  .bar .bar-in{display:grid;grid-template-columns:1fr 1.4fr;gap:4px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+  .tabs{margin:0}
+  .track,.confirm,.note{grid-column:1 / -1;margin-top:0}
+  .pct{display:none}
+  .q{scroll-margin-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.track i,.opt{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="ניווט"><a href="sql.html#course">&rarr; חזרה לקורס SQL</a><span class="crumbs-end"><div class="theme" role="group" aria-label="Theme"><button type="button" id="th-dark" title="Dark Mode" aria-label="Dark Mode"><span aria-hidden="true">&#9790;</span><span class="tl">Dark Mode</span></button><button type="button" id="th-light" title="Light Mode" aria-label="Light Mode"><span aria-hidden="true">&#9728;</span><span class="tl">Light Mode</span></button></div><a class="home-btn" href="index.html">דף הבית</a></span></nav>
+    <span class="badge">SQL · LESSON 1 · NORTHWIND</span>
+    <h1>תרגול שיעור 1 — קורס SQL</h1>
+    <p class="sub">שיעור 1: מבוא, שליפות בסיסיות, חישובים, מיון ופונקציות מחרוזת. 20 שאלות תיאוריה ו-20 שאלות קוד, עם הסבר לכל תשובה.</p>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="tabs" role="tablist" aria-label="סוג התרגול">
+      <button class="tab" role="tab" id="tab-theory" data-set="theory" aria-selected="true">תיאוריה <small id="mini-theory">0/20</small></button>
+      <button class="tab" role="tab" id="tab-code" data-set="code" aria-selected="false">תרגול קוד <small id="mini-code">0/20</small></button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat ok"><b id="s-ok">0</b><span>נכונות</span></div>
+      <div class="stat no"><b id="s-no">0</b><span>שגויות</span></div>
+      <div class="stat left"><b id="s-left">20</b><span>נותרו</span></div>
+      <button type="button" class="reset-btn" id="btn-reset-top">איפוס</button>
+    </div>
+    <div class="track" aria-hidden="true"><i class="g" id="t-g" style="width:0"></i><i class="r" id="t-r" style="width:0"></i></div>
+    <div class="pct"><span>ענית על <b id="s-done">0</b> מתוך <b id="s-total">20</b></span><span>אחוז הצלחה: <b id="s-pct">--</b></span></div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="אישור איפוס"><span>לאפס את כל התשובות, בתיאוריה ובקוד?</span><div><button type="button" class="btn sm pri" id="reset-yes">כן, לאפס</button><button type="button" class="btn sm" id="reset-no">ביטול</button></div></div>
+    <div class="note" id="note" role="status"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="intro" id="intro"></p>
+    <div class="end" id="end">
+      <h2 id="end-title">סיימת את החלק</h2>
+      <div class="big" id="end-score">0/20</div>
+      <p id="end-msg"></p>
+      <div class="btns">
+        <button class="btn pri" id="btn-retry">תרגול חוזר של השגויות</button>
+        <button class="btn" id="btn-other">לחלק השני</button>
+        <a class="btn" href="index.html">דף הבית</a>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot-actions"><a class="btn pri" href="index.html">חזרה לדף הבית</a><button class="btn" id="btn-reset">איפוס התרגול והתחלה מחדש</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
+</footer>
+
+<script>
+/* בכל שאלה: התשובה הראשונה ברשימה היא הנכונה. הסדר מעורבב בתצוגה.
+   o: [טקסט, הסבר]. kind:'code' = התשובות הן שאילתות, kind:'ltr' = טקסט באנגלית. */
+var DATA = {
+theory: [
+{t:'מה זה SQL', q:'במילים פשוטות, מה עושים עם SQL?', o:[
+ ['שואלים את מסד הנתונים שאלות ומקבלים תשובה בצורת טבלה','בדיוק. כותבים שאלה ("אילו לקוחות יש בתל אביב?") ומקבלים בחזרה שורות ועמודות.'],
+ ['מעצבים מצגות ודוחות','עיצוב נעשה בכלים אחרים. SQL רק מביאה את הנתונים שיוצגו בהם.'],
+ ['בונים אתרים ואפליקציות','את זה עושים בשפות תכנות כלליות. SQL עוסקת רק בנתונים.'],
+ ['מקלידים נתונים ידנית לתוך טבלה','SQL היא שפה שכותבים בה פקודות, לא מסך הקלדה.']],
+ sum:'SQL היא השפה שבה "מדברים" עם מסד נתונים: שואלים שאלה ומקבלים טבלה.'},
+
+{t:'מסד נתונים', q:'מהו מסד נתונים (Database)?', o:[
+ ['מקום מסודר ששומר מידע בטבלאות שקשורות זו לזו','נכון. למשל טבלת לקוחות, טבלת הזמנות וטבלת מוצרים, שמחוברות ביניהן.'],
+ ['קובץ אקסל אחד גדול מאוד','מסד נתונים בנוי מהרבה טבלאות מקושרות, ויש לו כללים ששומרים על הסדר.'],
+ ['תוכנה לציור גרפים','גרפים מציירים בכלי תצוגה. מסד הנתונים הוא המקום שבו המידע עצמו שמור.'],
+ ['גיבוי של המחשב','גיבוי הוא העתק לשעת חירום. מסד נתונים הוא המקום שעובדים מולו כל יום.']],
+ sum:'מסד נתונים = אוסף טבלאות מסודרות ומקושרות. אותו שולפים עם SQL.'},
+
+{t:'SQL מול אקסל', q:'למה ארגונים שומרים נתונים במסד נתונים ולא בקובצי אקסל?', o:[
+ ['כי הוא מתמודד עם כמויות ענק, וכולם עובדים מול אותו מקור','נכון. אין גרסאות שונות של אותו קובץ, ואין מגבלה של מיליון שורות.'],
+ ['כי באקסל אי אפשר לעשות חישובים','אפשר בהחלט. הבעיה היא כמות הנתונים והעבודה המשותפת, לא החישובים.'],
+ ['כי אקסל מתאים רק לטקסט ולא למספרים','אקסל עובד מצוין עם מספרים. הקושי מתחיל כשיש המון נתונים והרבה משתמשים.'],
+ ['כי מסד נתונים לא צריך תחזוקה','גם מסד נתונים דורש תחזוקה. היתרון שלו הוא סדר, נפח ומקור אחד לכולם.']],
+ sum:'אקסל טוב לקובץ אישי. מסד נתונים טוב כשיש הרבה נתונים והרבה אנשים.'},
+
+{t:'טבלאות', q:'למה הכי דומה טבלה במסד נתונים?', o:[
+ ['לגיליון עם שורות ועמודות, שמתאר סוג אחד של דבר','נכון. למשל טבלה שכולה לקוחות, או טבלה שכולה מוצרים.'],
+ ['לתיקייה עם קבצים מסוגים שונים','בטבלה כל השורות בנויות אותו דבר. אין בה ערבוב של סוגים.'],
+ ['למסמך טקסט ארוך','בטבלה המידע מחולק לעמודות קבועות, לא כתוב כטקסט חופשי.'],
+ ['לגרף','גרף הוא דרך להציג נתונים. הטבלה היא המקום שבו הם שמורים.']],
+ sum:'כל טבלה מתארת דבר אחד: לקוחות, הזמנות, מוצרים.'},
+
+{t:'טבלאות', q:'בטבלת לקוחות, מה מייצגת שורה אחת?', o:[
+ ['לקוח אחד','נכון. כל שורה היא רשומה אחת: לקוח אחד, הזמנה אחת, מוצר אחד.'],
+ ['תכונה אחת של כל הלקוחות, למשל עיר','זו עמודה. שורה היא לקוח שלם, עם כל התכונות שלו.'],
+ ['את כל הלקוחות מאותה עיר','כל לקוח מקבל שורה משלו, גם אם הוא גר באותה עיר כמו אחרים.'],
+ ['את שם הטבלה','שם הטבלה מופיע פעם אחת ואינו חלק מהשורות.']],
+ sum:'שורה = רשומה אחת. מספר השורות הוא מספר הלקוחות.'},
+
+{t:'טבלאות', q:'ומה מייצגת עמודה?', o:[
+ ['תכונה אחת שיש לכל רשומה, למשל עיר או מחיר','נכון. בכל עמודה יש סוג מידע אחד, לכל השורות.'],
+ ['רשומה אחת שלמה','זו שורה. עמודה חוצה את כל השורות ומחזיקה פרט אחד מכל אחת.'],
+ ['קשר בין שתי טבלאות','קשר נוצר בעזרת מפתחות. עמודה רגילה היא פשוט תכונה.'],
+ ['סיכום של כל הטבלה','עמודה מחזיקה ערך לכל שורה, לא סיכום.']],
+ sum:'עמודה = תכונה (שם, עיר, מחיר). שורה = רשומה שלמה.'},
+
+{t:'מפתחות', q:'למה כל טבלה צריכה מפתח ראשי (Primary Key)?', o:[
+ ['כדי לזהות כל שורה בלי להתבלבל, גם כשלשני לקוחות יש אותו שם','נכון. זה כמו מספר תעודת זהות: ייחודי לכל שורה ואף פעם לא ריק.'],
+ ['כדי שהטבלה תהיה ממוינת','מיון עושים בשאילתה עם ORDER BY. המפתח נועד לזיהוי.'],
+ ['כדי להגן על הטבלה בסיסמה','הרשאות וסיסמאות הן נושא אחר. המפתח הראשי רק מזהה שורות.'],
+ ['כדי שאפשר יהיה לחשב על העמודות','חישובים לא תלויים במפתח. הוא קיים כדי שכל שורה תהיה ייחודית.']],
+ sum:'מפתח ראשי = תעודת הזהות של השורה. בדרך כלל זו העמודה id.'},
+
+{t:'מפתחות', q:'איך הזמנה "יודעת" לאיזה לקוח היא שייכת?', o:[
+ ['בהזמנה שמור מספר הלקוח, שמצביע על השורה שלו בטבלת הלקוחות','נכון. העמודה הזו נקראת מפתח משני (Foreign Key).'],
+ ['כל פרטי הלקוח מועתקים לתוך כל הזמנה','כך המידע היה משוכפל אלפי פעמים. שומרים רק את המספר של הלקוח.'],
+ ['לפי הסדר: ההזמנה הראשונה שייכת ללקוח הראשון','לסדר השורות אין משמעות. הקשר נשמר במפורש, בעמודה.'],
+ ['היא לא יודעת, צריך לבדוק ידנית','הקשר שמור בתוך הנתונים, ולכן אפשר לשלוף אותו אוטומטית.']],
+ sum:'מפתח משני = עמודה שמחזיקה את המפתח הראשי של טבלה אחרת.'},
+
+{t:'מפתחות', q:'למה לא שומרים את כל פרטי הלקוח בתוך כל הזמנה?', o:[
+ ['כדי שכל פרט יישמר פעם אחת: אם הכתובת משתנה, מעדכנים במקום אחד','נכון. כך אין סתירות בין עותקים שונים של אותו מידע.'],
+ ['כי אין במסד נתונים מספיק מקום','מקום הוא לא הבעיה. הבעיה היא עותקים שמפסיקים להיות זהים.'],
+ ['כי SQL לא יודעת לשמור טקסט','SQL שומרת טקסט בלי בעיה. זו החלטה של סדר, לא מגבלה.'],
+ ['כי פרטי הלקוח לא חשובים להזמנה','הם חשובים, ולכן שומרים קישור אליהם במקום להעתיק אותם.']],
+ sum:'כל מידע נשמר במקום אחד, והטבלאות האחרות מצביעות עליו.'},
+
+{t:'קשרים', q:'איזו דוגמה מתארת קשר של "יחיד לרבים"?', o:[
+ ['לקוח אחד שיש לו הרבה הזמנות','נכון. לכל הזמנה יש לקוח אחד, וללקוח יכולות להיות הרבה הזמנות.'],
+ ['אדם אחד ומספר תעודת זהות אחד','זה קשר של יחיד ליחיד: לכל אדם מספר אחד בלבד.'],
+ ['סטודנטים וקורסים: כל סטודנט בכמה קורסים, ובכל קורס כמה סטודנטים','זה קשר של רבים לרבים, כי יש "הרבה" בשני הצדדים.'],
+ ['שתי טבלאות שאין ביניהן שום קשר','בלי קשר אין מה לתאר. ביחיד לרבים יש צד אחד עם "אחד" וצד שני עם "הרבה".']],
+ sum:'שואלים "למי יש הרבה?". זה הקשר הנפוץ ביותר במסדי נתונים.'},
+
+{t:'ערכים', q:'מה המשמעות של NULL?', o:[
+ ['אין ערך: המידע חסר או עדיין לא ידוע','נכון. למשל תאריך משלוח של הזמנה שעוד לא נשלחה.'],
+ ['המספר אפס','אפס הוא ערך ידוע. NULL אומר שאין ערך בכלל.'],
+ ['רווח או טקסט ריק','רווח הוא תו שמישהו הקליד. NULL הוא היעדר של ערך.'],
+ ['שגיאה בנתונים','זה מצב תקין לגמרי. לפעמים המידע פשוט עוד לא קיים.']],
+ sum:'NULL = "לא ידוע". הוא שונה מאפס ומטקסט ריק.'},
+
+{t:'ערכים', q:'למה לכל עמודה יש סוג נתונים (מספר, טקסט, תאריך)?', o:[
+ ['כדי שהמסד ידע מה מותר לשמור בה ומה אפשר לעשות עם הערכים','נכון. על מספר אפשר לחשב, תאריך אפשר למיין לפי זמן, וטקסט אפשר לחתוך ולחבר.'],
+ ['כדי שהטבלה תיראה יפה','סוג הנתונים לא קשור לעיצוב. הוא קובע איך המידע נשמר ומה אפשר לעשות איתו.'],
+ ['כדי להסתיר מידע ממשתמשים','הסתרה נעשית בהרשאות. סוג הנתונים רק מגדיר את אופי הערכים.'],
+ ['אין לזה סיבה, זה רק מנהג','יש סיבה מעשית: בלי סוג, אי אפשר לדעת אם 10 הוא מספר או טקסט.']],
+ sum:'מחיר נשמר כמספר עשרוני, שם כטקסט, תאריך כתאריך.'},
+
+{t:'SELECT', q:'מה שאילתת SELECT עושה לנתונים שבטבלה?', o:[
+ ['רק קוראת ומציגה אותם. הטבלה עצמה לא משתנה','נכון. אפשר להריץ SELECT בלי לחשוש: שום דבר לא נמחק ולא משתנה.'],
+ ['מוחקת את השורות שלא נבחרו','שום דבר לא נמחק. מה שלא נבחר פשוט לא מוצג.'],
+ ['יוצרת טבלה חדשה שנשמרת במסד','התוצאה מוצגת על המסך ולא נשמרת.'],
+ ['נועלת את הטבלה בפני אחרים','שליפה רגילה לא מפריעה לאחרים לעבוד.']],
+ sum:'SELECT = קריאה בלבד. התוצאה היא תצוגה, לא שינוי.'},
+
+{t:'SELECT ו-FROM', q:'מה התפקיד של SELECT ושל FROM בשאילתה?', o:[
+ ['SELECT קובע אילו עמודות יוצגו, FROM קובע מאיזו טבלה','נכון: "מה לראות" ו"מאיפה".'],
+ ['SELECT קובע את הטבלה, FROM קובע את העמודות','הפוך. את הטבלה כותבים אחרי FROM.'],
+ ['SELECT ממיין את השורות, FROM מגביל את מספרן','מיון עושים עם ORDER BY, והגבלה עם LIMIT.'],
+ ['שתיהן עושות אותו דבר, ואפשר לבחור אחת','צריך את שתיהן: אחת אומרת מה להציג, והשנייה מאיפה.']],
+ sum:'כל שאילתה מתחילה משתי מילים: SELECT (מה) ו-FROM (מאיפה).'},
+
+{t:'SELECT ו-FROM', q:'מה המשמעות של כוכבית (*) אחרי SELECT?', o:[
+ ['כל העמודות של הטבלה','נכון. זה קיצור נוח כשרוצים לראות את הכול.'],
+ ['כל הטבלאות במסד','הכוכבית מתייחסת לעמודות של הטבלה שכתובה אחרי FROM.'],
+ ['פעולת כפל','כוכבית היא כפל רק בין שני ערכים, למשל מחיר * כמות. לבד אחרי SELECT היא "כל העמודות".'],
+ ['רק השורה הראשונה','מספר השורות לא קשור לכוכבית. בשביל זה יש LIMIT.']],
+ sum:'SELECT * = כל העמודות. כדאי לבחור עמודות בשם כשיודעים מה צריך.'},
+
+{t:'AS', q:'נותנים לעמודה שם חדש עם AS. מה משתנה?', o:[
+ ['רק הכותרת שמוצגת בתוצאה','נכון. בטבלה עצמה שם העמודה נשאר כמו שהיה.'],
+ ['שם העמודה בטבלה, לתמיד','AS לא נוגע בטבלה. הוא משפיע רק על התוצאה של השאילתה הזו.'],
+ ['נוצרת עמודה חדשה שנשמרת בטבלה','שום דבר לא נשמר. זה שם לתצוגה בלבד.'],
+ ['הערכים שבעמודה','הערכים לא משתנים, רק הכותרת שמעליהם.']],
+ sum:'AS = שם ידידותי לתצוגה. שימושי במיוחד לעמודות מחושבות.'},
+
+{t:'DISTINCT', q:'מתי משתמשים ב-DISTINCT?', o:[
+ ['כשרוצים לראות כל ערך פעם אחת, בלי חזרות','נכון. למשל רשימת הערים שבהן יש לקוחות, כל עיר פעם אחת.'],
+ ['כשרוצים למיין את התוצאות','מיון עושים עם ORDER BY.'],
+ ['כשרוצים לראות רק את השורות הראשונות','הגבלת מספר השורות נעשית עם LIMIT.'],
+ ['כשרוצים לחשב סכום','DISTINCT לא מחשב. הוא רק מסיר שורות כפולות מהתוצאה.']],
+ sum:'DISTINCT עונה על השאלה "אילו ערכים שונים יש?".'},
+
+{t:'ORDER BY', q:'מריצים שאילתה בלי ORDER BY. באיזה סדר יחזרו השורות?', o:[
+ ['אין סדר מובטח','נכון. אם הסדר חשוב, חייבים לבקש אותו במפורש.'],
+ ['תמיד לפי סדר א-ב','המסד לא ממיין בעצמו. בלי ORDER BY אין שום הבטחה.'],
+ ['תמיד מהחדש לישן','אין לזה שום הבטחה, גם אם לפעמים זה נראה כך.'],
+ ['תמיד מהמספר הגדול לקטן','מיון כזה מתקבל רק כשמבקשים אותו עם ORDER BY ו-DESC.']],
+ sum:'רוצים סדר? כותבים ORDER BY. בלי כיוון, המיון הוא מהקטן לגדול.'},
+
+{t:'סדר הכתיבה', q:'מה הסדר הנכון של הפקודות בשאילתה?', kind:'ltr', o:[
+ ['SELECT → FROM → ORDER BY → LIMIT','זה הסדר הקבוע: מה, מאיפה, איך למיין, כמה שורות.'],
+ ['FROM → SELECT → ORDER BY → LIMIT','שאילתה תמיד נפתחת ב-SELECT.'],
+ ['SELECT → FROM → LIMIT → ORDER BY','LIMIT תמיד אחרון. קודם ממיינים ורק אז מגבילים.'],
+ ['SELECT → ORDER BY → FROM → LIMIT','FROM בא מיד אחרי רשימת העמודות, לפני המיון.']],
+ sum:'פקודה במקום הלא נכון = שגיאה. הסדר: `SELECT → FROM → ORDER BY → LIMIT`'},
+
+{t:'פונקציות מחרוזת', q:'בשביל מה צריך פונקציות מחרוזת?', o:[
+ ['כדי לנקות ולסדר טקסט: להסיר רווחים, לחתוך, לחבר ולאחד צורת כתיבה','נכון. נתונים אמיתיים מגיעים מבולגנים, וצריך לסדר אותם לפני שמנתחים.'],
+ ['כדי לחשב ממוצעים וסכומים','אלה חישובים על מספרים. פונקציות מחרוזת עובדות על טקסט.'],
+ ['כדי לחבר בין שתי טבלאות','חיבור בין טבלאות נעשה בדרך אחרת, שנלמד בהמשך הקורס.'],
+ ['כדי למיין את התוצאות','מיון עושים עם ORDER BY. פונקציות מחרוזת משנות את הטקסט עצמו.']],
+ sum:'ארבעה שימושים: ניקוי, חילוץ חלק מהטקסט, עיצוב מחדש ואחידות.'}
+],
+
+code: [
+{t:'SELECT ו-FROM', q:'איזו שאילתה מציגה את שם המוצר ואת המחיר שלו מטבלת products?', kind:'code', o:[
+ ['SELECT product_name, list_price\nFROM products;','עמודות מופרדות בפסיק אחרי SELECT, והטבלה אחרי FROM.'],
+ ['SELECT product_name list_price\nFROM products;','חסר פסיק. בלי פסיק, list_price מתפרש כשם חליפי של product_name ומתקבלת עמודה אחת בלבד.'],
+ ['FROM products\nSELECT product_name, list_price;','הסדר הפוך. השאילתה חייבת להתחיל ב-SELECT.'],
+ ['SELECT products\nFROM product_name, list_price;','התחלפו התפקידים: עמודות כותבים אחרי SELECT וטבלה אחרי FROM.']],
+ sum:'SELECT עמודה, עמודה FROM טבלה; סדר העמודות בתוצאה הוא הסדר שכתבתם.'},
+
+{t:'AS', q:'רוצים להציג את company עם הכותרת Customer Name. איזו שאילתה נכונה?', kind:'code', o:[
+ ["SELECT company AS 'Customer Name'\nFROM customers;",'שם חליפי שיש בו רווח חייב להיות בתוך גרשיים.'],
+ ['SELECT company AS Customer Name\nFROM customers;','בלי גרשיים SQL קוראת רק את Customer כשם החליפי, ו-Name גורם לשגיאה.'],
+ ["SELECT company = 'Customer Name'\nFROM customers;",'סימן שווה הוא השוואה ולא מתן שם. מתקבלת עמודה של אפסים, כי אף שם חברה לא שווה לטקסט הזה.'],
+ ["SELECT 'Customer Name' AS company\nFROM customers;",'הפוך: כאן מציגים את הטקסט הקבוע Customer Name בכל שורה, תחת הכותרת company.']],
+ sum:'עמודה AS \'שם עם רווח\'. שם של מילה אחת לא חייב גרשיים.'},
+
+{t:'חישובים', q:'מה מחזירה השאילתה הבאה?', code:'SELECT 250 * 4, 1000 / 10;', o:[
+ ['שורה אחת עם שתי עמודות: 1000 ו-100','SELECT יכול לרוץ בלי FROM בכלל, כמו מחשבון.'],
+ ['שגיאה, כי חסר FROM','אפשר לחשב בלי טבלה. FROM נדרש רק כששולפים מטבלה.'],
+ ['שתי שורות: 1000 ואז 100','פסיק ב-SELECT יוצר עמודות, לא שורות.'],
+ ['שורה אחת עם ערך אחד: 1100','הפסיק מפריד בין שני חישובים נפרדים. הם לא מתחברים.']],
+ sum:'כל ביטוי ב-SELECT הוא עמודה. בלי FROM מתקבלת שורה אחת.'},
+
+{t:'עמודות מחושבות', q:'איזו שאילתה מחשבת את הסכום לכל שורת הזמנה (מחיר ליחידה כפול כמות) בשם line_total?', kind:'code', o:[
+ ['SELECT order_id,\n  unit_price * quantity\n    AS line_total\nFROM order_details;','החישוב רץ על כל שורה בנפרד ויוצר עמודה חדשה בתוצאה.'],
+ ['SELECT order_id,\n  unit_price + quantity\n    AS line_total\nFROM order_details;','חיבור במקום כפל. 14 ליחידה כפול 100 יחידות זה 1400, לא 114.'],
+ ['SELECT order_id,\n  line_total =\n    unit_price * quantity\nFROM order_details;','שם לעמודה נותנים עם AS אחרי החישוב. העמודה line_total לא קיימת בטבלה.'],
+ ['SELECT order_id,\n  unit_price * quantity\n    AS line_total\nFROM orders;','הטבלה לא נכונה. המחיר והכמות נמצאים ב-order_details ולא ב-orders.']],
+ sum:'עמודה מחושבת = ביטוי על עמודות קיימות + AS לשם. היא לא נשמרת בטבלה.'},
+
+{t:'סדר פעולות', q:'discount שמור כשבר עשרוני (0.1 = 10%). איזה ביטוי מחשב נכון את הסכום אחרי ההנחה?', kind:'code', o:[
+ ['unit_price * quantity\n  * (1 - discount)','הסוגריים מחשבים קודם את החלק שנשאר לתשלום, ואז מכפילים.'],
+ ['unit_price * quantity\n  * 1 - discount','בלי סוגריים הכפל קודם: מתקבל הסכום המלא פחות 0.1 בלבד.'],
+ ['unit_price * quantity\n  - discount','מחסירים את השבר עצמו (0.1) ולא אחוז מהסכום.'],
+ ['unit_price * quantity\n  * discount','זה סכום ההנחה עצמה, לא הסכום שנשאר לתשלום.']],
+ sum:'סוגריים קובעים סדר פעולות בדיוק כמו במתמטיקה.'},
+
+{t:'ROUND', q:'איזה ביטוי מחזיר את המחיר כולל מע"מ של 18%, מעוגל ל-2 ספרות אחרי הנקודה?', kind:'code', o:[
+ ['ROUND(list_price * 1.18, 2)','כפל ב-1.18 מוסיף 18%, והפרמטר השני קובע 2 ספרות.'],
+ ['ROUND(list_price * 0.18, 2)','זה רק סכום המע"מ עצמו, בלי המחיר.'],
+ ['ROUND(list_price * 1.18)','בלי הפרמטר השני העיגול הוא למספר שלם.'],
+ ['ROUND(list_price, 2) * 18','כפל ב-18 מגדיל את המחיר פי 18. צריך 1.18.']],
+ sum:'ROUND(ערך, מספר ספרות). למחירים משתמשים ב-2.'},
+
+{t:'FLOOR ו-MOD', q:'במוצר שבו target_level שווה 40, מה יחזירו שני הביטויים הבאים?', code:'FLOOR(target_level / 12)\nMOD(target_level, 12)', o:[
+ ['3 ו-4','40 חלקי 12 זה 3 קרטונים שלמים (36 יחידות), ונשארות 4 יחידות.'],
+ ['4 ו-3','התחלף הסדר: FLOOR נותן את השלמים (3) ו-MOD את השארית (4).'],
+ ['3.33 ו-4','FLOOR מעגל כלפי מטה למספר שלם, ולכן 3 ולא 3.33.'],
+ ['4 ו-0','FLOOR מעגל כלפי מטה ולא כלפי מעלה, והשארית היא 4.']],
+ sum:'FLOOR = כמה שלמים. MOD = כמה נשאר. יחד הם עונים על "כמה קרטונים וכמה בודדים".'},
+
+{t:'DISTINCT', q:'איזו שאילתה מחזירה את רשימת הערים של הלקוחות בלי כפילויות?', kind:'code', o:[
+ ['SELECT DISTINCT city\nFROM customers;','DISTINCT נכתב מיד אחרי SELECT. מתקבלות 16 ערים מתוך 29 לקוחות.'],
+ ['SELECT city DISTINCT\nFROM customers;','המקום של DISTINCT הוא מיד אחרי SELECT, לפני שם העמודה. כך זו שגיאה.'],
+ ['SELECT DISTINCT *\nFROM customers;','בכל שורה יש id ייחודי, לכן אין שורות כפולות ומתקבלים כל 29 הלקוחות.'],
+ ['SELECT city\nFROM customers\nORDER BY city;','מיון מסדר את הערים אבל לא מסיר כפילויות. עדיין 29 שורות.']],
+ sum:'SELECT DISTINCT עמודה. בודקים כפילות רק על העמודות שנבחרו.'},
+
+{t:'ORDER BY', q:'איזו שאילתה מציגה את המוצרים מהיקר ביותר לזול ביותר?', kind:'code', o:[
+ ['SELECT product_name, list_price\nFROM products\nORDER BY list_price DESC;','DESC = סדר יורד, מהגדול לקטן.'],
+ ['SELECT product_name, list_price\nFROM products\nORDER BY list_price;','בלי DESC ברירת המחדל היא סדר עולה: מהזול ליקר.'],
+ ['SELECT product_name, list_price\nFROM products\nORDER BY DESC list_price;','הכיוון נכתב אחרי שם העמודה ולא לפניו. כך זו שגיאה.'],
+ ['SELECT product_name, list_price\nFROM products\nSORT BY list_price DESC;','אין פקודה SORT BY. הפקודה היא ORDER BY.']],
+ sum:'ORDER BY עמודה DESC. אם המיון יצא הפוך, בודקים קודם ASC מול DESC.'},
+
+{t:'ORDER BY', q:'רוצים למיין לפי קטגוריה בסדר א-ב, ובתוך כל קטגוריה לפי מחיר מהיקר לזול. מה נכון?', kind:'code', o:[
+ ['ORDER BY category ASC,\n         list_price DESC','כל עמודה מקבלת כיוון משלה. המיון השני פועל רק בתוך קבוצות שוות של הראשון.'],
+ ['ORDER BY list_price DESC,\n         category ASC','הסדר קובע: כאן המיון הראשי הוא לפי מחיר, והקטגוריה רק שוברת שוויון.'],
+ ['ORDER BY category,\n         list_price','בלי DESC המחיר ממוין מהזול ליקר.'],
+ ['ORDER BY category DESC,\n         list_price DESC','כך הקטגוריות ממוינות מ-Z ל-A, בסדר הפוך מהנדרש.']],
+ sum:'העמודה הראשונה היא המיון הראשי. לכל עמודה אפשר ASC או DESC משלה.'},
+
+{t:'LIMIT', q:'איזו שאילתה מציגה את 3 המוצרים היקרים ביותר?', kind:'code', o:[
+ ['SELECT product_name, list_price\nFROM products\nORDER BY list_price DESC\nLIMIT 3;','קודם ממיינים מהיקר לזול, ואז לוקחים 3 שורות.'],
+ ['SELECT product_name, list_price\nFROM products\nLIMIT 3\nORDER BY list_price DESC;','LIMIT חייב להיות אחרון. בסדר הזה זו שגיאה.'],
+ ['SELECT product_name, list_price\nFROM products\nORDER BY list_price\nLIMIT 3;','מיון עולה: אלה 3 המוצרים הזולים ביותר.'],
+ ['SELECT product_name, list_price\nFROM products\nLIMIT 3;','בלי ORDER BY מתקבלות 3 שורות כלשהן, לא בהכרח היקרות.']],
+ sum:'Top N: `ORDER BY ... DESC` ואז LIMIT. תמיד ממיינים קודם ורק אז מגבילים.'},
+
+{t:'OFFSET', q:'באתר מציגים 10 לקוחות בעמוד. מה כותבים כדי לקבל את העמוד השני (לקוחות 11 עד 20)?', kind:'code', o:[
+ ['LIMIT 10 OFFSET 10','מדלגים על 10 הראשונים ולוקחים את 10 הבאים.'],
+ ['LIMIT 10 OFFSET 20','דילוג על 20 שורות נותן את העמוד השלישי (21 עד 30).'],
+ ['LIMIT 20','מחזיר את 20 הראשונים, כלומר עמוד 1 ועמוד 2 יחד.'],
+ ['LIMIT 10 OFFSET 11','מדלג על 11 ומתחיל מהלקוח ה-12. מפספסים את לקוח 11.']],
+ sum:'עמוד 1 = `OFFSET 0`, עמוד 2 = `OFFSET 10`, עמוד 3 = `OFFSET 20`'},
+
+{t:'SUBSTRING', q:'מה מחזירה השאילתה הבאה?', code:"SELECT SUBSTRING('northwind', 2, 5);", kind:'ltr', o:[
+ ["'orthw'",'מתחילים מהתו השני (o) ולוקחים 5 תווים.'],
+ ["'north'",'זה היה מתקבל אילו התחלנו מהתו הראשון: `SUBSTRING(..., 1, 5)`'],
+ ["'rthwi'",'הספירה ב-SQL מתחילה מ-1 ולא מ-0, ולכן התו השני הוא o ולא r.'],
+ ["'orth'",'הפרמטר השלישי הוא כמה תווים לקחת (5), לא עד איזה מיקום.']],
+ sum:'SUBSTRING(מחרוזת, מאיפה, כמה תווים). המיקום מתחיל מ-1.'},
+
+{t:'REPLACE', q:'איזה ביטוי מסיר את המקפים ממספר הטלפון?', kind:'code', o:[
+ ["REPLACE(business_phone, '-', '')",'מחליפים כל מקף במחרוזת ריקה. החלפה בריק = מחיקה.'],
+ ["REPLACE(business_phone, '-')",'חסר הפרמטר השלישי (במה להחליף), ולכן זו שגיאה.'],
+ ['TRIM(business_phone)','TRIM מסיר רק רווחים מהקצוות. המקף באמצע המספר נשאר.'],
+ ["REPLACE(business_phone, '', '-')",'הסדר הפוך: קודם כותבים מה להחליף ורק אחר כך במה.']],
+ sum:'REPLACE(מחרוזת, מה להחליף, במה). פועלת על כל המופעים.'},
+
+{t:'LEFT ו-RIGHT', q:'איזה ביטוי מחזיר את 4 הספרות האחרונות של הטלפון `(123)555-0100`?', kind:'code', o:[
+ ['RIGHT(business_phone, 4)','RIGHT לוקח N תווים מהסוף: 0100.'],
+ ['LEFT(business_phone, 4)','LEFT לוקח מההתחלה, ומתקבל `(123` כולל הסוגר הפותח.'],
+ ['SUBSTRING(business_phone, 4)','מתחיל מהתו הרביעי ולוקח עד הסוף: `3)555-0100`'],
+ ['RIGHT(4, business_phone)','סדר הפרמטרים הפוך. קודם המחרוזת ואחר כך מספר התווים.']],
+ sum:'LEFT = N תווים מההתחלה. RIGHT = N תווים מהסוף.'},
+
+{t:'INSTR', q:'מכתובת אימייל כמו `nancy@northwindtraders.com` רוצים רק את החלק שלפני ה-@. מה נכון?', kind:'code', o:[
+ ["LEFT(email_address,\n  INSTR(email_address, '@') - 1)",'INSTR מוצא את המיקום של @, ומחסירים 1 כדי לא לכלול אותו.'],
+ ["LEFT(email_address,\n  INSTR(email_address, '@'))",'בלי להחסיר 1 התוצאה כוללת גם את ה-@ עצמו: `nancy@`'],
+ ["SUBSTRING(email_address,\n  INSTR(email_address, '@') + 1)",'זה החלק שאחרי ה-@, כלומר הדומיין.'],
+ ["RIGHT(email_address,\n  INSTR(email_address, '@') - 1)",'RIGHT לוקח תווים מסוף הכתובת, ולא את שם המשתמש שבהתחלה.']],
+ sum:'אפשר לקנן פונקציות: INSTR מחזיר מספר, ו-LEFT משתמש בו.'},
+
+{t:'CONCAT', q:'איזה ביטוי מציג שם מלא בעמודה אחת, עם רווח בין השם הפרטי לשם המשפחה?', kind:'code', o:[
+ ["CONCAT(first_name, ' ', last_name)",'את הרווח מוסיפים כמחרוזת נפרדת באמצע.'],
+ ['CONCAT(first_name, last_name)','בלי הרווח השמות נדבקים: `NancyFreehafer`'],
+ ["first_name + ' ' + last_name",'ב-MySQL הסימן + הוא חיבור של מספרים, לא של טקסט. מתקבל 0.'],
+ ["CONCAT_WS(first_name, ' ',\n  last_name)",'ב-CONCAT_WS הפרמטר הראשון הוא המפריד, כך שהשם הפרטי הופך למפריד.']],
+ sum:'CONCAT מחברת מחרוזות. CONCAT_WS(מפריד, ...) מוסיפה מפריד ומדלגת על NULL.'},
+
+{t:'LPAD', q:'לעובד שה-id שלו הוא 7 רוצים להציג את הקוד 0007. איזה ביטוי נכון?', kind:'code', o:[
+ ["LPAD(id, 4, '0')",'מרפד משמאל באפסים עד אורך של 4 תווים.'],
+ ["RPAD(id, 4, '0')",'RPAD מרפד מימין, ומתקבל 7000.'],
+ ["LPAD(id, '0', 4)",'סדר הפרמטרים הוא ערך, אורך, תו. כאן האורך והתו התחלפו.'],
+ ["REPEAT('0', 4)",'חוזר על התו 4 פעמים ומחזיר 0000, בלי ה-id בכלל.']],
+ sum:'LPAD(ערך, אורך, תו) מרפד משמאל. RPAD עושה אותו דבר מימין.'},
+
+{t:'שילוב פונקציות', q:'איזה ביטוי מציג את המחיר כטקסט בפורמט `$18.00`?', kind:'code', o:[
+ ["CONCAT('$', ROUND(list_price, 2))",'קודם מעגלים ל-2 ספרות, ואז מחברים את סימן הדולר מלפנים.'],
+ ["CONCAT(ROUND(list_price, 2), '$')",'הסימן יוצא אחרי המספר: `18.00$`'],
+ ["ROUND(CONCAT('$', list_price), 2)",'מנסים לעגל טקסט שמתחיל בסימן דולר. זה לא מספר, ומתקבל 0.'],
+ ["'$' + ROUND(list_price, 2)",'ב-MySQL הסימן + מחבר מספרים. MySQL מתעלמת מסימן הדולר, ומתקבל המספר 18 בלי הסימן.']],
+ sum:'פונקציה מספרית (ROUND) בתוך פונקציית מחרוזת (CONCAT). התוצאה היא טקסט.'},
+
+{t:'שילוב פונקציות', q:'רוצים שורה כמו `COMPANY A, seattle` - שם החברה באותיות גדולות, פסיק, והעיר באותיות קטנות. מה נכון?', kind:'code', o:[
+ ["CONCAT(UPPER(company), ', ',\n  LOWER(city))",'כל פונקציה מחזירה טקסט, ו-CONCAT מחברת את החלקים.'],
+ ["UPPER(CONCAT(company, ', ', city))",'UPPER על הכול הופך גם את העיר לאותיות גדולות: `COMPANY A, SEATTLE`'],
+ ["CONCAT(LOWER(company), ', ',\n  UPPER(city))",'הפוך: החברה יוצאת קטנה והעיר גדולה.'],
+ ['CONCAT(UPPER(company),\n  LOWER(city))','חסר המפריד, והתוצאה נדבקת: `COMPANY Aseattle`']],
+ sum:'UPPER ו-LOWER בתוך CONCAT. הפונקציה הפנימית רצה קודם.'}
+]};
+
+var KEY = 'tirgulKursL1v3';
+try{ localStorage.removeItem('tirgulKursL1v1'); localStorage.removeItem('tirgulKursL1v2'); }catch(e){}
+var LABELS = {theory:'תיאוריה', code:'תרגול קוד'};
+var INTRO = {
+  theory:'20 שאלות הבנה על הרעיונות של שיעור 1, בשפה פשוטה. בוחרים תשובה אחת, ומיד רואים מה נכון, מה שגוי ולמה.',
+  code:'20 שאלות על שאילתות ממש, על בסיס Northwind. קוראים את הקוד בעיון: ההבדל בין התשובות הוא לפעמים תו אחד.'
+};
+var state = {cur:'theory', ans:{theory:{}, code:{}}};
+var order = {theory:{}, code:{}};
+var retryOnly = null;
+
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ans){ state.ans.theory = s.ans.theory||{}; state.ans.code = s.ans.code||{}; if(s.cur==='code') state.cur='code'; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* מסמן מונחים באנגלית כקוד משמאל לימין בתוך טקסט עברי */
+var KW = {};
+'SELECT FROM AS DISTINCT ORDER BY LIMIT OFFSET ASC DESC WHERE SORT ROUND FLOOR MOD ABS TRIM REPLACE LEFT RIGHT SUBSTRING INSTR LENGTH CONCAT LPAD RPAD REPEAT UPPER LOWER SOUNDEX NULL INT DECIMAL VARCHAR BOOLEAN DATE id city company category discount discontinued quantity customers orders products'.split(' ').forEach(function(w){ KW[w]=1; });
+function latin(m){
+  var isCode = /[_(.]/.test(m) || m.split(' ').some(function(w){ return KW[w]; });
+  return isCode ? '<code>'+m+'</code>' : '<bdi dir="ltr">'+m+'</bdi>';
+}
+function rich(s){
+  return String(s).split('`').map(function(part, i){
+    if(i % 2) return '<code>'+esc(part)+'</code>';
+    return esc(part).replace(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\u0590-\u05FF]*\))?(?: [A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)*/g, latin);
+  }).join('');
+}
+function shuffle(n){ var a=[],i,j,t; for(i=0;i<n;i++)a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function $(id){ return document.getElementById(id); }
+
+function counts(set){
+  var a = state.ans[set], ok=0, no=0, k;
+  for(k in a){ if(a[k]===0) ok++; else no++; }
+  return {ok:ok, no:no, total:DATA[set].length};
+}
+
+/* כל שורת קוד בנפרד, כך ששורה שנשברת במסך צר ממשיכה בהזחה */
+function codeBlock(text, cls){
+  return '<pre'+(cls?' class="'+cls+'"':'')+'>'+text.split('\n').map(function(l){ return '<span class="cl">'+esc(l)+'</span>'; }).join('')+'</pre>';
+}
+function optBody(q, text){
+  if(q.kind==='code') return codeBlock(text, '');
+  if(q.kind==='ltr') return '<span class="ltr">'+esc(text)+'</span>';
+  return '<span>'+rich(text)+'</span>';
+}
+
+function render(){
+  var set = state.cur, qs = DATA[set], html = '', letters = ['א','ב','ג','ד'];
+  qs.forEach(function(q, i){
+    if(retryOnly && retryOnly.indexOf(i) < 0) return;
+    if(!order[set][i]) order[set][i] = shuffle(4);
+    var picked = state.ans[set][i], done = picked !== undefined, ok = picked === 0;
+    html += '<section class="q'+(done?' answered '+(ok?'done-ok':'done-no'):'')+'" id="q-'+set+'-'+i+'">';
+    html += '<div class="q-head"><span class="q-num">'+(i+1)+' / '+qs.length+'</span><span class="q-topic">'+rich(q.t)+'</span>';
+    if(done) html += '<span class="q-res '+(ok?'ok':'no')+'">'+(ok?'תשובה נכונה':'תשובה שגויה')+'</span>';
+    html += '</div><div class="q-text">'+rich(q.q)+'</div>';
+    if(q.code) html += codeBlock(q.code, 'q-code');
+    html += '<div class="opts">';
+    order[set][i].forEach(function(oi, pos){
+      var o = q.o[oi], cls = 'opt', mark = letters[pos], tag = '';
+      if(done){
+        cls += oi===0 ? ' is-ok' : ' is-no';
+        mark = oi===0 ? '&#10003;' : '&#10005;';
+        if(oi===picked){ cls += ' picked'; tag = '<span class="yours">הבחירה שלך</span><br>'; }
+      }
+      html += '<button class="'+cls+'" data-q="'+i+'" data-o="'+oi+'"'+(done?' disabled':'')+'>';
+      html += '<span class="mark">'+mark+'</span><span class="opt-body">'+tag+optBody(q, o[0]);
+      var ex = o[1], pre = oi===0 ? 'נכון. ' : 'לא נכון. ';
+      if(oi===0 && ex.indexOf('נכון') === 0){ pre = 'נכון'; ex = ex.slice(4); }
+      html += '<span class="why"><b>'+pre+'</b>'+rich(ex)+'</span></span></button>';
+    });
+    html += '</div><div class="sum"><b>לזכור: </b>'+rich(q.sum)+'</div></section>';
+  });
+  $('list').innerHTML = html;
+  $('intro').textContent = retryOnly ? 'תרגול חוזר: רק השאלות שטעית בהן.' : INTRO[set];
+  ['theory','code'].forEach(function(s){ $('tab-'+s).setAttribute('aria-selected', s===set ? 'true':'false'); });
+  $('btn-other').textContent = set==='theory' ? 'לתרגול הקוד' : 'לשאלות התיאוריה';
+  stats();
+}
+
+function stats(){
+  var set = state.cur, c = counts(set), done = c.ok + c.no;
+  $('s-ok').textContent = c.ok; $('s-no').textContent = c.no; $('s-left').textContent = c.total - done;
+  $('s-done').textContent = done; $('s-total').textContent = c.total;
+  $('s-pct').textContent = done ? Math.round(c.ok/done*100)+'%' : '--';
+  $('t-g').style.width = (c.ok/c.total*100)+'%'; $('t-r').style.width = (c.no/c.total*100)+'%';
+  ['theory','code'].forEach(function(s){ var x = counts(s); $('mini-'+s).textContent = (x.ok+x.no)+'/'+x.total; });
+  var end = $('end');
+  if(done === c.total){
+    end.classList.add('show');
+    $('end-title').textContent = set==='theory' ? 'סיימת את שאלות התיאוריה' : 'סיימת את תרגול הקוד';
+    $('end-score').textContent = c.ok + '/' + c.total;
+    $('end-msg').textContent = c.no === 0 ? 'כל התשובות נכונות. אפשר לעבור לחלק השני.' :
+      (c.ok/c.total >= 0.8 ? 'תוצאה טובה. שווה לחזור על '+c.no+' השאלות שטעית בהן.' : 'כדאי לקרוא שוב את ההסברים ולתרגל מחדש את '+c.no+' השאלות שטעית בהן.');
+    $('btn-retry').style.display = c.no ? '' : 'none';
+  } else end.classList.remove('show');
+}
+
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.opt') : null;
+  if(!b || b.disabled) return;
+  var set = state.cur, i = +b.getAttribute('data-q');
+  if(state.ans[set][i] !== undefined) return;
+  state.ans[set][i] = +b.getAttribute('data-o');
+  save();
+  var y = window.pageYOffset, top = $('q-'+set+'-'+i).getBoundingClientRect().top;
+  render();
+  var el = $('q-'+set+'-'+i);
+  if(el) window.scrollTo(0, y + (el.getBoundingClientRect().top - top));
+  var c = counts(set);
+  if(c.ok + c.no === c.total && !retryOnly) setTimeout(function(){ $('end').scrollIntoView({block:'center'}); }, 900);
+});
+
+function switchTo(set){ state.cur = set; retryOnly = null; save(); render(); window.scrollTo(0, $('bar').offsetTop); }
+$('tab-theory').addEventListener('click', function(){ switchTo('theory'); });
+$('tab-code').addEventListener('click', function(){ switchTo('code'); });
+$('btn-other').addEventListener('click', function(){ switchTo(state.cur==='theory' ? 'code' : 'theory'); });
+$('btn-retry').addEventListener('click', function(){
+  var set = state.cur, a = state.ans[set], wrong = [], k;
+  for(k in a){ if(a[k] !== 0){ wrong.push(+k); } }
+  wrong.forEach(function(i){ delete a[i]; delete order[set][i]; });
+  retryOnly = wrong; save(); render(); window.scrollTo(0, $('bar').offsetTop);
+});
+/* איפוס: אישור בתוך הדף (בלי חלון קופץ של הדפדפן, שנחסם בחלק מהאפליקציות) */
+var noteTimer = null;
+function note(msg){
+  var n = $('note'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(noteTimer); noteTimer = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+}
+function askReset(){ $('note').classList.remove('show'); $('confirm').classList.add('show'); $('reset-yes').focus(); }
+function doReset(){
+  state.ans = {theory:{}, code:{}}; order = {theory:{}, code:{}}; retryOnly = null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $('confirm').classList.remove('show');
+  render(); window.scrollTo(0, 0);
+  note('התרגול אופס. כל 40 השאלות פתוחות מחדש.');
+}
+$('btn-reset-top').addEventListener('click', askReset);
+$('btn-reset').addEventListener('click', askReset);
+$('reset-yes').addEventListener('click', doReset);
+$('reset-no').addEventListener('click', function(){ $('confirm').classList.remove('show'); });
+
+(function(){
+  var H = document.documentElement, bD = $('th-dark'), bL = $('th-light');
+  function paint(){ var l = H.getAttribute('data-theme')==='light';
+    bD.setAttribute('aria-pressed', l ? 'false':'true'); bL.setAttribute('aria-pressed', l ? 'true':'false'); }
+  function set(t){ H.setAttribute('data-theme', t); try{ localStorage.setItem('egr-theme', t); }catch(e){} paint(); }
+  bD.addEventListener('click', function(){ set('dark'); });
+  bL.addEventListener('click', function(){ set('light'); });
+  paint();
+})();
+
+load(); render();
+(function(){
+  var t = counts('theory'), c = counts('code'), n = t.ok + t.no + c.ok + c.no;
+  if(n) note('ממשיכים מהמקום שעצרת: ' + n + ' תשובות שמורות מהפעם הקודמת. כדי להתחיל מחדש לוחצים על "איפוס".');
+})();
+</script>
+</body>
+</html>
