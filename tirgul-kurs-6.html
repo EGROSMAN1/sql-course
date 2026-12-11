@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<script>(function(){var t='dark';try{var v=localStorage.getItem('egr-theme');if(v==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול שיעור 6 — קורס SQL | שאלות אמריקאיות עם הסברים | אלירן גרוסמן</title>
+<meta name="description" content="תרגול שיעור 6 בקורס SQL: 20 שאלות תיאוריה ו-20 שאלות קוד על סוגי נתונים, PK ו-FK, CREATE, ALTER, DROP, INSERT, UPDATE ו-DELETE. הסבר מלא לכל תשובה, בעברית ובחינם.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://egrosman.co.il/tirgul-kurs-6.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  /* אותם גוונים כמו בשאר האתר */
+  --bg:#070a0c;--surface:#0c1114;--surface2:#11181c;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#f0f5f7;--text2:#a8b4ba;--text3:#8a969e;
+  --accent:#00d4c8;--on-accent:#04211f;
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.09);
+  --red:#ff6b7a;--red-soft:rgba(255,107,122,.09);
+  --code-bg:#070a0c;
+  --font:'Heebo',-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+/* מצב בהיר: אותו מפתח שמירה כמו בשאר האתר (egr-theme) */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f7;--surface:#edeff1;--surface2:#e6e9eb;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.20);
+  --text:#2a3438;--text2:#3d525b;--text3:#58636a;
+  --accent:#135854;--on-accent:#ffffff;
+  --green:#0b6e4a;--green-soft:rgba(11,110,74,.09);
+  --red:#b4223f;--red-soft:rgba(180,34,63,.08);
+  --code-bg:#f4f6f7;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+code,pre{font-family:var(--mono)}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em;font-weight:500;white-space:nowrap;color:inherit}
+button{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:8px 0 20px;text-align:center}
+.crumbs{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;font-weight:500}
+.crumbs a{white-space:nowrap;color:var(--text2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.crumbs a:hover{color:var(--text)}
+.crumbs-end{display:flex;align-items:center;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);direction:ltr}
+.theme button{appearance:none;border:0;background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:600 12px/1 var(--font)}
+.theme button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.theme button:hover{color:var(--text)}
+@media (max-width:640px){.theme .tl{display:none}.theme button{padding:0;font-size:15px}}
+.crumbs a.home-btn{border:1px solid var(--line2);border-radius:999px;padding:0 16px;color:var(--text);font-weight:600}
+.crumbs a.home-btn:hover{border-color:var(--accent)}
+.badge{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--text3);direction:ltr}
+h1{font-size:clamp(24px,6vw,32px);font-weight:700;margin:8px 0 6px;line-height:1.25}
+.sub{color:var(--text2);font-size:15px;max-width:540px;margin:0 auto}
+
+/* sticky score bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .bar-in{padding:10px 16px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.tab{appearance:none;border:0;background:none;color:var(--text2);font-size:15px;font-weight:600;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.tab small{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--text3);direction:ltr}
+.tab[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px}
+.stat b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.stat span{font-size:13px;color:var(--text2)}
+.stat.ok b{color:var(--green)} .stat.no b{color:var(--red)}
+.reset-btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text2);font-size:13px;font-weight:600;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.reset-btn:hover{color:var(--text);border-color:var(--text3)}
+.track{height:4px;border-radius:999px;background:var(--surface2);margin-top:6px;display:flex;overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;transition:width .3s}
+.track .g{background:var(--green)} .track .r{background:var(--red)}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:5px}
+.pct b{color:var(--text2);font-family:var(--mono);font-weight:600}
+.confirm{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);font-size:14px}
+.confirm.show{display:flex}
+.confirm div{display:flex;gap:8px}
+.note{display:none;margin-top:8px;font-size:13.5px;color:var(--text2);text-align:center}
+.note.show{display:block}
+
+/* questions */
+main{padding:20px 0 60px}
+.intro{color:var(--text2);font-size:14.5px;margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:170px}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text3)}
+.q-num{font-family:var(--mono);direction:ltr}
+.q-topic{font-weight:500}
+.q-head code{font-size:1em}
+.q-res{margin-right:auto;font-size:12.5px;font-weight:700}
+.q-res.ok{color:var(--green)} .q-res.no{color:var(--red)}
+.q-text{font-size:17px;font-weight:600;line-height:1.55;margin-bottom:14px}
+pre{direction:ltr;text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.q-code{margin-bottom:14px}
+pre .cl{display:block;padding-left:3ch;text-indent:-3ch;min-height:1.55em}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;width:100%;text-align:right;border:1px solid var(--line2);background:none;color:var(--text);font-size:15.5px;line-height:1.5;padding:12px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface2)}
+.opt:disabled{cursor:default;opacity:1}
+.mark{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text3);flex:none}
+.opt-body{min-width:0}
+.opt-body pre{background:none;border:0;padding:3px 0 0}
+.opt-body .ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;display:block;padding-top:2px}
+.why{display:none;margin-top:6px;font-size:14px;line-height:1.55;color:var(--text2)}
+.why b{font-weight:700}
+.opt.is-ok,.opt.is-no{}
+.opt.is-ok .why,.opt.is-no .why{display:block}
+/* הנכונה: ירוק. שגויות: סימון אדום עדין. הבחירה השגויה שלך: מודגשת */
+.opt.is-ok{border-color:var(--green);background:var(--green-soft)}
+.opt.is-ok .mark{background:var(--green);border-color:var(--green);color:var(--bg)}
+.opt.is-ok .why b{color:var(--green)}
+.opt.is-no .mark{border-color:var(--red);color:var(--red)}
+.opt.is-no .why b{color:var(--red)}
+.opt.is-no.picked{border-color:var(--red);background:var(--red-soft)}
+.opt.is-no.picked .mark{background:var(--red);color:var(--bg)}
+.yours{display:inline-block;font-size:12px;font-weight:700;margin-bottom:2px;color:var(--red)}
+.opt.is-ok .yours{color:var(--green)}
+.sum{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2)}
+.sum b{color:var(--text)}
+.q.answered .sum{display:block}
+
+/* end card */
+.end{display:none;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:24px 16px;margin-bottom:14px}
+.end.show{display:block}
+.end h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.end .big{font-family:var(--mono);font-size:42px;font-weight:600;direction:ltr;line-height:1.2}
+.end p{color:var(--text2);font-size:15px;margin:6px 0 16px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text);font-weight:600;font-size:15px;padding:0 18px;border-radius:999px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--text3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{font-size:14px;padding:0 14px}
+.foot-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;text-align:center;color:var(--text3);font-size:13px}
+footer a{color:var(--text2)}
+
+@media (max-width:380px){.crumbs{font-size:12.5px}.crumbs a.home-btn{padding:0 11px}.crumbs-end{gap:6px}
+  .stat{gap:4px}.stat b{font-size:18px}.stat span{font-size:12px}.reset-btn{padding:0 10px}}
+@media (max-width:420px){
+  .q{padding:14px 12px}.q-text{font-size:16px}.opt{font-size:15px;padding:11px 10px}
+  pre,.opt-body pre{font-size:12.5px}
+}
+/* טלפון במצב שוכב: שורה אחת */
+@media (max-height:520px) and (min-width:560px){
+  .bar .bar-in{display:grid;grid-template-columns:1fr 1.4fr;gap:4px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+  .tabs{margin:0}
+  .track,.confirm,.note{grid-column:1 / -1;margin-top:0}
+  .pct{display:none}
+  .q{scroll-margin-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.track i,.opt{transition:none}}
+.lessons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:560px}.lessons a{min-width:44px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line2);color:var(--text2);text-decoration:none;font:600 14px/1 var(--font)}.lessons a:hover{border-color:var(--accent);color:var(--text)}.lessons a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.lessons .lbl{width:100%;text-align:center;font-size:12.5px;color:var(--text3);margin-bottom:2px}
+code.long{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:400px){.cl-long{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="ניווט"><a href="kurs-sql.html">&rarr; <span class="cl-long">חזרה ל</span>קורס SQL<span class="cl-long"> בעברית</span></a><span class="crumbs-end"><div class="theme" role="group" aria-label="Theme"><button type="button" id="th-dark" title="Dark Mode" aria-label="Dark Mode"><span aria-hidden="true">&#9790;</span><span class="tl">Dark Mode</span></button><button type="button" id="th-light" title="Light Mode" aria-label="Light Mode"><span aria-hidden="true">&#9728;</span><span class="tl">Light Mode</span></button></div><a class="home-btn" href="index.html">דף הבית</a></span></nav>
+    <span class="badge">SQL · LESSON 6 · NORTHWIND</span>
+    <h1>תרגול שיעור 6 — קורס SQL</h1>
+    <p class="sub">שיעור 6: סוגי נתונים, ERD ו-DDL. בדף הזה 20 שאלות תיאוריה ו-20 שאלות קוד, עם הסבר לכל תשובה.</p>
+    <nav class="lessons" aria-label="בחירת שיעור"><span class="lbl">תרגול לפי שיעור</span><a href="tirgul-kurs.html" aria-label="תרגול שיעור 1">1</a><a href="tirgul-kurs-2.html" aria-label="תרגול שיעור 2">2</a><a href="tirgul-kurs-3.html" aria-label="תרגול שיעור 3">3</a><a href="tirgul-kurs-4.html" aria-label="תרגול שיעור 4">4</a><a href="tirgul-kurs-5.html" aria-label="תרגול שיעור 5">5</a><a href="tirgul-kurs-6.html" aria-current="page" aria-label="תרגול שיעור 6">6</a><a href="tirgul-kurs-7.html" aria-label="תרגול שיעור 7">7</a></nav>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="tabs" role="tablist" aria-label="סוג התרגול">
+      <button class="tab" role="tab" id="tab-theory" data-set="theory" aria-selected="true">תיאוריה <small id="mini-theory">0/20</small></button>
+      <button class="tab" role="tab" id="tab-code" data-set="code" aria-selected="false">תרגול קוד <small id="mini-code">0/20</small></button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat ok"><b id="s-ok">0</b><span>נכונות</span></div>
+      <div class="stat no"><b id="s-no">0</b><span>שגויות</span></div>
+      <div class="stat left"><b id="s-left">20</b><span>נותרו</span></div>
+      <button type="button" class="reset-btn" id="btn-reset-top">איפוס</button>
+    </div>
+    <div class="track" aria-hidden="true"><i class="g" id="t-g" style="width:0"></i><i class="r" id="t-r" style="width:0"></i></div>
+    <div class="pct"><span>ענית על <b id="s-done">0</b> מתוך <b id="s-total">20</b></span><span>אחוז הצלחה: <b id="s-pct">--</b></span></div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="אישור איפוס"><span>לאפס את כל התשובות, בתיאוריה ובקוד?</span><div><button type="button" class="btn sm pri" id="reset-yes">כן, לאפס</button><button type="button" class="btn sm" id="reset-no">ביטול</button></div></div>
+    <div class="note" id="note" role="status"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="intro" id="intro"></p>
+    <div class="end" id="end">
+      <h2 id="end-title">סיימת את החלק</h2>
+      <div class="big" id="end-score">0/20</div>
+      <p id="end-msg"></p>
+      <div class="btns">
+        <button class="btn pri" id="btn-retry">תרגול חוזר של השגויות</button>
+        <button class="btn" id="btn-other">לחלק השני</button>
+        <a class="btn" href="index.html">דף הבית</a>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot-actions"><a class="btn pri" href="index.html">חזרה לדף הבית</a><button class="btn" id="btn-reset">איפוס התרגול והתחלה מחדש</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
+</footer>
+
+<script>
+/* בכל שאלה: התשובה הראשונה ברשימה היא הנכונה. הסדר מעורבב בתצוגה.
+   o: [טקסט, הסבר]. kind:'code' = התשובות הן שאילתות, kind:'ltr' = טקסט באנגלית. */
+var DATA = {
+theory: [
+{t:'סוגי נתונים', q:'למה כל עמודה בטבלה מקבלת סוג נתונים?', o:[
+ ['הסוג קובע מה מותר לשמור בעמודה, כמה מקום היא תופסת ואילו פעולות אפשר לעשות עליה','נכון. למשל בעמודת DATE אפשר לחשב הפרש ימים, ובעמודת INT אי אפשר לשמור טקסט.'],
+ ['הסוג משפיע רק על הצבע שבו העמודה מוצגת בכלי','לסוג אין קשר לתצוגה. הוא קובע את הערכים המותרים ואת הפעולות.'],
+ ['זו המלצה בלבד, ו-MySQL שומר כל ערך בכל עמודה','במצב strict ערך שלא מתאים לסוג נדחה עם שגיאה, למשל 128 בעמודת TINYINT.'],
+ ['הסוג נדרש רק בעמודת המפתח הראשי','כל עמודה ב-CREATE TABLE חייבת סוג, לא רק המפתח.']],
+ sum:'סוג הנתונים הוא החוזה של העמודה: מה נכנס, כמה מקום, ואילו חישובים.'},
+
+{t:'DECIMAL מול FLOAT', q:'באיזה סוג כדאי לשמור מחירים וסכומי כסף?', o:[
+ ['DECIMAL, כי הוא שומר את המספר בדיוק','נכון. `0.1 + 0.2 = 0.3` מחזיר 1 עם DECIMAL, ולכן החשבון בכסף יוצא מדויק.'],
+ ['FLOAT, כי הוא מהיר יותר ותמיד מדויק','FLOAT הוא קירוב: `0.1E0 + 0.2E0 = 0.3` מחזיר 0, כי התוצאה היא 0.30000000000000004.'],
+ ['VARCHAR, כדי לשמור גם את סימן המטבע','בטקסט אי אפשר לחשב סכום או ממוצע בצורה תקינה. סימן המטבע לא שייך לעמודה.'],
+ ['INT, ולעגל כל מחיר לשקל שלם','כך מאבדים את האגורות. DECIMAL שומר גם את הספרות אחרי הנקודה.']],
+ sum:'כסף = DECIMAL. FLOAT/DOUBLE = מדידות שבהן קירוב מספיק.'},
+
+{t:'DECIMAL(p,s)', q:'מה המשמעות של `DECIMAL(10,2)`?', o:[
+ ['עד 10 ספרות בסך הכול, מתוכן 2 אחרי הנקודה','נכון. הערך הגדול ביותר הוא 99999999.99, ו-100000000 נדחה בשגיאת Out of range.'],
+ ['10 ספרות לפני הנקודה ו-2 אחריה','ה-10 הוא סך כל הספרות, כולל אלה שאחרי הנקודה. לפני הנקודה נשארות 8.'],
+ ['מספר בין 2 ל-10','הסוגריים לא מגדירים טווח ערכים. הם מגדירים כמה ספרות יש.'],
+ ['עד 10 תווים של טקסט, ו-2 מהם מספרים','DECIMAL הוא סוג מספרי בלבד, לא טקסט.']],
+ sum:'`DECIMAL(p,s)`: p = כל הספרות, s = הספרות אחרי הנקודה.'},
+
+{t:'CHAR מול VARCHAR', q:'מה ההבדל בין `CHAR(2)` לבין `VARCHAR(50)`?', o:[
+ ['CHAR באורך קבוע, מתאים לקודים כמו קוד מדינה. VARCHAR באורך משתנה עד גבול, מתאים לשמות','נכון. VARCHAR שומר רק את מה שצריך, עד 50 תווים.'],
+ ['CHAR מיועד לאות אחת בלבד, ו-VARCHAR לכל אורך','CHAR(n) יכול לשמור עד n תווים. CHAR(2) שומר שני תווים.'],
+ ['VARCHAR לא מגביל את האורך בכלל','המספר בסוגריים הוא גבול. ערך ארוך ממנו נדחה בשגיאה Data too long.'],
+ ['CHAR שומר מספרים ו-VARCHAR שומר טקסט','שניהם סוגי טקסט. ההבדל הוא באורך הקבוע או המשתנה.']],
+ sum:'CHAR = אורך קבוע. VARCHAR = אורך משתנה עד גבול.'},
+
+{t:'DATE מול DATETIME', q:'מה ההבדל בין DATE לבין DATETIME?', o:[
+ ['DATE שומר רק תאריך, ו-DATETIME שומר תאריך וגם שעה','נכון. ב-Northwind העמודה order_date היא DATETIME, ו-`DATE(order_date)` משאיר רק את התאריך.'],
+ ['DATE שומר רק שעה, ו-DATETIME שומר תאריך','שעה בלבד נשמרת בסוג TIME. DATE הוא תאריך בלי שעה.'],
+ ['אין הבדל, אלה שני שמות לאותו סוג','DATETIME כולל גם שעות, דקות ושניות. DATE לא.'],
+ ['DATETIME שומר את התאריך כטקסט','DATETIME הוא סוג תאריך אמיתי, ואפשר לחשב עליו, למשל עם DATEDIFF.']],
+ sum:'DATE = יום. DATETIME = יום + שעה. TIME = שעה בלבד.'},
+
+{t:'BOOLEAN', q:'מה קורה כשכותבים `BOOLEAN` ב-CREATE TABLE ב-MySQL?', o:[
+ ['העמודה נוצרת כ-`TINYINT(1)`, ו-TRUE נשמר כ-1 ו-FALSE כ-0','נכון. כך גם העמודה discontinued בטבלת products מוגדרת: tinyint(1).'],
+ ['נוצרת עמודה שמקבלת רק את המילים TRUE ו-FALSE כטקסט','אין סוג בוליאני נפרד. הערכים נשמרים כמספרים 1 ו-0.'],
+ ['זו שגיאה, כי MySQL לא מכיר את המילה BOOLEAN','המילה מוכרת, והיא שם נוסף ל-TINYINT(1).'],
+ ['העמודה נוצרת כ-CHAR(5) ושומרת true או false','DESCRIBE יראה tinyint(1), לא CHAR.']],
+ sum:'BOOLEAN = TINYINT(1): כן = 1, לא = 0.'},
+
+{t:'ENUM', q:'מתי מתאים להשתמש ב-ENUM?', o:[
+ ['כשלעמודה יש רשימה סגורה וקטנה של ערכים, כמו סטטוס או דירוג סרט','נכון. ערך שלא ברשימה נדחה, למשל rating עם הערך XYZ גורם לשגיאה 1265.'],
+ ['כשרוצים לשמור מספרים גדולים','ENUM שומר ערך אחד מתוך רשימה של מחרוזות, לא מספרים גדולים.'],
+ ['כשרוצים מספור אוטומטי של השורות','מספור אוטומטי נעשה עם AUTO_INCREMENT.'],
+ ['כשהערכים משתנים כל יום ואין להם גבול','לרשימה פתוחה מתאים VARCHAR או טבלה נפרדת. שינוי ENUM דורש ALTER TABLE.']],
+ sum:'ENUM = רשימה סגורה של ערכים מותרים.'},
+
+{t:'PRIMARY KEY', q:'מה נכון לגבי מפתח ראשי (PRIMARY KEY)?', o:[
+ ['הוא מזהה כל שורה: ערך ייחודי, לא NULL, ויש אחד כזה בכל טבלה','נכון. ב-customers המפתח הוא id, ואין שני לקוחות עם אותו id.'],
+ ['מותר שיהיו בו כפילויות כל עוד אין NULL','PRIMARY KEY תמיד ייחודי. כפילות גורמת לשגיאה Duplicate entry.'],
+ ['אפשר להגדיר כמה מפתחות ראשיים באותה טבלה','יש מפתח ראשי אחד בלבד. הוא יכול להיות מורכב מכמה עמודות, אבל הוא מפתח אחד.'],
+ ['המפתח הראשי חייב להיות העמודה הראשונה בטבלה','המיקום לא משנה. מה שקובע הוא ההגדרה PRIMARY KEY.']],
+ sum:'PK = ייחודי + לא NULL + אחד לטבלה.'},
+
+{t:'FOREIGN KEY', q:'מה התפקיד של מפתח זר (FOREIGN KEY)?', o:[
+ ['הוא מחבר עמודה לעמודת מפתח בטבלה אחרת, ומונע ערכים שלא קיימים שם','נכון. הזמנה עם customer_id 999 נדחית בשגיאה 1452, כי אין לקוח כזה.'],
+ ['הוא הופך את העמודה לייחודית','ייחודיות היא UNIQUE או PRIMARY KEY. ב-orders אותו customer_id מופיע בכמה הזמנות.'],
+ ['הוא ממיין את הטבלה לפי העמודה','מפתח זר לא קובע סדר. הוא שומר על קשר תקין בין טבלאות.'],
+ ['הוא מעתיק את כל העמודות של הטבלה השנייה','המפתח הזר שומר רק את המזהה. את שאר הפרטים מביאים עם JOIN.']],
+ sum:'FK = הפניה לטבלה אחרת, ושומר שלא יהיו "יתומים".'},
+
+{t:'קשר 1:N', q:'בין customers ל-orders יש קשר 1:N (לקוח אחד, הרבה הזמנות). איפה יושב המפתח הזר?', o:[
+ ['בטבלת orders, בעמודה customer_id','נכון. המפתח הזר תמיד בצד ה"רבים" ומצביע על ה-PK של צד ה"אחד".'],
+ ['בטבלת customers, בעמודה order_id','לקוח אחד יכול להזמין הרבה פעמים, ובעמודה אחת אין מקום לכמה מספרי הזמנה.'],
+ ['בשתי הטבלאות, אחד בכל צד','בקשר 1:N מספיק מפתח זר אחד, בצד ה-N.'],
+ ['בטבלה שלישית, כמו בקשר N:M','טבלה מקשרת נדרשת רק בקשר רבים לרבים.']],
+ sum:'1:N: ה-FK בטבלת ה"רבים".'},
+
+{t:'קשר N:M', q:'הזמנה יכולה לכלול הרבה מוצרים, ומוצר יכול להופיע בהרבה הזמנות. איך בונים קשר כזה?', o:[
+ ['עם טבלה מקשרת, כמו order_details, שיש בה מפתח זר לכל אחד מהצדדים','נכון. ב-order_details יש order_id וגם product_id, וכל שורה היא מוצר אחד בהזמנה אחת.'],
+ ['מוסיפים ל-orders עמודה product_id','כך כל הזמנה יכולה להכיל מוצר אחד בלבד.'],
+ ['שומרים את כל מספרי המוצרים בעמודת טקסט אחת, מופרדים בפסיקים','כך אי אפשר להגדיר מפתח זר, והשאילתות נעשות קשות ושבירות.'],
+ ['מוסיפים ל-products עמודה order_id','כך כל מוצר יכול להופיע בהזמנה אחת בלבד.']],
+ sum:'N:M = טבלה מקשרת עם שני מפתחות זרים.'},
+
+{t:'ERD', q:'מה מציג תרשים ERD?', o:[
+ ['את הטבלאות, העמודות והמפתחות שלהן, ואת הקשרים ביניהן','נכון. ב-MySQL Workbench מקבלים ERD מבסיס קיים דרך Reverse Engineer.'],
+ ['את כל השורות שבטבלאות','ERD מציג מבנה, לא נתונים.'],
+ ['את סדר הביצוע של שאילתה','סדר ביצוע של שאילתה הוא נושא אחר. ERD הוא מפת המבנה.'],
+ ['רק את רשימת המשתמשים של המסד','הרשאות ומשתמשים לא מופיעים ב-ERD.']],
+ sum:'ERD = מפה של הטבלאות והקשרים, לפני שכותבים JOIN.'},
+
+{t:'DDL מול DML', q:'איזו קבוצה מכילה רק פקודות DDL?', o:[
+ ['CREATE, ALTER, DROP, TRUNCATE','נכון. DDL משנה את המבנה: מסדים, טבלאות ועמודות.'],
+ ['INSERT, UPDATE, DELETE','אלה פקודות DML, שמשנות את הנתונים בתוך הטבלאות.'],
+ ['SELECT, WHERE, ORDER BY','זו שאילתת קריאה (DQL) וחלקים שלה. היא לא משנה כלום.'],
+ ['CREATE, INSERT, SELECT','זה ערבוב: CREATE הוא DDL, INSERT הוא DML ו-SELECT הוא DQL.']],
+ sum:'DDL בונה את המבנה. DML ממלא ומשנה נתונים.'},
+
+{t:'AUTO_INCREMENT', q:'מה עושה AUTO_INCREMENT בעמודת מפתח?', o:[
+ ['המסד נותן לכל שורה חדשה מספר עוקב בעצמו, ולא צריך לכתוב אותו ב-INSERT','נכון. מספיק `INSERT INTO Orders (CustomerID, TotalAmount) ...`, וה-OrderID מתמלא לבד.'],
+ ['הוא מגדיל ב-1 את כל הערכים בעמודה בכל עדכון','הוא לא משנה שורות קיימות. הוא נותן מספר רק לשורה חדשה.'],
+ ['הוא ממלא את המספרים שנמחקו','אחרי DELETE המספרים לא חוזרים. אחרי מחיקת שורות 1 עד 3, השורה הבאה מקבלת 4.'],
+ ['הוא מתאים רק לעמודות טקסט','AUTO_INCREMENT עובד רק על עמודות מספריות.']],
+ sum:'AUTO_INCREMENT = מזהה עוקב שהמסד מנהל.'},
+
+{t:'DEFAULT', q:'מה עושה `DEFAULT 0` בהגדרת עמודה?', o:[
+ ['אם לא נותנים ערך לעמודה ב-INSERT, נשמר בה 0','נכון. כך StockQuantity קיבלה 0 כשלא כתבנו אותה ב-INSERT.'],
+ ['הוא מונע לשמור ערך שאינו 0','DEFAULT הוא רק ערך ברירת מחדל. אפשר לשמור כל ערך אחר.'],
+ ['הוא מחליף את כל הערכים הקיימים ב-0','DEFAULT לא משנה שורות קיימות. הוא חל על שורות חדשות.'],
+ ['הוא הופך את העמודה ל-NOT NULL','אלה שני אילוצים שונים. עדיין אפשר להכניס NULL במפורש אם אין NOT NULL.']],
+ sum:'DEFAULT = מה נכנס כשלא כתבנו כלום.'},
+
+{t:'PRIMARY KEY מול UNIQUE', q:'מה ההבדל בין PRIMARY KEY לבין UNIQUE?', o:[
+ ['שניהם אוסרים כפילויות, אבל PK לא מקבל NULL ויש רק אחד בטבלה. UNIQUE יכול להיות בכמה עמודות ומקבל NULL','נכון. בבדיקה, שתי שורות עם email NULL נכנסו לעמודת UNIQUE בלי בעיה.'],
+ ['UNIQUE מאפשר כפילויות, ו-PK לא','UNIQUE אוסר כפילויות. ניסיון להכניס אותו email פעמיים נותן Duplicate entry.'],
+ ['אין הבדל, אלה שמות שונים לאותו אילוץ','יש הבדל ב-NULL ובמספר המותר בטבלה.'],
+ ['UNIQUE חייב להיות על העמודה הראשונה','מיקום העמודה לא משנה לאף אחד מהם.']],
+ sum:'PK = UNIQUE + NOT NULL, ואחד לטבלה.'},
+
+{t:'MODIFY', q:'עמודה הוגדרה `VARCHAR(100) NOT NULL`. מריצים `MODIFY Name VARCHAR(120)`. מה קורה ל-NOT NULL?', o:[
+ ['הוא נמחק, כי MODIFY מחליף את כל ההגדרה של העמודה','נכון. אחרי הפקודה DESCRIBE מראה Null: YES. צריך לכתוב שוב `VARCHAR(120) NOT NULL`.'],
+ ['הוא נשאר, כי MODIFY משנה רק את הסוג','MODIFY לא זוכר את ההגדרה הקודמת. מה שלא כתבנו לא נשמר.'],
+ ['הפקודה נכשלת, כי אסור להגדיל VARCHAR','מותר להגדיל. הפקודה עוברת, אבל בלי NOT NULL.'],
+ ['כל הערכים בעמודה הופכים ל-NULL','הנתונים נשארים. רק האילוץ נעלם.']],
+ sum:'ב-MODIFY כותבים את ההגדרה המלאה, כולל NOT NULL ו-DEFAULT.'},
+
+{t:'UPDATE בלי WHERE', q:'מה קורה כשמריצים UPDATE בלי WHERE?', o:[
+ ['כל השורות בטבלה מתעדכנות','נכון. `UPDATE products SET list_price = list_price * 1.10` משנה את כל 45 המוצרים, לא רק את אלה שהתכוונו אליהם.'],
+ ['רק השורה הראשונה מתעדכנת','אין "שורה ראשונה" כברירת מחדל. בלי WHERE הכול מתעדכן.'],
+ ['הפקודה נכשלת בשגיאה','הפקודה עוברת בשקט. בדיוק בגלל זה היא מסוכנת.'],
+ ['שום שורה לא מתעדכנת עד שמוסיפים WHERE','בלי WHERE אין סינון, ולכן כל השורות עוברות עדכון.']],
+ sum:'לפני UPDATE ו-DELETE: קודם SELECT עם אותו WHERE.'},
+
+{t:'DELETE מול TRUNCATE', q:'מה ההבדל בין `DELETE FROM t` לבין `TRUNCATE TABLE t`?', o:[
+ ['שניהם מרוקנים את הטבלה, אבל TRUNCATE מאפס את AUTO_INCREMENT ולא מקבל WHERE','נכון. אחרי TRUNCATE השורה הבאה מקבלת 1, ואחרי DELETE היא ממשיכה מהמספר הבא.'],
+ ['TRUNCATE מוחק גם את מבנה הטבלה','מבנה הטבלה נשאר. מחיקת המבנה היא DROP TABLE.'],
+ ['DELETE לא יכול למחוק את כל השורות','בלי WHERE, DELETE מוחק את כל השורות.'],
+ ['אפשר לכתוב `TRUNCATE TABLE t WHERE id = 1`','TRUNCATE לא מקבל WHERE. זו שגיאת תחביר 1064.']],
+ sum:'DELETE = שורות לפי תנאי. TRUNCATE = ריקון מלא ואיפוס מונה.'},
+
+{t:'סדר מחיקת טבלאות', q:'Products מצביעה על Categories במפתח זר. באיזה סדר מוחקים את שתי הטבלאות?', o:[
+ ['קודם Products ואחר כך Categories','נכון. קודם הילד, אחר כך האב. אחרת המפתח הזר חוסם את המחיקה.'],
+ ['קודם Categories ואחר כך Products','`DROP TABLE Categories` נכשל בשגיאה 1451, כי Products עדיין מצביעה עליה.'],
+ ['הסדר לא משנה','מפתח זר קובע סדר: אי אפשר למחוק טבלה שטבלה אחרת תלויה בה.'],
+ ['אי אפשר למחוק טבלאות שיש ביניהן מפתח זר','אפשר, בסדר הנכון: מהילדים אל האבות.']],
+ sum:'DROP: מהילד לאב. CREATE: מהאב לילד.'}
+],
+
+code: [
+{t:'CREATE TABLE', q:'איזו פקודה יוצרת את הטבלה בלי שגיאה?', kind:'code', o:[
+ ['CREATE TABLE t1 (\n  id   INT PRIMARY KEY,\n  name VARCHAR(50) NOT NULL\n);','תקין: פסיק בין העמודות, אורך ל-VARCHAR, ובלי פסיק אחרי העמודה האחרונה.'],
+ ['CREATE TABLE t1 (\n  id   INT PRIMARY KEY,\n  name VARCHAR NOT NULL\n);','ב-MySQL חובה לתת אורך ל-VARCHAR. מתקבלת שגיאה 1064.'],
+ ['CREATE TABLE t1 (\n  id   INT PRIMARY KEY,\n  name VARCHAR(50) NOT NULL,\n);','פסיק מיותר אחרי העמודה האחרונה. מתקבלת שגיאה 1064.'],
+ ['CREATE TABLE t1 (\n  id   INT PRIMARY KEY\n  name VARCHAR(50) NOT NULL\n);','חסר פסיק בין שתי העמודות. מתקבלת שגיאה 1064.']],
+ sum:'פסיק בין עמודות, לא אחרי האחרונה, ואורך לכל VARCHAR.'},
+
+{t:'ADD', q:'איזו פקודה מוסיפה לטבלת products עמודה חדשה launch_date מסוג תאריך?', kind:'code', o:[
+ ['ALTER TABLE products\nADD launch_date DATE;','שינוי מבנה הוא ALTER TABLE, ו-ADD מוסיף עמודה.'],
+ ['UPDATE products\nADD launch_date DATE;','UPDATE משנה ערכים, לא מבנה. מתקבלת שגיאה 1064.'],
+ ['ALTER TABLE products\nMODIFY launch_date DATE;','MODIFY משנה עמודה קיימת. מתקבלת שגיאה 1054: Unknown column.'],
+ ['INSERT INTO products\nCOLUMN launch_date DATE;','INSERT מוסיף שורות, לא עמודות. מתקבלת שגיאה 1064.']],
+ sum:'עמודה חדשה: `ALTER TABLE ... ADD`.'},
+
+{t:'RENAME COLUMN', q:'איזו פקודה משנה את שם העמודה launch_date ל-release_date?', kind:'code', o:[
+ ['ALTER TABLE products\nRENAME COLUMN launch_date\nTO release_date;','זה התחביר ב-MySQL 8 וב-MariaDB, והוא עובר בלי שגיאה.'],
+ ['ALTER TABLE products\nALTER COLUMN launch_date\nTO release_date;','ALTER COLUMN לא משנה שם. מתקבלת שגיאה 1064.'],
+ ['ALTER TABLE products\nRENAME launch_date\nTO release_date;','בלי המילה COLUMN, RENAME מתייחס לשם הטבלה. מתקבלת שגיאה 1064.'],
+ ['ALTER TABLE products\nMODIFY launch_date release_date DATE;','MODIFY מקבל שם אחד וסוג. release_date נקרא כסוג נתונים, ומתקבלת שגיאה 4161: Unknown data type.']],
+ sum:'שינוי שם: `RENAME COLUMN old TO new`.'},
+
+{t:'MODIFY', q:'איזו פקודה משנה את סוג העמודה product_name ל-`VARCHAR(100)`?', kind:'code', o:[
+ ['ALTER TABLE products\nMODIFY product_name VARCHAR(100);','ב-MySQL משנים סוג עם MODIFY, והפקודה עוברת.'],
+ ['ALTER TABLE products\nALTER COLUMN product_name VARCHAR(100);','זה התחביר של SQL Server. ב-MySQL מתקבלת שגיאה 1064.'],
+ ['ALTER TABLE products\nCHANGE product_name VARCHAR(100);','CHANGE דורש גם שם ישן וגם שם חדש. מתקבלת שגיאה 1064.'],
+ ['ALTER TABLE products\nUPDATE product_name VARCHAR(100);','UPDATE היא פקודת DML נפרדת, ולא חלק מ-ALTER TABLE. מתקבלת שגיאה 1064.']],
+ sum:'שינוי סוג ב-MySQL: `MODIFY col NEW_TYPE`.'},
+
+{t:'DROP COLUMN', q:'איזו פקודה מוחקת את העמודה attachments מטבלת products?', kind:'code', o:[
+ ['ALTER TABLE products\nDROP COLUMN attachments;','מחיקת עמודה היא שינוי מבנה: ALTER TABLE עם DROP COLUMN.'],
+ ['ALTER TABLE products\nDELETE COLUMN attachments;','DELETE מוחק שורות, לא עמודות. מתקבלת שגיאה 1064.'],
+ ['ALTER TABLE products\nREMOVE attachments;','אין פעולה REMOVE ב-ALTER TABLE. מתקבלת שגיאה 1064.'],
+ ['DROP COLUMN attachments\nFROM products;','DROP COLUMN חייב להופיע בתוך ALTER TABLE. מתקבלת שגיאה 1064.']],
+ sum:'עמודה נמחקת עם `ALTER TABLE ... DROP COLUMN`.'},
+
+{t:'FOREIGN KEY', q:'איזו שורה בתוך CREATE TABLE orders מגדירה נכון ש-customer_id מצביע על customers.id?', kind:'code', o:[
+ ['FOREIGN KEY (customer_id)\n  REFERENCES customers(id)','העמודה המקומית בסוגריים, ואחרי REFERENCES שם הטבלה ובסוגריים העמודה שלה.'],
+ ['FOREIGN KEY (customer_id)\n  REFERENCES customers.id','בלי סוגריים סביב העמודה ההפניה לא נבנית. MariaDB מחזיר שגיאה 1005: Foreign key constraint is incorrectly formed.'],
+ ['FOREIGN KEY customers(id)\n  REFERENCES (customer_id)','הצדדים התחלפו: קודם העמודה המקומית, ואחר כך הטבלה שמצביעים עליה. מתקבלת שגיאה 1064.'],
+ ['PRIMARY KEY (customer_id)\n  REFERENCES customers(id)','PRIMARY KEY לא מקבל REFERENCES. מתקבלת שגיאה 1064.']],
+ sum:'`FOREIGN KEY (my_col) REFERENCES other_table(its_col)`'},
+
+{t:'DECIMAL ועיגול', q:'מכניסים את הערך 12.345 לעמודה מסוג `DECIMAL(5,2)`. מה נשמר?', code:'CREATE TABLE p (price DECIMAL(5,2));\nINSERT INTO p VALUES (12.345);\nSELECT price FROM p;', o:[
+ ['12.35','יש מקום ל-2 ספרות אחרי הנקודה, ולכן הערך מעוגל ל-12.35. MariaDB מוסיף הערה (Note 1265).'],
+ ['12.34','הספרות העודפות לא נחתכות אלא מעוגלות, ו-5 מעגל כלפי מעלה.'],
+ ['12.345','העמודה שומרת רק 2 ספרות אחרי הנקודה, ולכן הספרה השלישית לא נשמרת.'],
+ ['שגיאה, הערך לא נכנס','שגיאת Out of range מתקבלת רק כשיש יותר מדי ספרות לפני הנקודה, למשל 1000.']],
+ sum:'ספרות עודפות אחרי הנקודה מעוגלות. ספרות עודפות לפניה גורמות לשגיאה.'},
+
+{t:'טווח DECIMAL', q:'לעמודה `price DECIMAL(5,2)`. איזו פקודה נכשלת בשגיאה?', kind:'code', o:[
+ ['INSERT INTO p VALUES (1000);','ל-DECIMAL(5,2) יש 3 ספרות לפני הנקודה, ו-1000 צריך 4. מתקבלת שגיאה 1264: Out of range.'],
+ ['INSERT INTO p VALUES (999.99);','זה הערך הגדול ביותר שנכנס: 3 ספרות לפני הנקודה ו-2 אחריה.'],
+ ['INSERT INTO p VALUES (-999.99);','גם מספר שלילי באותו גודל נכנס. הוא נשמר כ-999.99-.'],
+ ['INSERT INTO p VALUES (12.345);','הערך מעוגל ל-12.35 ונכנס, עם הערה בלבד.']],
+ sum:'`DECIMAL(5,2)`: מ-999.99- עד 999.99.'},
+
+{t:'FLOAT ודיוק', q:'מה מחזירה השאילתה?', code:'SELECT 0.1E0 + 0.2E0 = 0.3;', o:[
+ ['0','כתיב E0 הופך את המספרים ל-DOUBLE. הסכום הוא 0.30000000000000004, ולכן ההשוואה נכשלת.'],
+ ['1','זה מה שיוצא עם `0.1 + 0.2 = 0.3`, בלי E0, כי אז החישוב נעשה ב-DECIMAL מדויק.'],
+ ['0.3','השאילתה מחזירה תוצאה של השוואה, כלומר 1 או 0, ולא את הסכום.'],
+ ['NULL','NULL מתקבל רק כשאחד הצדדים הוא NULL. כאן כל הערכים ידועים.']],
+ sum:'השוואת שוויון על FLOAT/DOUBLE לא אמינה. לכסף משתמשים ב-DECIMAL.'},
+
+{t:'חלוקה שלמה', q:'מה מחזירה השאילתה?', code:'SELECT 10 DIV 3, 10 % 3;', o:[
+ ['3 ו-1','DIV היא חלוקה שלמה (3), ו-% היא השארית (1).'],
+ ['3.3333 ו-1','3.3333 הוא התוצאה של `10 / 3`. DIV מחזיר רק את החלק השלם.'],
+ ['3 ו-0.3333','% מחזיר שארית שלמה (1), לא את החלק העשרוני.'],
+ ['1 ו-3','הסדר הפוך: DIV נותן 3 ו-% נותן 1.']],
+ sum:'`/` = חלוקה רגילה, `DIV` = חלק שלם, `%` = שארית.'},
+
+{t:'גרש בתוך טקסט', q:'מה מחזירה השאילתה?', code:"SELECT CHAR_LENGTH('O''Brien');", o:[
+ ['7','שני גרשים צמודים בתוך מחרוזת הם גרש אחד. המחרוזת היא O\'Brien, 7 תווים.'],
+ ['8','הגרש הכפול נכתב בשני תווים, אבל נשמר כתו אחד.'],
+ ['6','הגרש נספר כתו. O\'Brien כולל אותו.'],
+ ['שגיאה, כי יש גרש באמצע המחרוזת','`\'\'` הוא בדיוק הדרך לכתוב גרש בתוך מחרוזת, ולכן אין שגיאה.']],
+ sum:'גרש בתוך טקסט נכתב פעמיים: `\'O\'\'Brien\'`'},
+
+{t:'תאריך לא קיים', q:'מה מחזירה השאילתה?', code:"SELECT CAST('2006-02-30' AS DATE);", o:[
+ ['NULL','אין 30 בפברואר, ולכן ההמרה נכשלת ומחזירה NULL עם אזהרה.'],
+ ['2006-03-02','MySQL לא "מגלגל" תאריך שגוי ליום תקין.'],
+ ['2006-02-28','התאריך לא מתוקן לסוף החודש. ההמרה פשוט נכשלת.'],
+ ['2006-02-30','DATE שומר רק תאריכים שקיימים בלוח השנה.']],
+ sum:'ערך שאינו תאריך אמיתי לא הופך ל-DATE. זה אחד היתרונות של סוג התאריך.'},
+
+{t:'CHECK ו-NOT NULL', q:'הטבלה מוגדרת כך. איזה INSERT עובר?', code:'CREATE TABLE pr (\n  id    INT PRIMARY KEY,\n  price DECIMAL(10,2) NOT NULL,\n  CHECK (price > 0)\n);', kind:'code', o:[
+ ['INSERT INTO pr VALUES (1, 0.01);','0.01 גדול מ-0, והעמודה לא ריקה. השורה נכנסת.'],
+ ['INSERT INTO pr VALUES (2, 0);','0 לא גדול מ-0. מתקבלת שגיאה 4025: CONSTRAINT failed.'],
+ ['INSERT INTO pr VALUES (3, -5);','מחיר שלילי נכשל בבדיקת CHECK, שגיאה 4025.'],
+ ['INSERT INTO pr VALUES (4, NULL);','העמודה NOT NULL. מתקבלת שגיאה 1048: cannot be null.']],
+ sum:'CHECK בודק תנאי, NOT NULL בודק שיש ערך. שניהם נבדקים בכל INSERT.'},
+
+{t:'AUTO_INCREMENT אחרי DELETE', q:'בטבלה היו שורות עם id 1, 2, 3. מה ה-id של השורה החדשה?', code:'DELETE FROM a;\nINSERT INTO a (v) VALUES (9);\nSELECT id FROM a;', o:[
+ ['4','DELETE מוחק שורות אבל לא מאפס את המונה, ולכן המספור ממשיך מ-4.'],
+ ['1','זה מה שקורה אחרי TRUNCATE, שמאפס את המונה. DELETE לא מאפס.'],
+ ['3','המספר 3 כבר נוצל. AUTO_INCREMENT לא חוזר למספרים שנמחקו.'],
+ ['NULL','עמודת AUTO_INCREMENT מקבלת מספר בעצמה, ולא נשארת ריקה.']],
+ sum:'DELETE = המונה ממשיך. TRUNCATE = המונה חוזר ל-1.'},
+
+{t:'ENUM', q:'מה קורה כשמריצים את ה-INSERT?', code:"CREATE TABLE e (\n  status ENUM('active','paused')\n         NOT NULL DEFAULT 'active'\n);\nINSERT INTO e VALUES ('closed');", o:[
+ ['הפקודה נכשלת בשגיאה 1265: Data truncated','closed לא נמצא ברשימת הערכים המותרים, ובמצב strict השורה נדחית.'],
+ ["נשמר הערך 'closed'",'ENUM מקבל רק ערך מתוך הרשימה שהוגדרה.'],
+ ["נשמר הערך 'active', ברירת המחדל",'ברירת מחדל חלה רק כשלא נותנים ערך. כאן נתנו ערך לא חוקי.'],
+ ['נשמר ערך ריק','במצב strict, שהוא ברירת המחדל כאן, ערך לא חוקי לא נשמר בכלל.']],
+ sum:'ENUM דוחה כל ערך שלא ברשימה.'},
+
+{t:'UPDATE עם WHERE', q:'בקטגוריה Beverages יש 5 מוצרים, ובסך הכול יש 45 מוצרים. כמה שורות משנה הפקודה?', code:"UPDATE products\nSET list_price = list_price * 1.10\nWHERE category = 'Beverages';", o:[
+ ['5','WHERE מגביל את העדכון לשורות של Beverages בלבד.'],
+ ['45','זה מה שהיה קורה בלי WHERE: כל המוצרים היו מתעדכנים.'],
+ ['1','WHERE לא עוצר אחרי השורה הראשונה. הוא מעדכן כל שורה שעומדת בתנאי.'],
+ ['0','UPDATE מחזיר כמה שורות שונו. כאן 5 שורות עומדות בתנאי ומשתנות.']],
+ sum:'UPDATE משנה בדיוק את השורות שה-WHERE בוחר. בדקו קודם עם SELECT.'},
+
+{t:'FK ומחיקת אב', q:'ללקוח 6 יש 6 הזמנות בטבלת orders. מה קורה כשמריצים את הפקודה?', code:'DELETE FROM customers WHERE id = 6;', o:[
+ ['שגיאה 1451: אי אפשר למחוק לקוח שיש לו הזמנות','המפתח הזר fk_orders_customers מוגדר ON DELETE NO ACTION, ולכן המחיקה נחסמת.'],
+ ['הלקוח נמחק, וההזמנות שלו נשארות בלי לקוח','בדיוק את זה המפתח הזר מונע: הזמנות "יתומות".'],
+ ['הלקוח נמחק יחד עם 6 ההזמנות שלו','מחיקה בשרשרת קורית רק עם ON DELETE CASCADE, וזה לא מה שמוגדר כאן.'],
+ ['הלקוח נמחק, ו-customer_id בהזמנות שלו הופך ל-NULL','זה ON DELETE SET NULL. במפתח הזה ההגדרה היא NO ACTION.']],
+ sum:'מפתח זר מגן על הקשר: קודם מטפלים בילדים, אחר כך באב.'},
+
+{t:'FK והוספת ילד', q:'אין בטבלת customers לקוח עם id 999. מה קורה?', code:'INSERT INTO orders (customer_id, order_date)\nVALUES (999, NOW());', o:[
+ ['שגיאה 1452: אין לקוח כזה, וההזמנה לא נוספת','המפתח הזר דורש שכל customer_id בהזמנה יהיה קיים ב-customers.'],
+ ['ההזמנה נוספת כרגיל','המפתח הזר בודק כל INSERT, ומספר לקוח לא קיים נדחה.'],
+ ['נוצר אוטומטית לקוח חדש עם id 999','מפתח זר לא יוצר שורות בטבלת האב. הוא רק בודק.'],
+ ['ההזמנה נוספת עם customer_id ריק','המסד לא מחליף ערך שגוי ב-NULL. הוא דוחה את השורה.']],
+ sum:'FK: אי אפשר להצביע על משהו שלא קיים.'},
+
+{t:'LEFT JOIN ו-IS NULL', q:'איזו שאילתה מחזירה את 14 הלקוחות שאין להם אף הזמנה?', kind:'code', o:[
+ ['SELECT c.id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id IS NULL;','LEFT JOIN שומר את כל 29 הלקוחות, ומי שאין לו התאמה מקבל NULL בעמודות של orders.'],
+ ['SELECT c.id\nFROM customers c\nJOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id IS NULL;','JOIN רגיל משאיר רק לקוחות עם הזמנות, ולכן התוצאה ריקה (0 שורות).'],
+ ['SELECT c.id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nWHERE c.id IS NULL;','c.id הוא המפתח הראשי ואף פעם לא NULL. התוצאה ריקה.'],
+ ['SELECT c.id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\n  AND o.id IS NULL;','התנאי ב-ON לא מסנן לקוחות ב-LEFT JOIN, ולכן חוזרים כל 29 הלקוחות.']],
+ sum:'"אין לו בכלל" = LEFT JOIN + `WHERE right.key IS NULL`.'},
+
+{t:'DESCRIBE', q:'מה יופיע בעמודה Key של השורה customer_id?', code:'DESCRIBE orders;', o:[
+ ['MUL','customer_id הוא מפתח זר עם אינדקס שמאפשר ערכים חוזרים, ולכן MUL.'],
+ ['PRI','PRI מופיע רק במפתח הראשי, id.'],
+ ['FK','DESCRIBE לא כותב FK. מפתח זר מופיע בדרך כלל כ-MUL.'],
+ ['UNI','UNI אומר שהערכים ייחודיים, אבל לקוח יכול להופיע בכמה הזמנות.']],
+ sum:'ב-DESCRIBE: PRI = מפתח ראשי, UNI = ייחודי, MUL = אינדקס עם חזרות (לרוב FK).'}
+]
+};
+
+var KEY = 'tirgulKursL6v1';
+var LABELS = {theory:'תיאוריה', code:'תרגול קוד'};
+var INTRO = {
+  theory:'20 שאלות הבנה על הרעיונות של שיעור 6, בשפה פשוטה. בוחרים תשובה אחת, ומיד רואים מה נכון, מה שגוי ולמה.',
+  code:'20 שאלות על שאילתות ממש, על בסיס Northwind. קוראים את הקוד בעיון: ההבדל בין התשובות הוא לפעמים תו אחד.'
+};
+var state = {cur:'theory', ans:{theory:{}, code:{}}};
+var order = {theory:{}, code:{}};
+var retryOnly = null;
+
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ans){ state.ans.theory = s.ans.theory||{}; state.ans.code = s.ans.code||{}; if(s.cur==='code') state.cur='code'; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* מסמן מונחים באנגלית כקוד משמאל לימין בתוך טקסט עברי */
+var KW = {};
+'SELECT FROM AS DISTINCT ORDER BY LIMIT OFFSET ASC DESC WHERE SORT ROUND FLOOR MOD ABS TRIM REPLACE LEFT RIGHT SUBSTRING INSTR LENGTH CONCAT LPAD RPAD REPEAT UPPER LOWER SOUNDEX NULL INT DECIMAL VARCHAR BOOLEAN DATE id city company category discount discontinued quantity customers orders products MySQL strict TINYINT CREATE TABLE FLOAT DOUBLE p s Out of range CHAR n Data too long DATETIME TIME Northwind order_date DATEDIFF TRUE FALSE tinyint true false DESCRIBE ENUM rating XYZ AUTO_INCREMENT ALTER PRIMARY KEY PK Duplicate entry FOREIGN FK customer_id UNIQUE JOIN N order_id M order_details product_id ERD Workbench Reverse Engineer DDL DML DROP TRUNCATE INSERT UPDATE DELETE DQL OrderID DEFAULT StockQuantity NOT email MODIFY Null YES Products Categories ADD launch_date Unknown column RENAME COLUMN release_date MariaDB data type product_name SQL Server CHANGE attachments REMOVE REFERENCES Foreign key constraint is incorrectly formed Note E0 DIV O Brien CHECK CONSTRAINT failed cannot be null truncated closed active Beverages fk_orders_customers ON NO ACTION CASCADE SET IS c Key PRI UNI MUL'.split(' ').forEach(function(w){ KW[w]=1; });
+function latin(m){
+  var isCode = /[_(.]/.test(m) || m.split(' ').some(function(w){ return KW[w]; });
+  return isCode ? '<code'+(m.length>22?' class="long"':'')+'>'+m+'</code>' : '<bdi dir="ltr">'+m+'</bdi>';
+}
+function rich(s){
+  return String(s).split('`').map(function(part, i){
+    if(i % 2) return '<code'+(part.length>22?' class="long"':'')+'>'+esc(part)+'</code>';
+    return esc(part).replace(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\u0590-\u05FF]*\))?(?: [A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)*/g, latin);
+  }).join('');
+}
+function shuffle(n){ var a=[],i,j,t; for(i=0;i<n;i++)a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function $(id){ return document.getElementById(id); }
+
+function counts(set){
+  var a = state.ans[set], ok=0, no=0, k;
+  for(k in a){ if(a[k]===0) ok++; else no++; }
+  return {ok:ok, no:no, total:DATA[set].length};
+}
+
+/* כל שורת קוד בנפרד, כך ששורה שנשברת במסך צר ממשיכה בהזחה */
+function codeBlock(text, cls){
+  return '<pre'+(cls?' class="'+cls+'"':'')+'>'+text.split('\n').map(function(l){ return '<span class="cl">'+esc(l)+'</span>'; }).join('')+'</pre>';
+}
+function optBody(q, text){
+  if(q.kind==='code') return codeBlock(text, '');
+  if(q.kind==='ltr') return '<span class="ltr">'+esc(text)+'</span>';
+  return '<span>'+rich(text)+'</span>';
+}
+
+function render(){
+  var set = state.cur, qs = DATA[set], html = '', letters = ['א','ב','ג','ד'];
+  qs.forEach(function(q, i){
+    if(retryOnly && retryOnly.indexOf(i) < 0) return;
+    if(!order[set][i]) order[set][i] = shuffle(4);
+    var picked = state.ans[set][i], done = picked !== undefined, ok = picked === 0;
+    html += '<section class="q'+(done?' answered '+(ok?'done-ok':'done-no'):'')+'" id="q-'+set+'-'+i+'">';
+    html += '<div class="q-head"><span class="q-num">'+(i+1)+' / '+qs.length+'</span><span class="q-topic">'+rich(q.t)+'</span>';
+    if(done) html += '<span class="q-res '+(ok?'ok':'no')+'">'+(ok?'תשובה נכונה':'תשובה שגויה')+'</span>';
+    html += '</div><div class="q-text">'+rich(q.q)+'</div>';
+    if(q.code) html += codeBlock(q.code, 'q-code');
+    html += '<div class="opts">';
+    order[set][i].forEach(function(oi, pos){
+      var o = q.o[oi], cls = 'opt', mark = letters[pos], tag = '';
+      if(done){
+        cls += oi===0 ? ' is-ok' : ' is-no';
+        mark = oi===0 ? '&#10003;' : '&#10005;';
+        if(oi===picked){ cls += ' picked'; tag = '<span class="yours">הבחירה שלך</span><br>'; }
+      }
+      html += '<button class="'+cls+'" data-q="'+i+'" data-o="'+oi+'"'+(done?' disabled':'')+'>';
+      html += '<span class="mark">'+mark+'</span><span class="opt-body">'+tag+optBody(q, o[0]);
+      var ex = o[1], pre = oi===0 ? 'נכון. ' : 'לא נכון. ';
+      if(oi===0 && ex.indexOf('נכון') === 0){ pre = 'נכון'; ex = ex.slice(4); }
+      html += '<span class="why"><b>'+pre+'</b>'+rich(ex)+'</span></span></button>';
+    });
+    html += '</div><div class="sum"><b>לזכור: </b>'+rich(q.sum)+'</div></section>';
+  });
+  $('list').innerHTML = html;
+  $('intro').textContent = retryOnly ? 'תרגול חוזר: רק השאלות שטעית בהן.' : INTRO[set];
+  ['theory','code'].forEach(function(s){ $('tab-'+s).setAttribute('aria-selected', s===set ? 'true':'false'); });
+  $('btn-other').textContent = set==='theory' ? 'לתרגול הקוד' : 'לשאלות התיאוריה';
+  stats();
+}
+
+function stats(){
+  var set = state.cur, c = counts(set), done = c.ok + c.no;
+  $('s-ok').textContent = c.ok; $('s-no').textContent = c.no; $('s-left').textContent = c.total - done;
+  $('s-done').textContent = done; $('s-total').textContent = c.total;
+  $('s-pct').textContent = done ? Math.round(c.ok/done*100)+'%' : '--';
+  $('t-g').style.width = (c.ok/c.total*100)+'%'; $('t-r').style.width = (c.no/c.total*100)+'%';
+  ['theory','code'].forEach(function(s){ var x = counts(s); $('mini-'+s).textContent = (x.ok+x.no)+'/'+x.total; });
+  var end = $('end');
+  if(done === c.total){
+    end.classList.add('show');
+    $('end-title').textContent = set==='theory' ? 'סיימת את שאלות התיאוריה' : 'סיימת את תרגול הקוד';
+    $('end-score').textContent = c.ok + '/' + c.total;
+    $('end-msg').textContent = c.no === 0 ? 'כל התשובות נכונות. אפשר לעבור לחלק השני.' :
+      (c.ok/c.total >= 0.8 ? 'תוצאה טובה. שווה לחזור על '+c.no+' השאלות שטעית בהן.' : 'כדאי לקרוא שוב את ההסברים ולתרגל מחדש את '+c.no+' השאלות שטעית בהן.');
+    $('btn-retry').style.display = c.no ? '' : 'none';
+  } else end.classList.remove('show');
+}
+
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.opt') : null;
+  if(!b || b.disabled) return;
+  var set = state.cur, i = +b.getAttribute('data-q');
+  if(state.ans[set][i] !== undefined) return;
+  state.ans[set][i] = +b.getAttribute('data-o');
+  save();
+  var y = window.pageYOffset, top = $('q-'+set+'-'+i).getBoundingClientRect().top;
+  render();
+  var el = $('q-'+set+'-'+i);
+  if(el) window.scrollTo(0, y + (el.getBoundingClientRect().top - top));
+  var c = counts(set);
+  if(c.ok + c.no === c.total && !retryOnly) setTimeout(function(){ $('end').scrollIntoView({block:'center'}); }, 900);
+});
+
+function switchTo(set){ state.cur = set; retryOnly = null; save(); render(); window.scrollTo(0, $('bar').offsetTop); }
+$('tab-theory').addEventListener('click', function(){ switchTo('theory'); });
+$('tab-code').addEventListener('click', function(){ switchTo('code'); });
+$('btn-other').addEventListener('click', function(){ switchTo(state.cur==='theory' ? 'code' : 'theory'); });
+$('btn-retry').addEventListener('click', function(){
+  var set = state.cur, a = state.ans[set], wrong = [], k;
+  for(k in a){ if(a[k] !== 0){ wrong.push(+k); } }
+  wrong.forEach(function(i){ delete a[i]; delete order[set][i]; });
+  retryOnly = wrong; save(); render(); window.scrollTo(0, $('bar').offsetTop);
+});
+/* איפוס: אישור בתוך הדף (בלי חלון קופץ של הדפדפן, שנחסם בחלק מהאפליקציות) */
+var noteTimer = null;
+function note(msg){
+  var n = $('note'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(noteTimer); noteTimer = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+}
+function askReset(){ $('note').classList.remove('show'); $('confirm').classList.add('show'); $('reset-yes').focus(); }
+function doReset(){
+  state.ans = {theory:{}, code:{}}; order = {theory:{}, code:{}}; retryOnly = null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $('confirm').classList.remove('show');
+  render(); window.scrollTo(0, 0);
+  note('התרגול אופס. כל 40 השאלות פתוחות מחדש.');
+}
+$('btn-reset-top').addEventListener('click', askReset);
+$('btn-reset').addEventListener('click', askReset);
+$('reset-yes').addEventListener('click', doReset);
+$('reset-no').addEventListener('click', function(){ $('confirm').classList.remove('show'); });
+
+(function(){
+  var H = document.documentElement, bD = $('th-dark'), bL = $('th-light');
+  function paint(){ var l = H.getAttribute('data-theme')==='light';
+    bD.setAttribute('aria-pressed', l ? 'false':'true'); bL.setAttribute('aria-pressed', l ? 'true':'false'); }
+  function set(t){ H.setAttribute('data-theme', t); try{ localStorage.setItem('egr-theme', t); }catch(e){} paint(); }
+  bD.addEventListener('click', function(){ set('dark'); });
+  bL.addEventListener('click', function(){ set('light'); });
+  paint();
+})();
+
+load(); render();
+(function(){
+  var t = counts('theory'), c = counts('code'), n = t.ok + t.no + c.ok + c.no;
+  if(n) note('ממשיכים מהמקום שעצרת: ' + n + ' תשובות שמורות מהפעם הקודמת. כדי להתחיל מחדש לוחצים על "איפוס".');
+})();
+</script>
+</body>
+</html>

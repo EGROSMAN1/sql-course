@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<script>(function(){var t='dark';try{var v=localStorage.getItem('egr-theme');if(v==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול שיעור 3 — קורס SQL | שאלות אמריקאיות עם הסברים | אלירן גרוסמן</title>
+<meta name="description" content="תרגול שיעור 3 בקורס SQL: 20 שאלות תיאוריה ו-20 שאלות קוד על COUNT, SUM, AVG, GROUP BY, HAVING, JOIN, UNION ו-ROLLUP. הסבר מלא לכל תשובה, בעברית ובחינם.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://egrosman.co.il/tirgul-kurs-3.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  /* אותם גוונים כמו בשאר האתר */
+  --bg:#070a0c;--surface:#0c1114;--surface2:#11181c;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#f0f5f7;--text2:#a8b4ba;--text3:#8a969e;
+  --accent:#00d4c8;--on-accent:#04211f;
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.09);
+  --red:#ff6b7a;--red-soft:rgba(255,107,122,.09);
+  --code-bg:#070a0c;
+  --font:'Heebo',-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+/* מצב בהיר: אותו מפתח שמירה כמו בשאר האתר (egr-theme) */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f7;--surface:#edeff1;--surface2:#e6e9eb;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.20);
+  --text:#2a3438;--text2:#3d525b;--text3:#58636a;
+  --accent:#135854;--on-accent:#ffffff;
+  --green:#0b6e4a;--green-soft:rgba(11,110,74,.09);
+  --red:#b4223f;--red-soft:rgba(180,34,63,.08);
+  --code-bg:#f4f6f7;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+code,pre{font-family:var(--mono)}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em;font-weight:500;white-space:nowrap;color:inherit}
+button{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:8px 0 20px;text-align:center}
+.crumbs{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;font-weight:500}
+.crumbs a{white-space:nowrap;color:var(--text2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.crumbs a:hover{color:var(--text)}
+.crumbs-end{display:flex;align-items:center;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);direction:ltr}
+.theme button{appearance:none;border:0;background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:600 12px/1 var(--font)}
+.theme button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.theme button:hover{color:var(--text)}
+@media (max-width:640px){.theme .tl{display:none}.theme button{padding:0;font-size:15px}}
+.crumbs a.home-btn{border:1px solid var(--line2);border-radius:999px;padding:0 16px;color:var(--text);font-weight:600}
+.crumbs a.home-btn:hover{border-color:var(--accent)}
+.badge{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--text3);direction:ltr}
+h1{font-size:clamp(24px,6vw,32px);font-weight:700;margin:8px 0 6px;line-height:1.25}
+.sub{color:var(--text2);font-size:15px;max-width:540px;margin:0 auto}
+
+/* sticky score bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .bar-in{padding:10px 16px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.tab{appearance:none;border:0;background:none;color:var(--text2);font-size:15px;font-weight:600;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.tab small{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--text3);direction:ltr}
+.tab[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px}
+.stat b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.stat span{font-size:13px;color:var(--text2)}
+.stat.ok b{color:var(--green)} .stat.no b{color:var(--red)}
+.reset-btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text2);font-size:13px;font-weight:600;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.reset-btn:hover{color:var(--text);border-color:var(--text3)}
+.track{height:4px;border-radius:999px;background:var(--surface2);margin-top:6px;display:flex;overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;transition:width .3s}
+.track .g{background:var(--green)} .track .r{background:var(--red)}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:5px}
+.pct b{color:var(--text2);font-family:var(--mono);font-weight:600}
+.confirm{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);font-size:14px}
+.confirm.show{display:flex}
+.confirm div{display:flex;gap:8px}
+.note{display:none;margin-top:8px;font-size:13.5px;color:var(--text2);text-align:center}
+.note.show{display:block}
+
+/* questions */
+main{padding:20px 0 60px}
+.intro{color:var(--text2);font-size:14.5px;margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:170px}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text3)}
+.q-num{font-family:var(--mono);direction:ltr}
+.q-topic{font-weight:500}
+.q-head code{font-size:1em}
+.q-res{margin-right:auto;font-size:12.5px;font-weight:700}
+.q-res.ok{color:var(--green)} .q-res.no{color:var(--red)}
+.q-text{font-size:17px;font-weight:600;line-height:1.55;margin-bottom:14px}
+pre{direction:ltr;text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.q-code{margin-bottom:14px}
+pre .cl{display:block;padding-left:3ch;text-indent:-3ch;min-height:1.55em}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;width:100%;text-align:right;border:1px solid var(--line2);background:none;color:var(--text);font-size:15.5px;line-height:1.5;padding:12px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface2)}
+.opt:disabled{cursor:default;opacity:1}
+.mark{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text3);flex:none}
+.opt-body{min-width:0}
+.opt-body pre{background:none;border:0;padding:3px 0 0}
+.opt-body .ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;display:block;padding-top:2px}
+.why{display:none;margin-top:6px;font-size:14px;line-height:1.55;color:var(--text2)}
+.why b{font-weight:700}
+.opt.is-ok,.opt.is-no{}
+.opt.is-ok .why,.opt.is-no .why{display:block}
+/* הנכונה: ירוק. שגויות: סימון אדום עדין. הבחירה השגויה שלך: מודגשת */
+.opt.is-ok{border-color:var(--green);background:var(--green-soft)}
+.opt.is-ok .mark{background:var(--green);border-color:var(--green);color:var(--bg)}
+.opt.is-ok .why b{color:var(--green)}
+.opt.is-no .mark{border-color:var(--red);color:var(--red)}
+.opt.is-no .why b{color:var(--red)}
+.opt.is-no.picked{border-color:var(--red);background:var(--red-soft)}
+.opt.is-no.picked .mark{background:var(--red);color:var(--bg)}
+.yours{display:inline-block;font-size:12px;font-weight:700;margin-bottom:2px;color:var(--red)}
+.opt.is-ok .yours{color:var(--green)}
+.sum{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2)}
+.sum b{color:var(--text)}
+.q.answered .sum{display:block}
+
+/* end card */
+.end{display:none;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:24px 16px;margin-bottom:14px}
+.end.show{display:block}
+.end h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.end .big{font-family:var(--mono);font-size:42px;font-weight:600;direction:ltr;line-height:1.2}
+.end p{color:var(--text2);font-size:15px;margin:6px 0 16px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text);font-weight:600;font-size:15px;padding:0 18px;border-radius:999px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--text3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{font-size:14px;padding:0 14px}
+.foot-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;text-align:center;color:var(--text3);font-size:13px}
+footer a{color:var(--text2)}
+
+@media (max-width:380px){.crumbs{font-size:12.5px}.crumbs a.home-btn{padding:0 11px}.crumbs-end{gap:6px}
+  .stat{gap:4px}.stat b{font-size:18px}.stat span{font-size:12px}.reset-btn{padding:0 10px}}
+@media (max-width:420px){
+  .q{padding:14px 12px}.q-text{font-size:16px}.opt{font-size:15px;padding:11px 10px}
+  pre,.opt-body pre{font-size:12.5px}
+}
+/* טלפון במצב שוכב: שורה אחת */
+@media (max-height:520px) and (min-width:560px){
+  .bar .bar-in{display:grid;grid-template-columns:1fr 1.4fr;gap:4px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+  .tabs{margin:0}
+  .track,.confirm,.note{grid-column:1 / -1;margin-top:0}
+  .pct{display:none}
+  .q{scroll-margin-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.track i,.opt{transition:none}}
+.lessons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:560px}.lessons a{min-width:44px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line2);color:var(--text2);text-decoration:none;font:600 14px/1 var(--font)}.lessons a:hover{border-color:var(--accent);color:var(--text)}.lessons a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.lessons .lbl{width:100%;text-align:center;font-size:12.5px;color:var(--text3);margin-bottom:2px}
+code.long{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:400px){.cl-long{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="ניווט"><a href="kurs-sql.html">&rarr; <span class="cl-long">חזרה ל</span>קורס SQL<span class="cl-long"> בעברית</span></a><span class="crumbs-end"><div class="theme" role="group" aria-label="Theme"><button type="button" id="th-dark" title="Dark Mode" aria-label="Dark Mode"><span aria-hidden="true">&#9790;</span><span class="tl">Dark Mode</span></button><button type="button" id="th-light" title="Light Mode" aria-label="Light Mode"><span aria-hidden="true">&#9728;</span><span class="tl">Light Mode</span></button></div><a class="home-btn" href="index.html">דף הבית</a></span></nav>
+    <span class="badge">SQL · LESSON 3 · NORTHWIND</span>
+    <h1>תרגול שיעור 3 — קורס SQL</h1>
+    <p class="sub">שיעור 3: פונקציות צבירה, GROUP BY, HAVING, JOIN, UNION ו-ROLLUP. בדף הזה 20 שאלות תיאוריה ו-20 שאלות קוד, עם הסבר לכל תשובה.</p>
+    <nav class="lessons" aria-label="בחירת שיעור"><span class="lbl">תרגול לפי שיעור</span><a href="tirgul-kurs.html" aria-label="תרגול שיעור 1">1</a><a href="tirgul-kurs-2.html" aria-label="תרגול שיעור 2">2</a><a href="tirgul-kurs-3.html" aria-current="page" aria-label="תרגול שיעור 3">3</a><a href="tirgul-kurs-4.html" aria-label="תרגול שיעור 4">4</a><a href="tirgul-kurs-5.html" aria-label="תרגול שיעור 5">5</a><a href="tirgul-kurs-6.html" aria-label="תרגול שיעור 6">6</a><a href="tirgul-kurs-7.html" aria-label="תרגול שיעור 7">7</a></nav>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="tabs" role="tablist" aria-label="סוג התרגול">
+      <button class="tab" role="tab" id="tab-theory" data-set="theory" aria-selected="true">תיאוריה <small id="mini-theory">0/20</small></button>
+      <button class="tab" role="tab" id="tab-code" data-set="code" aria-selected="false">תרגול קוד <small id="mini-code">0/20</small></button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat ok"><b id="s-ok">0</b><span>נכונות</span></div>
+      <div class="stat no"><b id="s-no">0</b><span>שגויות</span></div>
+      <div class="stat left"><b id="s-left">20</b><span>נותרו</span></div>
+      <button type="button" class="reset-btn" id="btn-reset-top">איפוס</button>
+    </div>
+    <div class="track" aria-hidden="true"><i class="g" id="t-g" style="width:0"></i><i class="r" id="t-r" style="width:0"></i></div>
+    <div class="pct"><span>ענית על <b id="s-done">0</b> מתוך <b id="s-total">20</b></span><span>אחוז הצלחה: <b id="s-pct">--</b></span></div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="אישור איפוס"><span>לאפס את כל התשובות, בתיאוריה ובקוד?</span><div><button type="button" class="btn sm pri" id="reset-yes">כן, לאפס</button><button type="button" class="btn sm" id="reset-no">ביטול</button></div></div>
+    <div class="note" id="note" role="status"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="intro" id="intro"></p>
+    <div class="end" id="end">
+      <h2 id="end-title">סיימת את החלק</h2>
+      <div class="big" id="end-score">0/20</div>
+      <p id="end-msg"></p>
+      <div class="btns">
+        <button class="btn pri" id="btn-retry">תרגול חוזר של השגויות</button>
+        <button class="btn" id="btn-other">לחלק השני</button>
+        <a class="btn" href="index.html">דף הבית</a>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot-actions"><a class="btn pri" href="index.html">חזרה לדף הבית</a><button class="btn" id="btn-reset">איפוס התרגול והתחלה מחדש</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
+</footer>
+
+<script>
+/* בכל שאלה: התשובה הראשונה ברשימה היא הנכונה. הסדר מעורבב בתצוגה.
+   o: [טקסט, הסבר]. kind:'code' = התשובות הן שאילתות, kind:'ltr' = טקסט באנגלית. */
+var DATA = {
+theory: [
+{t:'פונקציות צבירה', q:'מה עושה פונקציית צבירה כמו SUM או COUNT?', o:[
+ ['לוקחת הרבה שורות ומחזירה מהן ערך אחד שמסכם אותן','נכון. 48 הזמנות נכנסות, ויוצא מספר אחד: כמה הזמנות, מה סך דמי המשלוח וכן הלאה.'],
+ ['משנה את הערכים שבטבלה עצמה','פונקציית צבירה רק מחשבת ומציגה. הטבלה לא משתנה.'],
+ ['מחשבת ערך חדש לכל שורה בנפרד','זה מה שעושה ביטוי רגיל, כמו מחיר כפול כמות. צבירה מסכמת כמה שורות יחד.'],
+ ['ממיינת את השורות מהגדול לקטן','מיון עושים עם ORDER BY. צבירה מחזירה סיכום, לא רשימה ממוינת.']],
+ sum:'COUNT, SUM, AVG, MIN, MAX: מהרבה שורות לתשובה אחת.'},
+
+{t:'COUNT', q:'מה ההבדל בין `COUNT(*)` לבין `COUNT(shipped_date)`?', o:[
+ ['`COUNT(*)` סופר את כל השורות, ו-`COUNT(shipped_date)` רק שורות שיש בהן תאריך משלוח','נכון. בטבלת orders זה 48 מול 39, כי 9 הזמנות עוד לא נשלחו.'],
+ ['אין הבדל, שתיהן סופרות את כל השורות','יש הבדל: COUNT על עמודה מדלג על שורות שבהן הערך הוא NULL.'],
+ ['`COUNT(shipped_date)` סופר כמה תאריכים שונים יש','בשביל ערכים שונים צריך COUNT(DISTINCT ...). כאן נספרים כל הערכים המלאים.'],
+ ['`COUNT(*)` מדלג על שורות עם NULL','הפוך. דווקא COUNT(*) סופר כל שורה, גם אם יש בה ערכים ריקים.']],
+ sum:'COUNT(*) = כמה שורות. COUNT(עמודה) = כמה ערכים מלאים.'},
+
+{t:'AVG ו-NULL', q:'בעמודה יש 45 שורות, ב-15 מהן הערך הוא NULL, וסכום הערכים הוא 450. מה יחזיר AVG?', o:[
+ ['15, כי AVG מחלק רק במספר הערכים המלאים (30)','נכון. AVG מדלג על NULL, ולכן מחשב 450 חלקי 30.'],
+ ['10, כי AVG מחלק במספר כל השורות (45)','כך מתקבל רק אם מחשבים ידנית SUM חלקי COUNT(*). AVG מתעלם מ-NULL.'],
+ ['NULL, כי יש בעמודה ערכים ריקים','מספיק שיש ערכים מלאים כדי לקבל ממוצע. NULL מתקבל רק אם כל הערכים ריקים.'],
+ ['שגיאה, אי אפשר לחשב ממוצע כשיש NULL','אין שגיאה. AVG פשוט מדלג על השורות הריקות.']],
+ sum:'כל פונקציות הצבירה מדלגות על NULL. רק COUNT(*) סופר כל שורה.'},
+
+{t:'GROUP BY', q:'מה עושה GROUP BY?', o:[
+ ['מחלק את השורות לקבוצות לפי ערך, ומחזיר שורת סיכום אחת לכל קבוצה','נכון. כמו Pivot Table באקסל: ערך בשורות, וסיכום בעמודת הערכים.'],
+ ['ממיין את השורות לפי העמודה שנבחרה','מיון עושים עם ORDER BY. GROUP BY מאחד שורות לקבוצות.'],
+ ['מוחק שורות כפולות בלי לחשב כלום','זה דומה ל-DISTINCT. היתרון של GROUP BY הוא שאפשר לחשב סיכום לכל קבוצה.'],
+ ['מחבר שתי טבלאות לטבלה אחת','חיבור טבלאות נעשה עם JOIN.']],
+ sum:'GROUP BY = קבוצה לכל ערך, ושורה אחת לכל קבוצה.'},
+
+{t:'כלל הברזל', q:'איזו עמודה חייבת להופיע ב-GROUP BY?', o:[
+ ['כל עמודה ב-SELECT שאינה בתוך פונקציית צבירה','נכון. אחרת המסד לא יודע איזה ערך להציג מתוך הקבוצה.'],
+ ['רק העמודה שבתוך COUNT או SUM','עמודה שבתוך פונקציית צבירה דווקא לא צריכה להופיע ב-GROUP BY.'],
+ ['כל העמודות של הטבלה','רק העמודות שמוצגות ב-SELECT בלי צבירה. שאר העמודות לא רלוונטיות.'],
+ ['העמודה שלפיה ממיינים','מיון לא קשור לכלל הזה. אפשר למיין גם לפי תוצאה של צבירה.']],
+ sum:'עמודה ב-SELECT בלי צבירה? היא חייבת להיות גם ב-GROUP BY.'},
+
+{t:'GROUP BY ו-NULL', q:'מקבצים את ההזמנות לפי shipper_id, ובחמש הזמנות הערך ריק (NULL). מה יקרה להן?', o:[
+ ['הן יקבלו קבוצה משלהן, עם NULL בעמודת הקיבוץ','נכון. כל הערכים הריקים מתאחדים לקבוצה אחת, ולכן מתקבלות 4 שורות ולא 3.'],
+ ['הן יימחקו מהתוצאה','שום שורה לא נעלמת. היא פשוט מקובצת יחד עם השורות הריקות האחרות.'],
+ ['תתקבל שגיאה','אין שגיאה. NULL הוא ערך לגיטימי לקיבוץ.'],
+ ['הן יצורפו לקבוצה הראשונה','הן לא מצטרפות לקבוצה אחרת. ל-NULL יש קבוצה נפרדת.']],
+ sum:'NULL בעמודת הקיבוץ יוצר קבוצה נפרדת.'},
+
+{t:'WHERE מול HAVING', q:'מה ההבדל בין WHERE לבין HAVING?', o:[
+ ['WHERE מסנן שורות לפני הקיבוץ, HAVING מסנן קבוצות אחרי הקיבוץ','נכון. לכן תנאי על COUNT או SUM כותבים ב-HAVING.'],
+ ['WHERE מסנן מספרים, HAVING מסנן טקסט','סוג הנתונים לא משנה. ההבדל הוא מתי הסינון מתבצע.'],
+ ['אין הבדל, אפשר להחליף ביניהם תמיד','אי אפשר: WHERE לא מכיר פונקציות צבירה, ו-HAVING בא רק אחרי GROUP BY.'],
+ ['HAVING רץ לפני WHERE','הפוך. WHERE רץ ראשון, ואחריו GROUP BY ורק אז HAVING.']],
+ sum:'WHERE = שורות, לפני. HAVING = קבוצות, אחרי.'},
+
+{t:'WHERE מול HAVING', q:'רוצים לספור הזמנות לכל עיר, רק להזמנות שכבר נשלחו. איפה כדאי לכתוב את התנאי על shipped_date?', o:[
+ ['ב-WHERE, כי זה תנאי על שורות בודדות','נכון. מסננים קודם, וכך פחות שורות נכנסות לקיבוץ.'],
+ ['ב-HAVING, כי יש בשאילתה GROUP BY','גם כשיש GROUP BY, תנאי על שורות בודדות שייך ל-WHERE.'],
+ ['ב-ORDER BY','ORDER BY רק ממיין. הוא לא מסנן שורות.'],
+ ['בתוך COUNT','COUNT סופר. את הסינון כותבים בנפרד, ב-WHERE.']],
+ sum:'אם אפשר לסנן ב-WHERE, עדיף שם. HAVING רק לתנאים על סיכומים.'},
+
+{t:'סדר הביצוע', q:'באיזה סדר המסד מבצע את חלקי השאילתה?', kind:'ltr', o:[
+ ['FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT','נכון. זה לא הסדר שבו כותבים, אבל זה הסדר שבו המסד עובד.'],
+ ['SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT','זה סדר הכתיבה. בביצוע, SELECT מגיע רק אחרי HAVING.'],
+ ['FROM → GROUP BY → WHERE → HAVING → SELECT → ORDER BY → LIMIT','WHERE רץ לפני GROUP BY, כי הוא מסנן שורות לפני שנוצרות קבוצות.'],
+ ['FROM → WHERE → SELECT → GROUP BY → HAVING → ORDER BY → LIMIT','SELECT מחושב אחרי הקיבוץ והסינון של הקבוצות.']],
+ sum:'`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`'},
+
+{t:'סדר הביצוע', q:'למה אי אפשר להשתמש ב-WHERE בכינוי שהוגדר ב-SELECT עם AS?', o:[
+ ['כי WHERE רץ לפני SELECT, והכינוי עוד לא קיים','נכון. ב-ORDER BY, שרץ אחרי SELECT, כבר אפשר להשתמש בכינוי.'],
+ ['כי אסור לתת כינויים לעמודות מחושבות','מותר ואפילו מומלץ. הבעיה רק בשימוש בכינוי בתוך WHERE.'],
+ ['כי כינוי עובד רק עם GROUP BY','לכינוי אין קשר ל-GROUP BY. הוא פשוט נוצר בשלב של SELECT.'],
+ ['זה אפשרי, רק צריך לכתוב את הכינוי במרכאות','מרכאות לא יעזרו. בשלב של WHERE הכינוי עדיין לא מוכר.']],
+ sum:'WHERE לא מכיר כינויים ולא פונקציות צבירה, כי הוא רץ לפניהם.'},
+
+{t:'למה טבלאות נפרדות', q:'למה פרטי הלקוח נשמרים בטבלת customers ולא בתוך כל הזמנה?', o:[
+ ['כדי שכל פרט יישמר פעם אחת: כתובת חדשה מעדכנים במקום אחד','נכון. ההזמנה שומרת רק את מספר הלקוח, ו-JOIN מביא את הפרטים כשצריך.'],
+ ['כי SQL לא יודע לשמור הרבה עמודות בטבלה אחת','אפשר לשמור הרבה עמודות. הסיבה היא מניעת כפילויות וטעויות.'],
+ ['כדי שאי אפשר יהיה לראות את הלקוח וההזמנה יחד','אפשר בהחלט, וזה בדיוק מה ש-JOIN עושה.'],
+ ['כי כך השאילתות קצרות יותר','דווקא צריך JOIN כדי לראות הכול יחד. היתרון הוא בסדר ובאמינות של הנתונים.']],
+ sum:'מפצלים כדי למנוע כפילויות, ומחברים חזרה עם JOIN.'},
+
+{t:'ON', q:'מה התפקיד של ON בשאילתת JOIN?', o:[
+ ['לקבוע לפי אילו עמודות מחברים שורות משתי הטבלאות','נכון. למשל ON o.customer_id = c.id: חבר הזמנה ללקוח שהמספר שלו זהה.'],
+ ['לבחור אילו עמודות יוצגו','את זה קובע SELECT. ON קובע רק איך השורות מתאימות זו לזו.'],
+ ['לסנן את התוצאה לפי ערך קבוע','לסינון רגיל משתמשים ב-WHERE. ON הוא תנאי החיבור.'],
+ ['למיין את התוצאה המחוברת','מיון עושים עם ORDER BY.']],
+ sum:'ON = העוגן המשותף. בדיוק כמו העמודה שלפיה VLOOKUP מחפש.'},
+
+{t:'INNER JOIN', q:'מה מחזיר INNER JOIN בין לקוחות להזמנות?', o:[
+ ['רק לקוחות שיש להם לפחות הזמנה אחת, עם ההזמנות שלהם','נכון. רק שורות שיש להן התאמה בשני הצדדים. לקוח שלא הזמין לא מופיע.'],
+ ['את כל הלקוחות, גם בלי הזמנות','את זה עושה LEFT JOIN, כשהלקוחות הם הטבלה הראשית.'],
+ ['כל לקוח עם כל הזמנה, גם אם אינן שלו','זה CROSS JOIN, או JOIN ששכחו לכתוב לו ON.'],
+ ['רק לקוחות שלא הזמינו אף פעם','כדי למצוא אותם צריך LEFT JOIN ו-IS NULL.']],
+ sum:'INNER JOIN = רק החיתוך: מה שמתאים בשני הצדדים.'},
+
+{t:'LEFT JOIN', q:'ב-LEFT JOIN מלקוחות להזמנות, מה יופיע בעמודות של ההזמנה אצל לקוח שלא הזמין?', o:[
+ ['NULL','נכון. הלקוח נשאר בתוצאה, ובמקום פרטי ההזמנה מופיע NULL.'],
+ ['אפס','אין הזמנה, ולכן אין ערך בכלל. זה NULL ולא 0.'],
+ ['הלקוח לא יופיע בכלל','ב-LEFT JOIN כל השורות מהטבלה הראשית נשארות.'],
+ ['ההזמנה של הלקוח הקודם','המסד לא ממלא ערכים מלקוחות אחרים. חסר = NULL.']],
+ sum:'LEFT JOIN = הכול משמאל, ו-NULL כשאין התאמה מימין.'},
+
+{t:'RIGHT JOIN', q:'למה כמעט לא משתמשים ב-RIGHT JOIN בעבודה היומיומית?', o:[
+ ['כי אפשר להפוך את סדר הטבלאות ולכתוב LEFT JOIN, וזה קריא יותר','נכון. התוצאה זהה, ו-LEFT JOIN קל יותר לקריאה.'],
+ ['כי RIGHT JOIN לא קיים ב-MySQL','הוא קיים ועובד. פשוט לא צריך אותו.'],
+ ['כי RIGHT JOIN מחזיר תוצאה שגויה','התוצאה נכונה. ההבדל הוא רק בנוחות הקריאה.'],
+ ['כי RIGHT JOIN עובד רק על שלוש טבלאות ומעלה','אפשר להשתמש בו בין שתי טבלאות. בפועל פשוט מעדיפים LEFT.']],
+ sum:'RIGHT JOIN = LEFT JOIN עם הטבלאות בסדר הפוך.'},
+
+{t:'FULL JOIN', q:'איך מקבלים ב-MySQL תוצאה של FULL JOIN (הכול משני הצדדים)?', o:[
+ ['משלבים LEFT JOIN ו-RIGHT JOIN עם UNION','נכון. ב-MySQL אין פקודת FULL JOIN, ולכן מאחדים את שני הכיוונים.'],
+ ['כותבים FULL JOIN כמו בכל מסד נתונים','ב-MySQL הפקודה הזו לא קיימת ותחזיר שגיאה.'],
+ ['כותבים JOIN בלי ON','כך מקבלים CROSS JOIN: כל שורה עם כל שורה.'],
+ ['משתמשים ב-INNER JOIN פעמיים','INNER JOIN מחזיר רק התאמות. הוא לא יביא שורות בלי התאמה.']],
+ sum:'FULL JOIN ב-MySQL = LEFT JOIN + UNION + RIGHT JOIN.'},
+
+{t:'כינויים', q:'למה ב-JOIN כותבים `o.id` ולא רק `id`?', o:[
+ ['כי בשתי הטבלאות יש עמודה בשם id, וצריך לומר מאיזו טבלה','נכון. בלי הכינוי מתקבלת שגיאה: Column id is ambiguous.'],
+ ['כי עמודה בשם id תמיד חייבת כינוי','בשאילתה על טבלה אחת אפשר לכתוב id בלי כינוי.'],
+ ['כדי שהתוצאה תמוין לפי id','הכינוי לא ממיין. הוא רק מזהה את הטבלה.'],
+ ['כי o מסמן עמודה מספרית','o הוא הכינוי שנתנו לטבלה orders, לא סוג נתונים.']],
+ sum:'כינוי קצר לכל טבלה (o, c) חוסך הקלדה ומונע עמודות עמומות.'},
+
+{t:'UNION', q:'מה ההבדל בין UNION לבין UNION ALL?', o:[
+ ['UNION מוחק שורות כפולות, UNION ALL משאיר את כולן','נכון. לכן UNION ALL גם מהיר יותר: הוא לא מחפש כפילויות.'],
+ ['UNION מחבר עמודות, UNION ALL מחבר שורות','שניהם מחברים שורות, אחת מתחת לשנייה. עמודות מוסיפים עם JOIN.'],
+ ['UNION ALL מחבר את כל הטבלאות במסד','הוא מחבר רק את השאילתות שכתבתם.'],
+ ['אין הבדל, ALL היא רק מילה לקישוט','יש הבדל בתוצאה: עם UNION שורות זהות מופיעות פעם אחת בלבד.']],
+ sum:'UNION = בלי כפילויות. UNION ALL = הכול, ומהר יותר.'},
+
+{t:'UNION', q:'מה חייב להתקיים כדי ש-UNION יעבוד?', o:[
+ ['אותו מספר עמודות בכל השאילתות, עם סוגים תואמים','נכון. שמות העמודות בתוצאה נלקחים מהשאילתה הראשונה.'],
+ ['שתי השאילתות חייבות לשלוף מאותה טבלה','אפשר לאחד שאילתות מטבלאות שונות, למשל לקוחות ועובדים.'],
+ ['לשמות העמודות חייב להיות שם זהה בשתי השאילתות','השמות יכולים להיות שונים. קובעים רק מספר העמודות והסוגים.'],
+ ['חייב להיות JOIN בין הטבלאות','UNION לא צריך JOIN בכלל. הוא מוסיף שורות, לא מחבר עמודות.']],
+ sum:'UNION: אותו מספר עמודות, סוגים תואמים, שמות מהשאילתה הראשונה.'},
+
+{t:'WITH ROLLUP', q:'מה מוסיף WITH ROLLUP בסוף GROUP BY?', o:[
+ ['שורות סיכום: סיכום ביניים לכל רמה וסיכום כללי, שמסומנים ב-NULL','נכון. במקום לכתוב UNION ALL ידני, מקבלים את שורות הסיכום באותה שאילתה.'],
+ ['מיון אוטומטי של התוצאה','ROLLUP לא ממיין. הוא מוסיף שורות סיכום.'],
+ ['מחיקה של הקבוצות הקטנות','שום קבוצה לא נמחקת. רק נוספות שורות.'],
+ ['ממוצע לכל קבוצה במקום סכום','הפונקציה נשארת כפי שכתבתם. ROLLUP רק מוסיף שורות שמסכמות אותה.']],
+ sum:'WITH ROLLUP = סיכומי ביניים וסיכום כללי בתוך אותה תוצאה.'}
+],
+
+code: [
+{t:'COUNT', q:'איזו שאילתה מחזירה את מספר ההזמנות שכבר נשלחו (יש להן shipped_date)?', kind:'code', o:[
+ ['SELECT COUNT(shipped_date)\nFROM orders;','COUNT על עמודה מדלג על NULL. התוצאה: 39.'],
+ ['SELECT COUNT(*)\nFROM orders;','COUNT(*) סופר את כל 48 ההזמנות, גם את אלה שלא נשלחו.'],
+ ['SELECT SUM(shipped_date)\nFROM orders;','SUM מחבר את התאריכים כמספרים ומחזיר מספר ענק חסר משמעות.'],
+ ['SELECT COUNT(shipped_date IS NULL)\nFROM orders;','הביטוי IS NULL מחזיר 0 או 1 ואף פעם לא NULL, ולכן נספרות כל 48 השורות.']],
+ sum:'סופרים ערכים מלאים עם COUNT(עמודה).'},
+
+{t:'COUNT DISTINCT', q:'מה מחזירה השאילתה?', code:'SELECT COUNT(DISTINCT customer_id)\nFROM orders;', o:[
+ ['15','נכון. 15 לקוחות שונים ביצעו את 48 ההזמנות.'],
+ ['48','זה מספר ההזמנות. DISTINCT סופר כל לקוח פעם אחת.'],
+ ['29','זה מספר הלקוחות בטבלת customers. 14 מהם לא הזמינו אף פעם.'],
+ ['14','זה מספר הלקוחות שלא הזמינו. כאן סופרים את מי שכן הזמין.']],
+ sum:'COUNT(DISTINCT עמודה) = כמה ערכים שונים.'},
+
+{t:'AVG ו-NULL', q:'בעמודה minimum_reorder_quantity יש 30 ערכים מלאים ו-15 ריקים, והסכום הוא 450. מה יחזיר AVG על העמודה?', code:'SELECT AVG(minimum_reorder_quantity)\nFROM products;', o:[
+ ['15.0000','נכון. AVG מדלג על NULL: 450 חלקי 30.'],
+ ['10.0000','כך מתקבל רק אם מחלקים ב-COUNT(*), כלומר ב-45.'],
+ ['450','זה הסכום (SUM), לא הממוצע.'],
+ ['NULL','מספיק שיש ערכים מלאים כדי לקבל ממוצע.']],
+ sum:'AVG מחלק במספר הערכים המלאים בלבד.'},
+
+{t:'GROUP BY', q:'איזו שאילתה מציגה כל עיר ואת מספר הלקוחות שגרים בה?', kind:'code', o:[
+ ['SELECT city, COUNT(*)\nFROM customers\nGROUP BY city;','קבוצה לכל עיר, וספירה לכל קבוצה.'],
+ ['SELECT city, COUNT(*)\nFROM customers;','בלי GROUP BY מתקבלת שורה אחת: 29 לקוחות ועיר מקרית.'],
+ ['SELECT city, COUNT(*)\nFROM customers\nGROUP BY company;','הקיבוץ לפי חברה, ולכל חברה שורה משלה. מתקבלות 29 שורות עם 1 בכל אחת.'],
+ ['SELECT city, COUNT(*)\nFROM customers\nORDER BY city;','מיון לא יוצר קבוצות. עדיין מתקבלת שורה אחת עם 29.']],
+ sum:'GROUP BY לפי העמודה שרוצים לראות לידה סיכום.'},
+
+{t:'GROUP BY ו-NULL', q:'כמה שורות תחזיר השאילתה? (ב-5 הזמנות shipper_id ריק)', code:'SELECT shipper_id, COUNT(*)\nFROM orders\nGROUP BY shipper_id;', o:[
+ ['4','נכון. 3 חברות שילוח ועוד קבוצה אחת של NULL.'],
+ ['3','גם NULL יוצר קבוצה משלו, ולכן יש שורה נוספת.'],
+ ['48','GROUP BY מאחד שורות. מתקבלת שורה לכל ערך, לא לכל הזמנה.'],
+ ['1','שורה אחת מתקבלת רק בלי GROUP BY.']],
+ sum:'מספר השורות = מספר הערכים השונים, כולל NULL.'},
+
+{t:'GROUP BY ביטוי', q:'איזו שאילתה מציגה כמה הזמנות היו בכל חודש?', kind:'code', o:[
+ ['SELECT MONTH(order_date), COUNT(*)\nFROM orders\nGROUP BY MONTH(order_date);','קיבוץ לפי מספר החודש. מתקבלות 6 שורות, אחת לכל חודש.'],
+ ['SELECT MONTH(order_date), COUNT(*)\nFROM orders\nGROUP BY order_date;','הקיבוץ לפי התאריך המלא, ולכן מתקבלות 28 שורות, אחת לכל יום.'],
+ ['SELECT MONTH(order_date), COUNT(*)\nFROM orders;','בלי GROUP BY מתקבלת שורה אחת עם כל 48 ההזמנות.'],
+ ['SELECT MONTH(order_date), COUNT(*)\nFROM orders\nWHERE MONTH(order_date);','WHERE מסנן ולא מקבץ. עדיין מתקבלת שורה אחת.']],
+ sum:'אפשר לקבץ לפי תוצאה של פונקציה, כמו MONTH או YEAR.'},
+
+{t:'HAVING', q:'איזו שאילתה מציגה רק ערים שנשלחו אליהן יותר מ-4 הזמנות?', kind:'code', o:[
+ ['SELECT ship_city, COUNT(*)\nFROM orders\nGROUP BY ship_city\nHAVING COUNT(*) > 4;','תנאי על ספירה כותבים ב-HAVING, אחרי GROUP BY.'],
+ ['SELECT ship_city, COUNT(*)\nFROM orders\nWHERE COUNT(*) > 4\nGROUP BY ship_city;','שגיאה: Invalid use of group function. WHERE רץ לפני שיש קבוצות.'],
+ ['SELECT ship_city, COUNT(*)\nFROM orders\nHAVING COUNT(*) > 4\nGROUP BY ship_city;','שגיאת תחביר. HAVING נכתב אחרי GROUP BY ולא לפניו.'],
+ ['SELECT ship_city, COUNT(*)\nFROM orders\nWHERE ship_city > 4\nGROUP BY ship_city;','משווים את שם העיר למספר 4 במקום את הספירה. לא חוזרת אף שורה.']],
+ sum:'סינון על COUNT או SUM = HAVING, תמיד אחרי GROUP BY.'},
+
+{t:'WHERE ו-HAVING', q:'רוצים ממוצע מחיר לכל קטגוריה, רק ממוצרים שמחירם מעל 20, ורק קטגוריות שהממוצע בהן מעל 30. איזו שאילתה נכונה?', kind:'code', o:[
+ ['SELECT category, AVG(list_price)\nFROM products\nWHERE list_price > 20\nGROUP BY category\nHAVING AVG(list_price) > 30;','התנאי על מוצר בודד ב-WHERE, והתנאי על הממוצע ב-HAVING. מתקבלות 7 קטגוריות.'],
+ ['SELECT category, AVG(list_price)\nFROM products\nWHERE AVG(list_price) > 30\nGROUP BY category\nHAVING list_price > 20;','התנאים התחלפו. WHERE לא מכיר AVG, ומתקבלת שגיאה.'],
+ ['SELECT category, AVG(list_price)\nFROM products\nGROUP BY category\nHAVING list_price > 20\n  AND AVG(list_price) > 30;','אחרי הקיבוץ אין יותר מחיר של מוצר בודד. שגיאה: Unknown column list_price in HAVING.'],
+ ['SELECT category, AVG(list_price)\nFROM products\nWHERE list_price > 30\nGROUP BY category;','זה מסנן מוצרים מעל 30, לא ממוצעים מעל 30. הממוצעים שיוצאים שונים, למשל 53 במקום 35.42 ב-Dried Fruit & Nuts.']],
+ sum:'תנאי על שורה ב-WHERE, תנאי על סיכום ב-HAVING.'},
+
+{t:'סדר הביצוע', q:'רוצים מוצרים שהמחיר הכפול שלהם גבוה מ-100. איזו שאילתה עובדת?', kind:'code', o:[
+ ['SELECT list_price * 2 AS dbl\nFROM products\nWHERE list_price * 2 > 100;','ב-WHERE כותבים את החישוב עצמו. מתקבלים 2 מוצרים.'],
+ ['SELECT list_price * 2 AS dbl\nFROM products\nWHERE dbl > 100;','שגיאה: Unknown column dbl. WHERE רץ לפני SELECT, והכינוי עוד לא קיים.'],
+ ['SELECT list_price * 2 AS dbl\nFROM products\nWHERE AS dbl > 100;','שגיאת תחביר. AS משמש רק להגדרת כינוי ב-SELECT.'],
+ ['SELECT list_price * 2 AS dbl\nFROM products\nWHERE SUM(list_price * 2) > 100;','שגיאה: אסור פונקציית צבירה בתוך WHERE.']],
+ sum:'WHERE לא מכיר כינויים מ-SELECT. כותבים בו את הביטוי המלא.'},
+
+{t:'INNER JOIN', q:'איזו שאילתה מציגה לכל הזמנה את שם הלקוח שביצע אותה?', kind:'code', o:[
+ ['SELECT o.id, c.company\nFROM orders o\nJOIN customers c\n  ON o.customer_id = c.id;','מספר הלקוח בהזמנה מצביע על id בטבלת הלקוחות. 48 שורות.'],
+ ['SELECT o.id, c.company\nFROM orders o\nJOIN customers c\n  ON o.id = c.id;','משווים מספר הזמנה למספר לקוח. אין שגיאה, אבל לא חוזרת אף שורה.'],
+ ['SELECT o.id, c.company\nFROM orders o\nJOIN customers c\n  ON o.customer_id = c.customer_id;','בטבלת customers אין עמודה customer_id. המפתח שם נקרא id.'],
+ ['SELECT o.id, c.company\nFROM orders o\nJOIN customers c;','בלי ON כל הזמנה מתחברת לכל לקוח: 1392 שורות (48 כפול 29).']],
+ sum:'ON מחבר את המפתח המשני (customer_id) למפתח הראשי (id).'},
+
+{t:'LEFT JOIN', q:'איזו שאילתה מוצאת את הלקוחות שלא ביצעו אף הזמנה?', kind:'code', o:[
+ ['SELECT c.company\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id IS NULL;','LEFT JOIN משאיר את כל הלקוחות, ו-IS NULL משאיר רק את מי שאין לו הזמנה. 14 לקוחות.'],
+ ['SELECT c.company\nFROM customers c\nJOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id IS NULL;','INNER JOIN כבר זרק את הלקוחות בלי הזמנות, ולכן לא חוזרת אף שורה.'],
+ ['SELECT c.company\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id = NULL;','השוואה עם = NULL אף פעם לא מתקיימת. בודקים ריק רק עם IS NULL.'],
+ ['SELECT c.company\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id\nWHERE o.id IS NOT NULL;','ההפך: אלה לקוחות שכן הזמינו, 48 שורות.']],
+ sum:'מציאת חוסרים = LEFT JOIN + WHERE ... IS NULL.'},
+
+{t:'LEFT JOIN', q:'כמה שורות תחזיר השאילתה? (29 לקוחות, 48 הזמנות, 14 לקוחות בלי הזמנות)', code:'SELECT c.company, o.id\nFROM customers c\nLEFT JOIN orders o\n  ON c.id = o.customer_id;', o:[
+ ['62','נכון. 48 שורות של הזמנות, ועוד 14 שורות של לקוחות בלי הזמנה (עם NULL).'],
+ ['48','זו התוצאה של INNER JOIN. LEFT JOIN מוסיף גם את 14 הלקוחות שלא הזמינו.'],
+ ['29','לקוח עם כמה הזמנות מופיע כמה פעמים, שורה לכל הזמנה.'],
+ ['77','JOIN לא מחבר את מספרי השורות של שתי הטבלאות. כל הזמנה מופיעה פעם אחת.']],
+ sum:'LEFT JOIN = כל ההתאמות + שורה אחת לכל שורה משמאל בלי התאמה.'},
+
+{t:'RIGHT JOIN', q:'איזו שאילתה מחזירה בדיוק את אותה תוצאה כמו `FROM orders o RIGHT JOIN employees e ON o.employee_id = e.id`?', kind:'code', o:[
+ ['FROM employees e\nLEFT JOIN orders o\n  ON o.employee_id = e.id','הופכים את סדר הטבלאות ומחליפים ל-LEFT. 49 שורות, כולל עובד בלי הזמנות.'],
+ ['FROM orders o\nLEFT JOIN employees e\n  ON o.employee_id = e.id','כאן ההזמנות הן הטבלה הראשית: 48 שורות, והעובד בלי ההזמנות נעלם.'],
+ ['FROM employees e\nINNER JOIN orders o\n  ON o.employee_id = e.id','INNER JOIN מחזיר רק התאמות: 48 שורות, בלי העובד שלא טיפל בהזמנה.'],
+ ['FROM orders o\nRIGHT JOIN employees e\n  ON o.id = e.id','תנאי החיבור שגוי: משווים מספר הזמנה למספר עובד. מתקבלות 9 שורות עם NULL.']],
+ sum:'A RIGHT JOIN B = B LEFT JOIN A.'},
+
+{t:'COUNT אחרי LEFT JOIN', q:'רוצים לכל עובד את מספר ההזמנות שלו, ו-0 לעובד שלא טיפל באף הזמנה. מה כותבים במקום ה-???', code:'SELECT e.first_name, ???\nFROM employees e\nLEFT JOIN orders o\n  ON o.employee_id = e.id\nGROUP BY e.id, e.first_name;', kind:'code', o:[
+ ['COUNT(o.id)','סופר רק הזמנות קיימות. לעובד Steven יוצא 0.'],
+ ['COUNT(*)','סופר גם את השורה עם NULL, ולכן ל-Steven יוצא 1 במקום 0.'],
+ ['COUNT(e.id)','לכל עובד יש id, גם בשורה בלי הזמנה, ולכן גם כאן יוצא 1.'],
+ ['SUM(o.id)','זה מחבר את מספרי ההזמנות, לא סופר אותן.']],
+ sum:'אחרי LEFT JOIN סופרים עמודה מהטבלה הימנית, לא COUNT(*).'},
+
+{t:'3 טבלאות', q:'איזו שאילתה מציגה מזהה הזמנה, שם הלקוח ושם העובד שטיפל בהזמנה?', kind:'code', o:[
+ ['SELECT o.id, c.company, e.first_name\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN employees e ON o.employee_id = e.id;','כל JOIN עם תנאי ON משלו. 48 שורות, אחת לכל הזמנה.'],
+ ['SELECT o.id, c.company, e.first_name\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN employees e ON c.id = e.id;','העובד מחובר לפי מספר הלקוח במקום לפי employee_id. יוצאות 26 שורות עם עובדים לא נכונים.'],
+ ['SELECT o.id, c.company, e.first_name\nFROM orders o\nJOIN customers c\nJOIN employees e ON o.employee_id = e.id;','לטבלת הלקוחות אין ON, ולכן כל הזמנה מתחברת לכל לקוח: 1392 שורות.'],
+ ['SELECT o.id, c.company, first_name\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN employees e ON o.employee_id = e.id;','first_name קיים גם בלקוחות וגם בעובדים. שגיאה: Column first_name is ambiguous.']],
+ sum:'טבלה נוספת = JOIN נוסף + ON משלו + כינוי לפני כל עמודה.'},
+
+{t:'JOIN ו-GROUP BY', q:'איזו שאילתה מציגה לכל חברת שילוח (לפי שם) את מספר ההזמנות שלה?', kind:'code', o:[
+ ['SELECT s.company, COUNT(o.id)\nFROM orders o\nJOIN shippers s ON o.shipper_id = s.id\nGROUP BY s.company;','קודם מחברים, אחר כך מקבצים לפי שם החברה. 3 שורות: 8, 18, 17.'],
+ ['SELECT s.company, COUNT(o.id)\nFROM orders o\nJOIN shippers s ON o.shipper_id = s.id\nGROUP BY o.id;','קיבוץ לפי מספר הזמנה: 43 שורות, עם 1 בכל אחת.'],
+ ['SELECT s.company, COUNT(o.id)\nFROM orders o\nJOIN shippers s ON o.shipper_id = s.id;','בלי GROUP BY מתקבלת שורה אחת: 43 הזמנות ושם חברה מקרי.'],
+ ['SELECT s.company, COUNT(o.id)\nFROM orders o\nJOIN shippers s ON o.id = s.id\nGROUP BY s.company;','משווים מספר הזמנה למספר חברת שילוח. לא חוזרת אף שורה.']],
+ sum:'JOIN ואז GROUP BY לפי העמודה שמוצגת.'},
+
+{t:'UNION', q:'לעובדים יש 4 ערים שונות וללקוחות 16, ורק Seattle משותפת לשניהם. כמה שורות תחזיר השאילתה?', code:'SELECT city FROM employees\nUNION\nSELECT city FROM customers;', o:[
+ ['19','נכון. UNION מוחק כפילויות: 4 + 16 פחות Seattle שחוזרת.'],
+ ['20','Seattle מופיעה בשתי הרשימות, ו-UNION משאיר אותה פעם אחת.'],
+ ['38','זו התוצאה של UNION ALL: 9 עובדים ועוד 29 לקוחות, עם כל הכפילויות.'],
+ ['16','UNION מוסיף גם את הערים של העובדים שלא קיימות אצל הלקוחות.']],
+ sum:'UNION = רשימה אחת בלי כפילויות.'},
+
+{t:'UNION', q:'איזו שאילתה תרוץ בלי שגיאה?', kind:'code', o:[
+ ['SELECT city FROM customers\nUNION\nSELECT city FROM employees;','עמודה אחת בכל צד, מאותו סוג.'],
+ ['SELECT city, company FROM customers\nUNION\nSELECT city FROM employees;','שגיאה: different number of columns. בצד אחד שתי עמודות ובשני אחת.'],
+ ['SELECT city FROM customers\nJOIN\nSELECT city FROM employees;','JOIN מחבר טבלאות ולא שאילתות שלמות. שגיאת תחביר.'],
+ ['SELECT city FROM customers\nORDER BY city LIMIT 1\nUNION\nSELECT city FROM employees;','ORDER BY ו-LIMIT באמצע UNION בלי סוגריים: שגיאת תחביר.']],
+ sum:'UNION: אותו מספר עמודות, ו-ORDER BY או LIMIT בחלק רק בתוך סוגריים.'},
+
+{t:'UNION ALL', q:'איזו שאילתה מציגה בשורה אחת את המוצר היקר ביותר ובשורה שנייה את הזול ביותר?', kind:'code', o:[
+ ['(SELECT product_name, list_price\n FROM products\n ORDER BY list_price DESC LIMIT 1)\nUNION ALL\n(SELECT product_name, list_price\n FROM products\n ORDER BY list_price ASC LIMIT 1);','כל חלק בסוגריים עם מיון והגבלה משלו. Marmalade ב-81 ו-Green Beans ב-1.2.'],
+ ['SELECT product_name, list_price\nFROM products\nORDER BY list_price DESC LIMIT 1\nUNION ALL\nSELECT product_name, list_price\nFROM products\nORDER BY list_price ASC LIMIT 1;','בלי סוגריים זו שגיאת תחביר.'],
+ ['SELECT product_name, list_price\nFROM products\nORDER BY list_price LIMIT 2;','אלה שני המוצרים הזולים ביותר: Green Beans ו-Corn, שניהם ב-1.2.'],
+ ['(SELECT product_name, list_price\n FROM products\n ORDER BY list_price DESC LIMIT 1)\nUNION\n(SELECT product_name, list_price\n FROM products\n ORDER BY list_price DESC LIMIT 1);','שני החלקים מחפשים את היקר ביותר, ו-UNION מוחק את הכפילות. מתקבלת שורה אחת בלבד.']],
+ sum:'ORDER BY ו-LIMIT לכל חלק של UNION = סוגריים סביב כל חלק.'},
+
+{t:'WITH ROLLUP', q:'כמה שורות תחזיר השאילתה? (כל 48 ההזמנות הן מ-2006, ב-6 חודשים)', code:'SELECT YEAR(order_date), MONTH(order_date), COUNT(*)\nFROM orders\nGROUP BY YEAR(order_date), MONTH(order_date)\nWITH ROLLUP;', o:[
+ ['8','נכון. 6 חודשים, ועוד שורת סיכום ביניים ל-2006, ועוד שורת סיכום כללי.'],
+ ['6','זו התוצאה בלי ROLLUP. ROLLUP מוסיף שורות סיכום.'],
+ ['7','ROLLUP מוסיף שורה לכל רמה: גם לשנה וגם לסיכום הכללי.'],
+ ['12','השאילתה מקבצת רק את החודשים שיש בהם הזמנות, ויש 6 כאלה.']],
+ sum:'WITH ROLLUP בשתי רמות = שורות הנתונים + סיכום לכל שנה + סיכום כללי.'}
+]
+};
+
+var KEY = 'tirgulKursL3v1';
+var LABELS = {theory:'תיאוריה', code:'תרגול קוד'};
+var INTRO = {
+  theory:'20 שאלות הבנה על הרעיונות של שיעור 3, בשפה פשוטה. בוחרים תשובה אחת, ומיד רואים מה נכון, מה שגוי ולמה.',
+  code:'20 שאלות על שאילתות ממש, על בסיס Northwind. קוראים את הקוד בעיון: ההבדל בין התשובות הוא לפעמים תו אחד.'
+};
+var state = {cur:'theory', ans:{theory:{}, code:{}}};
+var order = {theory:{}, code:{}};
+var retryOnly = null;
+
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ans){ state.ans.theory = s.ans.theory||{}; state.ans.code = s.ans.code||{}; if(s.cur==='code') state.cur='code'; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* מסמן מונחים באנגלית כקוד משמאל לימין בתוך טקסט עברי */
+var KW = {};
+'SELECT FROM AS DISTINCT ORDER BY LIMIT OFFSET ASC DESC WHERE SORT ROUND FLOOR MOD ABS TRIM REPLACE LEFT RIGHT SUBSTRING INSTR LENGTH CONCAT LPAD RPAD REPEAT UPPER LOWER SOUNDEX NULL INT DECIMAL VARCHAR BOOLEAN DATE id city company category discount discontinued quantity customers orders products SUM COUNT AVG MIN MAX GROUP Pivot Table JOIN shipper_id HAVING shipped_date SQL ON VLOOKUP o customer_id c INNER CROSS IS MySQL FULL UNION Column is ambiguous ALL WITH ROLLUP minimum_reorder_quantity MONTH YEAR Invalid use of group function Unknown column list_price in Dried Fruit Nuts dbl A B Steven employee_id first_name Seattle different number columns Marmalade Green Beans Corn'.split(' ').forEach(function(w){ KW[w]=1; });
+function latin(m){
+  var isCode = /[_(.]/.test(m) || m.split(' ').some(function(w){ return KW[w]; });
+  return isCode ? '<code'+(m.length>22?' class="long"':'')+'>'+m+'</code>' : '<bdi dir="ltr">'+m+'</bdi>';
+}
+function rich(s){
+  return String(s).split('`').map(function(part, i){
+    if(i % 2) return '<code'+(part.length>22?' class="long"':'')+'>'+esc(part)+'</code>';
+    return esc(part).replace(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\u0590-\u05FF]*\))?(?: [A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)*/g, latin);
+  }).join('');
+}
+function shuffle(n){ var a=[],i,j,t; for(i=0;i<n;i++)a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function $(id){ return document.getElementById(id); }
+
+function counts(set){
+  var a = state.ans[set], ok=0, no=0, k;
+  for(k in a){ if(a[k]===0) ok++; else no++; }
+  return {ok:ok, no:no, total:DATA[set].length};
+}
+
+/* כל שורת קוד בנפרד, כך ששורה שנשברת במסך צר ממשיכה בהזחה */
+function codeBlock(text, cls){
+  return '<pre'+(cls?' class="'+cls+'"':'')+'>'+text.split('\n').map(function(l){ return '<span class="cl">'+esc(l)+'</span>'; }).join('')+'</pre>';
+}
+function optBody(q, text){
+  if(q.kind==='code') return codeBlock(text, '');
+  if(q.kind==='ltr') return '<span class="ltr">'+esc(text)+'</span>';
+  return '<span>'+rich(text)+'</span>';
+}
+
+function render(){
+  var set = state.cur, qs = DATA[set], html = '', letters = ['א','ב','ג','ד'];
+  qs.forEach(function(q, i){
+    if(retryOnly && retryOnly.indexOf(i) < 0) return;
+    if(!order[set][i]) order[set][i] = shuffle(4);
+    var picked = state.ans[set][i], done = picked !== undefined, ok = picked === 0;
+    html += '<section class="q'+(done?' answered '+(ok?'done-ok':'done-no'):'')+'" id="q-'+set+'-'+i+'">';
+    html += '<div class="q-head"><span class="q-num">'+(i+1)+' / '+qs.length+'</span><span class="q-topic">'+rich(q.t)+'</span>';
+    if(done) html += '<span class="q-res '+(ok?'ok':'no')+'">'+(ok?'תשובה נכונה':'תשובה שגויה')+'</span>';
+    html += '</div><div class="q-text">'+rich(q.q)+'</div>';
+    if(q.code) html += codeBlock(q.code, 'q-code');
+    html += '<div class="opts">';
+    order[set][i].forEach(function(oi, pos){
+      var o = q.o[oi], cls = 'opt', mark = letters[pos], tag = '';
+      if(done){
+        cls += oi===0 ? ' is-ok' : ' is-no';
+        mark = oi===0 ? '&#10003;' : '&#10005;';
+        if(oi===picked){ cls += ' picked'; tag = '<span class="yours">הבחירה שלך</span><br>'; }
+      }
+      html += '<button class="'+cls+'" data-q="'+i+'" data-o="'+oi+'"'+(done?' disabled':'')+'>';
+      html += '<span class="mark">'+mark+'</span><span class="opt-body">'+tag+optBody(q, o[0]);
+      var ex = o[1], pre = oi===0 ? 'נכון. ' : 'לא נכון. ';
+      if(oi===0 && ex.indexOf('נכון') === 0){ pre = 'נכון'; ex = ex.slice(4); }
+      html += '<span class="why"><b>'+pre+'</b>'+rich(ex)+'</span></span></button>';
+    });
+    html += '</div><div class="sum"><b>לזכור: </b>'+rich(q.sum)+'</div></section>';
+  });
+  $('list').innerHTML = html;
+  $('intro').textContent = retryOnly ? 'תרגול חוזר: רק השאלות שטעית בהן.' : INTRO[set];
+  ['theory','code'].forEach(function(s){ $('tab-'+s).setAttribute('aria-selected', s===set ? 'true':'false'); });
+  $('btn-other').textContent = set==='theory' ? 'לתרגול הקוד' : 'לשאלות התיאוריה';
+  stats();
+}
+
+function stats(){
+  var set = state.cur, c = counts(set), done = c.ok + c.no;
+  $('s-ok').textContent = c.ok; $('s-no').textContent = c.no; $('s-left').textContent = c.total - done;
+  $('s-done').textContent = done; $('s-total').textContent = c.total;
+  $('s-pct').textContent = done ? Math.round(c.ok/done*100)+'%' : '--';
+  $('t-g').style.width = (c.ok/c.total*100)+'%'; $('t-r').style.width = (c.no/c.total*100)+'%';
+  ['theory','code'].forEach(function(s){ var x = counts(s); $('mini-'+s).textContent = (x.ok+x.no)+'/'+x.total; });
+  var end = $('end');
+  if(done === c.total){
+    end.classList.add('show');
+    $('end-title').textContent = set==='theory' ? 'סיימת את שאלות התיאוריה' : 'סיימת את תרגול הקוד';
+    $('end-score').textContent = c.ok + '/' + c.total;
+    $('end-msg').textContent = c.no === 0 ? 'כל התשובות נכונות. אפשר לעבור לחלק השני.' :
+      (c.ok/c.total >= 0.8 ? 'תוצאה טובה. שווה לחזור על '+c.no+' השאלות שטעית בהן.' : 'כדאי לקרוא שוב את ההסברים ולתרגל מחדש את '+c.no+' השאלות שטעית בהן.');
+    $('btn-retry').style.display = c.no ? '' : 'none';
+  } else end.classList.remove('show');
+}
+
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.opt') : null;
+  if(!b || b.disabled) return;
+  var set = state.cur, i = +b.getAttribute('data-q');
+  if(state.ans[set][i] !== undefined) return;
+  state.ans[set][i] = +b.getAttribute('data-o');
+  save();
+  var y = window.pageYOffset, top = $('q-'+set+'-'+i).getBoundingClientRect().top;
+  render();
+  var el = $('q-'+set+'-'+i);
+  if(el) window.scrollTo(0, y + (el.getBoundingClientRect().top - top));
+  var c = counts(set);
+  if(c.ok + c.no === c.total && !retryOnly) setTimeout(function(){ $('end').scrollIntoView({block:'center'}); }, 900);
+});
+
+function switchTo(set){ state.cur = set; retryOnly = null; save(); render(); window.scrollTo(0, $('bar').offsetTop); }
+$('tab-theory').addEventListener('click', function(){ switchTo('theory'); });
+$('tab-code').addEventListener('click', function(){ switchTo('code'); });
+$('btn-other').addEventListener('click', function(){ switchTo(state.cur==='theory' ? 'code' : 'theory'); });
+$('btn-retry').addEventListener('click', function(){
+  var set = state.cur, a = state.ans[set], wrong = [], k;
+  for(k in a){ if(a[k] !== 0){ wrong.push(+k); } }
+  wrong.forEach(function(i){ delete a[i]; delete order[set][i]; });
+  retryOnly = wrong; save(); render(); window.scrollTo(0, $('bar').offsetTop);
+});
+/* איפוס: אישור בתוך הדף (בלי חלון קופץ של הדפדפן, שנחסם בחלק מהאפליקציות) */
+var noteTimer = null;
+function note(msg){
+  var n = $('note'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(noteTimer); noteTimer = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+}
+function askReset(){ $('note').classList.remove('show'); $('confirm').classList.add('show'); $('reset-yes').focus(); }
+function doReset(){
+  state.ans = {theory:{}, code:{}}; order = {theory:{}, code:{}}; retryOnly = null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $('confirm').classList.remove('show');
+  render(); window.scrollTo(0, 0);
+  note('התרגול אופס. כל 40 השאלות פתוחות מחדש.');
+}
+$('btn-reset-top').addEventListener('click', askReset);
+$('btn-reset').addEventListener('click', askReset);
+$('reset-yes').addEventListener('click', doReset);
+$('reset-no').addEventListener('click', function(){ $('confirm').classList.remove('show'); });
+
+(function(){
+  var H = document.documentElement, bD = $('th-dark'), bL = $('th-light');
+  function paint(){ var l = H.getAttribute('data-theme')==='light';
+    bD.setAttribute('aria-pressed', l ? 'false':'true'); bL.setAttribute('aria-pressed', l ? 'true':'false'); }
+  function set(t){ H.setAttribute('data-theme', t); try{ localStorage.setItem('egr-theme', t); }catch(e){} paint(); }
+  bD.addEventListener('click', function(){ set('dark'); });
+  bL.addEventListener('click', function(){ set('light'); });
+  paint();
+})();
+
+load(); render();
+(function(){
+  var t = counts('theory'), c = counts('code'), n = t.ok + t.no + c.ok + c.no;
+  if(n) note('ממשיכים מהמקום שעצרת: ' + n + ' תשובות שמורות מהפעם הקודמת. כדי להתחיל מחדש לוחצים על "איפוס".');
+})();
+</script>
+</body>
+</html>

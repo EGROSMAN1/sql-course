@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<script>(function(){var t='dark';try{var v=localStorage.getItem('egr-theme');if(v==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול שיעור 4 — קורס SQL | שאלות אמריקאיות עם הסברים | אלירן גרוסמן</title>
+<meta name="description" content="תרגול שיעור 4 בקורס SQL: 20 שאלות תיאוריה ו-20 שאלות קוד על תתי שאילתות, IN, EXISTS, CASE WHEN, SELF JOIN ו-Views. הסבר מלא לכל תשובה, בעברית ובחינם.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://egrosman.co.il/tirgul-kurs-4.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  /* אותם גוונים כמו בשאר האתר */
+  --bg:#070a0c;--surface:#0c1114;--surface2:#11181c;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#f0f5f7;--text2:#a8b4ba;--text3:#8a969e;
+  --accent:#00d4c8;--on-accent:#04211f;
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.09);
+  --red:#ff6b7a;--red-soft:rgba(255,107,122,.09);
+  --code-bg:#070a0c;
+  --font:'Heebo',-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+/* מצב בהיר: אותו מפתח שמירה כמו בשאר האתר (egr-theme) */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f7;--surface:#edeff1;--surface2:#e6e9eb;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.20);
+  --text:#2a3438;--text2:#3d525b;--text3:#58636a;
+  --accent:#135854;--on-accent:#ffffff;
+  --green:#0b6e4a;--green-soft:rgba(11,110,74,.09);
+  --red:#b4223f;--red-soft:rgba(180,34,63,.08);
+  --code-bg:#f4f6f7;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+code,pre{font-family:var(--mono)}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em;font-weight:500;white-space:nowrap;color:inherit}
+button{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:8px 0 20px;text-align:center}
+.crumbs{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;font-weight:500}
+.crumbs a{white-space:nowrap;color:var(--text2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.crumbs a:hover{color:var(--text)}
+.crumbs-end{display:flex;align-items:center;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);direction:ltr}
+.theme button{appearance:none;border:0;background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:600 12px/1 var(--font)}
+.theme button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.theme button:hover{color:var(--text)}
+@media (max-width:640px){.theme .tl{display:none}.theme button{padding:0;font-size:15px}}
+.crumbs a.home-btn{border:1px solid var(--line2);border-radius:999px;padding:0 16px;color:var(--text);font-weight:600}
+.crumbs a.home-btn:hover{border-color:var(--accent)}
+.badge{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--text3);direction:ltr}
+h1{font-size:clamp(24px,6vw,32px);font-weight:700;margin:8px 0 6px;line-height:1.25}
+.sub{color:var(--text2);font-size:15px;max-width:540px;margin:0 auto}
+
+/* sticky score bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .bar-in{padding:10px 16px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.tab{appearance:none;border:0;background:none;color:var(--text2);font-size:15px;font-weight:600;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.tab small{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--text3);direction:ltr}
+.tab[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px}
+.stat b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.stat span{font-size:13px;color:var(--text2)}
+.stat.ok b{color:var(--green)} .stat.no b{color:var(--red)}
+.reset-btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text2);font-size:13px;font-weight:600;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.reset-btn:hover{color:var(--text);border-color:var(--text3)}
+.track{height:4px;border-radius:999px;background:var(--surface2);margin-top:6px;display:flex;overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;transition:width .3s}
+.track .g{background:var(--green)} .track .r{background:var(--red)}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:5px}
+.pct b{color:var(--text2);font-family:var(--mono);font-weight:600}
+.confirm{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);font-size:14px}
+.confirm.show{display:flex}
+.confirm div{display:flex;gap:8px}
+.note{display:none;margin-top:8px;font-size:13.5px;color:var(--text2);text-align:center}
+.note.show{display:block}
+
+/* questions */
+main{padding:20px 0 60px}
+.intro{color:var(--text2);font-size:14.5px;margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:170px}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text3)}
+.q-num{font-family:var(--mono);direction:ltr}
+.q-topic{font-weight:500}
+.q-head code{font-size:1em}
+.q-res{margin-right:auto;font-size:12.5px;font-weight:700}
+.q-res.ok{color:var(--green)} .q-res.no{color:var(--red)}
+.q-text{font-size:17px;font-weight:600;line-height:1.55;margin-bottom:14px}
+pre{direction:ltr;text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.q-code{margin-bottom:14px}
+pre .cl{display:block;padding-left:3ch;text-indent:-3ch;min-height:1.55em}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;width:100%;text-align:right;border:1px solid var(--line2);background:none;color:var(--text);font-size:15.5px;line-height:1.5;padding:12px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface2)}
+.opt:disabled{cursor:default;opacity:1}
+.mark{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text3);flex:none}
+.opt-body{min-width:0}
+.opt-body pre{background:none;border:0;padding:3px 0 0}
+.opt-body .ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;display:block;padding-top:2px}
+.why{display:none;margin-top:6px;font-size:14px;line-height:1.55;color:var(--text2)}
+.why b{font-weight:700}
+.opt.is-ok,.opt.is-no{}
+.opt.is-ok .why,.opt.is-no .why{display:block}
+/* הנכונה: ירוק. שגויות: סימון אדום עדין. הבחירה השגויה שלך: מודגשת */
+.opt.is-ok{border-color:var(--green);background:var(--green-soft)}
+.opt.is-ok .mark{background:var(--green);border-color:var(--green);color:var(--bg)}
+.opt.is-ok .why b{color:var(--green)}
+.opt.is-no .mark{border-color:var(--red);color:var(--red)}
+.opt.is-no .why b{color:var(--red)}
+.opt.is-no.picked{border-color:var(--red);background:var(--red-soft)}
+.opt.is-no.picked .mark{background:var(--red);color:var(--bg)}
+.yours{display:inline-block;font-size:12px;font-weight:700;margin-bottom:2px;color:var(--red)}
+.opt.is-ok .yours{color:var(--green)}
+.sum{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2)}
+.sum b{color:var(--text)}
+.q.answered .sum{display:block}
+
+/* end card */
+.end{display:none;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:24px 16px;margin-bottom:14px}
+.end.show{display:block}
+.end h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.end .big{font-family:var(--mono);font-size:42px;font-weight:600;direction:ltr;line-height:1.2}
+.end p{color:var(--text2);font-size:15px;margin:6px 0 16px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text);font-weight:600;font-size:15px;padding:0 18px;border-radius:999px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--text3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{font-size:14px;padding:0 14px}
+.foot-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;text-align:center;color:var(--text3);font-size:13px}
+footer a{color:var(--text2)}
+
+@media (max-width:380px){.crumbs{font-size:12.5px}.crumbs a.home-btn{padding:0 11px}.crumbs-end{gap:6px}
+  .stat{gap:4px}.stat b{font-size:18px}.stat span{font-size:12px}.reset-btn{padding:0 10px}}
+@media (max-width:420px){
+  .q{padding:14px 12px}.q-text{font-size:16px}.opt{font-size:15px;padding:11px 10px}
+  pre,.opt-body pre{font-size:12.5px}
+}
+/* טלפון במצב שוכב: שורה אחת */
+@media (max-height:520px) and (min-width:560px){
+  .bar .bar-in{display:grid;grid-template-columns:1fr 1.4fr;gap:4px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+  .tabs{margin:0}
+  .track,.confirm,.note{grid-column:1 / -1;margin-top:0}
+  .pct{display:none}
+  .q{scroll-margin-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.track i,.opt{transition:none}}
+.lessons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:560px}.lessons a{min-width:44px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line2);color:var(--text2);text-decoration:none;font:600 14px/1 var(--font)}.lessons a:hover{border-color:var(--accent);color:var(--text)}.lessons a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.lessons .lbl{width:100%;text-align:center;font-size:12.5px;color:var(--text3);margin-bottom:2px}
+code.long{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:400px){.cl-long{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="ניווט"><a href="kurs-sql.html">&rarr; <span class="cl-long">חזרה ל</span>קורס SQL<span class="cl-long"> בעברית</span></a><span class="crumbs-end"><div class="theme" role="group" aria-label="Theme"><button type="button" id="th-dark" title="Dark Mode" aria-label="Dark Mode"><span aria-hidden="true">&#9790;</span><span class="tl">Dark Mode</span></button><button type="button" id="th-light" title="Light Mode" aria-label="Light Mode"><span aria-hidden="true">&#9728;</span><span class="tl">Light Mode</span></button></div><a class="home-btn" href="index.html">דף הבית</a></span></nav>
+    <span class="badge">SQL · LESSON 4 · NORTHWIND</span>
+    <h1>תרגול שיעור 4 — קורס SQL</h1>
+    <p class="sub">שיעור 4: תתי שאילתות, CASE WHEN, JOIN מתקדם ו-Views. בדף הזה 20 שאלות תיאוריה ו-20 שאלות קוד, עם הסבר לכל תשובה.</p>
+    <nav class="lessons" aria-label="בחירת שיעור"><span class="lbl">תרגול לפי שיעור</span><a href="tirgul-kurs.html" aria-label="תרגול שיעור 1">1</a><a href="tirgul-kurs-2.html" aria-label="תרגול שיעור 2">2</a><a href="tirgul-kurs-3.html" aria-label="תרגול שיעור 3">3</a><a href="tirgul-kurs-4.html" aria-current="page" aria-label="תרגול שיעור 4">4</a><a href="tirgul-kurs-5.html" aria-label="תרגול שיעור 5">5</a><a href="tirgul-kurs-6.html" aria-label="תרגול שיעור 6">6</a><a href="tirgul-kurs-7.html" aria-label="תרגול שיעור 7">7</a></nav>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="tabs" role="tablist" aria-label="סוג התרגול">
+      <button class="tab" role="tab" id="tab-theory" data-set="theory" aria-selected="true">תיאוריה <small id="mini-theory">0/20</small></button>
+      <button class="tab" role="tab" id="tab-code" data-set="code" aria-selected="false">תרגול קוד <small id="mini-code">0/20</small></button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat ok"><b id="s-ok">0</b><span>נכונות</span></div>
+      <div class="stat no"><b id="s-no">0</b><span>שגויות</span></div>
+      <div class="stat left"><b id="s-left">20</b><span>נותרו</span></div>
+      <button type="button" class="reset-btn" id="btn-reset-top">איפוס</button>
+    </div>
+    <div class="track" aria-hidden="true"><i class="g" id="t-g" style="width:0"></i><i class="r" id="t-r" style="width:0"></i></div>
+    <div class="pct"><span>ענית על <b id="s-done">0</b> מתוך <b id="s-total">20</b></span><span>אחוז הצלחה: <b id="s-pct">--</b></span></div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="אישור איפוס"><span>לאפס את כל התשובות, בתיאוריה ובקוד?</span><div><button type="button" class="btn sm pri" id="reset-yes">כן, לאפס</button><button type="button" class="btn sm" id="reset-no">ביטול</button></div></div>
+    <div class="note" id="note" role="status"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="intro" id="intro"></p>
+    <div class="end" id="end">
+      <h2 id="end-title">סיימת את החלק</h2>
+      <div class="big" id="end-score">0/20</div>
+      <p id="end-msg"></p>
+      <div class="btns">
+        <button class="btn pri" id="btn-retry">תרגול חוזר של השגויות</button>
+        <button class="btn" id="btn-other">לחלק השני</button>
+        <a class="btn" href="index.html">דף הבית</a>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot-actions"><a class="btn pri" href="index.html">חזרה לדף הבית</a><button class="btn" id="btn-reset">איפוס התרגול והתחלה מחדש</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
+</footer>
+
+<script>
+/* בכל שאלה: התשובה הראשונה ברשימה היא הנכונה. הסדר מעורבב בתצוגה.
+   o: [טקסט, הסבר]. kind:'code' = התשובות הן שאילתות, kind:'ltr' = טקסט באנגלית. */
+var DATA = {
+theory: [
+{t:'תת-שאילתה', q:'מהי תת-שאילתה?', o:[
+ ['שאילתה שלמה שכתובה בתוך שאילתה אחרת, בתוך סוגריים','נכון. "שאלה בתוך שאלה": התוצאה שלה משמשת את השאילתה החיצונית.'],
+ ['שאילתה שמחזירה פחות עמודות מהרגיל','מספר העמודות לא הופך שאילתה לתת-שאילתה. מה שקובע הוא שהיא כתובה בתוך שאילתה אחרת.'],
+ ['שאילתה ששומרים במסד הנתונים בשם','זה View. תת-שאילתה לא נשמרת בשום מקום, היא חלק מהשאילתה הגדולה.'],
+ ['החלק של השאילתה שבא אחרי WHERE','אחרי WHERE בא תנאי. תת-שאילתה יכולה להיות חלק מהתנאי, אבל היא גם יכולה לשבת ב-FROM או ב-SELECT.']],
+ sum:'תת-שאילתה = שאלה בתוך שאלה. כותבים אותה בסוגריים.'},
+
+{t:'תת-שאילתה', q:'מתי משתמשים בתת-שאילתה?', o:[
+ ['כשצריך נתון שאין לנו ביד, למשל הממוצע, כדי לענות על השאלה הגדולה','נכון. במקום לחשב את הממוצע לבד ולהקליד אותו, שולחים את המחשב לחשב אותו קודם.'],
+ ['רק כשרוצים לחבר שתי טבלאות','חיבור טבלאות עושים בדרך כלל עם JOIN. תת-שאילתה עונה על שאלה קטנה שהשאלה הגדולה צריכה.'],
+ ['כשהטבלה גדולה מדי לשאילתה רגילה','גודל הטבלה לא קשור. השאלה היא אם חסר לנו נתון שצריך לחשב קודם.'],
+ ['כדי שהשאילתה תרוץ מהר יותר','תת-שאילתה לא נועדה להאיץ. היא נועדה לענות על שאלה בשני שלבים.']],
+ sum:'הדוגמה של דני: קודם "כמה דני קיבל?", ורק אז "מי קיבל יותר?"'},
+
+{t:'סדר הריצה', q:'ב-`WHERE list_price > (SELECT AVG(list_price) FROM products)`, מה רץ קודם?', o:[
+ ['התת-שאילתה שבסוגריים. התוצאה שלה מחליפה את הסוגריים, ואז רצה השאילתה החיצונית','נכון. קודם מחושב הממוצע (15.85), ואז נבחרים המוצרים שמעליו.'],
+ ['השאילתה החיצונית, ואחריה התת-שאילתה','החיצונית צריכה את המספר כדי להשוות אליו, ולכן היא לא יכולה לרוץ קודם.'],
+ ['שתיהן רצות בבת אחת ואין סדר','יש סדר ברור: מה שבסוגריים מחושב קודם.'],
+ ['מה שכתוב ראשון בשורה הוא מה שרץ ראשון','הסדר שבו הקוד כתוב לא קובע כאן. הסוגריים הם שקובעים.']],
+ sum:'הפנימית רצה ראשונה, והחיצונית משתמשת בתוצאה שלה.'},
+
+{t:'ערך בודד או רשימה', q:'התת-שאילתה מחזירה כמה ערכים (רשימה). באיזה אופרטור משתמשים?', o:[
+ ['IN','נכון. IN בודק אם הערך נמצא ברשימה שהתת-שאילתה החזירה.'],
+ ['=','= מתאים לערך אחד. עם רשימה מתקבלת השגיאה Subquery returns more than 1 row.'],
+ ['>','> משווה לערך אחד בלבד. מול רשימה זו שגיאה.'],
+ ['LIKE','LIKE משווה לתבנית טקסט, לא לרשימת ערכים.']],
+ sum:'ערך אחד: = או > וכדומה. רשימה: IN או NOT IN.'},
+
+{t:'NOT IN ו-NULL', q:'למה `NOT IN (SELECT shipper_id FROM orders)` החזיר 0 שורות, למרות שיש לקוחות שה-id שלהם לא ברשימה?', o:[
+ ['כי ברשימה יש NULL, ומול NULL אי אפשר לקבוע "לא שווה", ולכן אף שורה לא עוברת','נכון. ב-5 הזמנות shipper_id ריק. מסננים את ה-NULL בפנים ומקבלים 26 שורות.'],
+ ['כי NOT IN לא עובד עם תת-שאילתה','NOT IN עובד מצוין עם תת-שאילתה, כל עוד אין NULL ברשימה.'],
+ ['כי התת-שאילתה מחזירה יותר מדי שורות','מספר השורות לא מפריע ל-NOT IN. הבעיה היא ערך NULL אחד ברשימה.'],
+ ['כי צריך לכתוב NOT IN באותיות קטנות','ב-SQL אין משמעות לאותיות גדולות או קטנות במילות מפתח.']],
+ sum:'NOT IN נכשל בשקט אם ברשימה יש NULL. בדקו, או השתמשו ב-NOT EXISTS.'},
+
+{t:'EXISTS', q:'מה בודק EXISTS?', o:[
+ ['האם התת-שאילתה מחזירה לפחות שורה אחת','נכון. לא משנה מה חוזר, רק אם חוזר משהו.'],
+ ['האם עמודה מסוימת קיימת בטבלה','EXISTS לא בודק מבנה של טבלה. הוא בודק אם יש שורות בתוצאה.'],
+ ['האם הערך בשורה אינו NULL','לזה משתמשים ב-IS NOT NULL.'],
+ ['כמה שורות התת-שאילתה מחזירה','EXISTS מחזיר רק כן או לא. כדי לספור משתמשים ב-COUNT.']],
+ sum:'EXISTS = "יש לפחות אחת?". NOT EXISTS = "אין אף אחת?"'},
+
+{t:'EXISTS', q:'למה כותבים בדרך כלל `SELECT 1` בתוך EXISTS?', o:[
+ ['כי התוכן של השורה לא משנה, רק עצם הקיום שלה','נכון. אפשר לכתוב גם `SELECT *`, והתוצאה תהיה זהה.'],
+ ['כי EXISTS מחזיר תמיד את המספר 1','EXISTS מחזיר אמת או שקר. ה-1 הוא רק מה שהתת-שאילתה בוחרת.'],
+ ['כי בלי 1 תתקבל שגיאה','אפשר לבחור כל עמודה. 1 הוא פשוט מוסכמה קצרה.'],
+ ['כדי להגביל את התת-שאילתה לשורה אחת','להגבלת שורות משתמשים ב-LIMIT. `SELECT 1` לא מגביל כלום.']],
+ sum:'בתוך EXISTS מה שבוחרים לא חשוב, ולכן כותבים `SELECT 1`.'},
+
+{t:'תת-שאילתה תלויה', q:'מה מאפיין תת-שאילתה תלויה (Correlated)?', o:[
+ ['היא משתמשת בעמודה מהשאילתה החיצונית, ולכן רצה מחדש לכל שורה','נכון. למשל `p2.category = p1.category`: לכל מוצר מחושב הממוצע של הקטגוריה שלו.'],
+ ['היא רצה פעם אחת בלבד ונותנת מספר אחד','זו תת-שאילתה רגילה. התלויה רצה לכל שורה של החיצונית.'],
+ ['היא תמיד כתובה בתוך FROM','תלויה יכולה לשבת ב-WHERE או ב-SELECT. מה שמגדיר אותה הוא הקשר לשורה החיצונית.'],
+ ['היא חייבת להשתמש ב-JOIN','אין בה JOIN בהכרח. הקשר נעשה בתנאי WHERE שבתוכה.']],
+ sum:'תלויה = "הממוצע של הקטגוריה שלי", לא "הממוצע של כולם".'},
+
+{t:'כינויים', q:'בתת-שאילתה תלויה על products, למה נותנים לטבלה שני כינויים (p1 ו-p2)?', o:[
+ ['כדי שיהיה ברור איזו עמודה שייכת לשורה החיצונית ואיזו לשאילתה הפנימית','נכון. בלי כינויים אי אפשר לכתוב "הקטגוריה של המוצר שבודקים עכשיו".'],
+ ['כי אסור להשתמש באותה טבלה פעמיים','מותר בהחלט. הכינויים פשוט מבדילים בין שתי הפעמים.'],
+ ['כדי שהשאילתה תרוץ מהר יותר','הכינוי הוא שם, הוא לא משפיע על המהירות.'],
+ ['כי p1 ו-p2 הן טבלאות שונות במסד','זו אותה טבלה בדיוק, עם שני שמות זמניים.']],
+ sum:'p1 = השורה בחוץ, p2 = השורות בפנים. אותה טבלה, שני תפקידים.'},
+
+{t:'טבלה נגזרת', q:'למה צריך תת-שאילתה ב-FROM כדי לחשב ממוצע של סכומים?', o:[
+ ['כי אי אפשר לשים פונקציית קיבוץ בתוך פונקציית קיבוץ, כמו `AVG(SUM(...))`','נכון. קודם מחשבים SUM לכל הזמנה בטבלה זמנית, ורק אז AVG עליה.'],
+ ['כי AVG לא עובד עם GROUP BY','AVG עובד עם GROUP BY. הבעיה היא לקנן פונקציית קיבוץ בתוך אחרת.'],
+ ['כי ב-FROM מותר לכתוב רק תתי שאילתות','ב-FROM כותבים בדרך כלל טבלה. תת-שאילתה שם היא אפשרות, לא חובה.'],
+ ['כי SUM מחזיר טקסט','SUM מחזיר מספר. הבעיה היא חישוב על חישוב באותה רמה.']],
+ sum:'חישוב על חישוב: הפנימי ב-FROM, החיצוני בחוץ.'},
+
+{t:'טבלה נגזרת', q:'מה חובה לכתוב אחרי הסוגר של תת-שאילתה בתוך FROM?', o:[
+ ['כינוי, למשל `AS t`','נכון. לכל טבלה נגזרת חייב להיות שם, אחרת השאילתה נכשלת.'],
+ ['נקודה-פסיק','נקודה-פסיק מסיימת את כל הפקודה, לא את הטבלה הנגזרת.'],
+ ['WHERE','WHERE הוא אופציונלי. הכינוי הוא החובה.'],
+ ['את שם הטבלה המקורית','לא כותבים את שם הטבלה המקורית. נותנים לתוצאה שם חדש.']],
+ sum:'FROM (SELECT ...) AS t. בלי כינוי זו שגיאה.'},
+
+{t:'HAVING', q:'רוצים קטגוריות שהממוצע שלהן גבוה מהממוצע הכללי. איפה שמים את התת-שאילתה?', o:[
+ ['ב-HAVING, אחרי GROUP BY','נכון. הממוצע של קבוצה קיים רק אחרי הקיבוץ, ולכן ההשוואה היא ב-HAVING.'],
+ ['ב-WHERE, לפני GROUP BY','WHERE מסנן שורות בודדות. שם עוד אין ממוצע לקטגוריה.'],
+ ['ב-ORDER BY','ORDER BY רק ממיין. הוא לא מסנן קבוצות.'],
+ ['ב-LIMIT','LIMIT מגביל את מספר השורות, הוא לא מקבל תנאי.']],
+ sum:'השוואת קבוצות לערך מחושב: HAVING ... > (SELECT ...).'},
+
+{t:'SELECT', q:'מה חייבת להחזיר תת-שאילתה שכתובה בתוך SELECT, כעמודה?', o:[
+ ['ערך אחד בדיוק: שורה אחת ועמודה אחת','נכון. כל שורה בתוצאה מקבלת ערך אחד בעמודה הזו.'],
+ ['רשימה של ערכים','רשימה לא נכנסת לתא אחד. מתקבלת השגיאה Subquery returns more than 1 row.'],
+ ['טבלה שלמה','טבלה שלמה שמים ב-FROM, לא ב-SELECT.'],
+ ['טקסט בלבד','אפשר להחזיר מספר, תאריך או טקסט. העיקר שזה ערך אחד.']],
+ sum:'בתוך SELECT: ערך אחד לכל שורה.'},
+
+{t:'CASE', q:'מה עושה CASE?', o:[
+ ['בודקת תנאי על כל שורה ומחזירה ערך חדש, כמו אם-אז','נכון. למשל מחיר מתחת ל-10 יקבל את התווית Cheap.'],
+ ['משנה את הנתונים בטבלה המקורית','CASE משנה רק את מה שמוצג בתוצאה. הטבלה נשארת כפי שהיא.'],
+ ['ממיינת את השורות לפי תנאי','מיון עושים עם ORDER BY. CASE מחזירה ערך, ואפשר להשתמש בו גם במיון.'],
+ ['מוחקת שורות שלא עומדות בתנאי','סינון עושים עם WHERE. CASE לא מוחקת שורות.']],
+ sum:'CASE = עמודה מחושבת לפי תנאים. הטבלה לא משתנה.'},
+
+{t:'CASE', q:'איך CASE בוחרת תוצאה כשכמה תנאים נכונים לאותה שורה?', o:[
+ ['היא בודקת מלמעלה למטה ועוצרת בתנאי הראשון שנכון','נכון. לכן שמים קודם את התנאי המחמיר, למשל > 40 לפני > 10.'],
+ ['היא בוחרת את התנאי האחרון שנכון','אחרי התנאי הראשון שנכון היא כבר לא ממשיכה לבדוק.'],
+ ['היא מחזירה שגיאה','חפיפה בין תנאים אינה שגיאה. פשוט רק הראשון תופס.'],
+ ['היא מחברת את כל התוצאות לטקסט אחד','CASE מחזירה ערך אחד לכל שורה.']],
+ sum:'בכתיבת CASE סדר ה-WHEN קובע.'},
+
+{t:'CASE', q:'מה מקבלת שורה שלא עמדה באף WHEN, כשאין ELSE?', o:[
+ ['NULL','נכון. ELSE היא רשת ביטחון. בלעדיה הערך ריק.'],
+ ['0','0 מתקבל רק אם כותבים `ELSE 0`.'],
+ ['טקסט ריק','טקסט ריק מתקבל רק אם כותבים `ELSE \'\'`.'],
+ ['השאילתה נכשלת','ELSE אופציונלית, ולכן אין שגיאה.']],
+ sum:'בלי ELSE, מי שלא עמד באף תנאי מקבל NULL.'},
+
+{t:'CASE', q:'איזו מילה חובה בסוף כל CASE?', o:[
+ ['END','נכון. בלי END השאילתה נכשלת בשגיאת תחביר.'],
+ ['ELSE','ELSE אופציונלית. אפשר לוותר עליה ולקבל NULL.'],
+ ['STOP','אין מילה כזו ב-SQL.'],
+ ['THEN','THEN בא אחרי כל WHEN, לא בסוף ה-CASE.']],
+ sum:'CASE WHEN ... THEN ... ELSE ... END AS שם.'},
+
+{t:'ספירה מותנית', q:'מה הרעיון של `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`?', o:[
+ ['כל שורה שעומדת בתנאי תורמת 1, וכל השאר 0. הסכום הוא מספר השורות שעמדו בתנאי','נכון. כך אפשר לקבל כמה ספירות שונות בשורה אחת.'],
+ ['זה מחשב את הממוצע של העמודה','הממוצע מחושב עם AVG. כאן סוכמים אחדות, כלומר סופרים.'],
+ ['זה מוחק את השורות שלא עומדות בתנאי','שום שורה לא נמחקת. שורה שלא עומדת בתנאי פשוט מקבלת 0.'],
+ ['זה עובד רק בתוך WHERE','זה ביטוי שכותבים ב-SELECT, יחד עם פונקציות קיבוץ.']],
+ sum:'SUM של 1 ו-0 = ספירה של השורות שעמדו בתנאי.'},
+
+{t:'SELF JOIN', q:'מתי משתמשים ב-SELF JOIN?', o:[
+ ['כשמשווים שורות של אותה טבלה זו לזו, למשל עובדים שגרים באותה עיר','נכון. נותנים לטבלה שני כינויים ומחברים אותה לעצמה.'],
+ ['כשרוצים להעתיק טבלה','JOIN לא מעתיק טבלאות. הוא מחבר שורות לתוצאה אחת.'],
+ ['כשיש רק טבלה אחת במסד','גם כשיש הרבה טבלאות משתמשים בו, אם השאלה היא על שורות מאותה טבלה.'],
+ ['כשרוצים למחוק כפילויות','למחיקת כפילויות בתוצאה משתמשים ב-DISTINCT.']],
+ sum:'SELF JOIN = אותה טבלה פעמיים, בשני כינויים (e1, e2).'},
+
+{t:'Views', q:'מה שומר View?', o:[
+ ['את השאילתה בלבד. בכל פנייה אליו היא רצה מחדש על הנתונים העדכניים','נכון. לכן הזמנה חדשה מופיעה ב-View מיד.'],
+ ['עותק של הנתונים מרגע היצירה','עותק של נתונים יוצרים עם CREATE TABLE ... AS. View לא מחזיק נתונים.'],
+ ['גיבוי של המסד כולו','View הוא שאילתה אחת בשם, לא גיבוי.'],
+ ['רק את שמות העמודות, בלי שאילתה','View שומר שאילתה שלמה, ושמות העמודות נגזרים ממנה.']],
+ sum:'View = שאילתה שמורה בשם. טבלה וירטואלית, בלי עותק של הנתונים.'}
+],
+
+code: [
+{t:'ערך בודד', q:'איזו שאילתה מציגה את המוצרים שמחירם גבוה מהמחיר הממוצע?', kind:'code', o:[
+ ['SELECT product_name, list_price\nFROM products\nWHERE list_price > (SELECT AVG(list_price)\n                    FROM products);','הממוצע מחושב בתת-שאילתה, והחיצונית משווה אליו. מתקבלות 18 שורות.'],
+ ['SELECT product_name, list_price\nFROM products\nWHERE list_price > AVG(list_price);','אסור פונקציית קיבוץ בתוך WHERE. מתקבלת השגיאה Invalid use of group function.'],
+ ['SELECT product_name, list_price\nFROM products\nWHERE list_price > SELECT AVG(list_price)\n                   FROM products;','חסרים סוגריים סביב התת-שאילתה, וזו שגיאת תחביר.'],
+ ['SELECT product_name, list_price\nFROM products\nHAVING list_price > AVG(list_price);','HAVING בלי GROUP BY לא פותר את זה. השאילתה נכשלת בשגיאה.']],
+ sum:'השוואה לממוצע: `> (SELECT AVG(...) FROM ...)`, תמיד בסוגריים.'},
+
+{t:'ערך בודד', q:'כמה שורות מחזירה השאילתה?', code:'SELECT COUNT(*)\nFROM products\nWHERE list_price > (SELECT AVG(list_price)\n                    FROM products);', kind:'ltr', o:[
+ ['18','הממוצע הוא 15.85, ו-18 מתוך 45 המוצרים יקרים ממנו.'],
+ ['27','27 הם המוצרים שמחירם נמוך מהממוצע.'],
+ ['45','45 הם כל המוצרים. התנאי מסנן חלק מהם.'],
+ ['1','COUNT(*) מחזיר שורה אחת, אבל הערך בה הוא 18. השאלה היא על המספר שמתקבל.']],
+ sum:'רוב המוצרים זולים מהממוצע, כי כמה מוצרים יקרים מאוד מושכים אותו למעלה.'},
+
+{t:'NOT IN', q:'איזו שאילתה מציגה לקוחות שמעולם לא ביצעו הזמנה?', kind:'code', o:[
+ ['SELECT company FROM customers\nWHERE id NOT IN (SELECT customer_id\n                 FROM orders);','משווים את id של הלקוח לרשימת הלקוחות שהזמינו. מתקבלים 14 לקוחות.'],
+ ['SELECT company FROM customers\nWHERE id IN (SELECT customer_id\n             FROM orders);','IN מחזיר את ההפך: 15 הלקוחות שכן הזמינו.'],
+ ['SELECT company FROM customers\nWHERE id <> (SELECT customer_id\n             FROM orders);','<> משווה לערך אחד, והתת-שאילתה מחזירה רשימה. מתקבלת השגיאה Subquery returns more than 1 row.'],
+ ['SELECT company FROM customers\nWHERE id NOT IN (SELECT id\n                 FROM orders);','זו רשימת מספרי ההזמנות ולא מספרי הלקוחות. מתקבלים כל 29 הלקוחות.']],
+ sum:'NOT IN על העמודה הנכונה: `customer_id` בטבלת ההזמנות.'},
+
+{t:'NOT IN ו-NULL', q:'מה מחזירה השאילתה? (בעמודה shipper_id יש 5 הזמנות עם NULL)', code:'SELECT COUNT(*)\nFROM customers\nWHERE id NOT IN (SELECT shipper_id\n                 FROM orders);', kind:'ltr', o:[
+ ['0','ה-NULL ברשימה גורם לכך שאף שורה לא עוברת את NOT IN.'],
+ ['26','זו התוצאה אחרי שמוסיפים בפנים `WHERE shipper_id IS NOT NULL`.'],
+ ['29','29 הם כל הלקוחות. NULL ברשימה מונע מכל אחד מהם לעבור.'],
+ ['שגיאה','השאילתה תקינה ורצה. היא פשוט מחזירה תוצאה מפתיעה.']],
+ sum:'לפני NOT IN מסננים NULL מהרשימה, או משתמשים ב-NOT EXISTS.'},
+
+{t:'= עם רשימה', q:'מה יקרה כשנריץ את השאילתה?', code:'SELECT product_name\nFROM products\nWHERE category = (SELECT category\n                  FROM products\n                  WHERE list_price > 40);', kind:'ltr', o:[
+ ['שגיאה: Subquery returns more than 1 row','יש 3 מוצרים מעל 40, מכמה קטגוריות, ו-= לא יכול להשוות לרשימה.'],
+ ['יוצגו המוצרים מכל הקטגוריות האלה','זה היה קורה עם IN. עם = השאילתה נכשלת.'],
+ ['יוצגו רק המוצרים מהקטגוריה הראשונה ברשימה','SQL לא בוחרת ערך אחד מהרשימה בעצמה. היא מחזירה שגיאה.'],
+ ['תחזור תוצאה ריקה','זו לא תוצאה ריקה אלא שגיאה, והשאילתה לא רצה בכלל.']],
+ sum:'רשימה = IN. ערך אחד = =.'},
+
+{t:'EXISTS', q:'איזו שאילתה מציגה עובדים שיש להם לפחות הזמנה אחת?', kind:'code', o:[
+ ['SELECT first_name FROM employees e\nWHERE EXISTS (SELECT 1 FROM orders o\n              WHERE o.employee_id = e.id);','לכל עובד בודקים אם יש הזמנה שלו. מתקבלים 8 עובדים.'],
+ ['SELECT first_name FROM employees e\nWHERE EXISTS (SELECT 1 FROM orders o);','בלי הקשר לעובד, יש הזמנות בטבלה ולכן כל 9 העובדים עוברים.'],
+ ['SELECT first_name FROM employees e\nWHERE NOT EXISTS (SELECT 1 FROM orders o\n                  WHERE o.employee_id = e.id);','NOT EXISTS מחזיר את ההפך: העובד היחיד בלי הזמנות, Steven.'],
+ ['SELECT first_name FROM employees e\nWHERE EXISTS orders;','אחרי EXISTS חייבת לבוא תת-שאילתה בסוגריים. זו שגיאת תחביר.']],
+ sum:'EXISTS כמעט תמיד מגיע עם תנאי שמקשר לשורה החיצונית.'},
+
+{t:'תת-שאילתה תלויה', q:'איזו שאילתה מציגה מוצרים שיקרים מהממוצע של הקטגוריה שלהם?', kind:'code', o:[
+ ['SELECT product_name FROM products p1\nWHERE list_price > (\n  SELECT AVG(p2.list_price) FROM products p2\n  WHERE p2.category = p1.category);','הקשר `p2.category = p1.category` נותן ממוצע לכל קטגוריה. מתקבלים 14 מוצרים.'],
+ ['SELECT product_name FROM products p1\nWHERE list_price > (\n  SELECT AVG(p2.list_price) FROM products p2\n  WHERE p2.category = p2.category);','התנאי תמיד נכון ולא קשור לשורה החיצונית, אז זה הממוצע הכללי: 18 מוצרים.'],
+ ['SELECT product_name FROM products p1\nWHERE list_price > (\n  SELECT AVG(list_price) FROM products\n  GROUP BY category);','חוזר ממוצע לכל קטגוריה, כלומר רשימה. מתקבלת השגיאה Subquery returns more than 1 row.'],
+ ['SELECT product_name FROM products\nWHERE list_price > AVG(list_price)\nGROUP BY category;','פונקציית קיבוץ בתוך WHERE היא שגיאה.']],
+ sum:'תלויה = הפנימית משתמשת בעמודה של השורה החיצונית (p1).'},
+
+{t:'טבלה נגזרת', q:'איזו שאילתה מחשבת את ממוצע הפריטים להזמנה (קודם סכום לכל הזמנה, ואז ממוצע)?', kind:'code', o:[
+ ['SELECT AVG(t.total_items)\nFROM (SELECT order_id,\n        SUM(quantity) AS total_items\n      FROM order_details\n      GROUP BY order_id) AS t;','סכום לכל הזמנה בטבלה נגזרת, וממוצע עליה בחוץ. התוצאה: 73.55.'],
+ ['SELECT AVG(SUM(quantity))\nFROM order_details\nGROUP BY order_id;','פונקציית קיבוץ בתוך פונקציית קיבוץ. מתקבלת השגיאה Invalid use of group function.'],
+ ['SELECT AVG(t.total_items)\nFROM (SELECT order_id,\n        SUM(quantity) AS total_items\n      FROM order_details\n      GROUP BY order_id);','חסר כינוי לטבלה הנגזרת, ולכן השאילתה נכשלת.'],
+ ['SELECT AVG(quantity)\nFROM order_details;','זה ממוצע לשורת הזמנה (50.72), לא ממוצע להזמנה שלמה.']],
+ sum:'ממוצע של סכומים = SUM בפנים (FROM), AVG בחוץ, וכינוי לטבלה.'},
+
+{t:'טבלה נגזרת', q:'מה התוצאה של השאילתה? (ההזמנות בטבלה הן בין 2006-01-15 ל-2006-06-23)', code:'SELECT MIN(x.last_order_date)\nFROM (SELECT customer_id,\n        MAX(order_date) AS last_order_date\n      FROM orders\n      GROUP BY customer_id) AS x;', kind:'ltr', o:[
+ ['2006-04-22','לכל לקוח נמצא תאריך ההזמנה האחרונה, ומתוכם נבחר הישן ביותר.'],
+ ['2006-01-15','זו ההזמנה הראשונה במערכת, כלומר MIN על כל ההזמנות בלי השלב הפנימי.'],
+ ['2006-06-23','זו ההזמנה האחרונה במערכת, כלומר MAX על כל ההזמנות.'],
+ ['15','15 הוא מספר הלקוחות שהזמינו, כלומר מספר השורות בטבלה הנגזרת.']],
+ sum:'MIN של MAX: הלקוח ש"ההזמנה האחרונה" שלו הכי ישנה.'},
+
+{t:'HAVING', q:'איזו שאילתה מציגה קטגוריות שהמחיר הממוצע שלהן גבוה מהממוצע של כל המוצרים?', kind:'code', o:[
+ ['SELECT category, AVG(list_price)\nFROM products\nGROUP BY category\nHAVING AVG(list_price) >\n  (SELECT AVG(list_price) FROM products);','HAVING משווה כל קבוצה לממוצע הכללי. מתקבלות 7 קטגוריות.'],
+ ['SELECT category, AVG(list_price)\nFROM products\nWHERE AVG(list_price) >\n  (SELECT AVG(list_price) FROM products)\nGROUP BY category;','פונקציית קיבוץ בתוך WHERE היא שגיאה.'],
+ ['SELECT category, AVG(list_price)\nFROM products\nGROUP BY category\nHAVING AVG(list_price) > AVG(list_price);','כאן משווים את ממוצע הקבוצה לעצמו. זה אף פעם לא נכון, ולכן מתקבלות 0 שורות.'],
+ ['SELECT category, AVG(list_price)\nFROM products\nWHERE list_price >\n  (SELECT AVG(list_price) FROM products)\nGROUP BY category;','זה מסנן מוצרים לפני הקיבוץ ומחשב ממוצע רק למוצרים היקרים. התוצאה שונה לגמרי.']],
+ sum:'השוואת קבוצה לערך מחושב: HAVING עם תת-שאילתה.'},
+
+{t:'תת-שאילתה ב-SELECT', q:'איזו שאילתה מציגה לכל לקוח את מספר ההזמנות שלו, כולל לקוחות בלי הזמנות?', kind:'code', o:[
+ ['SELECT c.company,\n  (SELECT COUNT(*) FROM orders o\n   WHERE o.customer_id = c.id) AS n\nFROM customers c;','תת-שאילתה תלויה בתוך SELECT. כל 29 הלקוחות מופיעים, ומי שלא הזמין מקבל 0.'],
+ ['SELECT c.company,\n  (SELECT COUNT(*) FROM orders o) AS n\nFROM customers c;','בלי הקשר ללקוח, כל לקוח מקבל 48, שהוא מספר כל ההזמנות.'],
+ ['SELECT c.company,\n  (SELECT COUNT(*) FROM orders o\n   GROUP BY o.customer_id) AS n\nFROM customers c;','התת-שאילתה מחזירה ספירה לכל לקוח, כלומר רשימה. מתקבלת השגיאה Subquery returns more than 1 row.'],
+ ['SELECT c.company, COUNT(o.id) AS n\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.company;','INNER JOIN משמיט לקוחות בלי הזמנות. מתקבלים רק 15 לקוחות.']],
+ sum:'בתוך SELECT התת-שאילתה מחזירה ערך אחד לכל שורה, בעזרת הקשר `o.customer_id = c.id`.'},
+
+{t:'מבנה CASE', q:'איזה ביטוי כתוב נכון?', kind:'code', o:[
+ ["CASE WHEN list_price < 10 THEN 'Cheap'\n     ELSE 'Other'\nEND AS lvl","כל החלקים במקום: WHEN, THEN, ELSE, ואז END ושם לעמודה."],
+ ["CASE WHEN list_price < 10 THEN 'Cheap'\n     ELSE 'Other' AS lvl","חסר END. זו שגיאת תחביר."],
+ ["IF list_price < 10 THEN 'Cheap' END","בשאילתת SELECT כותבים CASE WHEN ולא IF ... THEN. זו שגיאת תחביר."],
+ ["CASE list_price < 10 WHEN 'Cheap'\n     ELSE 'Other'\nEND AS lvl","התנאי והתוצאה התחלפו: התנאי בא אחרי WHEN, והתוצאה אחרי THEN. זו שגיאה."]],
+ sum:'CASE WHEN תנאי THEN תוצאה ... ELSE ... END AS שם.'},
+
+{t:'סדר התנאים', q:'כמה מוצרים יקבלו את התווית High? (3 מוצרים מחירם מעל 40)', code:"SELECT CASE\n  WHEN list_price > 10 THEN 'Mid'\n  WHEN list_price > 40 THEN 'High'\n  ELSE 'Low'\nEND AS lvl\nFROM products;", kind:'ltr', o:[
+ ['0','כל מוצר שמחירו מעל 40 גם מעל 10, ולכן נתפס כבר בתנאי הראשון ומקבל Mid.'],
+ ['3','זה היה נכון אילו התנאי `> 40` היה כתוב ראשון.'],
+ ['22','22 הם המוצרים שמקבלים Mid בשאילתה הזו, כולל אלה שמעל 40.'],
+ ['23','23 הם המוצרים שמקבלים Low, כלומר 10 ומטה.']],
+ sum:'CASE עוצרת בתנאי הראשון שנכון. כותבים מהמחמיר למקל.'},
+
+{t:'בלי ELSE', q:'בכמה שורות העמודה lvl תהיה NULL?', code:"SELECT CASE\n  WHEN list_price > 40 THEN 'High'\n  WHEN list_price > 10 THEN 'Mid'\nEND AS lvl\nFROM products;", kind:'ltr', o:[
+ ['23','23 מוצרים מחירם 10 ומטה. הם לא עומדים באף תנאי, ובלי ELSE מקבלים NULL.'],
+ ['0','בלי ELSE שורה שלא עמדה באף תנאי לא מקבלת ערך, אלא NULL.'],
+ ['3','3 הם המוצרים שמקבלים High.'],
+ ['19','19 הם המוצרים שמקבלים Mid.']],
+ sum:'בלי ELSE מקבלים NULL. כדאי תמיד לסגור עם ELSE.'},
+
+{t:'ספירה מותנית', q:'איזה ביטוי סופר כמה הזמנות עוד לא נשלחו (shipped_date ריק)?', kind:'code', o:[
+ ['SUM(CASE WHEN shipped_date IS NULL\n         THEN 1 ELSE 0 END)','שורה ריקה תורמת 1, השאר 0. התוצאה: 9.'],
+ ['COUNT(CASE WHEN shipped_date IS NULL\n           THEN 1 ELSE 0 END)','COUNT סופר גם את האפסים, כי 0 אינו NULL. התוצאה: 48.'],
+ ['SUM(CASE WHEN shipped_date = NULL\n         THEN 1 ELSE 0 END)','השוואה `= NULL` אף פעם לא נכונה. התוצאה: 0.'],
+ ['COUNT(shipped_date)','COUNT על עמודה סופר את הערכים שאינם NULL, כלומר את ההזמנות שנשלחו: 39.']],
+ sum:'SUM(CASE ... THEN 1 ELSE 0 END) סופר שורות לפי תנאי. ובודקים NULL עם IS NULL.'},
+
+{t:'CASE במיון', q:'איזה ORDER BY מציג קודם את הלקוחות מסיאטל, ואחריהם את כל השאר?', kind:'code', o:[
+ ["ORDER BY CASE WHEN city = 'Seattle'\n         THEN 1 ELSE 2 END, company","סיאטל מקבלת 1 ושאר הערים 2, ובמיון עולה 1 בא קודם."],
+ ["ORDER BY CASE WHEN city = 'Seattle'\n         THEN 2 ELSE 1 END, company","המספרים הפוכים: סיאטל מקבלת 2 ויורדת לסוף הרשימה."],
+ ["ORDER BY city = 'Seattle', company","הביטוי נותן 1 לסיאטל ו-0 לשאר, ובמיון עולה 0 בא קודם. סיאטל בסוף."],
+ ["WHERE city = 'Seattle'\nORDER BY company","WHERE מסנן ומשאיר רק את לקוחות סיאטל. שאר הלקוחות נעלמים."]],
+ sum:'מיון מותאם: CASE שנותן מספר לכל קבוצה, ומיון עולה לפיו.'},
+
+{t:'CASE בתוך FROM', q:'כמה שורות מחזירה השאילתה?', code:"SELECT t.shipping_class, COUNT(*)\nFROM (SELECT id,\n        CASE WHEN shipping_fee = 0 THEN 'Free'\n             WHEN shipping_fee <= 25 THEN 'Standard'\n             ELSE 'Premium' END AS shipping_class\n      FROM orders) AS t\nGROUP BY t.shipping_class;", kind:'ltr', o:[
+ ['3','שורה אחת לכל תווית: Free, Standard ו-Premium.'],
+ ['48','48 הן ההזמנות בטבלה הנגזרת. אחרי GROUP BY נשארת שורה לכל תווית.'],
+ ['1','בלי GROUP BY הייתה שורה אחת. כאן מקבצים לפי התווית.'],
+ ['12','12 הוא מספר ההזמנות עם משלוח חינם, כלומר ערך באחת השורות.']],
+ sum:'CASE בפנים יוצר תווית, ו-GROUP BY בחוץ נותן שורה לכל תווית.'},
+
+{t:'SELF JOIN', q:'איזו שאילתה מציגה כל זוג עובדים מאותה עיר פעם אחת, בלי שעובד יופיע מול עצמו?', kind:'code', o:[
+ ['SELECT e1.first_name, e2.first_name\nFROM employees e1\nJOIN employees e2\n  ON e1.city = e2.city\n AND e1.id < e2.id;','התנאי < משאיר כל זוג פעם אחת ומונע זוג של עובד עם עצמו. 9 זוגות.'],
+ ['SELECT e1.first_name, e2.first_name\nFROM employees e1\nJOIN employees e2\n  ON e1.city = e2.city\n AND e1.id <> e2.id;','<> מונע עובד מול עצמו, אבל כל זוג מופיע פעמיים (A-B וגם B-A): 18 שורות.'],
+ ['SELECT e1.first_name, e2.first_name\nFROM employees e1\nJOIN employees e2\n  ON e1.city = e2.city;','בלי תנאי נוסף כל עובד מתחבר גם לעצמו וכל זוג מופיע פעמיים: 27 שורות.'],
+ ['SELECT e1.first_name, e2.first_name\nFROM employees e1\nJOIN employees e2\n  ON e1.id = e2.id;','כל עובד מתחבר רק לעצמו. אין כאן אף זוג אמיתי.']],
+ sum:'ב-SELF JOIN משתמשים ב-`e1.id < e2.id` כדי לקבל כל זוג פעם אחת.'},
+
+{t:'JOIN של שלוש טבלאות', q:'איזו שאילתה מחשבת את סך ההכנסות לכל לקוח?', kind:'code', o:[
+ ['SELECT c.company,\n  SUM(od.quantity * od.unit_price)\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nJOIN order_details od ON o.id = od.order_id\nGROUP BY c.id, c.company;','כל JOIN עם המפתח הנכון שלו, וקיבוץ לפי לקוח. 15 לקוחות עם הכנסה.'],
+ ['SELECT c.company,\n  SUM(od.quantity * od.unit_price)\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nJOIN order_details od ON c.id = od.order_id\nGROUP BY c.id, c.company;','מחברים מספר לקוח למספר הזמנה. אין אף התאמה, ומתקבלות 0 שורות.'],
+ ['SELECT c.company,\n  SUM(od.quantity * od.unit_price)\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nJOIN order_details od ON o.id = od.order_id;','בלי GROUP BY מתקבל סכום אחד לכל החברה (68137.00) ולא לכל לקוח. ב-MySQL 8 בהגדרות ברירת המחדל זו גם שגיאה.'],
+ ['SELECT c.company,\n  SUM(od.quantity * od.unit_price)\nFROM customers c, orders o, order_details od\nGROUP BY c.id, c.company;','בלי תנאי חיבור כל שורה מתחברת לכל שורה, והסכומים מנופחים לגמרי.']],
+ sum:'בכל JOIN צריך ON עם המפתחות הנכונים, ובסוף GROUP BY לפי מה שרוצים לסכם.'},
+
+{t:'CREATE VIEW', q:'איזו פקודה יוצרת View בשם v_customers?', kind:'code', o:[
+ ['CREATE VIEW v_customers AS\nSELECT id, company FROM customers;','CREATE VIEW, שם, AS, ואז השאילתה. נוצר View שמחזיר 29 שורות.'],
+ ['CREATE VIEW v_customers\nSELECT id, company FROM customers;','חסרה המילה AS לפני השאילתה. זו שגיאת תחביר.'],
+ ['CREATE TABLE v_customers AS\nSELECT id, company FROM customers;','זה יוצר טבלה רגילה עם עותק של הנתונים, לא View. הזמנה או לקוח חדש לא יופיעו בה.'],
+ ['VIEW v_customers AS\nSELECT id, company FROM customers;','חסרה המילה CREATE. זו שגיאת תחביר.']],
+ sum:'CREATE VIEW שם AS SELECT ... . לשינוי: CREATE OR REPLACE VIEW.'}
+]};
+
+var KEY = 'tirgulKursL4v1';
+var LABELS = {theory:'תיאוריה', code:'תרגול קוד'};
+var INTRO = {
+  theory:'20 שאלות הבנה על הרעיונות של שיעור 4, בשפה פשוטה. בוחרים תשובה אחת, ומיד רואים מה נכון, מה שגוי ולמה.',
+  code:'20 שאלות על שאילתות ממש, על בסיס Northwind. קוראים את הקוד בעיון: ההבדל בין התשובות הוא לפעמים תו אחד.'
+};
+var state = {cur:'theory', ans:{theory:{}, code:{}}};
+var order = {theory:{}, code:{}};
+var retryOnly = null;
+
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ans){ state.ans.theory = s.ans.theory||{}; state.ans.code = s.ans.code||{}; if(s.cur==='code') state.cur='code'; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* מסמן מונחים באנגלית כקוד משמאל לימין בתוך טקסט עברי */
+var KW = {};
+'SELECT FROM AS DISTINCT ORDER BY LIMIT OFFSET ASC DESC WHERE SORT ROUND FLOOR MOD ABS TRIM REPLACE LEFT RIGHT SUBSTRING INSTR LENGTH CONCAT LPAD RPAD REPEAT UPPER LOWER SOUNDEX NULL INT DECIMAL VARCHAR BOOLEAN DATE id city company category discount discontinued quantity customers orders products View JOIN IN NOT Subquery returns more than row LIKE EXISTS shipper_id SQL IS COUNT Correlated p1 p2 SUM AVG GROUP t HAVING CASE Cheap WHEN ELSE THEN END STOP SELF e1 e2 CREATE TABLE Invalid use of group function Steven MIN MAX INNER IF High Mid Low lvl shipped_date Free Standard Premium A B ON MySQL v_customers VIEW OR'.split(' ').forEach(function(w){ KW[w]=1; });
+function latin(m){
+  var isCode = /[_(.]/.test(m) || m.split(' ').some(function(w){ return KW[w]; });
+  return isCode ? '<code'+(m.length>22?' class="long"':'')+'>'+m+'</code>' : '<bdi dir="ltr">'+m+'</bdi>';
+}
+function rich(s){
+  return String(s).split('`').map(function(part, i){
+    if(i % 2) return '<code'+(part.length>22?' class="long"':'')+'>'+esc(part)+'</code>';
+    return esc(part).replace(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\u0590-\u05FF]*\))?(?: [A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)*/g, latin);
+  }).join('');
+}
+function shuffle(n){ var a=[],i,j,t; for(i=0;i<n;i++)a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function $(id){ return document.getElementById(id); }
+
+function counts(set){
+  var a = state.ans[set], ok=0, no=0, k;
+  for(k in a){ if(a[k]===0) ok++; else no++; }
+  return {ok:ok, no:no, total:DATA[set].length};
+}
+
+/* כל שורת קוד בנפרד, כך ששורה שנשברת במסך צר ממשיכה בהזחה */
+function codeBlock(text, cls){
+  return '<pre'+(cls?' class="'+cls+'"':'')+'>'+text.split('\n').map(function(l){ return '<span class="cl">'+esc(l)+'</span>'; }).join('')+'</pre>';
+}
+function optBody(q, text){
+  if(q.kind==='code') return codeBlock(text, '');
+  if(q.kind==='ltr') return '<span class="ltr">'+esc(text)+'</span>';
+  return '<span>'+rich(text)+'</span>';
+}
+
+function render(){
+  var set = state.cur, qs = DATA[set], html = '', letters = ['א','ב','ג','ד'];
+  qs.forEach(function(q, i){
+    if(retryOnly && retryOnly.indexOf(i) < 0) return;
+    if(!order[set][i]) order[set][i] = shuffle(4);
+    var picked = state.ans[set][i], done = picked !== undefined, ok = picked === 0;
+    html += '<section class="q'+(done?' answered '+(ok?'done-ok':'done-no'):'')+'" id="q-'+set+'-'+i+'">';
+    html += '<div class="q-head"><span class="q-num">'+(i+1)+' / '+qs.length+'</span><span class="q-topic">'+rich(q.t)+'</span>';
+    if(done) html += '<span class="q-res '+(ok?'ok':'no')+'">'+(ok?'תשובה נכונה':'תשובה שגויה')+'</span>';
+    html += '</div><div class="q-text">'+rich(q.q)+'</div>';
+    if(q.code) html += codeBlock(q.code, 'q-code');
+    html += '<div class="opts">';
+    order[set][i].forEach(function(oi, pos){
+      var o = q.o[oi], cls = 'opt', mark = letters[pos], tag = '';
+      if(done){
+        cls += oi===0 ? ' is-ok' : ' is-no';
+        mark = oi===0 ? '&#10003;' : '&#10005;';
+        if(oi===picked){ cls += ' picked'; tag = '<span class="yours">הבחירה שלך</span><br>'; }
+      }
+      html += '<button class="'+cls+'" data-q="'+i+'" data-o="'+oi+'"'+(done?' disabled':'')+'>';
+      html += '<span class="mark">'+mark+'</span><span class="opt-body">'+tag+optBody(q, o[0]);
+      var ex = o[1], pre = oi===0 ? 'נכון. ' : 'לא נכון. ';
+      if(oi===0 && ex.indexOf('נכון') === 0){ pre = 'נכון'; ex = ex.slice(4); }
+      html += '<span class="why"><b>'+pre+'</b>'+rich(ex)+'</span></span></button>';
+    });
+    html += '</div><div class="sum"><b>לזכור: </b>'+rich(q.sum)+'</div></section>';
+  });
+  $('list').innerHTML = html;
+  $('intro').textContent = retryOnly ? 'תרגול חוזר: רק השאלות שטעית בהן.' : INTRO[set];
+  ['theory','code'].forEach(function(s){ $('tab-'+s).setAttribute('aria-selected', s===set ? 'true':'false'); });
+  $('btn-other').textContent = set==='theory' ? 'לתרגול הקוד' : 'לשאלות התיאוריה';
+  stats();
+}
+
+function stats(){
+  var set = state.cur, c = counts(set), done = c.ok + c.no;
+  $('s-ok').textContent = c.ok; $('s-no').textContent = c.no; $('s-left').textContent = c.total - done;
+  $('s-done').textContent = done; $('s-total').textContent = c.total;
+  $('s-pct').textContent = done ? Math.round(c.ok/done*100)+'%' : '--';
+  $('t-g').style.width = (c.ok/c.total*100)+'%'; $('t-r').style.width = (c.no/c.total*100)+'%';
+  ['theory','code'].forEach(function(s){ var x = counts(s); $('mini-'+s).textContent = (x.ok+x.no)+'/'+x.total; });
+  var end = $('end');
+  if(done === c.total){
+    end.classList.add('show');
+    $('end-title').textContent = set==='theory' ? 'סיימת את שאלות התיאוריה' : 'סיימת את תרגול הקוד';
+    $('end-score').textContent = c.ok + '/' + c.total;
+    $('end-msg').textContent = c.no === 0 ? 'כל התשובות נכונות. אפשר לעבור לחלק השני.' :
+      (c.ok/c.total >= 0.8 ? 'תוצאה טובה. שווה לחזור על '+c.no+' השאלות שטעית בהן.' : 'כדאי לקרוא שוב את ההסברים ולתרגל מחדש את '+c.no+' השאלות שטעית בהן.');
+    $('btn-retry').style.display = c.no ? '' : 'none';
+  } else end.classList.remove('show');
+}
+
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.opt') : null;
+  if(!b || b.disabled) return;
+  var set = state.cur, i = +b.getAttribute('data-q');
+  if(state.ans[set][i] !== undefined) return;
+  state.ans[set][i] = +b.getAttribute('data-o');
+  save();
+  var y = window.pageYOffset, top = $('q-'+set+'-'+i).getBoundingClientRect().top;
+  render();
+  var el = $('q-'+set+'-'+i);
+  if(el) window.scrollTo(0, y + (el.getBoundingClientRect().top - top));
+  var c = counts(set);
+  if(c.ok + c.no === c.total && !retryOnly) setTimeout(function(){ $('end').scrollIntoView({block:'center'}); }, 900);
+});
+
+function switchTo(set){ state.cur = set; retryOnly = null; save(); render(); window.scrollTo(0, $('bar').offsetTop); }
+$('tab-theory').addEventListener('click', function(){ switchTo('theory'); });
+$('tab-code').addEventListener('click', function(){ switchTo('code'); });
+$('btn-other').addEventListener('click', function(){ switchTo(state.cur==='theory' ? 'code' : 'theory'); });
+$('btn-retry').addEventListener('click', function(){
+  var set = state.cur, a = state.ans[set], wrong = [], k;
+  for(k in a){ if(a[k] !== 0){ wrong.push(+k); } }
+  wrong.forEach(function(i){ delete a[i]; delete order[set][i]; });
+  retryOnly = wrong; save(); render(); window.scrollTo(0, $('bar').offsetTop);
+});
+/* איפוס: אישור בתוך הדף (בלי חלון קופץ של הדפדפן, שנחסם בחלק מהאפליקציות) */
+var noteTimer = null;
+function note(msg){
+  var n = $('note'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(noteTimer); noteTimer = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+}
+function askReset(){ $('note').classList.remove('show'); $('confirm').classList.add('show'); $('reset-yes').focus(); }
+function doReset(){
+  state.ans = {theory:{}, code:{}}; order = {theory:{}, code:{}}; retryOnly = null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $('confirm').classList.remove('show');
+  render(); window.scrollTo(0, 0);
+  note('התרגול אופס. כל 40 השאלות פתוחות מחדש.');
+}
+$('btn-reset-top').addEventListener('click', askReset);
+$('btn-reset').addEventListener('click', askReset);
+$('reset-yes').addEventListener('click', doReset);
+$('reset-no').addEventListener('click', function(){ $('confirm').classList.remove('show'); });
+
+(function(){
+  var H = document.documentElement, bD = $('th-dark'), bL = $('th-light');
+  function paint(){ var l = H.getAttribute('data-theme')==='light';
+    bD.setAttribute('aria-pressed', l ? 'false':'true'); bL.setAttribute('aria-pressed', l ? 'true':'false'); }
+  function set(t){ H.setAttribute('data-theme', t); try{ localStorage.setItem('egr-theme', t); }catch(e){} paint(); }
+  bD.addEventListener('click', function(){ set('dark'); });
+  bL.addEventListener('click', function(){ set('light'); });
+  paint();
+})();
+
+load(); render();
+(function(){
+  var t = counts('theory'), c = counts('code'), n = t.ok + t.no + c.ok + c.no;
+  if(n) note('ממשיכים מהמקום שעצרת: ' + n + ' תשובות שמורות מהפעם הקודמת. כדי להתחיל מחדש לוחצים על "איפוס".');
+})();
+</script>
+</body>
+</html>

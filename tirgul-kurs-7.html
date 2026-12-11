@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<script>(function(){var t='dark';try{var v=localStorage.getItem('egr-theme');if(v==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול שיעור 7 — קורס SQL | שאלות אמריקאיות עם הסברים | אלירן גרוסמן</title>
+<meta name="description" content="תרגול שיעור 7 בקורס SQL: 20 שאלות תיאוריה ו-20 שאלות קוד על WITH ROLLUP, סיכומי ביניים, COALESCE ותרגול מסכם של הקורס. הסבר מלא לכל תשובה, בעברית ובחינם.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://egrosman.co.il/tirgul-kurs-7.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  /* אותם גוונים כמו בשאר האתר */
+  --bg:#070a0c;--surface:#0c1114;--surface2:#11181c;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#f0f5f7;--text2:#a8b4ba;--text3:#8a969e;
+  --accent:#00d4c8;--on-accent:#04211f;
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.09);
+  --red:#ff6b7a;--red-soft:rgba(255,107,122,.09);
+  --code-bg:#070a0c;
+  --font:'Heebo',-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+/* מצב בהיר: אותו מפתח שמירה כמו בשאר האתר (egr-theme) */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f7;--surface:#edeff1;--surface2:#e6e9eb;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.20);
+  --text:#2a3438;--text2:#3d525b;--text3:#58636a;
+  --accent:#135854;--on-accent:#ffffff;
+  --green:#0b6e4a;--green-soft:rgba(11,110,74,.09);
+  --red:#b4223f;--red-soft:rgba(180,34,63,.08);
+  --code-bg:#f4f6f7;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+code,pre{font-family:var(--mono)}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em;font-weight:500;white-space:nowrap;color:inherit}
+button{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:8px 0 20px;text-align:center}
+.crumbs{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;font-weight:500}
+.crumbs a{white-space:nowrap;color:var(--text2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.crumbs a:hover{color:var(--text)}
+.crumbs-end{display:flex;align-items:center;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);direction:ltr}
+.theme button{appearance:none;border:0;background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:600 12px/1 var(--font)}
+.theme button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.theme button:hover{color:var(--text)}
+@media (max-width:640px){.theme .tl{display:none}.theme button{padding:0;font-size:15px}}
+.crumbs a.home-btn{border:1px solid var(--line2);border-radius:999px;padding:0 16px;color:var(--text);font-weight:600}
+.crumbs a.home-btn:hover{border-color:var(--accent)}
+.badge{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--text3);direction:ltr}
+h1{font-size:clamp(24px,6vw,32px);font-weight:700;margin:8px 0 6px;line-height:1.25}
+.sub{color:var(--text2);font-size:15px;max-width:540px;margin:0 auto}
+
+/* sticky score bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .bar-in{padding:10px 16px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.tab{appearance:none;border:0;background:none;color:var(--text2);font-size:15px;font-weight:600;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.tab small{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--text3);direction:ltr}
+.tab[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px}
+.stat b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.stat span{font-size:13px;color:var(--text2)}
+.stat.ok b{color:var(--green)} .stat.no b{color:var(--red)}
+.reset-btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text2);font-size:13px;font-weight:600;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.reset-btn:hover{color:var(--text);border-color:var(--text3)}
+.track{height:4px;border-radius:999px;background:var(--surface2);margin-top:6px;display:flex;overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;transition:width .3s}
+.track .g{background:var(--green)} .track .r{background:var(--red)}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:5px}
+.pct b{color:var(--text2);font-family:var(--mono);font-weight:600}
+.confirm{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);font-size:14px}
+.confirm.show{display:flex}
+.confirm div{display:flex;gap:8px}
+.note{display:none;margin-top:8px;font-size:13.5px;color:var(--text2);text-align:center}
+.note.show{display:block}
+
+/* questions */
+main{padding:20px 0 60px}
+.intro{color:var(--text2);font-size:14.5px;margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:170px}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text3)}
+.q-num{font-family:var(--mono);direction:ltr}
+.q-topic{font-weight:500}
+.q-head code{font-size:1em}
+.q-res{margin-right:auto;font-size:12.5px;font-weight:700}
+.q-res.ok{color:var(--green)} .q-res.no{color:var(--red)}
+.q-text{font-size:17px;font-weight:600;line-height:1.55;margin-bottom:14px}
+pre{direction:ltr;text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.q-code{margin-bottom:14px}
+pre .cl{display:block;padding-left:3ch;text-indent:-3ch;min-height:1.55em}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;width:100%;text-align:right;border:1px solid var(--line2);background:none;color:var(--text);font-size:15.5px;line-height:1.5;padding:12px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface2)}
+.opt:disabled{cursor:default;opacity:1}
+.mark{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text3);flex:none}
+.opt-body{min-width:0}
+.opt-body pre{background:none;border:0;padding:3px 0 0}
+.opt-body .ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;display:block;padding-top:2px}
+.why{display:none;margin-top:6px;font-size:14px;line-height:1.55;color:var(--text2)}
+.why b{font-weight:700}
+.opt.is-ok,.opt.is-no{}
+.opt.is-ok .why,.opt.is-no .why{display:block}
+/* הנכונה: ירוק. שגויות: סימון אדום עדין. הבחירה השגויה שלך: מודגשת */
+.opt.is-ok{border-color:var(--green);background:var(--green-soft)}
+.opt.is-ok .mark{background:var(--green);border-color:var(--green);color:var(--bg)}
+.opt.is-ok .why b{color:var(--green)}
+.opt.is-no .mark{border-color:var(--red);color:var(--red)}
+.opt.is-no .why b{color:var(--red)}
+.opt.is-no.picked{border-color:var(--red);background:var(--red-soft)}
+.opt.is-no.picked .mark{background:var(--red);color:var(--bg)}
+.yours{display:inline-block;font-size:12px;font-weight:700;margin-bottom:2px;color:var(--red)}
+.opt.is-ok .yours{color:var(--green)}
+.sum{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2)}
+.sum b{color:var(--text)}
+.q.answered .sum{display:block}
+
+/* end card */
+.end{display:none;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:24px 16px;margin-bottom:14px}
+.end.show{display:block}
+.end h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.end .big{font-family:var(--mono);font-size:42px;font-weight:600;direction:ltr;line-height:1.2}
+.end p{color:var(--text2);font-size:15px;margin:6px 0 16px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text);font-weight:600;font-size:15px;padding:0 18px;border-radius:999px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--text3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{font-size:14px;padding:0 14px}
+.foot-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;text-align:center;color:var(--text3);font-size:13px}
+footer a{color:var(--text2)}
+
+@media (max-width:380px){.crumbs{font-size:12.5px}.crumbs a.home-btn{padding:0 11px}.crumbs-end{gap:6px}
+  .stat{gap:4px}.stat b{font-size:18px}.stat span{font-size:12px}.reset-btn{padding:0 10px}}
+@media (max-width:420px){
+  .q{padding:14px 12px}.q-text{font-size:16px}.opt{font-size:15px;padding:11px 10px}
+  pre,.opt-body pre{font-size:12.5px}
+}
+/* טלפון במצב שוכב: שורה אחת */
+@media (max-height:520px) and (min-width:560px){
+  .bar .bar-in{display:grid;grid-template-columns:1fr 1.4fr;gap:4px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+  .tabs{margin:0}
+  .track,.confirm,.note{grid-column:1 / -1;margin-top:0}
+  .pct{display:none}
+  .q{scroll-margin-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.track i,.opt{transition:none}}
+.lessons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:560px}.lessons a{min-width:44px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line2);color:var(--text2);text-decoration:none;font:600 14px/1 var(--font)}.lessons a:hover{border-color:var(--accent);color:var(--text)}.lessons a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.lessons .lbl{width:100%;text-align:center;font-size:12.5px;color:var(--text3);margin-bottom:2px}
+code.long{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:400px){.cl-long{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="ניווט"><a href="kurs-sql.html">&rarr; <span class="cl-long">חזרה ל</span>קורס SQL<span class="cl-long"> בעברית</span></a><span class="crumbs-end"><div class="theme" role="group" aria-label="Theme"><button type="button" id="th-dark" title="Dark Mode" aria-label="Dark Mode"><span aria-hidden="true">&#9790;</span><span class="tl">Dark Mode</span></button><button type="button" id="th-light" title="Light Mode" aria-label="Light Mode"><span aria-hidden="true">&#9728;</span><span class="tl">Light Mode</span></button></div><a class="home-btn" href="index.html">דף הבית</a></span></nav>
+    <span class="badge">SQL · LESSON 7 · NORTHWIND</span>
+    <h1>תרגול שיעור 7 — קורס SQL</h1>
+    <p class="sub">שיעור 7: ROLLUP ותרגול מסכם. בדף הזה 20 שאלות תיאוריה ו-20 שאלות קוד, עם הסבר לכל תשובה.</p>
+    <nav class="lessons" aria-label="בחירת שיעור"><span class="lbl">תרגול לפי שיעור</span><a href="tirgul-kurs.html" aria-label="תרגול שיעור 1">1</a><a href="tirgul-kurs-2.html" aria-label="תרגול שיעור 2">2</a><a href="tirgul-kurs-3.html" aria-label="תרגול שיעור 3">3</a><a href="tirgul-kurs-4.html" aria-label="תרגול שיעור 4">4</a><a href="tirgul-kurs-5.html" aria-label="תרגול שיעור 5">5</a><a href="tirgul-kurs-6.html" aria-label="תרגול שיעור 6">6</a><a href="tirgul-kurs-7.html" aria-current="page" aria-label="תרגול שיעור 7">7</a></nav>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="tabs" role="tablist" aria-label="סוג התרגול">
+      <button class="tab" role="tab" id="tab-theory" data-set="theory" aria-selected="true">תיאוריה <small id="mini-theory">0/20</small></button>
+      <button class="tab" role="tab" id="tab-code" data-set="code" aria-selected="false">תרגול קוד <small id="mini-code">0/20</small></button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat ok"><b id="s-ok">0</b><span>נכונות</span></div>
+      <div class="stat no"><b id="s-no">0</b><span>שגויות</span></div>
+      <div class="stat left"><b id="s-left">20</b><span>נותרו</span></div>
+      <button type="button" class="reset-btn" id="btn-reset-top">איפוס</button>
+    </div>
+    <div class="track" aria-hidden="true"><i class="g" id="t-g" style="width:0"></i><i class="r" id="t-r" style="width:0"></i></div>
+    <div class="pct"><span>ענית על <b id="s-done">0</b> מתוך <b id="s-total">20</b></span><span>אחוז הצלחה: <b id="s-pct">--</b></span></div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="אישור איפוס"><span>לאפס את כל התשובות, בתיאוריה ובקוד?</span><div><button type="button" class="btn sm pri" id="reset-yes">כן, לאפס</button><button type="button" class="btn sm" id="reset-no">ביטול</button></div></div>
+    <div class="note" id="note" role="status"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="intro" id="intro"></p>
+    <div class="end" id="end">
+      <h2 id="end-title">סיימת את החלק</h2>
+      <div class="big" id="end-score">0/20</div>
+      <p id="end-msg"></p>
+      <div class="btns">
+        <button class="btn pri" id="btn-retry">תרגול חוזר של השגויות</button>
+        <button class="btn" id="btn-other">לחלק השני</button>
+        <a class="btn" href="index.html">דף הבית</a>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot-actions"><a class="btn pri" href="index.html">חזרה לדף הבית</a><button class="btn" id="btn-reset">איפוס התרגול והתחלה מחדש</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
+</footer>
+
+<script>
+/* בכל שאלה: התשובה הראשונה ברשימה היא הנכונה. הסדר מעורבב בתצוגה.
+   o: [טקסט, הסבר]. kind:'code' = התשובות הן שאילתות, kind:'ltr' = טקסט באנגלית. */
+var DATA = {
+theory: [
+{t:'ROLLUP', q:'מה מוסיף `WITH ROLLUP` לשאילתה עם GROUP BY?', o:[
+ ['שורות סיכום: סיכומי ביניים ושורת סיכום כללי, מעבר לשורה של כל קבוצה','נכון. השורות הרגילות נשארות, ו-ROLLUP מוסיף מעליהן רמות סיכום.'],
+ ['מיון של הקבוצות מהגדולה לקטנה','ROLLUP לא ממיין. מיון עושים עם ORDER BY (וב-MariaDB רק בשאילתה חיצונית).'],
+ ['סינון של קבוצות קטנות','סינון של קבוצות עושים עם HAVING. ROLLUP רק מוסיף שורות.'],
+ ['עמודה חדשה עם אחוז מהסך הכולל','ROLLUP מוסיף שורות, לא עמודות. אחוזים מחשבים בנפרד.']],
+ sum:'ROLLUP = הפירוט + סיכומי ביניים + סיכום כללי, באותה תוצאה.'},
+
+{t:'ROLLUP', q:'איפה כותבים את `WITH ROLLUP` בשאילתה?', o:[
+ ['מיד אחרי רשימת העמודות של GROUP BY','נכון: GROUP BY shipper_id WITH ROLLUP.'],
+ ['מיד אחרי FROM, לפני GROUP BY','זו שגיאת תחביר. ROLLUP הוא חלק מפסוקית GROUP BY.'],
+ ['בתוך SELECT, ליד הפונקציה המקבצת','ב-SELECT כותבים עמודות וחישובים. ROLLUP שייך ל-GROUP BY.'],
+ ['בסוף השאילתה, אחרי ORDER BY','ב-MariaDB אי אפשר לשלב ROLLUP ו-ORDER BY באותה רמה, ובכל מקרה ROLLUP צמוד ל-GROUP BY.']],
+ sum:'GROUP BY עמודות WITH ROLLUP; שתי מילים בסוף GROUP BY.'},
+
+{t:'NULL של סיכום', q:'בשורת הסיכום הכללי של ROLLUP, מה מופיע בעמודת הקיבוץ?', o:[
+ ['NULL, שמסמן "כל הערכים יחד"','נכון. זה לא נתון חסר אלא סימן לשורת סיכום.'],
+ ['המילה Total, אוטומטית','SQL לא כותב Total לבד. את השם נותנים עם COALESCE או IFNULL.'],
+ ['הערך האחרון בעמודה','אין העתקה של ערך. העמודה מקבלת NULL.'],
+ ['אפס','אפס הוא ערך אמיתי. בשורת הסיכום מופיע NULL.']],
+ sum:'NULL בעמודת הקיבוץ של שורת ROLLUP = הסיכום של כל הערכים.'},
+
+{t:'ROLLUP מול UNION ALL', q:'למה עדיף ROLLUP על פני שאילתת פירוט ושאילתת סיכום שמחוברות ב-UNION ALL?', o:[
+ ['כי כותבים שאילתה אחת קצרה, וכל שינוי נעשה במקום אחד','נכון. עם UNION ALL כותבים את אותו FROM ו-JOIN פעמיים, וקל לשכוח לעדכן אחד מהם.'],
+ ['כי UNION ALL לא יכול להחזיר שורת סיכום','הוא יכול, וזה עובד. הבעיה היא קוד ארוך וכפול.'],
+ ['כי ROLLUP מחזיר פחות שורות','ROLLUP מחזיר את אותן שורות כמו הפתרון עם UNION ALL, כולל הסיכום.'],
+ ['כי UNION ALL עובד רק על טבלה אחת','UNION ALL מחבר תוצאות של כל שתי שאילתות עם אותו מספר עמודות.']],
+ sum:'אותה תוצאה, קוד אחד קצר במקום שתי שאילתות מודבקות.'},
+
+{t:'סיכום מחושב מחדש', q:'שאילתה עם `AVG(shipping_fee)` ו-ROLLUP. מה מופיע בשורת הסיכום?', o:[
+ ['הממוצע של כל ההזמנות יחד','נכון. ROLLUP מריץ את AVG מחדש על כל השורות (אצלנו 49.72).'],
+ ['הממוצע של הממוצעים שמעליו','זו טעות נפוצה. ממוצע של ממוצעים יוצא 45.05, ו-ROLLUP לא מחשב כך.'],
+ ['הסכום של הממוצעים שמעליו','ROLLUP לא מחבר את השורות. הוא מחשב שוב את אותה פונקציה.'],
+ ['NULL, כי אי אפשר לסכם ממוצעים','בעמודת הקיבוץ יש NULL, אבל בעמודת AVG יש מספר אמיתי.']],
+ sum:'שורת הסיכום = אותה פונקציה על כל הנתונים, לא חיבור של השורות.'},
+
+{t:'סיכום מחושב מחדש', q:'בדוח לקוחות שונים לכל חברת משלוחים: 4, 7 ו-7. בשורת הסיכום יצא 14 ולא 18. למה?', o:[
+ ['כי COUNT(DISTINCT) נספר מחדש על כל הנתונים, ולקוח שעבד עם שתי חברות נספר פעם אחת','נכון. ROLLUP סופר שוב לקוחות שונים על כל ההזמנות.'],
+ ['כי ROLLUP מדלג על הקבוצה האחרונה','כל הקבוצות נכללות. ההפרש נובע מלקוחות שמופיעים אצל יותר מחברה אחת.'],
+ ['כי יש באג ב-ROLLUP','זו התנהגות נכונה ומתועדת, לא באג.'],
+ ['כי NULL נספר כלקוח','COUNT(DISTINCT) לא סופר NULL בכלל.']],
+ sum:'SUM ו-COUNT(*) מסתכמים כמו חיבור. AVG ו-COUNT(DISTINCT) לא.'},
+
+{t:'COALESCE', q:'מה תפקיד `COALESCE(e.first_name, \'Total\')` בשאילתה עם ROLLUP?', o:[
+ ['להחליף את ה-NULL של שורת הסיכום בשם קריא','נכון. COALESCE מחזיר את הערך הראשון שאינו NULL.'],
+ ['לסכם את כל השמות','COALESCE לא מסכם. הוא בוחר ערך.'],
+ ['למחוק את שורת הסיכום','שורת הסיכום נשארת, רק מקבלת שם.'],
+ ['למיין את השורות לפי השם','מיון עושים עם ORDER BY.']],
+ sum:'COALESCE(עמודה, \'Total\') ב-SELECT = תווית לשורת הסיכום.'},
+
+{t:'IFNULL', q:'מה ההבדל בין IFNULL ל-COALESCE?', o:[
+ ['IFNULL מקבל בדיוק שני ערכים, COALESCE יכול לקבל כמה ערכים','נכון. בשני ערכים שניהם נותנים אותה תוצאה.'],
+ ['IFNULL עובד רק על מספרים','IFNULL עובד על כל סוג, גם טקסט.'],
+ ['COALESCE לא עובד עם ROLLUP','COALESCE הוא הדרך המקובלת לתייג שורות ROLLUP.'],
+ ['IFNULL מחליף אפסים ו-COALESCE מחליף NULL','שניהם מחליפים רק NULL. אפס הוא ערך רגיל.']],
+ sum:'IFNULL(a, b) = COALESCE(a, b). ל-COALESCE אפשר לתת יותר מ-2 ערכים.'},
+
+{t:'GROUPING', q:'מה קורה כשמריצים `GROUPING(employee_id)` על מסד הקורס (MariaDB 10.11)?', o:[
+ ['מתקבלת שגיאה: הפונקציה GROUPING לא קיימת','נכון. בדקנו: ERROR 1305. GROUPING קיימת ב-MySQL 8, לא ב-MariaDB 10.11.'],
+ ['מתקבל 1 בשורת הסיכום ו-0 בשאר','כך היא עובדת ב-MySQL 8. ב-MariaDB 10.11 היא לא קיימת.'],
+ ['מתקבל מספר העובדים','GROUPING לא סופרת. וב-MariaDB 10.11 היא בכלל לא קיימת.'],
+ ['השאילתה רצה ומחזירה NULL בכל שורה','השאילתה לא רצה. מתקבלת שגיאה.']],
+ sum:'אצלנו אין GROUPING. מתייגים עם COALESCE או IFNULL.'},
+
+{t:'NULL אמיתי', q:'ל-5 הזמנות אין shipper_id. מה הבעיה כשמריצים ROLLUP על shipper_id?', o:[
+ ['יש שתי שורות NULL, ואי אפשר לדעת איזו מהן הסיכום','נכון. NULL של הנתונים ו-NULL של הסיכום נראים אותו דבר.'],
+ ['ROLLUP מוחק את ההזמנות בלי משלח','הן נשארות, כקבוצה עם NULL.'],
+ ['השאילתה נכשלת בשגיאה','השאילתה רצה. הבעיה היא בקריאה של התוצאה.'],
+ ['שורת הסיכום יוצאת 43 במקום 48','הסיכום כולל את כל 48 ההזמנות, גם את אלה בלי משלח.']],
+ sum:'NULL אמיתי + NULL של ROLLUP = בלבול. מתייגים את האמיתי לפני הקיבוץ.'},
+
+{t:'NULL אמיתי', q:'איך מפרידים בין NULL אמיתי בנתונים לבין NULL של ROLLUP, כשאין GROUPING?', o:[
+ ['מחליפים את ה-NULL האמיתי בשם (למשל ב-CTE) לפני הקיבוץ, ואז מריצים ROLLUP','נכון. אחרי השלב הזה, NULL יכול להיות רק שורת סיכום.'],
+ ['כותבים COALESCE בתוך GROUP BY','כך ה-NULL האמיתי מקבל את השם, ושורת הסיכום נשארת NULL או מקבלת שם מטעה.'],
+ ['מוסיפים WHERE shipper_id IS NOT NULL','כך מאבדים את 5 ההזמנות, והסיכום כבר לא נכון.'],
+ ['אי אפשר בלי GROUPING','אפשר. מתייגים קודם, ואז מקבצים.']],
+ sum:'שלב 1: NULL אמיתי מקבל שם. שלב 2: ROLLUP + COALESCE לסיכום.'},
+
+{t:'ORDER BY', q:'ב-MariaDB רוצים למיין תוצאה של ROLLUP. מה עושים?', o:[
+ ['עוטפים את השאילתה בשאילתה חיצונית וממיינים שם','נכון. ORDER BY באותה רמה עם ROLLUP נותן שגיאה 1221.'],
+ ['כותבים ORDER BY אחרי WITH ROLLUP','ב-MariaDB זה מחזיר: Incorrect usage of CUBE/ROLLUP and ORDER BY.'],
+ ['כותבים ORDER BY לפני GROUP BY','זו שגיאת תחביר. ORDER BY תמיד בסוף.'],
+ ['אי אפשר למיין תוצאה של ROLLUP','אפשר, בשאילתה חיצונית או ב-CTE.']],
+ sum:'SELECT * FROM (... WITH ROLLUP) t ORDER BY ...'},
+
+{t:'כמה עמודות', q:'אילו רמות מחזיר `GROUP BY a, b WITH ROLLUP`?', o:[
+ ['שורות (a, b), סיכום לכל a, וסיכום כללי','נכון. ROLLUP מוריד עמודות מהסוף: קודם b, ואז a.'],
+ ['שורות (a, b), סיכום לכל a, סיכום לכל b, וסיכום כללי','סיכום לכל b לבד לא נוצר ב-ROLLUP.'],
+ ['רק שורות (a, b) וסיכום כללי','חסרים סיכומי הביניים לכל a.'],
+ ['רק סיכום לכל a','השורות המפורטות נשארות גם הן.']],
+ sum:'a, b → (a, b), (a), (). מהפרטני לכללי.'},
+
+{t:'כמה עמודות', q:'ב-GROUP BY יש 3 עמודות עם ROLLUP. כמה רמות סיכום (כולל הפירוט) מתקבלות?', o:[
+ ['4','נכון. n עמודות נותנות n+1 רמות: (a,b,c), (a,b), (a), ().'],
+ ['3','שכחתם את שורת הסיכום הכללי.'],
+ ['8','זה מספר כל הצירופים האפשריים, ו-ROLLUP לא מחשב את כולם.'],
+ ['6','ROLLUP מוריד עמודה אחת בכל פעם מהסוף, ולכן יש n+1 רמות.']],
+ sum:'n עמודות ב-ROLLUP → n+1 רמות.'},
+
+{t:'סדר העמודות', q:'רוצים סיכום לכל קטגוריה, עם פירוט לפי מוצר. איזה סדר נכון?', o:[
+ ['GROUP BY category, product_name WITH ROLLUP','נכון. העמודה הכללית ראשונה, הפרטנית אחריה.'],
+ ['GROUP BY product_name, category WITH ROLLUP','כך מתקבל "סיכום" לכל מוצר, שזהה לשורה שמעליו.'],
+ ['GROUP BY category WITH ROLLUP','אין כאן פירוט לפי מוצר.'],
+ ['GROUP BY product_name WITH ROLLUP','אין כאן קיבוץ לפי קטגוריה בכלל.']],
+ sum:'ב-ROLLUP הסדר קובע: מהכללי לפרטני.'},
+
+{t:'היררכיה', q:'באיזה דוח ROLLUP על שתי עמודות הכי שימושי?', o:[
+ ['הכנסות לפי שנה וחודש, עם סיכום לכל שנה','נכון. זו היררכיה: שנה מכילה חודשים.'],
+ ['רשימת לקוחות לפי שם','אין כאן קיבוץ או סיכום.'],
+ ['שם מוצר ומחיר שלו','זו שליפה פשוטה בלי קבוצות.'],
+ ['רשימת עובדים ממוינת לפי עיר','מיון לא דורש סיכום.']],
+ sum:'ROLLUP מתאים להיררכיות: זמן, גאוגרפיה, קטלוג, ארגון.'},
+
+{t:'CTE', q:'מהו CTE?', o:[
+ ['שאילתת ביניים עם שם שמוגדרת עם WITH, ומשמשת את השאילתה הראשית כמו טבלה','נכון. כך מחלקים שאלה קשה לשלבים.'],
+ ['טבלה קבועה שנשמרת במסד','CTE קיים רק בזמן הריצה של השאילתה.'],
+ ['סוג של JOIN','CTE הוא שלב ביניים. אפשר לעשות עליו JOIN, אבל הוא לא JOIN.'],
+ ['פקודה למחיקת שורות כפולות','לזה יש DISTINCT. CTE הוא שאילתה עם שם.']],
+ sum:'WITH name AS (...) SELECT ... FROM name;'},
+
+{t:'פונקציות חלון', q:'מה ההבדל העיקרי בין `SUM() OVER (...)` לבין SUM עם GROUP BY?', o:[
+ ['OVER מחשב בלי לאחד שורות: כל שורה נשארת ומקבלת את החישוב לידה','נכון. GROUP BY מאחד כל קבוצה לשורה אחת.'],
+ ['OVER עובד רק על טקסט','SUM עם OVER עובד על מספרים, כמו SUM רגיל.'],
+ ['GROUP BY מהיר יותר ולכן תמיד עדיף','אלה כלים לשאלות שונות. מהירות היא לא ההבדל העיקרי.'],
+ ['אין הבדל','ההבדל הוא במספר השורות בתוצאה.']],
+ sum:'GROUP BY מאחד שורות. OVER שומר אותן.'},
+
+{t:'LAG', q:'מה מחזירה `LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)` בהזמנה הראשונה של כל לקוח?', o:[
+ ['NULL, כי אין הזמנה קודמת','נכון. לכן מסננים WHERE prev_order IS NOT NULL כדי לקבל רק הזמנות חוזרות.'],
+ ['את תאריך ההזמנה עצמה','LAG מביא את השורה הקודמת, ובשורה הראשונה אין כזו.'],
+ ['את ההזמנה האחרונה של אותו לקוח','LAG מסתכל אחורה שורה אחת, לא לסוף.'],
+ ['את ההזמנה הקודמת של לקוח אחר','PARTITION BY customer_id מונע מעבר בין לקוחות.']],
+ sum:'LAG = ערך מהשורה הקודמת. בשורה הראשונה בכל קבוצה: NULL.'},
+
+{t:'ראיון', q:'בראיון עבודה מבקשים "הכנסות לפי מדינה, רק מדינות מעל 5,000". איפה שמים את התנאי על ההכנסות?', o:[
+ ['ב-HAVING, כי זה תנאי על תוצאה של קיבוץ','נכון. WHERE רץ לפני הקיבוץ ולא מכיר את SUM.'],
+ ['ב-WHERE','WHERE מסנן שורות לפני הקיבוץ. SUM עוד לא קיים בשלב הזה.'],
+ ['ב-ORDER BY','ORDER BY ממיין, לא מסנן.'],
+ ['ב-SELECT','SELECT בוחר מה להציג. הסינון של קבוצות נעשה ב-HAVING.']],
+ sum:'תנאי על שורות = WHERE. תנאי על קבוצות = HAVING.'}
+],
+
+code: [
+{t:'תחביר ROLLUP', q:'איזו שאילתה מחזירה מספר הזמנות לכל shipper_id ושורת סיכום כללי?', kind:'code', o:[
+ ['SELECT shipper_id, COUNT(*)\nFROM orders\nGROUP BY shipper_id WITH ROLLUP;','WITH ROLLUP בסוף GROUP BY מוסיף את שורת הסיכום.'],
+ ['SELECT shipper_id, COUNT(*)\nFROM orders\nGROUP BY ROLLUP(shipper_id);','בתקן SQL זה תקין, אבל ב-MariaDB מתקבלת שגיאה: FUNCTION northwind.ROLLUP does not exist.'],
+ ['SELECT shipper_id, COUNT(*)\nFROM orders WITH ROLLUP\nGROUP BY shipper_id;','שגיאת תחביר. WITH ROLLUP נכתב אחרי עמודות ה-GROUP BY.'],
+ ['SELECT shipper_id, COUNT(*)\nFROM orders\nGROUP BY shipper_id, ROLLUP;','SQL מחפשת עמודה בשם ROLLUP ומחזירה: Unknown column.']],
+ sum:'GROUP BY עמודה WITH ROLLUP; (ב-MariaDB אין ROLLUP(...) בסוגריים).'},
+
+{t:'מספר שורות', q:'כמה שורות מחזירה השאילתה?', code:'SELECT status_id, COUNT(*)\nFROM orders\nGROUP BY status_id WITH ROLLUP;', o:[
+ ['4','יש 3 סטטוסים בהזמנות (0, 2, 3) ועוד שורת סיכום אחת.'],
+ ['3','זה בלי ROLLUP. ROLLUP מוסיף שורה.'],
+ ['48','זה מספר ההזמנות, לא מספר השורות בתוצאה.'],
+ ['5','בטבלת הסטטוסים יש 4 סטטוסים, אבל בהזמנות מופיעים רק 3.']],
+ sum:'מספר הקבוצות + שורת סיכום אחת.'},
+
+{t:'שורת הסיכום', q:'מה מופיע בשורה האחרונה של התוצאה?', code:'SELECT shipper_id, COUNT(*) AS n\nFROM orders\nGROUP BY shipper_id WITH ROLLUP;', o:[
+ ['NULL | 48','שורת הסיכום כוללת את כל 48 ההזמנות, גם את 5 ההזמנות בלי משלח.'],
+ ['NULL | 43','43 זה בלי 5 ההזמנות שאין להן משלח. ROLLUP סופר את כולן.'],
+ ['Total | 48','SQL לא כותב Total לבד. צריך COALESCE.'],
+ ['3 | 17','זו השורה של משלח 3. אחריה מגיעה שורת הסיכום.']],
+ sum:'בשורת הסיכום: NULL בעמודת הקיבוץ, וסך הכול בעמודת החישוב.'},
+
+{t:'תיוג', q:'איזו שאילתה מציגה Total בשורת הסיכום, ואת שם העובד בכל שאר השורות?', kind:'code', o:[
+ ["SELECT COALESCE(e.first_name, 'Total'),\n  COUNT(*)\nFROM orders o JOIN employees e\n  ON e.id = o.employee_id\nGROUP BY e.first_name WITH ROLLUP;",'COALESCE מחזיר את השם, ואם הוא NULL (שורת הסיכום) מחזיר Total.'],
+ ["SELECT COALESCE('Total', e.first_name),\n  COUNT(*)\nFROM orders o JOIN employees e\n  ON e.id = o.employee_id\nGROUP BY e.first_name WITH ROLLUP;",'הסדר הפוך. Total אף פעם לא NULL, ולכן כל השורות מקבלות Total.'],
+ ["SELECT IF(e.first_name = 'NULL',\n  'Total', e.first_name), COUNT(*)\nFROM orders o JOIN employees e\n  ON e.id = o.employee_id\nGROUP BY e.first_name WITH ROLLUP;",'NULL הוא לא הטקסט NULL. ההשוואה לא מצליחה, ושורת הסיכום נשארת NULL.'],
+ ["SELECT e.first_name, COUNT(*)\nFROM orders o JOIN employees e\n  ON e.id = o.employee_id\nWHERE e.first_name IS NULL\nGROUP BY e.first_name WITH ROLLUP;",'WHERE מסנן את כל השורות לפני הקיבוץ, כי לכל עובד יש שם. מתקבלות 0 שורות.']],
+ sum:'COALESCE(עמודה, \'Total\') ב-SELECT: קודם העמודה, אחריה התווית.'},
+
+{t:'AVG ו-ROLLUP', q:'מה הערך של avg_fee בשורת הסיכום? (בשורות: 27.50, 87.78, 19.88)', code:'SELECT s.company,\n  ROUND(AVG(o.shipping_fee), 2) AS avg_fee\nFROM orders o JOIN shippers s\n  ON s.id = o.shipper_id\nGROUP BY s.company WITH ROLLUP;', o:[
+ ['49.72','ממוצע של כל 43 ההזמנות. ROLLUP מריץ את AVG מחדש.'],
+ ['45.05','זה ממוצע של שלושת הממוצעים. ROLLUP לא מחשב כך.'],
+ ['135.16','זה חיבור של הממוצעים. ROLLUP לא מחבר.'],
+ ['87.78','זה הממוצע הגבוה מבין החברות, לא הממוצע הכללי.']],
+ sum:'שורת הסיכום מחשבת את AVG על כל הנתונים.'},
+
+{t:'COUNT DISTINCT', q:'בשורות יצא 4, 7 ו-7 לקוחות שונים. מה בשורת הסיכום?', code:'SELECT s.company,\n  COUNT(DISTINCT o.customer_id) AS customers\nFROM orders o JOIN shippers s\n  ON s.id = o.shipper_id\nGROUP BY s.company WITH ROLLUP;', o:[
+ ['14','יש 14 לקוחות שונים בהזמנות שיש להן משלח. חלקם עבדו עם יותר מחברה אחת.'],
+ ['18','זה חיבור של השורות. לקוח שמופיע אצל שתי חברות נספר כך פעמיים.'],
+ ['15','15 זה כל הלקוחות שהזמינו, כולל בהזמנות בלי משלח. ה-JOIN מוציא אותן.'],
+ ['43','זה מספר ההזמנות, לא מספר הלקוחות השונים.']],
+ sum:'COUNT(DISTINCT) בשורת הסיכום נספר מחדש, ולא מתחבר.'},
+
+{t:'GROUPING', q:'מה קורה כשמריצים את השאילתה על מסד הקורס?', code:'SELECT employee_id,\n  GROUPING(employee_id) AS is_total\nFROM orders\nGROUP BY employee_id WITH ROLLUP;', o:[
+ ['שגיאה: FUNCTION northwind.GROUPING does not exist','MariaDB 10.11 לא תומכת ב-GROUPING. ב-MySQL 8 השאילתה הייתה רצה.'],
+ ['9 שורות, ו-is_total שווה 1 רק בשורה האחרונה','כך זה עובד ב-MySQL 8. אצלנו מתקבלת שגיאה.'],
+ ['9 שורות, ו-is_total שווה 0 בכולן','השאילתה לא רצה בכלל ב-MariaDB 10.11.'],
+ ['8 שורות בלי שורת סיכום','השאילתה נכשלת לפני שמגיעים לתוצאה.']],
+ sum:'ב-MariaDB 10.11 אין GROUPING. משתמשים ב-COALESCE.'},
+
+{t:'ORDER BY', q:'איזו שאילתה רצה ב-MariaDB וממיינת את העובדים לפי מספר ההזמנות?', kind:'code', o:[
+ ['SELECT * FROM (\n  SELECT employee_id, COUNT(*) AS n\n  FROM orders\n  GROUP BY employee_id WITH ROLLUP\n) t\nORDER BY n DESC;','המיון נעשה בשאילתה החיצונית, ולכן אין התנגשות עם ROLLUP.'],
+ ['SELECT employee_id, COUNT(*) AS n\nFROM orders\nGROUP BY employee_id WITH ROLLUP\nORDER BY n DESC;','ב-MariaDB מתקבלת שגיאה 1221: Incorrect usage of CUBE/ROLLUP and ORDER BY.'],
+ ['SELECT employee_id, COUNT(*) AS n\nFROM orders\nORDER BY n DESC\nGROUP BY employee_id WITH ROLLUP;','שגיאת תחביר. ORDER BY לא יכול לבוא לפני GROUP BY.'],
+ ['SELECT employee_id, COUNT(*) AS n\nFROM orders\nGROUP BY employee_id WITH ROLLUP DESC;','שגיאת תחביר. אין DESC אחרי WITH ROLLUP.']],
+ sum:'ROLLUP בפנים, ORDER BY בחוץ.'},
+
+{t:'NULL אמיתי', q:'ל-10 הזמנות אין payment_type. כמה שורות בתוצאה יש בהן NULL בעמודה payment_type?', code:'SELECT payment_type, COUNT(*)\nFROM orders\nGROUP BY payment_type WITH ROLLUP;', o:[
+ ['2','שורה אחת של 10 ההזמנות בלי אמצעי תשלום, ושורה אחת של הסיכום (48).'],
+ ['1','ROLLUP לא מאחד את ה-NULL האמיתי עם שורת הסיכום. הן שתי שורות נפרדות.'],
+ ['0','גם ה-NULL האמיתי וגם הסיכום מוצגים כ-NULL.'],
+ ['10','ההזמנות בלי אמצעי תשלום מקובצות לשורה אחת.']],
+ sum:'NULL אמיתי + ROLLUP = שתי שורות NULL שנראות אותו דבר.'},
+
+{t:'תיוג NULL אמיתי', q:'איזו שאילתה מציגה Not paid ל-10 ההזמנות בלי אמצעי תשלום, ו-Total לשורת הסיכום?', kind:'code', o:[
+ ["WITH o2 AS (\n  SELECT COALESCE(payment_type, 'Not paid')\n    AS pay_type FROM orders)\nSELECT COALESCE(pay_type, 'Total'), COUNT(*)\nFROM o2\nGROUP BY pay_type WITH ROLLUP;",'קודם ה-NULL האמיתי מקבל שם, ואז NULL יכול להיות רק הסיכום.'],
+ ["SELECT COALESCE(payment_type, 'Total'),\n  COUNT(*)\nFROM orders\nGROUP BY payment_type WITH ROLLUP;",'שתי השורות מקבלות Total: גם 10 ההזמנות בלי תשלום וגם הסיכום.'],
+ ["SELECT IFNULL(payment_type, 'Not paid'),\n  COUNT(*)\nFROM orders\nGROUP BY payment_type WITH ROLLUP;",'שתי השורות מקבלות Not paid, כולל שורת הסיכום של 48.'],
+ ["SELECT COALESCE(COALESCE(payment_type,\n  'Not paid'), 'Total'), COUNT(*)\nFROM orders\nGROUP BY COALESCE(payment_type, 'Not paid')\n  WITH ROLLUP;",'בדקנו ב-MariaDB: שורת הסיכום יוצאת Not paid | 48 ולא Total. תיוג בתוך GROUP BY מבלבל את ROLLUP.']],
+ sum:'NULL אמיתי מתייגים לפני הקיבוץ (CTE), ואת הסיכום ב-SELECT.'},
+
+{t:'כמה עמודות', q:'כמה שורות מחזירה השאילתה? (יש 8 צירופים של סטטוס ומשלח)', code:'SELECT status_id, shipper_id, COUNT(*)\nFROM orders\nGROUP BY status_id, shipper_id WITH ROLLUP;', o:[
+ ['12','8 שורות מפורטות, 3 סיכומים (לכל סטטוס) ועוד שורת סיכום כללי.'],
+ ['9','זה רק 8 צירופים ועוד סיכום כללי. חסרים הסיכומים לכל סטטוס.'],
+ ['11','חסרה כאן שורת הסיכום הכללי.'],
+ ['16','ROLLUP לא מוסיף סיכום לכל משלח לבד.']],
+ sum:'שורות = צירופים + סיכום לכל ערך בעמודה הראשונה + 1.'},
+
+{t:'סדר עמודות', q:'איזה GROUP BY נותן סיכום ביניים לכל קטגוריה?', kind:'code', o:[
+ ['GROUP BY category, product_name\n  WITH ROLLUP','העמודה הכללית ראשונה, ולכן ROLLUP מסכם לפיה.'],
+ ['GROUP BY product_name, category\n  WITH ROLLUP','כך הסיכום הוא לכל מוצר, וכל סיכום זהה לשורה שמעליו.'],
+ ['GROUP BY category WITH ROLLUP,\n  product_name','שגיאת תחביר. WITH ROLLUP בא אחרי כל העמודות.'],
+ ['GROUP BY category, product_name','בלי WITH ROLLUP אין סיכומי ביניים בכלל.']],
+ sum:'מהכללי לפרטני, ו-WITH ROLLUP בסוף.'},
+
+{t:'שנה וחודש', q:'בדוח הכנסות (שנה, חודש, הכנסה) עם `GROUP BY YEAR(order_date), MONTH(order_date) WITH ROLLUP`, איך נראית שורת הסיכום של שנת 2006?', kind:'ltr', o:[
+ ['2006 | NULL | 68137.00','השנה ידועה, והחודש NULL כי זו שורת סיכום לכל השנה.'],
+ ['NULL | 2006 | 68137.00','העמודה הראשונה היא השנה, והיא נשארת עם ערך.'],
+ ['NULL | NULL | 68137.00','זו שורת הסיכום הכללי, שבאה אחרי סיכום השנה.'],
+ ['2006 | 6 | 68137.00','זו לא שורת חודש. בשורת סיכום של שנה החודש הוא NULL.']],
+ sum:'סיכום ביניים: העמודה הראשונה עם ערך, השנייה NULL.'},
+
+{t:'תוויות לכמה רמות', q:'r הוא CTE עם y, m ו-n מ-ROLLUP. איזה CASE נותן Grand total לשורת הסיכום הכללי?', kind:'code', o:[
+ ["CASE WHEN y IS NULL THEN 'Grand total'\n     WHEN m IS NULL THEN CONCAT('Total ', y)\n     ELSE m END",'קודם בודקים את הרמה הכללית (y הוא NULL רק בסיכום הכללי).'],
+ ["CASE WHEN m IS NULL THEN CONCAT('Total ', y)\n     WHEN y IS NULL THEN 'Grand total'\n     ELSE m END",'בסיכום הכללי גם m הוא NULL, אז נכנסים לתנאי הראשון. CONCAT עם NULL נותן NULL.'],
+ ["CASE WHEN y = NULL THEN 'Grand total'\n     WHEN m = NULL THEN CONCAT('Total ', y)\n     ELSE m END",'השוואה עם = NULL אף פעם לא נכונה. בודקים עם IS NULL.'],
+ ["CASE WHEN m IS NULL THEN 'Grand total'\n     ELSE m END",'גם סיכום השנה מקבל Grand total, כי גם בו m הוא NULL.']],
+ sum:'ב-CASE על ROLLUP בודקים מהרמה הכללית לפרטנית.'},
+
+{t:'CTE', q:'איזו שאילתה מחזירה את העובדים עם יותר מ-5 הזמנות?', kind:'code', o:[
+ ['WITH eo AS (\n  SELECT employee_id, COUNT(*) AS n\n  FROM orders GROUP BY employee_id\n)\nSELECT * FROM eo WHERE n > 5;','WITH שם AS (שאילתה), ומיד אחריו השאילתה הראשית.'],
+ ['WITH eo (\n  SELECT employee_id, COUNT(*) AS n\n  FROM orders GROUP BY employee_id\n)\nSELECT * FROM eo WHERE n > 5;','חסרה המילה AS. מתקבלת שגיאת תחביר.'],
+ ['WITH eo AS (\n  SELECT employee_id, COUNT(*) AS n\n  FROM orders GROUP BY employee_id\n);\nSELECT * FROM eo WHERE n > 5;','הנקודה-פסיק מסיימת את הפקודה לפני השאילתה הראשית. מתקבלת שגיאה.'],
+ ['SELECT * FROM eo WHERE n > 5\nWITH eo AS (\n  SELECT employee_id, COUNT(*) AS n\n  FROM orders GROUP BY employee_id\n);','ה-CTE חייב לבוא לפני השאילתה הראשית.']],
+ sum:'WITH name AS ( ... ) SELECT ... FROM name;  בלי ; באמצע.'},
+
+{t:'CTE', q:'כמה שורות מחזירה השאילתה?', code:'WITH eo AS (\n  SELECT employee_id, COUNT(*) AS n\n  FROM orders GROUP BY employee_id\n)\nSELECT * FROM eo WHERE n > 5;', o:[
+ ['4','4 עובדים עם יותר מ-5 הזמנות: 12, 10, 8 ו-6.'],
+ ['8','8 הוא מספר העובדים שיש להם הזמנות בכלל, לפני הסינון.'],
+ ['5','5 הוא הסף, לא מספר השורות.'],
+ ['9','בטבלת העובדים יש 9 עובדים, אבל רק ל-8 יש הזמנות, ורק 4 עוברים את הסינון.']],
+ sum:'ה-CTE מחזיר 8 עובדים, והשאילתה הראשית משאירה 4.'},
+
+{t:'RANK', q:'איזה ביטוי מדרג את המוצרים לפי מחיר, מהיקר לזול, בנפרד בכל קטגוריה?', kind:'code', o:[
+ ['RANK() OVER (\n  PARTITION BY category\n  ORDER BY list_price DESC)','PARTITION BY מתחיל דירוג חדש בכל קטגוריה, ו-ORDER BY קובע את הסדר.'],
+ ['RANK() OVER (\n  ORDER BY category)','כאן מדרגים לפי שם הקטגוריה: כל המוצרים באותה קטגוריה מקבלים אותו דירוג.'],
+ ['RANK() OVER (\n  PARTITION BY list_price\n  ORDER BY category)','החלוקה היא לפי מחיר ולא לפי קטגוריה. כמעט כל מוצר מקבל דירוג 1.'],
+ ['RANK() OVER (\n  GROUP BY category\n  ORDER BY list_price DESC)','שגיאת תחביר. בתוך OVER כותבים PARTITION BY, לא GROUP BY.']],
+ sum:'OVER (PARTITION BY קבוצה ORDER BY מה_מדרגים).'},
+
+{t:'סכום מצטבר', q:'daily הוא CTE עם day ו-daily_rev. איזה ביטוי נותן סכום מצטבר מתחילת התקופה?', kind:'code', o:[
+ ['SUM(daily_rev) OVER (ORDER BY day)','ORDER BY בתוך OVER מחבר כל יום לכל הימים שלפניו.'],
+ ['SUM(daily_rev) OVER ()','בלי ORDER BY כל שורה מקבלת את הסכום של כל התקופה (68,137).'],
+ ['SUM(daily_rev) OVER (PARTITION BY day)','כל יום הוא קבוצה בפני עצמו, ולכן מתקבלת ההכנסה של אותו יום בלבד.'],
+ ['SUM(daily_rev)','בלי OVER זה סיכום רגיל: השאילתה מחזירה שורה אחת בלבד.']],
+ sum:'סכום מצטבר = SUM(...) OVER (ORDER BY תאריך).'},
+
+{t:'LAG', q:'בטבלת orders יש 48 הזמנות של 15 לקוחות. כמה שורות מחזירה השאילתה?', code:'WITH hist AS (\n  SELECT customer_id, order_date,\n    LAG(order_date) OVER (\n      PARTITION BY customer_id\n      ORDER BY order_date) AS prev_order\n  FROM orders\n)\nSELECT * FROM hist\nWHERE prev_order IS NOT NULL;', o:[
+ ['33','48 הזמנות פחות ההזמנה הראשונה של כל אחד מ-15 הלקוחות.'],
+ ['48','WHERE מסנן את ההזמנות הראשונות, שבהן prev_order הוא NULL.'],
+ ['15','15 הוא מספר ההזמנות שמסוננות החוצה, לא מספר השורות שנשארות.'],
+ ['47','LAG נותן NULL בהזמנה הראשונה של כל לקוח, לא רק בשורה הראשונה בטבלה.']],
+ sum:'LAG עם PARTITION BY: שורה ראשונה בכל קבוצה = NULL.'},
+
+{t:'LEFT JOIN', q:'איזו שאילתה מחזירה את המוצרים שאף פעם לא הוזמנו?', kind:'code', o:[
+ ['SELECT p.product_name\nFROM products p\nLEFT JOIN order_details od\n  ON od.product_id = p.id\nWHERE od.id IS NULL;','LEFT JOIN שומר את כל המוצרים, ו-IS NULL משאיר רק את אלה בלי התאמה (21 מוצרים).'],
+ ['SELECT p.product_name\nFROM products p\nJOIN order_details od\n  ON od.product_id = p.id\nWHERE od.id IS NULL;','JOIN רגיל מוציא מראש את המוצרים בלי הזמנות, ולכן מתקבלות 0 שורות.'],
+ ['SELECT p.product_name\nFROM products p\nLEFT JOIN order_details od\n  ON od.product_id = p.id\nWHERE od.id = NULL;','השוואה עם = NULL אף פעם לא נכונה. מתקבלות 0 שורות.'],
+ ['SELECT p.product_name\nFROM products p\nLEFT JOIN order_details od\n  ON od.product_id = p.id\n  AND od.id IS NULL;','התנאי בתוך ON לא מסנן מוצרים. מתקבלים כל 45 המוצרים.']],
+ sum:'"אף פעם לא" = LEFT JOIN + WHERE עמודה_מהצד_השני IS NULL.'}
+]
+};
+
+var KEY = 'tirgulKursL7v1';
+var LABELS = {theory:'תיאוריה', code:'תרגול קוד'};
+var INTRO = {
+  theory:'20 שאלות הבנה על הרעיונות של שיעור 7, בשפה פשוטה. בוחרים תשובה אחת, ומיד רואים מה נכון, מה שגוי ולמה.',
+  code:'20 שאלות על שאילתות ממש, על בסיס Northwind. קוראים את הקוד בעיון: ההבדל בין התשובות הוא לפעמים תו אחד.'
+};
+var state = {cur:'theory', ans:{theory:{}, code:{}}};
+var order = {theory:{}, code:{}};
+var retryOnly = null;
+
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ans){ state.ans.theory = s.ans.theory||{}; state.ans.code = s.ans.code||{}; if(s.cur==='code') state.cur='code'; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* מסמן מונחים באנגלית כקוד משמאל לימין בתוך טקסט עברי */
+var KW = {};
+'SELECT FROM AS DISTINCT ORDER BY LIMIT OFFSET ASC DESC WHERE SORT ROUND FLOOR MOD ABS TRIM REPLACE LEFT RIGHT SUBSTRING INSTR LENGTH CONCAT LPAD RPAD REPEAT UPPER LOWER SOUNDEX NULL INT DECIMAL VARCHAR BOOLEAN DATE id city company category discount discontinued quantity customers orders products ALL AVG CASE COALESCE COUNT CTE CUBE ERROR FUNCTION GROUP GROUPING Grand HAVING IFNULL IS Incorrect JOIN LAG MariaDB MySQL NOT Not ON OVER PARTITION ROLLUP SQL SUM Total UNION Unknown WITH a and avg_fee b c column customer_id daily daily_rev day does exist is_total m n name northwind not of paid payment_type prev_order product_name r shipper_id t total usage y'.split(' ').forEach(function(w){ KW[w]=1; });
+function latin(m){
+  var isCode = /[_(.]/.test(m) || m.split(' ').some(function(w){ return KW[w]; });
+  return isCode ? '<code'+(m.length>22?' class="long"':'')+'>'+m+'</code>' : '<bdi dir="ltr">'+m+'</bdi>';
+}
+function rich(s){
+  return String(s).split('`').map(function(part, i){
+    if(i % 2) return '<code'+(part.length>22?' class="long"':'')+'>'+esc(part)+'</code>';
+    return esc(part).replace(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\u0590-\u05FF]*\))?(?: [A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)*/g, latin);
+  }).join('');
+}
+function shuffle(n){ var a=[],i,j,t; for(i=0;i<n;i++)a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function $(id){ return document.getElementById(id); }
+
+function counts(set){
+  var a = state.ans[set], ok=0, no=0, k;
+  for(k in a){ if(a[k]===0) ok++; else no++; }
+  return {ok:ok, no:no, total:DATA[set].length};
+}
+
+/* כל שורת קוד בנפרד, כך ששורה שנשברת במסך צר ממשיכה בהזחה */
+function codeBlock(text, cls){
+  return '<pre'+(cls?' class="'+cls+'"':'')+'>'+text.split('\n').map(function(l){ return '<span class="cl">'+esc(l)+'</span>'; }).join('')+'</pre>';
+}
+function optBody(q, text){
+  if(q.kind==='code') return codeBlock(text, '');
+  if(q.kind==='ltr') return '<span class="ltr">'+esc(text)+'</span>';
+  return '<span>'+rich(text)+'</span>';
+}
+
+function render(){
+  var set = state.cur, qs = DATA[set], html = '', letters = ['א','ב','ג','ד'];
+  qs.forEach(function(q, i){
+    if(retryOnly && retryOnly.indexOf(i) < 0) return;
+    if(!order[set][i]) order[set][i] = shuffle(4);
+    var picked = state.ans[set][i], done = picked !== undefined, ok = picked === 0;
+    html += '<section class="q'+(done?' answered '+(ok?'done-ok':'done-no'):'')+'" id="q-'+set+'-'+i+'">';
+    html += '<div class="q-head"><span class="q-num">'+(i+1)+' / '+qs.length+'</span><span class="q-topic">'+rich(q.t)+'</span>';
+    if(done) html += '<span class="q-res '+(ok?'ok':'no')+'">'+(ok?'תשובה נכונה':'תשובה שגויה')+'</span>';
+    html += '</div><div class="q-text">'+rich(q.q)+'</div>';
+    if(q.code) html += codeBlock(q.code, 'q-code');
+    html += '<div class="opts">';
+    order[set][i].forEach(function(oi, pos){
+      var o = q.o[oi], cls = 'opt', mark = letters[pos], tag = '';
+      if(done){
+        cls += oi===0 ? ' is-ok' : ' is-no';
+        mark = oi===0 ? '&#10003;' : '&#10005;';
+        if(oi===picked){ cls += ' picked'; tag = '<span class="yours">הבחירה שלך</span><br>'; }
+      }
+      html += '<button class="'+cls+'" data-q="'+i+'" data-o="'+oi+'"'+(done?' disabled':'')+'>';
+      html += '<span class="mark">'+mark+'</span><span class="opt-body">'+tag+optBody(q, o[0]);
+      var ex = o[1], pre = oi===0 ? 'נכון. ' : 'לא נכון. ';
+      if(oi===0 && ex.indexOf('נכון') === 0){ pre = 'נכון'; ex = ex.slice(4); }
+      html += '<span class="why"><b>'+pre+'</b>'+rich(ex)+'</span></span></button>';
+    });
+    html += '</div><div class="sum"><b>לזכור: </b>'+rich(q.sum)+'</div></section>';
+  });
+  $('list').innerHTML = html;
+  $('intro').textContent = retryOnly ? 'תרגול חוזר: רק השאלות שטעית בהן.' : INTRO[set];
+  ['theory','code'].forEach(function(s){ $('tab-'+s).setAttribute('aria-selected', s===set ? 'true':'false'); });
+  $('btn-other').textContent = set==='theory' ? 'לתרגול הקוד' : 'לשאלות התיאוריה';
+  stats();
+}
+
+function stats(){
+  var set = state.cur, c = counts(set), done = c.ok + c.no;
+  $('s-ok').textContent = c.ok; $('s-no').textContent = c.no; $('s-left').textContent = c.total - done;
+  $('s-done').textContent = done; $('s-total').textContent = c.total;
+  $('s-pct').textContent = done ? Math.round(c.ok/done*100)+'%' : '--';
+  $('t-g').style.width = (c.ok/c.total*100)+'%'; $('t-r').style.width = (c.no/c.total*100)+'%';
+  ['theory','code'].forEach(function(s){ var x = counts(s); $('mini-'+s).textContent = (x.ok+x.no)+'/'+x.total; });
+  var end = $('end');
+  if(done === c.total){
+    end.classList.add('show');
+    $('end-title').textContent = set==='theory' ? 'סיימת את שאלות התיאוריה' : 'סיימת את תרגול הקוד';
+    $('end-score').textContent = c.ok + '/' + c.total;
+    $('end-msg').textContent = c.no === 0 ? 'כל התשובות נכונות. אפשר לעבור לחלק השני.' :
+      (c.ok/c.total >= 0.8 ? 'תוצאה טובה. שווה לחזור על '+c.no+' השאלות שטעית בהן.' : 'כדאי לקרוא שוב את ההסברים ולתרגל מחדש את '+c.no+' השאלות שטעית בהן.');
+    $('btn-retry').style.display = c.no ? '' : 'none';
+  } else end.classList.remove('show');
+}
+
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.opt') : null;
+  if(!b || b.disabled) return;
+  var set = state.cur, i = +b.getAttribute('data-q');
+  if(state.ans[set][i] !== undefined) return;
+  state.ans[set][i] = +b.getAttribute('data-o');
+  save();
+  var y = window.pageYOffset, top = $('q-'+set+'-'+i).getBoundingClientRect().top;
+  render();
+  var el = $('q-'+set+'-'+i);
+  if(el) window.scrollTo(0, y + (el.getBoundingClientRect().top - top));
+  var c = counts(set);
+  if(c.ok + c.no === c.total && !retryOnly) setTimeout(function(){ $('end').scrollIntoView({block:'center'}); }, 900);
+});
+
+function switchTo(set){ state.cur = set; retryOnly = null; save(); render(); window.scrollTo(0, $('bar').offsetTop); }
+$('tab-theory').addEventListener('click', function(){ switchTo('theory'); });
+$('tab-code').addEventListener('click', function(){ switchTo('code'); });
+$('btn-other').addEventListener('click', function(){ switchTo(state.cur==='theory' ? 'code' : 'theory'); });
+$('btn-retry').addEventListener('click', function(){
+  var set = state.cur, a = state.ans[set], wrong = [], k;
+  for(k in a){ if(a[k] !== 0){ wrong.push(+k); } }
+  wrong.forEach(function(i){ delete a[i]; delete order[set][i]; });
+  retryOnly = wrong; save(); render(); window.scrollTo(0, $('bar').offsetTop);
+});
+/* איפוס: אישור בתוך הדף (בלי חלון קופץ של הדפדפן, שנחסם בחלק מהאפליקציות) */
+var noteTimer = null;
+function note(msg){
+  var n = $('note'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(noteTimer); noteTimer = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+}
+function askReset(){ $('note').classList.remove('show'); $('confirm').classList.add('show'); $('reset-yes').focus(); }
+function doReset(){
+  state.ans = {theory:{}, code:{}}; order = {theory:{}, code:{}}; retryOnly = null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $('confirm').classList.remove('show');
+  render(); window.scrollTo(0, 0);
+  note('התרגול אופס. כל 40 השאלות פתוחות מחדש.');
+}
+$('btn-reset-top').addEventListener('click', askReset);
+$('btn-reset').addEventListener('click', askReset);
+$('reset-yes').addEventListener('click', doReset);
+$('reset-no').addEventListener('click', function(){ $('confirm').classList.remove('show'); });
+
+(function(){
+  var H = document.documentElement, bD = $('th-dark'), bL = $('th-light');
+  function paint(){ var l = H.getAttribute('data-theme')==='light';
+    bD.setAttribute('aria-pressed', l ? 'false':'true'); bL.setAttribute('aria-pressed', l ? 'true':'false'); }
+  function set(t){ H.setAttribute('data-theme', t); try{ localStorage.setItem('egr-theme', t); }catch(e){} paint(); }
+  bD.addEventListener('click', function(){ set('dark'); });
+  bL.addEventListener('click', function(){ set('light'); });
+  paint();
+})();
+
+load(); render();
+(function(){
+  var t = counts('theory'), c = counts('code'), n = t.ok + t.no + c.ok + c.no;
+  if(n) note('ממשיכים מהמקום שעצרת: ' + n + ' תשובות שמורות מהפעם הקודמת. כדי להתחיל מחדש לוחצים על "איפוס".');
+})();
+</script>
+</body>
+</html>

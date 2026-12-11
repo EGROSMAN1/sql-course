@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<script>(function(){var t='dark';try{var v=localStorage.getItem('egr-theme');if(v==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגול שיעור 2 — קורס SQL | שאלות אמריקאיות עם הסברים | אלירן גרוסמן</title>
+<meta name="description" content="תרגול שיעור 2 בקורס SQL: 20 שאלות תיאוריה ו-20 שאלות קוד על פונקציות תאריך, DATE_FORMAT, DATEDIFF, DATE_ADD ו-WHERE. הסבר מלא לכל תשובה, בעברית ובחינם.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://egrosman.co.il/tirgul-kurs-2.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:dark;
+  /* אותם גוונים כמו בשאר האתר */
+  --bg:#070a0c;--surface:#0c1114;--surface2:#11181c;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --text:#f0f5f7;--text2:#a8b4ba;--text3:#8a969e;
+  --accent:#00d4c8;--on-accent:#04211f;
+  --green:#2fd69a;--green-soft:rgba(47,214,154,.09);
+  --red:#ff6b7a;--red-soft:rgba(255,107,122,.09);
+  --code-bg:#070a0c;
+  --font:'Heebo',-apple-system,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+/* מצב בהיר: אותו מפתח שמירה כמו בשאר האתר (egr-theme) */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6f7;--surface:#edeff1;--surface2:#e6e9eb;
+  --line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.20);
+  --text:#2a3438;--text2:#3d525b;--text3:#58636a;
+  --accent:#135854;--on-accent:#ffffff;
+  --green:#0b6e4a;--green-soft:rgba(11,110,74,.09);
+  --red:#b4223f;--red-soft:rgba(180,34,63,.08);
+  --code-bg:#f4f6f7;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+code,pre{font-family:var(--mono)}
+code{direction:ltr;unicode-bidi:isolate;font-size:.9em;font-weight:500;white-space:nowrap;color:inherit}
+button{font-family:var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:8px 0 20px;text-align:center}
+.crumbs{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;font-weight:500}
+.crumbs a{white-space:nowrap;color:var(--text2);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.crumbs a:hover{color:var(--text)}
+.crumbs-end{display:flex;align-items:center;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);direction:ltr}
+.theme button{appearance:none;border:0;background:none;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:600 12px/1 var(--font)}
+.theme button[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
+.theme button:hover{color:var(--text)}
+@media (max-width:640px){.theme .tl{display:none}.theme button{padding:0;font-size:15px}}
+.crumbs a.home-btn{border:1px solid var(--line2);border-radius:999px;padding:0 16px;color:var(--text);font-weight:600}
+.crumbs a.home-btn:hover{border-color:var(--accent)}
+.badge{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--text3);direction:ltr}
+h1{font-size:clamp(24px,6vw,32px);font-weight:700;margin:8px 0 6px;line-height:1.25}
+.sub{color:var(--text2);font-size:15px;max-width:540px;margin:0 auto}
+
+/* sticky score bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar .bar-in{padding:10px 16px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.tab{appearance:none;border:0;background:none;color:var(--text2);font-size:15px;font-weight:600;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.tab small{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--text3);direction:ltr}
+.tab[aria-selected="true"]{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:4px}
+.stat{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:4px 2px}
+.stat b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.2}
+.stat span{font-size:13px;color:var(--text2)}
+.stat.ok b{color:var(--green)} .stat.no b{color:var(--red)}
+.reset-btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text2);font-size:13px;font-weight:600;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.reset-btn:hover{color:var(--text);border-color:var(--text3)}
+.track{height:4px;border-radius:999px;background:var(--surface2);margin-top:6px;display:flex;overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;transition:width .3s}
+.track .g{background:var(--green)} .track .r{background:var(--red)}
+.pct{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:5px}
+.pct b{color:var(--text2);font-family:var(--mono);font-weight:600}
+.confirm{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);font-size:14px}
+.confirm.show{display:flex}
+.confirm div{display:flex;gap:8px}
+.note{display:none;margin-top:8px;font-size:13.5px;color:var(--text2);text-align:center}
+.note.show{display:block}
+
+/* questions */
+main{padding:20px 0 60px}
+.intro{color:var(--text2);font-size:14.5px;margin-bottom:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:170px}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text3)}
+.q-num{font-family:var(--mono);direction:ltr}
+.q-topic{font-weight:500}
+.q-head code{font-size:1em}
+.q-res{margin-right:auto;font-size:12.5px;font-weight:700}
+.q-res.ok{color:var(--green)} .q-res.no{color:var(--red)}
+.q-text{font-size:17px;font-weight:600;line-height:1.55;margin-bottom:14px}
+pre{direction:ltr;text-align:left;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.q-code{margin-bottom:14px}
+pre .cl{display:block;padding-left:3ch;text-indent:-3ch;min-height:1.55em}
+.opts{display:grid;gap:8px}
+.opt{appearance:none;width:100%;text-align:right;border:1px solid var(--line2);background:none;color:var(--text);font-size:15.5px;line-height:1.5;padding:12px;border-radius:12px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-height:48px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface2)}
+.opt:disabled{cursor:default;opacity:1}
+.mark{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text3);flex:none}
+.opt-body{min-width:0}
+.opt-body pre{background:none;border:0;padding:3px 0 0}
+.opt-body .ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px;display:block;padding-top:2px}
+.why{display:none;margin-top:6px;font-size:14px;line-height:1.55;color:var(--text2)}
+.why b{font-weight:700}
+.opt.is-ok,.opt.is-no{}
+.opt.is-ok .why,.opt.is-no .why{display:block}
+/* הנכונה: ירוק. שגויות: סימון אדום עדין. הבחירה השגויה שלך: מודגשת */
+.opt.is-ok{border-color:var(--green);background:var(--green-soft)}
+.opt.is-ok .mark{background:var(--green);border-color:var(--green);color:var(--bg)}
+.opt.is-ok .why b{color:var(--green)}
+.opt.is-no .mark{border-color:var(--red);color:var(--red)}
+.opt.is-no .why b{color:var(--red)}
+.opt.is-no.picked{border-color:var(--red);background:var(--red-soft)}
+.opt.is-no.picked .mark{background:var(--red);color:var(--bg)}
+.yours{display:inline-block;font-size:12px;font-weight:700;margin-bottom:2px;color:var(--red)}
+.opt.is-ok .yours{color:var(--green)}
+.sum{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2)}
+.sum b{color:var(--text)}
+.q.answered .sum{display:block}
+
+/* end card */
+.end{display:none;text-align:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:24px 16px;margin-bottom:14px}
+.end.show{display:block}
+.end h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.end .big{font-family:var(--mono);font-size:42px;font-weight:600;direction:ltr;line-height:1.2}
+.end p{color:var(--text2);font-size:15px;margin:6px 0 16px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:none;color:var(--text);font-weight:600;font-size:15px;padding:0 18px;border-radius:999px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--text3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{font-size:14px;padding:0 14px}
+.foot-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;text-align:center;color:var(--text3);font-size:13px}
+footer a{color:var(--text2)}
+
+@media (max-width:380px){.crumbs{font-size:12.5px}.crumbs a.home-btn{padding:0 11px}.crumbs-end{gap:6px}
+  .stat{gap:4px}.stat b{font-size:18px}.stat span{font-size:12px}.reset-btn{padding:0 10px}}
+@media (max-width:420px){
+  .q{padding:14px 12px}.q-text{font-size:16px}.opt{font-size:15px;padding:11px 10px}
+  pre,.opt-body pre{font-size:12.5px}
+}
+/* טלפון במצב שוכב: שורה אחת */
+@media (max-height:520px) and (min-width:560px){
+  .bar .bar-in{display:grid;grid-template-columns:1fr 1.4fr;gap:4px 12px;align-items:center;padding-top:6px;padding-bottom:6px}
+  .tabs{margin:0}
+  .track,.confirm,.note{grid-column:1 / -1;margin-top:0}
+  .pct{display:none}
+  .q{scroll-margin-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.track i,.opt{transition:none}}
+.lessons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:560px}.lessons a{min-width:44px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line2);color:var(--text2);text-decoration:none;font:600 14px/1 var(--font)}.lessons a:hover{border-color:var(--accent);color:var(--text)}.lessons a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.lessons .lbl{width:100%;text-align:center;font-size:12.5px;color:var(--text3);margin-bottom:2px}
+code.long{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:400px){.cl-long{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="ניווט"><a href="kurs-sql.html">&rarr; <span class="cl-long">חזרה ל</span>קורס SQL<span class="cl-long"> בעברית</span></a><span class="crumbs-end"><div class="theme" role="group" aria-label="Theme"><button type="button" id="th-dark" title="Dark Mode" aria-label="Dark Mode"><span aria-hidden="true">&#9790;</span><span class="tl">Dark Mode</span></button><button type="button" id="th-light" title="Light Mode" aria-label="Light Mode"><span aria-hidden="true">&#9728;</span><span class="tl">Light Mode</span></button></div><a class="home-btn" href="index.html">דף הבית</a></span></nav>
+    <span class="badge">SQL · LESSON 2 · NORTHWIND</span>
+    <h1>תרגול שיעור 2 — קורס SQL</h1>
+    <p class="sub">שיעור 2: תאריכים, DATE_FORMAT, חשבון זמן וסינון עם WHERE. בדף הזה 20 שאלות תיאוריה ו-20 שאלות קוד, עם הסבר לכל תשובה.</p>
+    <nav class="lessons" aria-label="בחירת שיעור"><span class="lbl">תרגול לפי שיעור</span><a href="tirgul-kurs.html" aria-label="תרגול שיעור 1">1</a><a href="tirgul-kurs-2.html" aria-current="page" aria-label="תרגול שיעור 2">2</a><a href="tirgul-kurs-3.html" aria-label="תרגול שיעור 3">3</a><a href="tirgul-kurs-4.html" aria-label="תרגול שיעור 4">4</a><a href="tirgul-kurs-5.html" aria-label="תרגול שיעור 5">5</a><a href="tirgul-kurs-6.html" aria-label="תרגול שיעור 6">6</a><a href="tirgul-kurs-7.html" aria-label="תרגול שיעור 7">7</a></nav>
+  </div>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="tabs" role="tablist" aria-label="סוג התרגול">
+      <button class="tab" role="tab" id="tab-theory" data-set="theory" aria-selected="true">תיאוריה <small id="mini-theory">0/20</small></button>
+      <button class="tab" role="tab" id="tab-code" data-set="code" aria-selected="false">תרגול קוד <small id="mini-code">0/20</small></button>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat ok"><b id="s-ok">0</b><span>נכונות</span></div>
+      <div class="stat no"><b id="s-no">0</b><span>שגויות</span></div>
+      <div class="stat left"><b id="s-left">20</b><span>נותרו</span></div>
+      <button type="button" class="reset-btn" id="btn-reset-top">איפוס</button>
+    </div>
+    <div class="track" aria-hidden="true"><i class="g" id="t-g" style="width:0"></i><i class="r" id="t-r" style="width:0"></i></div>
+    <div class="pct"><span>ענית על <b id="s-done">0</b> מתוך <b id="s-total">20</b></span><span>אחוז הצלחה: <b id="s-pct">--</b></span></div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="אישור איפוס"><span>לאפס את כל התשובות, בתיאוריה ובקוד?</span><div><button type="button" class="btn sm pri" id="reset-yes">כן, לאפס</button><button type="button" class="btn sm" id="reset-no">ביטול</button></div></div>
+    <div class="note" id="note" role="status"></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <p class="intro" id="intro"></p>
+    <div class="end" id="end">
+      <h2 id="end-title">סיימת את החלק</h2>
+      <div class="big" id="end-score">0/20</div>
+      <p id="end-msg"></p>
+      <div class="btns">
+        <button class="btn pri" id="btn-retry">תרגול חוזר של השגויות</button>
+        <button class="btn" id="btn-other">לחלק השני</button>
+        <a class="btn" href="index.html">דף הבית</a>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="foot-actions"><a class="btn pri" href="index.html">חזרה לדף הבית</a><button class="btn" id="btn-reset">איפוס התרגול והתחלה מחדש</button></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
+</footer>
+
+<script>
+/* בכל שאלה: התשובה הראשונה ברשימה היא הנכונה. הסדר מעורבב בתצוגה.
+   o: [טקסט, הסבר]. kind:'code' = התשובות הן שאילתות, kind:'ltr' = טקסט באנגלית. */
+var DATA = {
+theory: [
+{t:'DATE ו-DATETIME', q:'מה ההבדל בין עמודה מסוג DATE לעמודה מסוג DATETIME?', o:[
+ ['DATE שומרת רק תאריך, DATETIME שומרת תאריך וגם שעה','נכון. למשל `2006-04-25` מול `2006-04-25 17:03:55`. בטבלת orders העמודה order_date היא DATETIME.'],
+ ['DATETIME שומרת רק שעה, בלי תאריך','שעה בלבד נשמרת בסוג אחר (TIME). ב-DATETIME יש גם תאריך וגם שעה.'],
+ ['אין הבדל, אלה שני שמות לאותו סוג','יש הבדל: ל-DATE אין חלק של שעה בכלל.'],
+ ['DATE שומרת את התאריך כטקסט חופשי, DATETIME שומרת אותו כמספר','שני הסוגים הם סוגי תאריך אמיתיים ולא טקסט, ולכן אפשר לחשב ולמיין לפיהם.']],
+ sum:'DATE = יום. DATETIME = יום + שעה. ב-orders רוב השעות הן 00:00:00.'},
+
+{t:'פורמט תאריך', q:'באיזו צורה כותבים תאריך בתוך שאילתה ב-MySQL?', kind:'ltr', o:[
+ ["'2006-03-24'",'נכון. שנה, חודש, יום, עם מקפים ובתוך גרשיים. `order_date = \'2006-03-24\'` מחזיר 5 הזמנות.'],
+ ["'24/03/2006'",'זו צורת תצוגה ישראלית. MySQL לא מזהה אותה כתאריך, והשוואה אליה מחזירה 0 שורות.'],
+ ["'03/24/2006'",'זו צורת תצוגה אמריקאית. גם אותה MySQL לא קוראת כתאריך.'],
+ ["'24-03-2006'",'הסדר הפוך. MySQL מצפה קודם לשנה, אחר כך לחודש ואחר כך ליום.']],
+ sum:'תאריך בשאילתה: `\'YYYY-MM-DD\'`. כך הוא גם נשמר, וכך הוא ממוין נכון.'},
+
+{t:'חילוץ חלקי תאריך', q:'מה ההבדל בין MONTH(order_date) לבין MONTHNAME(order_date)?', o:[
+ ['MONTH מחזירה את מספר החודש (3), ו-MONTHNAME את שם החודש באנגלית (March)','נכון. MONTH נוחה לסינון ולחישוב, ו-MONTHNAME נוחה לתצוגה.'],
+ ['MONTH מחזירה את שם החודש, ו-MONTHNAME את מספר החודש','הפוך. הפונקציה עם NAME בסוף היא זו שמחזירה שם.'],
+ ['MONTH מחזירה כמה ימים יש בחודש','MONTH מחזירה איזה חודש זה (1 עד 12), לא את מספר הימים בו.'],
+ ['אין הבדל, שתיהן מחזירות מספר','MONTHNAME מחזירה טקסט, למשל March, ולא מספר.']],
+ sum:'YEAR, MONTH, DAY מחזירות מספרים. MONTHNAME ו-DAYNAME מחזירות שמות.'},
+
+{t:'QUARTER', q:'הזמנה בוצעה ב-9 במאי 2006. מה יחזיר QUARTER על התאריך שלה?', o:[
+ ['2','נכון. מאי נמצא ברבעון השני (אפריל עד יוני).'],
+ ['5','זה מספר החודש, מה ש-MONTH הייתה מחזירה.'],
+ ['9','זה היום בחודש, מה ש-DAY הייתה מחזירה.'],
+ ['1','הרבעון הראשון הוא ינואר עד מרץ. מאי כבר ברבעון השני.']],
+ sum:'QUARTER מחזירה 1 עד 4: רבעון בשנה.'},
+
+{t:'NOW, CURDATE, CURTIME', q:'מה ההבדל בין NOW, CURDATE ו-CURTIME?', o:[
+ ['NOW מחזירה תאריך ושעה של עכשיו, CURDATE רק את התאריך של היום, CURTIME רק את השעה','נכון. שלושתן מחזירות את הרגע שבו השאילתה רצה.'],
+ ['שלושתן מחזירות בדיוק אותו ערך','כל אחת מחזירה חלק אחר: הכול, רק תאריך או רק שעה.'],
+ ['NOW מחזירה את התאריך של ההזמנה האחרונה בטבלה','NOW לא קשורה לשום טבלה. היא מחזירה את הזמן הנוכחי של השרת.'],
+ ['CURDATE מחזירה תאריך ושעה, ו-NOW מחזירה רק שעה','הפוך. NOW היא זו שמחזירה גם תאריך וגם שעה.']],
+ sum:'NOW = עכשיו (תאריך + שעה). CURDATE = היום. CURTIME = השעה.'},
+
+{t:'DATE_FORMAT', q:'איזה סוג ערך מחזירה הפונקציה DATE_FORMAT?', o:[
+ ['טקסט שנראה כמו תאריך, אבל הוא כבר לא תאריך','נכון. לכן מיון לפי `DATE_FORMAT(order_date, \'%d/%m/%Y\')` מתחיל ב-03/04/2006 ולא בהזמנה הראשונה מ-15/01/2006.'],
+ ['תאריך חדש שנשמר בטבלה במקום הישן','DATE_FORMAT לא משנה את הטבלה. היא רק מחזירה ערך לתצוגה.'],
+ ['מספר','התוצאה היא מחרוזת, גם כשיש בה רק ספרות.'],
+ ['את אותו תאריך בדיוק, בלי שום שינוי','התאריך מוצג בצורה שביקשנו, וכבר אינו מסוג תאריך.']],
+ sum:'DATE_FORMAT היא לתצוגה. למיין ולחשב עדיף לפי התאריך המקורי.'},
+
+{t:'קודי פורמט', q:'ב-DATE_FORMAT, מה ההבדל בין `%m` לבין `%M`?', o:[
+ ['`%m` נותן את מספר החודש (03), `%M` את שם החודש (March)','נכון. אות קטנה או גדולה משנה את התוצאה.'],
+ ['`%m` נותן את שם החודש, `%M` את מספר החודש','הפוך. `%M` הגדולה נותנת את השם המלא.'],
+ ['`%m` נותן דקות, `%M` נותן חודש','דקות מקבלים עם `%i`. `%m` הוא מספר החודש.'],
+ ['אין הבדל, אותיות גדולות וקטנות לא משנות','בקודי הפורמט זה בדיוק מה שמשנה: `%m` ו-`%M` הם שני קודים שונים.']],
+ sum:'`%m` = 03, `%M` = March, `%b` = Mar.'},
+
+{t:'קודי פורמט', q:'תאריך ההזמנה הוא 24 במרץ 2006. מה ייתן `%y` ומה ייתן `%Y`?', o:[
+ ['`%y` ייתן 06, ו-`%Y` ייתן 2006','נכון. y קטנה = שתי ספרות, Y גדולה = ארבע ספרות.'],
+ ['`%y` ייתן 2006, ו-`%Y` ייתן 06','הפוך. דווקא ה-Y הגדולה נותנת את השנה המלאה.'],
+ ['שניהם ייתנו 2006','אחד מהם מקצר את השנה לשתי ספרות.'],
+ ['`%y` ייתן 24, ו-`%Y` ייתן 2006','24 הוא היום בחודש, ואותו מקבלים עם `%d`.']],
+ sum:'`%Y` = 2006, `%y` = 06. לדוחות עדיף ארבע ספרות.'},
+
+{t:'DATEDIFF', q:'הזמנה בוצעה ב-15/01/2006 ונשלחה ב-22/01/2006. מה יחזיר `DATEDIFF(order_date, shipped_date)`?', o:[
+ ['`-7`','נכון. DATEDIFF מחסירה את השני מהראשון. כאן התאריך המוקדם כתוב ראשון, ולכן יוצא מספר שלילי.'],
+ ['7','7 מתקבל רק בסדר ההפוך: `DATEDIFF(shipped_date, order_date)`'],
+ ['0','0 מתקבל רק כשהתאריכים שווים. כאן יש ביניהם 7 ימים.'],
+ ['שגיאה','אין שגיאה. הסדר ההפוך מחזיר מספר שלילי.']],
+ sum:'DATEDIFF(מאוחר, מוקדם) = מספר ימים חיובי.'},
+
+{t:'DATEDIFF ו-NULL', q:'ל-9 הזמנות אין shipped_date. מה יקרה כשמחשבים להן DATEDIFF(shipped_date, order_date)?', o:[
+ ['התוצאה תהיה NULL','נכון. חישוב עם ערך לא ידוע נותן תוצאה לא ידועה.'],
+ ['התוצאה תהיה 0','0 אומר "נשלחה באותו יום". כאן לא ידוע מתי ההזמנה נשלחה.'],
+ ['השאילתה תיעצר עם שגיאה','אין שגיאה. השאילתה רצה, ובשורות האלה מופיע NULL.'],
+ ['יחושב מספר הימים עד היום','DATEDIFF לא מחליפה NULL בתאריך של היום.']],
+ sum:'NULL בחישוב = NULL בתוצאה.'},
+
+{t:'INTERVAL', q:'מה ההבדל בין INTERVAL 30 DAY לבין INTERVAL 1 MONTH?', o:[
+ ['30 DAY מוסיף תמיד 30 ימים, 1 MONTH עובר לאותו יום בחודש הבא, ולכן התוצאה יכולה להיות שונה','נכון. מ-31 בינואר 2006: 30 DAY נותן 2006-03-02, ו-1 MONTH נותן 2006-02-28.'],
+ ['אין הבדל, חודש הוא תמיד 30 יום','לא בכל חודש יש 30 ימים, ו-MONTH מתחשב בזה.'],
+ ['1 MONTH מוסיף תמיד 31 ימים','MONTH לא סופר ימים. הוא עובר לאותו יום בחודש הבא.'],
+ ['אפשר להשתמש רק ב-DAY, אין יחידה MONTH','יש גם WEEK, MONTH ו-YEAR.']],
+ sum:'"עוד 30 יום" ו"עוד חודש" הם לא אותו דבר. בוחרים את היחידה לפי השאלה העסקית.'},
+
+{t:'ORDER BY לפי שם חליפי', q:'נתנו לעמודה מחושבת שם עם AS. האם אפשר למיין לפי השם הזה ב-ORDER BY?', o:[
+ ['כן, כי ORDER BY רץ אחרי SELECT ולכן כבר מכיר את השם','נכון. למשל `ORDER BY ship_days DESC`'],
+ ['לא, תמיד חייבים לכתוב שוב את כל החישוב','אפשר לכתוב שוב את החישוב, אבל לא חייבים. השם עובד ב-ORDER BY.'],
+ ['רק אם השם כתוב בתוך גרשיים','בגרשיים זה כבר טקסט קבוע, ומיון לפי טקסט קבוע לא ממיין כלום.'],
+ ['רק אם יש בטבלה עמודה אמיתית בשם הזה','השם קיים רק בתוצאה, ובכל זאת ORDER BY מכיר אותו.']],
+ sum:'שם חליפי עובד ב-ORDER BY, כי המיון קורה בסוף.'},
+
+{t:'WHERE', q:'מה התפקיד של WHERE בשאילתה?', o:[
+ ['לסנן שורות: רק שורות שעומדות בתנאי נשארות בתוצאה','נכון. למשל רק לקוחות מ-Seattle, או רק הזמנות ממרץ.'],
+ ['לבחור אילו עמודות יוצגו','את העמודות בוחרים ב-SELECT. WHERE עוסק בשורות.'],
+ ['למיין את השורות','מיון עושים עם ORDER BY.'],
+ ['למחוק מהטבלה את השורות שלא עומדות בתנאי','בשאילתת SELECT שום דבר לא נמחק. השורות פשוט לא מוצגות.']],
+ sum:'SELECT בוחר עמודות, WHERE בוחר שורות.'},
+
+{t:'טקסט בגרשיים', q:'למה כותבים `city = \'Seattle\'` עם גרשיים?', o:[
+ ['כי Seattle הוא טקסט. בלי גרשיים SQL מחפשת עמודה בשם Seattle ונותנת שגיאה','נכון. גרשיים אומרים "זה ערך", ובלעדיהם זה שם של עמודה.'],
+ ['זה רק עניין של סגנון, אפשר גם בלי','בלי גרשיים מתקבלת שגיאה: אין עמודה בשם Seattle.'],
+ ['כדי שהחיפוש לא יהיה תלוי באותיות גדולות וקטנות','הגרשיים לא קשורים לאותיות גדולות. הם מסמנים שזה טקסט.'],
+ ['גרשיים צריך רק סביב מספרים','הפוך. מספרים כותבים בלי גרשיים, וטקסט ותאריכים עם גרשיים.']],
+ sum:'טקסט ותאריך בגרשיים בודדים. מספר בלי גרשיים.'},
+
+{t:'AND ו-OR', q:'בתנאי שיש בו גם AND וגם OR בלי סוגריים, מה מחושב קודם?', o:[
+ ['AND מחושב לפני OR, ולכן כדאי לשים סוגריים שיקבעו את הכוונה','נכון. בלי סוגריים, `A OR B AND C` מתפרש כ-`A OR (B AND C)`'],
+ ['OR מחושב לפני AND','הפוך. AND קודם, בדומה לכפל שקודם לחיבור.'],
+ ['מה שכתוב ראשון משמאל מחושב ראשון','הסדר נקבע לפי סוג האופרטור ולא לפי המיקום.'],
+ ['אסור לשלב AND ו-OR באותו WHERE','מותר, ומשתמשים בזה הרבה. רק חשוב לשים סוגריים.']],
+ sum:'משלבים AND ו-OR? שמים סוגריים.'},
+
+{t:'BETWEEN', q:'האם `list_price BETWEEN 10 AND 20` כולל מוצר שמחירו בדיוק 10?', o:[
+ ['כן, BETWEEN כולל את שני הקצוות','נכון. יש 3 מוצרים במחיר 10 בדיוק, וכולם נכנסים לתוצאה.'],
+ ['לא, הוא כולל רק את מה שבין הקצוות','זה מה ש-`> 10 AND < 20` עושה. BETWEEN כולל גם את 10 וגם את 20.'],
+ ['הוא כולל את 20 אבל לא את 10','שני הקצוות נכללים באותה מידה.'],
+ ['רק אם כותבים את המספרים בגרשיים','מספרים כותבים בלי גרשיים, וזה לא משנה את הכללת הקצוות.']],
+ sum:'BETWEEN a AND b = `>= a AND <= b`. קודם הקטן, אחר כך הגדול.'},
+
+{t:'IN', q:'למה משתמשים ב-IN?', o:[
+ ['כדי לבדוק אם ערך שווה לאחד מתוך רשימה, במקום לכתוב הרבה OR','נכון. `city IN (\'Boston\', \'Chicago\')` קצר וברור יותר משרשרת של OR.'],
+ ['כדי לבדוק אם טקסט מכיל מילה מסוימת','חיפוש בתוך טקסט עושים עם LIKE.'],
+ ['כדי לבדוק אם ערך נמצא בטווח בין שני מספרים','טווח בודקים עם BETWEEN.'],
+ ['כדי לחבר שתי טבלאות','IN בודק ערך מול רשימה. חיבור טבלאות הוא נושא אחר.']],
+ sum:'IN = "אחד מאלה". NOT IN = "אף אחד מאלה".'},
+
+{t:'LIKE', q:'ב-LIKE, מה ההבדל בין `%` לבין `_`?', o:[
+ ['`%` מחליף כל מספר של תווים (גם אפס), `_` מחליף תו אחד בדיוק','נכון. `\'S%\'` = מתחיל ב-S, `\'_a%\'` = האות השנייה היא a.'],
+ ['`%` מחליף תו אחד, `_` מחליף כל מספר של תווים','הפוך. הקו התחתון הוא תו אחד בדיוק.'],
+ ['שניהם מחליפים תו אחד בדיוק','`%` מתאים לכל אורך, גם לאפס תווים.'],
+ ['`%` הוא סימן אחוז רגיל, ו-`_` הוא רווח','ב-LIKE שניהם תווים מיוחדים שמחליפים תווים אחרים.']],
+ sum:'`%` = כל רצף. `_` = תו אחד.'},
+
+{t:'IS NULL', q:'למה `shipped_date = NULL` לא מחזיר אף שורה, למרות שיש 9 הזמנות בלי תאריך משלוח?', o:[
+ ['כי NULL הוא "לא ידוע", והשוואה אליו עם = אף פעם לא יוצאת אמת. צריך IS NULL','נכון. `shipped_date IS NULL` מחזיר את 9 ההזמנות.'],
+ ['כי צריך לכתוב את NULL בגרשיים','`\'NULL\'` בגרשיים הוא הטקסט NULL, לא ערך חסר. גם זה לא מחזיר שורות.'],
+ ['כי צריך לכתוב == במקום =','ב-SQL אין ==. הפתרון הוא IS NULL.'],
+ ['כי אי אפשר לסנן לפי NULL בכלל','אפשר בהחלט, עם IS NULL או IS NOT NULL.']],
+ sum:'בודקים NULL רק עם IS NULL או IS NOT NULL.'},
+
+{t:'סדר הריצה', q:'כתבנו `SELECT DATEDIFF(shipped_date, order_date) AS ship_days ... WHERE ship_days > 5` וקיבלנו שגיאה. למה?', o:[
+ ['כי WHERE רץ לפני SELECT, ובשלב הזה השם ship_days עוד לא קיים','נכון. ב-WHERE כותבים את החישוב עצמו: `WHERE DATEDIFF(shipped_date, order_date) > 5`'],
+ ['כי אי אפשר לסנן לפי חישוב','אפשר לסנן לפי חישוב, פשוט כותבים אותו במלואו בתוך WHERE.'],
+ ['כי צריך לשים את השם בגרשיים','בגרשיים זה טקסט קבוע ולא העמודה. זה לא פותר את הבעיה.'],
+ ['כי DATEDIFF לא עובדת בתוך WHERE','DATEDIFF עובדת ב-WHERE. הבעיה היא רק השם החליפי.']],
+ sum:'סדר הריצה: FROM, WHERE, SELECT, ORDER BY. לכן שם חליפי עובד ב-ORDER BY ולא ב-WHERE.'}
+],
+
+code: [
+{t:'סינון לפי חלקי תאריך', q:'איזה תנאי מחזיר רק את ההזמנות ממרץ 2006?', kind:'code', o:[
+ ['WHERE YEAR(order_date) = 2006\n  AND MONTH(order_date) = 3','מחלצים שנה וחודש כמספרים ומשווים לכל אחד. מתקבלות 8 הזמנות.'],
+ ["WHERE MONTH(order_date) = 'March'",'MONTH מחזירה מספר (3), לא שם. ההשוואה ל-March מחזירה 0 שורות.'],
+ ["WHERE order_date = '2006-03'",'זה לא תאריך שלם. MySQL לא מצליחה לקרוא אותו, ומתקבלות 0 שורות.'],
+ ['WHERE MONTHNAME(order_date) = 3','MONTHNAME מחזירה שם (March), ולכן ההשוואה למספר 3 מחזירה 0 שורות.']],
+ sum:'MONTH משווים למספר, MONTHNAME משווים לשם באנגלית.'},
+
+{t:'QUARTER', q:'כמה שורות תחזיר השאילתה הבאה?', code:'SELECT id, order_date\nFROM orders\nWHERE QUARTER(order_date) = 2;', o:[
+ ['33','נכון. 17 הזמנות באפריל, 8 במאי ו-8 ביוני.'],
+ ['15','15 הן ההזמנות של הרבעון הראשון (ינואר עד מרץ).'],
+ ['17','17 הן רק ההזמנות של אפריל. הרבעון השני כולל גם את מאי ויוני.'],
+ ['48','48 הן כל ההזמנות בטבלה. התנאי משאיר רק את הרבעון השני.']],
+ sum:'QUARTER = 2 פירושו אפריל, מאי ויוני.'},
+
+{t:'DATE_FORMAT', q:'הזמנה 41 בוצעה ב-2006-03-24. איזה ביטוי יציג את התאריך שלה כ-24/03/2006?', kind:'code', o:[
+ ["DATE_FORMAT(order_date, '%d/%m/%Y')",'יום, חודש כמספר, שנה בארבע ספרות.'],
+ ["DATE_FORMAT(order_date, '%d/%M/%Y')",'`%M` הגדולה נותנת את שם החודש: 24/March/2006'],
+ ["DATE_FORMAT(order_date, '%d/%m/%y')",'`%y` הקטנה נותנת שנה בשתי ספרות: 24/03/06'],
+ ["DATE_FORMAT(order_date, '%m/%d/%Y')",'החודש והיום התחלפו, וזה הפורמט האמריקאי: 03/24/2006']],
+ sum:'הפורמט הישראלי: `\'%d/%m/%Y\'`'},
+
+{t:'DATE_FORMAT', q:'מה מחזיר הביטוי הבא?', code:"SELECT DATE_FORMAT('2006-03-24',\n  '%W, %d %b %Y');", kind:'ltr', o:[
+ ['Friday, 24 Mar 2006','`%W` = שם היום המלא, `%b` = שם החודש המקוצר, `%Y` = שנה מלאה.'],
+ ['Friday, 24 March 2006','שם חודש מלא מתקבל עם `%M`. `%b` נותן את הקיצור Mar.'],
+ ['Fri, 24 Mar 2006','שם יום מקוצר מתקבל עם `%a`. `%W` נותן את השם המלא Friday.'],
+ ['Friday, 24 Mar 06','שנה בשתי ספרות מתקבלת עם `%y`. כאן כתוב `%Y`, ולכן 2006.']],
+ sum:'`%W` יום מלא, `%M` חודש מלא, `%b` חודש מקוצר, `%Y` שנה מלאה.'},
+
+{t:'פורמט שעה', q:'הזמנה 80 בוצעה ב-2006-04-25 בשעה 17:03:55. איזה ביטוי יציג 17:03?', kind:'code', o:[
+ ["DATE_FORMAT(order_date, '%H:%i')",'`%H` = שעה בפורמט 24 שעות, `%i` = דקות.'],
+ ["DATE_FORMAT(order_date, '%H:%m')",'`%m` הוא מספר החודש ולא דקות. מתקבל 17:04, כי ההזמנה מאפריל.'],
+ ["DATE_FORMAT(order_date, '%h:%i')",'`%h` הקטנה היא שעה בפורמט 12 שעות, ולכן מתקבל 05:03.'],
+ ["DATE_FORMAT(order_date, '%H:%M')",'`%M` הוא שם החודש. מתקבל 17:April.']],
+ sum:'דקות = `%i`, לא `%m`. זו הטעות הנפוצה ביותר בפורמט שעה.'},
+
+{t:'DATEDIFF', q:'איזה ביטוי מחזיר כמה ימים עברו מההזמנה עד המשלוח, כמספר חיובי?', kind:'code', o:[
+ ['DATEDIFF(shipped_date, order_date)','התאריך המאוחר ראשון. בהזמנה 30 מתקבל 7.'],
+ ['DATEDIFF(order_date, shipped_date)','הסדר הפוך, ומתקבל מספר שלילי: בהזמנה 30 יוצא `-7`.'],
+ ['shipped_date - order_date','חיסור רגיל בין שני ערכי DATETIME לא נותן ימים. בהזמנה 30 מתקבל 7000000.'],
+ ['DATEDIFF(shipped_date, order_date, DAY)','DATEDIFF מקבלת בדיוק שני תאריכים ותמיד מחזירה ימים. פרמטר שלישי גורם לשגיאה.']],
+ sum:'DATEDIFF(מאוחר, מוקדם), ותמיד בימים.'},
+
+{t:'DATEDIFF ו-NULL', q:'הזמנה 41 עוד לא נשלחה (shipped_date ריק). מה מחזירה השאילתה?', code:'SELECT DATEDIFF(shipped_date, order_date)\nFROM orders\nWHERE id = 41;', o:[
+ ['NULL','נכון. כשאחד התאריכים לא ידוע, גם ההפרש לא ידוע.'],
+ ['0','0 פירושו שההזמנה נשלחה באותו יום. כאן היא לא נשלחה בכלל.'],
+ ['שגיאה','השאילתה תקינה ורצה. בשורה הזו התוצאה היא NULL.'],
+ ['מספר הימים מההזמנה ועד היום','DATEDIFF לא משלימה ערך חסר בתאריך של היום.']],
+ sum:'9 הזמנות בלי shipped_date יקבלו NULL בכל חישוב ימי משלוח.'},
+
+{t:'ORDER BY לפי שם חליפי', q:'איזו שאילתה מציגה את 3 ההזמנות שהמשלוח שלהן לקח הכי הרבה ימים?', kind:'code', o:[
+ ['SELECT id,\n  DATEDIFF(shipped_date, order_date)\n    AS ship_days\nFROM orders\nORDER BY ship_days DESC\nLIMIT 3;','ממיינים לפי השם החליפי מהגדול לקטן. מתקבלות הזמנות 42 (14 ימים), 30 (7) ו-37 (3).'],
+ ["SELECT id,\n  DATEDIFF(shipped_date, order_date)\n    AS ship_days\nFROM orders\nORDER BY 'ship_days' DESC\nLIMIT 3;",'בגרשיים זה טקסט קבוע ולא העמודה, ולכן אין מיון אמיתי. מתקבלות הזמנות 30, 31 ו-32.'],
+ ['SELECT id,\n  DATEDIFF(shipped_date, order_date)\n    AS ship_days\nFROM orders\nORDER BY ship_days\nLIMIT 3;','בלי DESC המיון עולה, וערכי NULL באים ראשונים. מתקבלות 3 הזמנות שעוד לא נשלחו.'],
+ ['SELECT id,\n  DATEDIFF(shipped_date, order_date)\n    AS ship_days\nFROM orders\nLIMIT 3\nORDER BY ship_days DESC;','LIMIT חייב להיות אחרון. בסדר הזה זו שגיאה.']],
+ sum:'שם חליפי ב-ORDER BY כותבים בלי גרשיים.'},
+
+{t:'DATE_ADD', q:'רוצים תאריך יעד לתשלום: 30 ימים אחרי תאריך ההזמנה. איזה ביטוי נכון?', kind:'code', o:[
+ ['DATE_ADD(order_date, INTERVAL 30 DAY)','INTERVAL, מספר ויחידה. בהזמנה 30 (2006-01-15) מתקבל 2006-02-14.'],
+ ['DATE_ADD(order_date, 30 DAY)','חסרה המילה INTERVAL, וזו שגיאה.'],
+ ['DATE_ADD(order_date, INTERVAL 30)','חסרה היחידה. בלי DAY או MONTH זו שגיאה.'],
+ ['order_date + 30','חיבור רגיל לא מוסיף ימים. בהזמנה 30 מתקבל המספר 20060115000030.']],
+ sum:'DATE_ADD(תאריך, INTERVAL מספר יחידה).'},
+
+{t:'INTERVAL', q:'מה מחזיר הביטוי הבא?', code:"SELECT DATE_ADD('2006-01-31',\n  INTERVAL 1 MONTH);", kind:'ltr', o:[
+ ['2006-02-28','אין 31 בפברואר, ולכן MySQL עוצרת ביום האחרון של החודש.'],
+ ['2006-03-02','זה מה ש-`INTERVAL 30 DAY` מחזיר: 30 ימים בדיוק.'],
+ ['2006-02-31','תאריך כזה לא קיים, ו-MySQL לא מחזירה אותו.'],
+ ['2006-03-01','MySQL לא גולשת לחודש הבא. היא נשארת בפברואר, ביום האחרון שלו.']],
+ sum:'1 MONTH ו-30 DAY לא תמיד מגיעים לאותו תאריך.'},
+
+{t:'DATE_SUB', q:'מה מחזיר הביטוי הבא?', code:"SELECT DATE_SUB('2006-03-24',\n  INTERVAL 1 WEEK);", kind:'ltr', o:[
+ ['2006-03-17','DATE_SUB מחסירה: שבוע אחד אחורה, כלומר 7 ימים.'],
+ ['2006-03-31','זה שבוע קדימה, מה ש-DATE_ADD הייתה מחזירה.'],
+ ['2006-03-23','זה יום אחד אחורה, `INTERVAL 1 DAY`'],
+ ['2006-02-24','זה חודש אחד אחורה, `INTERVAL 1 MONTH`']],
+ sum:'DATE_ADD קדימה, DATE_SUB אחורה. היחידות: DAY, WEEK, MONTH, YEAR.'},
+
+{t:'השוואה לטקסט', q:'איזה תנאי מחזיר את הלקוחות מ-Seattle?', kind:'code', o:[
+ ["WHERE city = 'Seattle'",'טקסט בגרשיים בודדים, וסימן = אחד. מתקבלים 2 לקוחות.'],
+ ['WHERE city = Seattle','בלי גרשיים SQL מחפשת עמודה בשם Seattle, ומתקבלת שגיאה.'],
+ ["WHERE city == 'Seattle'",'ב-SQL השוואה נכתבת עם = אחד. == גורם לשגיאה.'],
+ ["WHERE 'city' = 'Seattle'",'בגרשיים city הוא הטקסט city ולא העמודה. הוא אף פעם לא שווה ל-Seattle, ומתקבלות 0 שורות.']],
+ sum:'שם עמודה בלי גרשיים, ערך טקסט בגרשיים.'},
+
+{t:'AND ו-OR', q:'רוצים מוצרים מהקטגוריה Beverages או Condiments, שהמחיר שלהם מעל 20. איזה תנאי נכון?', kind:'code', o:[
+ ["WHERE (category = 'Beverages'\n    OR category = 'Condiments')\n  AND list_price > 20",'הסוגריים מחברים את שתי הקטגוריות, ואז תנאי המחיר חל על שתיהן. מתקבלים 2 מוצרים.'],
+ ["WHERE category = 'Beverages'\n   OR category = 'Condiments'\n  AND list_price > 20",'בלי סוגריים AND קודם, ותנאי המחיר חל רק על Condiments. מתקבלים 6 מוצרים, כולל משקאות זולים.'],
+ ["WHERE category = 'Beverages'\n  AND category = 'Condiments'\n  AND list_price > 20",'מוצר לא יכול להיות בשתי קטגוריות בבת אחת, ולכן מתקבלות 0 שורות.'],
+ ["WHERE category IN ('Beverages',\n    'Condiments')\n   OR list_price > 20",'OR במקום AND: מתקבל כל מוצר שיקר מ-20 מכל קטגוריה, 19 מוצרים.']],
+ sum:'"זה או זה, וגם תנאי נוסף" = סוגריים סביב ה-OR.'},
+
+{t:'BETWEEN', q:'איזה תנאי מחזיר מוצרים שהמחיר שלהם בין 10 ל-20, כולל 10 ו-20?', kind:'code', o:[
+ ['WHERE list_price BETWEEN 10 AND 20','BETWEEN כולל את שני הקצוות. מתקבלים 12 מוצרים.'],
+ ['WHERE list_price > 10\n  AND list_price < 20','בלי שווה הקצוות לא נכללים. 3 מוצרים במחיר 10 בדיוק נשארים בחוץ, ומתקבלים 9.'],
+ ['WHERE list_price BETWEEN 20 AND 10','הקטן חייב לבוא ראשון. בסדר הפוך מתקבלות 0 שורות.'],
+ ['WHERE list_price BETWEEN 10, 20','בין שני הקצוות כותבים AND ולא פסיק. כך זו שגיאה.']],
+ sum:'BETWEEN קטן AND גדול, ושני הקצוות בפנים.'},
+
+{t:'IN', q:'איזה תנאי מחזיר לקוחות מ-Boston, מ-Chicago או מ-Denver?', kind:'code', o:[
+ ["WHERE city IN ('Boston',\n  'Chicago', 'Denver')",'רשימת ערכים בתוך סוגריים. מתקבלים 6 לקוחות, 2 מכל עיר.'],
+ ["WHERE city = 'Boston'\n   OR 'Chicago' OR 'Denver'",'כל OR צריך תנאי שלם. Chicago לבד אינו תנאי, ולכן מתקבלים רק 2 הלקוחות מ-Boston.'],
+ ["WHERE city IN 'Boston',\n  'Chicago', 'Denver'",'בלי סוגריים סביב הרשימה זו שגיאה.'],
+ ["WHERE city = ('Boston',\n  'Chicago', 'Denver')",'סימן = משווה לערך אחד ולא לרשימה. זו שגיאה.']],
+ sum:'IN (ערך, ערך, ערך). הרשימה תמיד בסוגריים.'},
+
+{t:'NOT IN', q:'איזה תנאי מחזיר את כל המוצרים שאינם בקטגוריות Beverages ו-Condiments?', kind:'code', o:[
+ ["WHERE category NOT IN\n  ('Beverages', 'Condiments')",'NOT IN משאיר רק מה שלא מופיע ברשימה. מתקבלים 37 מתוך 45 המוצרים.'],
+ ["WHERE category <> 'Beverages'\n   OR category <> 'Condiments'",'כל מוצר שונה לפחות מאחת מהשתיים, ולכן התנאי תמיד אמת ומתקבלים כל 45 המוצרים.'],
+ ["WHERE category IN NOT\n  ('Beverages', 'Condiments')",'הסדר הוא NOT IN ולא IN NOT. כך זו שגיאה.'],
+ ["WHERE category !=\n  ('Beverages', 'Condiments')",'סימן != משווה לערך אחד ולא לרשימה. זו שגיאה.']],
+ sum:'"אף אחד מאלה" = NOT IN (...).'},
+
+{t:'LIKE', q:'איזה תנאי מחזיר לקוחות שהאות השנייה בשם העיר שלהם היא a (כמו Las Vegas)?', kind:'code', o:[
+ ["WHERE city LIKE '_a%'",'`_` הוא תו אחד בדיוק, אחריו a, ואחריו כל רצף. מתקבלים 5 לקוחות: Las Vegas, Salt Lake City ו-San Francisco.'],
+ ["WHERE city LIKE '%a%'",'זה "מכיל a במקום כלשהו". מתקבלים 19 לקוחות, למשל גם Miami.'],
+ ["WHERE city LIKE 'a%'",'זה "מתחיל ב-a". אין עיר כזו, ומתקבלות 0 שורות.'],
+ ["WHERE city LIKE '_a'",'בלי `%` בסוף התבנית מתאימה רק לשמות של שני תווים בדיוק. מתקבלות 0 שורות.']],
+ sum:'`_` = תו אחד בדיוק, `%` = כל רצף. אפשר לשלב ביניהם.'},
+
+{t:'IS NULL', q:'איזה תנאי מחזיר את ההזמנות שעוד לא נשלחו?', kind:'code', o:[
+ ['WHERE shipped_date IS NULL','נכון. מתקבלות 9 הזמנות.'],
+ ['WHERE shipped_date = NULL','השוואה ל-NULL עם = אף פעם לא אמת. מתקבלות 0 שורות, בלי הודעת שגיאה.'],
+ ["WHERE shipped_date = ''",'ריק אינו NULL. מתקבלות 0 שורות.'],
+ ['WHERE shipped_date IS NOT NULL','זה ההפך: 39 ההזמנות שכבר נשלחו.']],
+ sum:'IS NULL = חסר. IS NOT NULL = קיים. 9 + 39 = 48.'},
+
+{t:'סינון לפי חישוב', q:'איזו שאילתה מחזירה את ההזמנות שהמשלוח שלהן לקח יותר מ-5 ימים?', kind:'code', o:[
+ ['SELECT id\nFROM orders\nWHERE DATEDIFF(shipped_date,\n  order_date) > 5;','כותבים את החישוב עצמו בתוך WHERE. מתקבלות 2 הזמנות: 30 ו-42.'],
+ ['SELECT id,\n  DATEDIFF(shipped_date, order_date)\n    AS ship_days\nFROM orders\nWHERE ship_days > 5;','WHERE רץ לפני SELECT ולא מכיר את השם ship_days. זו שגיאה.'],
+ ['SELECT id\nFROM orders\nWHERE DATEDIFF(order_date,\n  shipped_date) > 5;','הסדר הפוך, וכל ההפרשים יוצאים שליליים או 0. מתקבלות 0 שורות.'],
+ ['SELECT id\nFROM orders\nWHERE shipped_date\n  - order_date > 5;','חיסור רגיל בין DATETIME לא נותן ימים. גם יום אחד הופך ל-1000000, ומתקבלות 10 הזמנות.']],
+ sum:'שם חליפי לא עובד ב-WHERE. חוזרים על החישוב.'},
+
+{t:'DATETIME ושעות', q:'ב-2006-04-25 בוצעו 3 הזמנות: אחת בשעה 00:00:00, ושתיים אחר הצהריים (17:03:55 ו-17:26:53). כמה שורות תחזיר השאילתה?', code:"SELECT id, order_date\nFROM orders\nWHERE order_date = '2006-04-25';", o:[
+ ['1','נכון. `\'2006-04-25\'` מתפרש כחצות בדיוק, ולכן רק ההזמנה של 00:00:00 שווה לו.'],
+ ['3','שתי ההזמנות של אחר הצהריים אינן שוות לחצות. כדי לקבל את שלושתן משווים לפי YEAR, MONTH ו-DAY.'],
+ ['0','ההזמנה של 00:00:00 שווה בדיוק לתאריך, ולכן שורה אחת כן חוזרת.'],
+ ['שגיאה','השאילתה תקינה. ההשוואה רצה, רק שהיא מדויקת עד השנייה.']],
+ sum:'בעמודת DATETIME, השוואה לתאריך בלבד = השוואה לחצות.'}
+]};
+
+var KEY = 'tirgulKursL2v1';
+var LABELS = {theory:'תיאוריה', code:'תרגול קוד'};
+var INTRO = {
+  theory:'20 שאלות הבנה על הרעיונות של שיעור 2, בשפה פשוטה. בוחרים תשובה אחת, ומיד רואים מה נכון, מה שגוי ולמה.',
+  code:'20 שאלות על שאילתות ממש, על בסיס Northwind. קוראים את הקוד בעיון: ההבדל בין התשובות הוא לפעמים תו אחד.'
+};
+var state = {cur:'theory', ans:{theory:{}, code:{}}};
+var order = {theory:{}, code:{}};
+var retryOnly = null;
+
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ans){ state.ans.theory = s.ans.theory||{}; state.ans.code = s.ans.code||{}; if(s.cur==='code') state.cur='code'; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* מסמן מונחים באנגלית כקוד משמאל לימין בתוך טקסט עברי */
+var KW = {};
+'SELECT FROM AS DISTINCT ORDER BY LIMIT OFFSET ASC DESC WHERE SORT ROUND FLOOR MOD ABS TRIM REPLACE LEFT RIGHT SUBSTRING INSTR LENGTH CONCAT LPAD RPAD REPEAT UPPER LOWER SOUNDEX NULL INT DECIMAL VARCHAR BOOLEAN DATE id city company category discount discontinued quantity customers orders products DATETIME TIME MySQL SQL YEAR MONTH DAY MONTHNAME DAYNAME QUARTER NOW CURDATE CURTIME DATE_FORMAT DATEDIFF DATE_ADD DATE_SUB INTERVAL WEEK AND OR BETWEEN IN NOT LIKE IS order_date shipped_date ship_days'.split(' ').forEach(function(w){ KW[w]=1; });
+function latin(m){
+  var isCode = /[_(.]/.test(m) || m.split(' ').some(function(w){ return KW[w]; });
+  return isCode ? '<code'+(m.length>22?' class="long"':'')+'>'+m+'</code>' : '<bdi dir="ltr">'+m+'</bdi>';
+}
+function rich(s){
+  return String(s).split('`').map(function(part, i){
+    if(i % 2) return '<code'+(part.length>22?' class="long"':'')+'>'+esc(part)+'</code>';
+    return esc(part).replace(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^()\u0590-\u05FF]*\))?(?: [A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)*/g, latin);
+  }).join('');
+}
+function shuffle(n){ var a=[],i,j,t; for(i=0;i<n;i++)a.push(i); for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function $(id){ return document.getElementById(id); }
+
+function counts(set){
+  var a = state.ans[set], ok=0, no=0, k;
+  for(k in a){ if(a[k]===0) ok++; else no++; }
+  return {ok:ok, no:no, total:DATA[set].length};
+}
+
+/* כל שורת קוד בנפרד, כך ששורה שנשברת במסך צר ממשיכה בהזחה */
+function codeBlock(text, cls){
+  return '<pre'+(cls?' class="'+cls+'"':'')+'>'+text.split('\n').map(function(l){ return '<span class="cl">'+esc(l)+'</span>'; }).join('')+'</pre>';
+}
+function optBody(q, text){
+  if(q.kind==='code') return codeBlock(text, '');
+  if(q.kind==='ltr') return '<span class="ltr">'+esc(text)+'</span>';
+  return '<span>'+rich(text)+'</span>';
+}
+
+function render(){
+  var set = state.cur, qs = DATA[set], html = '', letters = ['א','ב','ג','ד'];
+  qs.forEach(function(q, i){
+    if(retryOnly && retryOnly.indexOf(i) < 0) return;
+    if(!order[set][i]) order[set][i] = shuffle(4);
+    var picked = state.ans[set][i], done = picked !== undefined, ok = picked === 0;
+    html += '<section class="q'+(done?' answered '+(ok?'done-ok':'done-no'):'')+'" id="q-'+set+'-'+i+'">';
+    html += '<div class="q-head"><span class="q-num">'+(i+1)+' / '+qs.length+'</span><span class="q-topic">'+rich(q.t)+'</span>';
+    if(done) html += '<span class="q-res '+(ok?'ok':'no')+'">'+(ok?'תשובה נכונה':'תשובה שגויה')+'</span>';
+    html += '</div><div class="q-text">'+rich(q.q)+'</div>';
+    if(q.code) html += codeBlock(q.code, 'q-code');
+    html += '<div class="opts">';
+    order[set][i].forEach(function(oi, pos){
+      var o = q.o[oi], cls = 'opt', mark = letters[pos], tag = '';
+      if(done){
+        cls += oi===0 ? ' is-ok' : ' is-no';
+        mark = oi===0 ? '&#10003;' : '&#10005;';
+        if(oi===picked){ cls += ' picked'; tag = '<span class="yours">הבחירה שלך</span><br>'; }
+      }
+      html += '<button class="'+cls+'" data-q="'+i+'" data-o="'+oi+'"'+(done?' disabled':'')+'>';
+      html += '<span class="mark">'+mark+'</span><span class="opt-body">'+tag+optBody(q, o[0]);
+      var ex = o[1], pre = oi===0 ? 'נכון. ' : 'לא נכון. ';
+      if(oi===0 && ex.indexOf('נכון') === 0){ pre = 'נכון'; ex = ex.slice(4); }
+      html += '<span class="why"><b>'+pre+'</b>'+rich(ex)+'</span></span></button>';
+    });
+    html += '</div><div class="sum"><b>לזכור: </b>'+rich(q.sum)+'</div></section>';
+  });
+  $('list').innerHTML = html;
+  $('intro').textContent = retryOnly ? 'תרגול חוזר: רק השאלות שטעית בהן.' : INTRO[set];
+  ['theory','code'].forEach(function(s){ $('tab-'+s).setAttribute('aria-selected', s===set ? 'true':'false'); });
+  $('btn-other').textContent = set==='theory' ? 'לתרגול הקוד' : 'לשאלות התיאוריה';
+  stats();
+}
+
+function stats(){
+  var set = state.cur, c = counts(set), done = c.ok + c.no;
+  $('s-ok').textContent = c.ok; $('s-no').textContent = c.no; $('s-left').textContent = c.total - done;
+  $('s-done').textContent = done; $('s-total').textContent = c.total;
+  $('s-pct').textContent = done ? Math.round(c.ok/done*100)+'%' : '--';
+  $('t-g').style.width = (c.ok/c.total*100)+'%'; $('t-r').style.width = (c.no/c.total*100)+'%';
+  ['theory','code'].forEach(function(s){ var x = counts(s); $('mini-'+s).textContent = (x.ok+x.no)+'/'+x.total; });
+  var end = $('end');
+  if(done === c.total){
+    end.classList.add('show');
+    $('end-title').textContent = set==='theory' ? 'סיימת את שאלות התיאוריה' : 'סיימת את תרגול הקוד';
+    $('end-score').textContent = c.ok + '/' + c.total;
+    $('end-msg').textContent = c.no === 0 ? 'כל התשובות נכונות. אפשר לעבור לחלק השני.' :
+      (c.ok/c.total >= 0.8 ? 'תוצאה טובה. שווה לחזור על '+c.no+' השאלות שטעית בהן.' : 'כדאי לקרוא שוב את ההסברים ולתרגל מחדש את '+c.no+' השאלות שטעית בהן.');
+    $('btn-retry').style.display = c.no ? '' : 'none';
+  } else end.classList.remove('show');
+}
+
+$('list').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.opt') : null;
+  if(!b || b.disabled) return;
+  var set = state.cur, i = +b.getAttribute('data-q');
+  if(state.ans[set][i] !== undefined) return;
+  state.ans[set][i] = +b.getAttribute('data-o');
+  save();
+  var y = window.pageYOffset, top = $('q-'+set+'-'+i).getBoundingClientRect().top;
+  render();
+  var el = $('q-'+set+'-'+i);
+  if(el) window.scrollTo(0, y + (el.getBoundingClientRect().top - top));
+  var c = counts(set);
+  if(c.ok + c.no === c.total && !retryOnly) setTimeout(function(){ $('end').scrollIntoView({block:'center'}); }, 900);
+});
+
+function switchTo(set){ state.cur = set; retryOnly = null; save(); render(); window.scrollTo(0, $('bar').offsetTop); }
+$('tab-theory').addEventListener('click', function(){ switchTo('theory'); });
+$('tab-code').addEventListener('click', function(){ switchTo('code'); });
+$('btn-other').addEventListener('click', function(){ switchTo(state.cur==='theory' ? 'code' : 'theory'); });
+$('btn-retry').addEventListener('click', function(){
+  var set = state.cur, a = state.ans[set], wrong = [], k;
+  for(k in a){ if(a[k] !== 0){ wrong.push(+k); } }
+  wrong.forEach(function(i){ delete a[i]; delete order[set][i]; });
+  retryOnly = wrong; save(); render(); window.scrollTo(0, $('bar').offsetTop);
+});
+/* איפוס: אישור בתוך הדף (בלי חלון קופץ של הדפדפן, שנחסם בחלק מהאפליקציות) */
+var noteTimer = null;
+function note(msg){
+  var n = $('note'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(noteTimer); noteTimer = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+}
+function askReset(){ $('note').classList.remove('show'); $('confirm').classList.add('show'); $('reset-yes').focus(); }
+function doReset(){
+  state.ans = {theory:{}, code:{}}; order = {theory:{}, code:{}}; retryOnly = null;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  $('confirm').classList.remove('show');
+  render(); window.scrollTo(0, 0);
+  note('התרגול אופס. כל 40 השאלות פתוחות מחדש.');
+}
+$('btn-reset-top').addEventListener('click', askReset);
+$('btn-reset').addEventListener('click', askReset);
+$('reset-yes').addEventListener('click', doReset);
+$('reset-no').addEventListener('click', function(){ $('confirm').classList.remove('show'); });
+
+(function(){
+  var H = document.documentElement, bD = $('th-dark'), bL = $('th-light');
+  function paint(){ var l = H.getAttribute('data-theme')==='light';
+    bD.setAttribute('aria-pressed', l ? 'false':'true'); bL.setAttribute('aria-pressed', l ? 'true':'false'); }
+  function set(t){ H.setAttribute('data-theme', t); try{ localStorage.setItem('egr-theme', t); }catch(e){} paint(); }
+  bD.addEventListener('click', function(){ set('dark'); });
+  bL.addEventListener('click', function(){ set('light'); });
+  paint();
+})();
+
+load(); render();
+(function(){
+  var t = counts('theory'), c = counts('code'), n = t.ok + t.no + c.ok + c.no;
+  if(n) note('ממשיכים מהמקום שעצרת: ' + n + ' תשובות שמורות מהפעם הקודמת. כדי להתחיל מחדש לוחצים על "איפוס".');
+})();
+</script>
+</body>
+</html>
