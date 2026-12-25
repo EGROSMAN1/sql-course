@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תתי שאילתות ו-CTE ב-SQL — מדריך בעברית עם דוגמאות | SQL.course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080C14;--bg2:#0D1220;--bg3:#111828;--bg4:#16202E;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --text:#F1F5FF;--text2:#8896AA;--text3:#2A3450;
+  --blue:#2D6FFF;--blue2:#1a52cc;--blue3:#0a2a7a;
+  --cyan:#00E5FF;--green:#00E5A0;--green2:#00b380;
+  --orange:#FFB020;--yellow:#FFB020;--red:#FF4060;--purple:#9B5CFF;
+  --purple:#d2a8ff;
+  --font:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace;
+;--tc1:#080C14;--tc2:#F1F5FF;--tc3:rgba(6,10,15,.95);--tc4:rgba(255,255,255,.06);--tc5:#00E5FF;--tc6:#8896AA;--tc7:#2A3450;--tc8:#0D1220;--tc9:#111828;--tc10:rgba(74,158,255,.06);--tc11:rgba(74,158,255,.1);--tc12:rgba(74,158,255,.25);--tc13:#2D6FFF;--tc14:#00E5FF;--tc15:rgba(0,212,255,.05);--tc16:#FFB020;--tc17:rgba(74,158,255,.2);--tc18:#2D6FFF;--tc19:rgba(0,230,118,.05);--tc20:rgba(0,230,118,.2);--tc21:#00b380;--tc22:rgba(255,209,102,.05);--tc23:rgba(255,209,102,.2);--tc24:#FFB020;--tc25:rgba(255,255,255,.015);--tc26:#00E5A0;--tc27:#FF4060;--tc28:#0a2a7a;--tc29:rgba(74,158,255,.2);--tc30:rgba(0,230,118,.15);--tc31:rgba(255,140,66,.15);--tc32:rgba(210,168,255,.15);--tc33:#9B5CFF;--tc34:rgba(0,212,255,.15);--tc35:rgba(255,71,87,.15);--tc36:rgba(255,209,102,.15);--tc37:rgba(0,168,150,.15);--tc38:#00d4aa;--tc39:rgba(6,10,15,.98);--tc40:rgba(0,0,0,.15)}
+body{background:var(--tc1);color:var(--tc2);font-family:var(--font);line-height:1.6}
+
+/* NAV */
+.topnav{background:var(--tc3);backdrop-filter:blur(12px);border-bottom:1px solid var(--tc4);padding:.75rem 1.5rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.back-btn{color:var(--tc5);text-decoration:none;font-size:13px;font-weight:700;font-family:var(--mono)}
+.topnav-title{font-size:14px;font-weight:700;color:var(--tc6)}
+.topnav-links{margin-right:auto;display:flex;gap:1rem;flex-wrap:wrap}
+.topnav-link{color:var(--tc7);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.topnav-link:hover{color:var(--tc5)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--tc8),var(--tc9));border-bottom:1px solid var(--tc4);padding:2.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,var(--tc10) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--tc11);border:1px solid var(--tc12);color:var(--tc13);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:1rem;letter-spacing:.5px}
+.hero-title{font-size:2rem;font-weight:900;margin-bottom:.5rem}
+.hero-sub{color:var(--tc6);font-size:14px}
+
+/* TABS */
+.tabs{background:var(--tc8);border-bottom:1px solid var(--tc4);padding:0 1rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:sticky;top:49px;z-index:90}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{padding:.85rem 1.2rem;font-size:13px;font-weight:700;cursor:pointer;color:var(--tc7);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-right:none;border-left:none;font-family:var(--font)}
+.tab-btn:hover{color:var(--tc6)}
+.tab-btn.active{color:var(--tc5);border-bottom-color:var(--tc14)}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* SECTION HEADER */
+.sec-header{background:linear-gradient(135deg,var(--tc8),var(--tc9));border:1px solid var(--tc4);border-radius:16px;padding:1.75rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.sec-header::before{content:'';position:absolute;top:0;right:0;width:180px;height:180px;background:radial-gradient(circle,var(--tc15) 0%,transparent 70%)}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--tc5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.4rem}
+.sec-title{font-size:1.6rem;font-weight:900;margin-bottom:.5rem}
+.sec-desc{color:var(--tc6);font-size:14px;line-height:1.8}
+
+/* CONTENT SECTION */
+.content-sec{margin-bottom:2.5rem}
+.content-sec-title{font-size:.95rem;font-weight:700;color:var(--tc16);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.content-sec-title::before{content:'';display:block;width:3px;height:16px;background:#FFB020;border-radius:2px;flex-shrink:0}
+
+/* CONCEPT BOX */
+.concept{background:var(--tc8);border:1px solid var(--tc4);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.concept-lbl{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--tc7);text-transform:uppercase;margin-bottom:.4rem;font-family:var(--mono)}
+.concept-body{color:var(--tc6);font-size:14px;line-height:1.85}
+.concept-body strong{color:var(--tc2);font-weight:600}
+.concept-body code{background:var(--tc9);border:1px solid var(--tc4);color:var(--tc5);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
+
+/* HIGHLIGHT */
+.hl{border-radius:10px;padding:1rem 1.25rem;margin:.75rem 0;display:flex;gap:.75rem;align-items:flex-start}
+.hl.info{background:var(--tc10);border:1px solid var(--tc17);border-right:3px solid var(--tc18)}
+.hl.tip{background:var(--tc19);border:1px solid var(--tc20);border-right:3px solid var(--tc21)}
+.hl.warn{background:var(--tc22);border:1px solid var(--tc23);border-right:3px solid var(--tc24)}
+.hl-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.hl-text{font-size:13.5px;color:var(--tc6);line-height:1.7}
+.hl-text strong{color:var(--tc2)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:13px}
+.data-table th{background:var(--tc9);color:var(--tc6);font-weight:700;padding:.65rem 1rem;text-align:right;border:1px solid var(--tc4)}
+.data-table td{padding:.6rem 1rem;border:1px solid var(--tc4);color:var(--tc6);vertical-align:top;line-height:1.6}
+.data-table tr:nth-child(even) td{background:var(--tc25)}
+.data-table .pk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .fk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .good{color:var(--tc26)}
+.data-table .bad{color:var(--tc27)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:.6rem;margin:.75rem 0}
+.step{display:flex;gap:.75rem;align-items:flex-start}
+.step-n{width:28px;height:28px;border-radius:8px;background:var(--tc28);color:var(--tc13);font-size:12px;font-weight:700;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-t{font-size:13.5px;color:var(--tc6);line-height:1.6;flex:1}
+.step-t strong{color:var(--tc2)}
+
+/* NORTHWIND DIAGRAM */
+.diagram-wrap{background:var(--tc8);border:1px solid var(--tc4);border-radius:14px;overflow:hidden;margin:.75rem 0}
+.diagram-header{background:var(--tc9);border-bottom:1px solid var(--tc4);padding:.75rem 1rem;font-size:13px;font-weight:700;color:var(--tc6)}
+.diagram-body{padding:1.25rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.db-table{background:var(--tc9);border-radius:10px;overflow:hidden;border:1px solid var(--tc4)}
+.db-table-header{padding:.5rem .75rem;font-size:12px;font-weight:700;font-family:var(--mono);text-align:center}
+.db-table-header.blue{background:var(--tc29);color:var(--tc13)}
+.db-table-header.green{background:var(--tc30);color:var(--tc26)}
+.db-table-header.orange{background:var(--tc31);color:var(--tc16)}
+.db-table-header.purple{background:var(--tc32);color:var(--tc33)}
+.db-table-header.cyan{background:var(--tc34);color:var(--tc5)}
+.db-table-header.red{background:var(--tc35);color:var(--tc27)}
+.db-table-header.yellow{background:var(--tc36);color:var(--tc16)}
+.db-table-header.teal{background:var(--tc37);color:var(--tc38)}
+.db-col{padding:.3rem .75rem;font-size:11.5px;color:var(--tc7);font-family:var(--mono);border-top:1px solid var(--tc4)}
+.db-col.pk-col{color:var(--tc16)}
+.db-col.fk-col{color:var(--tc16)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;z-index:200}
+.hamburger span{display:block;width:24px;height:2px;background:#F1F5FF;border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;inset:0;top:49px;background:var(--tc39);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--tc2);text-decoration:none;font-size:1.3rem;font-weight:700;padding:.5rem 2rem;border-radius:10px}
+
+@media(max-width:768px){
+.hamburger{display:flex}
+.topnav-links{display:none}
+.main{padding:1rem .75rem 4rem}
+.diagram-body{grid-template-columns:repeat(2,1fr)}
+.tab-btn{font-size:11px;padding:.65rem .75rem}
+.data-table{font-size:11px}
+}
+
+@media(max-width:768px){
+  /* Better touch targets */
+  a, button{min-height:40px;display:inline-flex;align-items:center}
+  /* Prevent horizontal scroll */
+  body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  /* Better table display on mobile */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* Code blocks */
+  pre,code{font-size:11px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;white-space:pre-wrap;word-break:break-word}
+  /* Images responsive */
+  img{max-width:100%;height:auto}
+}
+@media(max-width:480px){
+  body{font-size:14px}
+  h1{font-size:1.5rem!important}
+  h2{font-size:1.2rem!important}
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width:768px){
+  /* Topnav */
+  .topnav{padding:.5rem .75rem;flex-wrap:wrap;gap:.4rem;height:auto}
+  .topnav-links,.nav-links-desktop{display:none!important}
+  .topnav-title{font-size:12px;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .back-btn{font-size:11px}
+  .hamburger{display:flex!important}
+  
+  /* Layout */
+  .main,.main-content,.content{padding:.75rem .6rem 3rem!important}
+  .layout{flex-direction:column!important}
+  .sidebar-left,.sidebar{display:none!important}
+  
+  /* Typography */
+  h1{font-size:1.5rem!important;line-height:1.2}
+  h2{font-size:1.25rem!important}
+  h3{font-size:1.05rem!important}
+  pre,code{font-size:11px!important;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  
+  /* Tables */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  
+  /* Practice page */
+  .lesson-tabs{overflow-x:auto;flex-wrap:nowrap!important;gap:.25rem;padding:.25rem .5rem}
+  .lesson-tab{font-size:11px!important;padding:.5rem .6rem!important;white-space:nowrap;flex-shrink:0}
+  .lesson-badge{display:none!important}
+  .q-card{padding:.85rem!important}
+  .q-text{font-size:13.5px!important;line-height:1.6}
+  .q-hint,.q-answer{font-size:12.5px!important;padding:.6rem .75rem!important}
+  .q-actions{flex-wrap:wrap;gap:.4rem}
+  .q-meta{flex-wrap:wrap;gap:.3rem}
+  .section-divider{padding:.5rem .6rem!important;font-size:13px!important}
+  
+  /* Quiz pages */
+  .quiz-container,.quiz-wrap{padding:.75rem!important}
+  .question-card{padding:1rem!important;border-radius:10px}
+  .q-text,.question-text{font-size:14px!important;line-height:1.6}
+  .options,.answers{gap:.5rem!important}
+  .option-btn,.answer-btn{font-size:13px!important;padding:.7rem .85rem!important;text-align:right;border-radius:8px}
+  .explain-box{font-size:12.5px!important;padding:.65rem .85rem!important}
+  .hero-title,.quiz-title{font-size:1.5rem!important}
+  .hero-stats,.quiz-stats{gap:.6rem!important;flex-wrap:wrap}
+  .hero-stat-num,.stat-number{font-size:1.4rem!important}
+  .finish-card{padding:1.5rem 1rem!important}
+  .finish-score{font-size:2.2rem!important}
+  .hero,.quiz-hero{padding:2rem .75rem 1.5rem!important}
+  
+  /* Videos pages */
+  .video-grid{grid-template-columns:1fr!important}
+  .filter-row,.filter-bar{flex-wrap:wrap!important;gap:.35rem!important}
+  .filter-btn{font-size:11px!important;padding:.25rem .6rem!important}
+  .video-card,.vid-card{border-radius:8px}
+  .video-thumb,.vid-thumb{border-radius:8px 8px 0 0}
+  
+  /* Course / Study / Lessons */
+  .chapter,.section-block{padding:.85rem!important}
+  .code-block,.sql-block{margin:.5rem 0!important;border-radius:8px!important;font-size:11.5px!important}
+  .tip-box,.note-box,.info-box{padding:.75rem!important;font-size:13px}
+  .step-body p{font-size:13px!important}
+  .file-grid{grid-template-columns:1fr!important}
+  .progress-section{flex-direction:column!important;gap:.75rem!important}
+  
+  /* Reference page */
+  .cards{grid-template-columns:1fr!important}
+  .catnav,.cat-nav{padding:.3rem .5rem!important}
+  .cbtn,.cat-btn{font-size:10.5px!important;padding:.2rem .55rem!important}
+  
+  /* Setup page */
+  .steps-grid{grid-template-columns:1fr!important}
+  .step-card{padding:1rem!important}
+  
+  /* General touch improvements */
+  a,button{min-height:40px}
+  .btn,.button{padding:.65rem 1.1rem!important;font-size:13px!important}
+  img{max-width:100%;height:auto}
+  
+  /* Score badges */
+  .score-badge,.badge{font-size:11px!important;padding:3px 8px!important}
+  
+  /* Bottom padding for mobile */
+  body{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+@media(max-width:480px){
+  .topnav-title{font-size:11px}
+  .q-text,.question-text{font-size:13px!important}
+  .option-btn,.answer-btn{font-size:12.5px!important}
+  .hero-title,.quiz-title{font-size:1.3rem!important}
+  pre,code{font-size:10.5px!important}
+  .main,.main-content,.content{padding:.6rem .5rem 2.5rem!important}
+}
+
+/* trilingual flag toggle — compact on mobile (3 langs) */
+@media(max-width:560px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:11px;padding:3px 7px;gap:3px}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:16px;height:11px}
+  .lang-flags{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:380px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:0;padding:3px 5px;gap:0}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:18px;height:12px}
+}
+</style>
+<style id="iq-page">
+.iq-wrap{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.iq-intro{color:var(--tc6);font-size:15px;line-height:1.8;margin-bottom:1rem}
+.iq-intro strong{color:var(--text)}
+.iq-meta{font-size:12px;color:var(--tc6);margin-bottom:1.5rem}
+.iq-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 2rem}
+.iq-toc a{font-size:13px;text-decoration:none;color:var(--tc5);border:1px solid var(--border2);border-radius:999px;padding:6px 12px;background:var(--bg2)}
+.iq-toc a:hover{border-color:var(--tc5)}
+.iq-sec{margin-bottom:2.5rem;scroll-margin-top:80px}
+.iq-h2{font-size:1.35rem;font-weight:800;color:var(--text);margin:0 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border2)}
+.iq-q{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1rem;scroll-margin-top:80px}
+.iq-h3{font-size:1.05rem;font-weight:700;color:var(--text);margin:0 0 .6rem;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.iq-n{flex:0 0 auto;min-width:28px;height:28px;border-radius:8px;background:var(--tc11);color:var(--tc5);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.iq-p{color:var(--tc6);font-size:14.5px;line-height:1.8;margin:0 0 .6rem}
+.iq-p strong{color:var(--text)}
+.iq-p code,.iq-intro code{font-family:var(--mono);font-size:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.iq-sql{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin:.75rem 0 .4rem;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;color:var(--text);white-space:pre}
+.iq-kw{color:var(--tc5);font-weight:600}
+.iq-str{color:#e3b341}
+.iq-cm{color:var(--tc6);font-style:italic}
+.iq-out{margin:0 0 .9rem}
+.iq-out-lbl{font-size:11.5px;color:var(--tc6);margin-bottom:2px}
+.iq-scroll{overflow-x:auto}
+.iq-table{direction:ltr;margin:.25rem 0;font-family:var(--mono);font-size:12.5px;width:auto;min-width:50%}
+.iq-table th,.iq-table td{text-align:left;padding:.35rem .8rem}
+.iq-null{color:var(--tc6);font-style:italic}
+.iq-empty{font-size:13px;color:var(--tc6);padding:.5rem .8rem;border:1px dashed var(--border2);border-radius:8px;display:inline-block}
+.iq-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:1rem}
+.iq-cta a{display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;color:var(--text)}
+.iq-cta a:hover{border-color:var(--tc5)}
+.iq-cta b{display:block;font-size:14px;margin-bottom:3px}
+.iq-cta span{font-size:12.5px;color:var(--tc6);line-height:1.6}
+html[data-theme="light"] .iq-sql{background:#f7f8fb}
+html[data-theme="light"] .iq-str{color:#9a6700}
+</style>
+<meta name="description" content="מדריך תתי שאילתות ו-CTE ב-SQL בעברית: תת-שאילתה ב-WHERE, IN, EXISTS ומלכודת NOT IN, תת-שאילתה ב-FROM וב-SELECT, Correlated Subquery ו-WITH RECURSIVE, עם פלט אמיתי.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="תתי שאילתות ו-CTE ב-SQL: מדריך בעברית">
+<meta property="og:description" content="מדריך תתי שאילתות ו-CTE ב-SQL בעברית: תת-שאילתה ב-WHERE, IN, EXISTS ומלכודת NOT IN, תת-שאילתה ב-FROM וב-SELECT, Correlated Subquery ו-WITH RECURSIVE, עם פלט אמיתי.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://egrosman.co.il/sql-subqueries-cte.html">
+<link rel="alternate" hreflang="he" href="https://egrosman.co.il/sql-subqueries-cte.html">
+<link rel="alternate" hreflang="x-default" href="https://egrosman.co.il/sql-subqueries-cte.html">
+<meta property="og:url" content="https://egrosman.co.il/sql-subqueries-cte.html">
+<meta property="og:site_name" content="SQL.course · אלירן גרוסמן">
+<meta property="og:image" content="https://egrosman.co.il/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://egrosman.co.il/og-cover.png">
+<meta name="twitter:title" content="תתי שאילתות ו-CTE ב-SQL — מדריך בעברית עם דוגמאות | SQL.course">
+<meta name="twitter:description" content="מדריך תתי שאילתות ו-CTE ב-SQL בעברית: תת-שאילתה ב-WHERE, IN, EXISTS ומלכודת NOT IN, תת-שאילתה ב-FROM וב-SELECT, Correlated Subquery ו-WITH RECURSIVE, עם פלט אמיתי.">
+<meta name="author" content="אלירן גרוסמן">
+<!--seo-jsonld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "תתי שאילתות ו-CTE ב-SQL: מדריך בעברית", "description": "מדריך תתי שאילתות ו-CTE ב-SQL בעברית: תת-שאילתה ב-WHERE, IN, EXISTS ומלכודת NOT IN, תת-שאילתה ב-FROM וב-SELECT, Correlated Subquery ו-WITH RECURSIVE, עם פלט אמיתי.", "url": "https://egrosman.co.il/sql-subqueries-cte.html", "inLanguage": "he", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "אלירן גרוסמן", "jobTitle": "מרצה SQL ומנהל אנליסטים, Partner"}, "publisher": {"@type": "Organization", "name": "SQL.course", "url": "https://egrosman.co.il/"}, "about": ["SQL", "Subquery", "CTE"], "isAccessibleForFree": true, "image": "https://egrosman.co.il/og-cover.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "מה זו תת-שאילתה ב-SQL?", "acceptedAnswer": {"@type": "Answer", "text": "תת-שאילתה היא שאילתה בסוגריים בתוך שאילתה אחרת. התוצאה שלה משמשת כערך, כרשימה ל-IN או כטבלה זמנית ב-FROM."}}, {"@type": "Question", "name": "מה ההבדל בין תת-שאילתה ל-CTE?", "acceptedAnswer": {"@type": "Answer", "text": "בתוצאה ולרוב בביצועים אין הבדל. CTE מוגדר עם WITH ומקבל שם, ולכן קריא יותר ואפשר להשתמש בו כמה פעמים. CTE רקורסיבי אפשרי רק עם WITH."}}, {"@type": "Question", "name": "מה זו תת-שאילתה מתואמת?", "acceptedAnswer": {"@type": "Answer", "text": "תת-שאילתה מתואמת משתמשת בעמודה מהשאילתה החיצונית ולכן מחושבת מחדש לכל שורה, למשל ההזמנה האחרונה של כל לקוח."}}, {"@type": "Question", "name": "למה NOT IN מחזיר תוצאה ריקה?", "acceptedAnswer": {"@type": "Answer", "text": "אם תת-השאילתה מחזירה NULL, NOT IN לא מתקיים לאף שורה. NOT EXISTS לא סובל מהבעיה הזו ועדיף."}}, {"@type": "Question", "name": "האם יש CTE ב-MySQL?", "acceptedAnswer": {"@type": "Answer", "text": "כן, מ-MySQL 8.0, כולל WITH RECURSIVE. ב-MySQL 5.7 אין WITH."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://egrosman.co.il/"}, {"@type": "ListItem", "position": 2, "name": "מרכז ה-SQL", "item": "https://egrosman.co.il/sql.html"}, {"@type": "ListItem", "position": 3, "name": "תתי שאילתות ו-CTE ב-SQL: מדריך בעברית", "item": "https://egrosman.co.il/sql-subqueries-cte.html"}]}</script>
+<!--seo-jsonld-->
+
+<style id="mobile-polish-v1">
+/* ===== ליטוש נייד — נוצר מתוך סריקה אמיתית של כל הדפים ===== */
+@media (max-width:900px){
+
+  /* --- 1. סרגל עליון: לא גולש מחוץ למסך --- */
+  .header-inner{ gap:8px; padding:0 10px; flex-wrap:nowrap; }
+  .header-right{ gap:8px; }
+  .lang{ flex:0 0 auto; }
+  .logo{ flex:0 1 auto; min-width:0; white-space:nowrap; }
+  .header-right{ flex:0 0 auto; margin-inline-start:auto; }
+  .topnav, .topbar{ flex-wrap:wrap; row-gap:6px; }
+  /* כותרת סימולטור ה-Case Study: הכפתורים היו רחבים מהמסך ונחתכו בקצה */
+  header{ gap:8px; padding-inline:10px; }
+  .header-actions{ flex-shrink:1; min-width:0; flex-wrap:nowrap;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; }
+  .header-actions::-webkit-scrollbar{ display:none; }
+  .header-actions .btn{ flex:0 0 auto; }
+  .header-brand, .header-title, header > :first-child{ min-width:0; }
+
+  /* --- 2. אזורי מגע: 40px מינימום לכל דבר לחיץ --- */
+  #clear-btn,
+  #drawerClose,
+  #egrThemeDark,
+  #egrThemeLight,
+  #exSearch,
+  #fb-login-btn,
+  #formulaInput,
+  #gam-hud-btn,
+  #gam-mute-btn,
+  #hamburger,
+  #hint-btn,
+  #next-btn,
+  #prev-btn,
+  #reset-btn,
+  #reset-score-btn,
+  #run-btn,
+  #runBtn,
+  #schemaBtn1,
+  #search,
+  #search-input,
+  #si,
+  #sol-btn,
+  #stats-btn,
+  #tb-clear,
+  #tb-copy,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #tglAuto,
+  #tglMirror,
+  #tlink-editor,
+  #tlink-erd,
+  a.active.active, button.active.active, summary.active.active, label.active.active,
+  a.back.back, button.back.back, summary.back.back, label.back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bar-btn.bar-btn,
+  a.chip.chip, button.chip.chip, summary.chip.chip, label.chip.chip,
+  .clear-dash.clear-dash,
+  a.copy.copy, button.copy.copy, summary.copy.copy, label.copy.copy,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-nav-btn.ex-nav-btn,
+  .fb-clear.fb-clear,
+  .fb-help.fb-help,
+  .fb-run.fb-run,
+  .filter-pill.filter-pill,
+  .footer-link.footer-link,
+  .gam-celebration-close.gam-celebration-close,
+  .h-action.h-action,
+  .hbg.hbg,
+  .home-btn.home-btn,
+  .ilink.ilink,
+  .jump-btn.jump-btn,
+  .logo.logo,
+  a.lt.lt, button.lt.lt, summary.lt.lt, label.lt.lt,
+  a.ltab.ltab, button.ltab.ltab, summary.ltab.ltab, label.ltab.ltab,
+  a.mtab.mtab, button.mtab.mtab, summary.mtab.mtab, label.mtab.mtab,
+  a.on.on, button.on.on, summary.on.on, label.on.on,
+  .page-add.page-add,
+  a.pill.pill, button.pill.pill, summary.pill.pill, label.pill.pill,
+  .reset-btn.reset-btn,
+  .run-dax.run-dax,
+  .site-back.site-back,
+  .step-btn.step-btn,
+  .tb-btn.tb-btn,
+  .tools-btn.tools-btn,
+  a.xb.xb, button.xb.xb, summary.xb.xb, label.xb.xb,
+  a.xbtn.xbtn, button.xbtn.xbtn, summary.xbtn.xbtn, label.xbtn.xbtn{
+    min-height:40px; min-width:40px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  a.logo{ justify-content:flex-start; min-width:0; flex:0 1 auto; }
+  .lang a{ min-height:36px; min-width:36px; display:inline-flex;
+    align-items:center; justify-content:center; }
+  /* מתגים מעוצבים שומרים על הצורה שלהם — אזור המגע מגיע מהתווית שסביבם */
+  .switch input, .switch input[type="checkbox"],
+  #tglAuto, #tglMirror{ min-width:0; min-height:0; }
+  .switch, label:has(> input[type="checkbox"]){
+    min-height:44px; display:inline-flex; align-items:center; }
+  input[type="checkbox"]:not(.switch input), input[type="radio"]{
+    min-width:22px; min-height:22px; }
+
+  /* --- 3. גודל טקסט קריא: 12px רצפה לכל תווית וכיתוב --- */
+  #dbst,
+  #dst,
+  #exJumpHint,
+  #fb-login-btn,
+  #globalScore,
+  #introSt,
+  #kernelStatus,
+  #max-score,
+  #moduleLabel,
+  #nextBtn,
+  #pandasCount,
+  #prevBtn,
+  #progTxt,
+  #progress-label,
+  #pyStatus,
+  #pythonCount,
+  #rSt,
+  #reset-score-btn,
+  #rowCount,
+  #runBtn,
+  #selectedVizName,
+  #sql-status,
+  #startSub,
+  #stats-btn,
+  #tab-0,
+  #tab-1,
+  #tab-2,
+  #tab-3,
+  #tb-chap,
+  #tb-clear,
+  #tb-copy,
+  #tb-count,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #wbtn-0,
+  #wbtn-1,
+  #wbtn-10,
+  #wbtn-11,
+  #wbtn-12,
+  #wbtn-13,
+  #wbtn-14,
+  #wbtn-15,
+  #wbtn-16,
+  #wbtn-17,
+  #wbtn-18,
+  #wbtn-19,
+  #wbtn-2,
+  #wbtn-20,
+  #wbtn-21,
+  #wbtn-22,
+  #wbtn-23,
+  #wbtn-24,
+  #wbtn-25,
+  #wbtn-26,
+  #wbtn-27,
+  #wbtn-28,
+  #wbtn-29,
+  #wbtn-3,
+  #wbtn-30,
+  #wbtn-31,
+  #wbtn-32,
+  #wbtn-33,
+  #wbtn-34,
+  #wbtn-35,
+  #wbtn-36,
+  #wbtn-37,
+  #wbtn-38,
+  #wbtn-4,
+  #wbtn-5,
+  #wbtn-6,
+  #wbtn-7,
+  #wbtn-8,
+  #wbtn-9,
+  #xpNextLabel,
+  .about-item-desc.about-item-desc,
+  .add-calc-col.add-calc-col,
+  .add-calc-table.add-calc-table,
+  .add-measure.add-measure,
+  .back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bad.bad,
+  .badge.badge,
+  .badge-new.badge-new,
+  .card-num.card-num,
+  .card-tag.card-tag,
+  .cards-label.cards-label,
+  .case-stat-label.case-stat-label,
+  .case-subtitle.case-subtitle,
+  .case-tag.case-tag,
+  .case-technique.case-technique,
+  .cbtn.cbtn,
+  .ch-meta.ch-meta,
+  .chip.chip,
+  .clear-dash.clear-dash,
+  .concept-label.concept-label,
+  .concept-lbl.concept-lbl,
+  .copy.copy,
+  .dash-stat-lbl.dash-stat-lbl,
+  .db-badge.db-badge,
+  .desc.desc,
+  .diff-badge.diff-badge,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-label.ex-label,
+  .ex-num.ex-num,
+  .ex-tag.ex-tag,
+  .ex-topic.ex-topic,
+  .exec-tag.exec-tag,
+  .eyebrow.eyebrow,
+  .fb-run.fb-run,
+  .filter-bar-label.filter-bar-label,
+  .filter-btn.filter-btn,
+  .footer-link.footer-link,
+  .footer-text.footer-text,
+  .good.good,
+  .hero-badge.hero-badge,
+  .hero-feature.hero-feature,
+  .hero-tag.hero-tag,
+  .home-btn.home-btn,
+  .hs-l.hs-l,
+  .ilink.ilink,
+  .label.label,
+  .lang.lang,
+  .lbl.lbl,
+  .lc-hot.lc-hot,
+  .lesson-num.lesson-num,
+  .lesson-tab.lesson-tab,
+  .lesson-tag.lesson-tag,
+  .ln-st.ln-st,
+  .lt-chap.lt-chap,
+  .ltab.ltab,
+  .meta.meta,
+  .mtab.mtab,
+  .nav-t.nav-t,
+  .on.on,
+  .opt-text.opt-text,
+  .page-add.page-add,
+  .page-tab.page-tab,
+  .panel-hdr.panel-hdr,
+  .part-badge.part-badge,
+  .pg-dir.pg-dir,
+  .pill.pill,
+  .prog.prog,
+  .prog-step.prog-step,
+  .project-tag.project-tag,
+  .q-diff.q-diff,
+  .q-num.q-num,
+  .q-sec-tag.q-sec-tag,
+  .q-section.q-section,
+  .q-section-tag.q-section-tag,
+  .q-topic.q-topic,
+  .qg-legend-item.qg-legend-item,
+  .qg-stats.qg-stats,
+  .qjump-t.qjump-t,
+  .relationships-btn.relationships-btn,
+  .required-badge.required-badge,
+  .reset-btn.reset-btn,
+  .result-tag.result-tag,
+  .rp-build.rp-build,
+  .rp-hdr.rp-hdr,
+  .rp-sub.rp-sub,
+  .sb-filter.sb-filter,
+  .sb-group.sb-group,
+  .sb-item-diff.sb-item-diff,
+  .sb-item-num.sb-item-num,
+  .sb-item-points.sb-item-points,
+  .score-pill.score-pill,
+  .sec-cnt.sec-cnt,
+  .sec-label.sec-label,
+  .sec-meta.sec-meta,
+  .sec-num.sec-num,
+  .section-eyebrow.section-eyebrow,
+  .section-label.section-label,
+  .section-title.section-title,
+  .stat-label.stat-label,
+  .stat-lbl.stat-lbl,
+  .stat-mini-label.stat-mini-label,
+  .stat-pill-label.stat-pill-label,
+  .step-n.step-n,
+  .step-status-badge.step-status-badge,
+  .sub.sub,
+  .tab-btn.tab-btn,
+  .tag.tag,
+  .tag-group-title.tag-group-title,
+  .tier-tab.tier-tab,
+  .topic-tag.topic-tag,
+  .topnav-link.topnav-link,
+  .topnav-title.topnav-title,
+  .vfp-empty.vfp-empty,
+  .video-part.video-part,
+  .xbtn.xbtn{ font-size:12px; }
+
+  /* אזור מגע לא נדחס על ידי המיכל */
+  .home-btn, .back-btn, .lang a, .lang-link, .tb-btn, .chip{ flex:0 0 auto; }
+  .home-btn{ min-width:44px; padding-inline:12px; }
+  .lang-link, footer a, .foot-inner a, .footer-link{
+    min-height:40px; display:inline-flex; align-items:center; }
+
+  /* --- 3ב. כיתובים קטנים שנשארו מתחת ל-12px --- */
+  body small, body th, body td,
+  body code:not(.CodeMirror code):not(pre code),
+  .topnav-link.topnav-link, .sub.sub, .label.label, .desc.desc,
+  .badge.badge, .m-chip.m-chip, .lesson-tab.lesson-tab, .copy.copy,
+  .fp-section-hdr.fp-section-hdr, .fp-drop.fp-drop,
+  .mobile-drag-hint.mobile-drag-hint, #exJumpHint,
+  .qjump-t.qjump-t, .ln-st.ln-st, .hs-l.hs-l{ font-size:12px; }
+
+  /* --- 4. שדות קלט: 16px מונע זום אוטומטי ב-iOS --- */
+  input[type="text"], input[type="search"], input[type="email"],
+  input[type="number"], textarea, select{ font-size:16px; }
+
+  /* --- 5. טבלאות רחבות גוללות בתוך עצמן ולא שוברות את העמוד --- */
+  table{ max-width:100%; }
+  table:not(.rgrid table):not(.CodeMirror table){
+    display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* --- 5ג. בלוקי תוכן לא חורגים מרוחב המסך --- */
+  .concept, .concept-text, .concept-label, .concept-box,
+  .card, .box, .panel, blockquote, figure{
+    max-width:100%; min-width:0; overflow-wrap:anywhere; }
+}
+
+/* --- 5ב. יוצאים מן הכלל: דפים שהכריזו !important על גודל הטקסט --- */
+@media (max-width:900px){
+  .lesson-tab, .ex-nav-btn, .concept-text code, .theory pre,
+  .lesson-tabs button, .ex-nav a, .ex-nav button, .cbtn,
+  small, .filter-btn, .score-badge, .vfp-empty,
+  .sq-hdr, .fp-drop, .mobile-drag-hint{ font-size:12px !important; }
+  .ex-nav-btn, .ex-nav a{ min-height:40px !important; display:inline-flex !important;
+    align-items:center; justify-content:center; }
+  .topnav a, .topnav-link{ min-height:40px; display:inline-flex; align-items:center; }
+}
+
+/* --- 6. טלפונים (≤430px): הסרגל העליון מצטמצם כדי להיכנס במלואו --- */
+@media (max-width:430px){
+  .lang a{ min-width:32px; padding-inline:4px; font-size:10.5px; }
+  .header-inner{ gap:7px; padding:0 9px; }
+  a.logo{ min-width:76px; font-size:12.5px; }
+  .egr-theme.egr-mid button, .egr-theme.egr-compact button{ padding-inline:7px; }
+}
+/* מתחת ל-380px אין מקום לתוויות הכפתור — נשארים האייקונים, השם נשמר ב-aria-label */
+@media (max-width:380px){
+  .lang a{ min-width:30px; padding-inline:3px; }
+  a.logo{ min-width:64px; font-size:11.5px; }
+  .header-inner{ gap:6px; padding:0 8px; }
+}
+</style>
+<script>(function(){try{var t=localStorage.getItem('egr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script><style id="theme-toggle-css">
+:root{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+.egr-theme{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  padding:2px;border-radius:999px;vertical-align:middle;box-sizing:border-box;
+  margin-inline-start:8px;line-height:1;white-space:nowrap;
+  background:rgba(128,128,128,.16);border:1px solid rgba(128,128,128,.34);
+  font-family:inherit;-webkit-tap-highlight-color:transparent}
+.egr-theme button{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:3px 9px;border-radius:999px;background:transparent;color:inherit;
+  font:600 11px/1 inherit;font-family:inherit;letter-spacing:.2px;
+  opacity:.72;transition:background .15s ease,opacity .15s ease}
+.egr-theme button:hover{opacity:1}
+.egr-theme button[aria-pressed="true"]{opacity:1;
+  background:rgba(128,128,128,.30);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.egr-theme button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.egr-theme .egr-i{font-size:11px;line-height:1}
+html[data-theme="light"] .egr-theme{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18)}
+html[data-theme="light"] .egr-theme button[aria-pressed="true"]{background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.egr-theme.egr-mid{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-mid button{padding:2px 7px;font-size:10px;gap:3px;letter-spacing:0}
+.egr-theme.egr-mid .egr-i{font-size:9.5px}
+.egr-theme.egr-compact{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-compact button{padding:2px 7px;font-size:10.5px;gap:3px}
+.egr-theme.egr-compact .egr-i{font-size:10px}
+.egr-theme.egr-floating{position:fixed;inset-block-end:16px;inset-inline-start:16px;
+  z-index:2147483000;margin:0;
+  background:rgba(20,22,32,.92);border-color:rgba(255,255,255,.22);color:#fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95);
+  border-color:rgba(0,0,0,.16);color:#1b1f24;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.egr-theme.egr-floating button{padding:5px 11px;font-size:12px}
+/* בנייד: הכפתור הצף יושב מעל סרגל הניווט הקבוע, ומצטמצם לאייקונים בלבד
+   כדי לא לכסות את התוכן. השם נשאר ב-title ובתווית הנגישות. */
+@media (max-width:900px){
+  .egr-theme.egr-floating{inset-block-end:calc(80px + env(safe-area-inset-bottom));
+    inset-inline-start:8px;padding:2px;gap:2px;opacity:.93}
+  .egr-theme.egr-floating button{padding:0;min-width:38px;min-height:38px;
+    justify-content:center;font-size:0}
+  .egr-theme.egr-floating .egr-i{font-size:15px}
+  .egr-theme.egr-floating button>span:not(.egr-i){display:none}
+}
+/* בנייד: אזור מגע של 40px, והמצב הפעיל מוצג כאייקון בלבד —
+   כך הכפתור נשאר ברור אבל לא דוחף את שאר הסרגל אל מחוץ למסך. */
+@media (max-width:900px){
+  .egr-theme button{min-height:40px;padding-block:0;padding-inline:9px}
+  .egr-theme button>span:not(.egr-i){display:none}
+  .egr-theme button{min-width:40px;justify-content:center;padding-inline:8px}
+  .egr-theme .egr-i{font-size:15px}
+  .egr-theme.egr-mid button,.egr-theme.egr-compact button{min-height:40px;font-size:11.5px}
+  .egr-theme.egr-floating button{min-height:40px;min-width:40px}
+}
+@media print{.egr-theme{display:none}}
+</style><style id="theme-light">html[data-theme="light"]{--bg:#eef0f4;--bg2:#e4e6ed;--bg3:#dde0e8;--bg4:#dce0e5;--border:rgba(0,0,0,0.045);--border2:rgba(0,0,0,0.075);--text:#2348a5;--text2:#4a535f;--text3:#7480a3;--tc1:#eef0f4;--tc2:#2348a5;--tc3:rgba(211,223,238,0.95);--tc4:rgba(0,0,0,0.045);--tc5:#14575f;--tc6:#4a535f;--tc7:#7480a3;--tc8:#e4e6ed;--tc9:#dde0e8;--tc10:rgba(211,223,238,0.06);--tc11:rgba(211,223,238,0.1);--tc12:rgba(174,197,224,0.25);--tc13:#3164d3;--tc14:#3c6e74;--tc15:rgba(211,234,238,0.05);--tc16:#664a16;--tc17:rgba(174,197,224,0.2);--tc18:#51699e;--tc19:rgba(211,238,225,0.05);--tc20:rgba(174,224,200,0.2);--tc21:#3a7061;--tc22:rgba(238,230,211,0.05);--tc23:rgba(224,209,174,0.2);--tc24:#78643e;--tc25:rgba(0,0,0,0.02);--tc26:#135944;--tc27:#ab243b;--tc28:#d8dde8;--tc29:rgba(211,223,238,0.2);--tc30:rgba(211,238,225,0.15);--tc31:rgba(238,221,211,0.15);--tc32:rgba(224,211,238,0.15);--tc33:#793fd6;--tc34:rgba(211,234,238,0.15);--tc35:rgba(238,211,213,0.15);--tc36:rgba(238,230,211,0.15);--tc37:rgba(211,238,235,0.15);--tc38:#13594b;--tc39:rgba(211,223,238,0.95);--tc40:rgba(0,0,0,0.09)}</style>
+<meta property="og:locale" content="he_IL">
+</head>
+<body>
+
+<div class="topnav">
+  <a href="index.html" class="back-btn">← דף הבית</a><a href="sql.html" class="back-btn" title="כל ה-SQL במקום אחד">כל ה-SQL</a>
+  <div class="topnav-title">תתי שאילתות ו-CTE</div>
+  <div class="topnav-links">
+    <a href="course.html" class="topnav-link">חומר לימוד</a>
+    <a href="sql-join.html" class="topnav-link">מדריך JOIN</a>
+    <a href="sql-interview-questions.html" class="topnav-link">שאלות ראיון</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="תפריט">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">דף הבית</a>
+  <a href="sql.html">כל ה-SQL</a>
+  <a href="course.html">חומר לימוד</a>
+  <a href="sql-join.html">מדריך JOIN</a>
+  <a href="sql-interview-questions.html">שאלות ראיון</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge">מדריך SQL</div>
+  <h1 class="hero-title">תתי שאילתות ו-CTE ב-SQL: מדריך בעברית</h1>
+  <p class="hero-sub">שאילתה בתוך שאילתה: איפה כותבים אותה, מתי עדיף CTE עם WITH, ואיך NOT IN מחזיר תוצאה ריקה בלי שתשימו לב</p>
+</div>
+<div class="iq-wrap">
+<p class="iq-intro"><strong>תתי שאילתות</strong> ו-<strong>CTE</strong> הם הכלים לשאלות שצריך לענות עליהן בכמה שלבים: הזמנות מעל הממוצע, לקוחות שלא הזמינו, ממוצע של סכומים. במדריך נעבור על כל סוגי תתי השאילתות ועל CTE, כל אחד עם שאילתה ופלט אמיתי.</p>
+<p class="iq-meta">נכתב על ידי אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL · עודכן ב-22 בדצמבר 2026 · השאילתות נכתבו בתחביר שעובד ב-MySQL 8</p>
+<nav class="iq-toc" aria-label="תוכן העניינים"><a href="#what">מה זו תת-שאילתה</a><a href="#scalar">תת-שאילתה שמחזירה ערך אחד</a><a href="#in">תת-שאילתה עם IN</a><a href="#exists">EXISTS, NOT EXISTS ומלכודת NOT IN</a><a href="#from">תת-שאילתה ב-FROM: טבלה זמנית</a><a href="#select">תת-שאילתה ב-SELECT</a><a href="#correlated">תת-שאילתה מתואמת</a><a href="#cte">CTE: תת-שאילתה עם שם</a><a href="#recursive">CTE רקורסיבי</a><a href="#which">מתי להשתמש במה</a><a href="#faq">שאלות נפוצות</a><a href="#next">איך ממשיכים</a></nav>
+<section class="iq-sec" id="what"><h2 class="iq-h2">מה זו תת-שאילתה</h2>
+<p class="iq-p"><strong>תת-שאילתה</strong> (Subquery) היא שאילתה בתוך שאילתה, בסוגריים. השאילתה הפנימית רצה ומחזירה תוצאה, והחיצונית משתמשת בה. היא יכולה להחזיר ערך אחד, רשימה של ערכים או טבלה שלמה, ולפי זה קובעים איפה כותבים אותה.</p>
+<p class="iq-p">נעבוד על לקוחות והזמנות. שימו לב: ל-Avi אין הזמנות, והזמנה 108 שייכת ללקוח לא ידוע (NULL).</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> * <span class="iq-kw">FROM</span> customers;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (5 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>customer_id</th><th>name</th><th>city</th></tr><tr><td>1</td><td>Dana</td><td>Tel Aviv</td></tr><tr><td>2</td><td>Yossi</td><td>Haifa</td></tr><tr><td>3</td><td>Michal</td><td>Jerusalem</td></tr><tr><td>4</td><td>Avi</td><td>Tel Aviv</td></tr><tr><td>5</td><td>Noa</td><td>Haifa</td></tr></table></div></div>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> * <span class="iq-kw">FROM</span> orders;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (8 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>order_id</th><th>customer_id</th><th>order_date</th><th>amount</th></tr><tr><td>101</td><td>1</td><td>2026-01-05</td><td>300</td></tr><tr><td>102</td><td>2</td><td>2026-01-20</td><td>1200</td></tr><tr><td>103</td><td>1</td><td>2026-02-11</td><td>450</td></tr><tr><td>104</td><td>3</td><td>2026-02-14</td><td>200</td></tr><tr><td>105</td><td>2</td><td>2026-03-02</td><td>800</td></tr><tr><td>106</td><td>1</td><td>2026-03-20</td><td>250</td></tr><tr><td>107</td><td>5</td><td>2026-03-25</td><td>150</td></tr><tr><td>108</td><td><span class="iq-null">NULL</span></td><td>2026-03-28</td><td>90</td></tr></table></div></div>
+</section>
+<section class="iq-sec" id="scalar"><h2 class="iq-h2">תת-שאילתה שמחזירה ערך אחד</h2>
+<p class="iq-p">אילו הזמנות גבוהות מהממוצע? אי אפשר לכתוב <code>WHERE amount &gt; AVG(amount)</code>, כי פונקציית צבירה לא יושבת ב-WHERE. מחשבים את הממוצע בתת-שאילתה, והיא מחזירה מספר אחד:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> order_id, amount
+<span class="iq-kw">FROM</span> orders
+<span class="iq-kw">WHERE</span> amount &gt; (<span class="iq-kw">SELECT</span> <span class="iq-kw">AVG</span>(amount) <span class="iq-kw">FROM</span> orders)
+<span class="iq-kw">ORDER BY</span> amount <span class="iq-kw">DESC</span>;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>order_id</th><th>amount</th></tr><tr><td>102</td><td>1200</td></tr><tr><td>105</td><td>800</td></tr><tr><td>103</td><td>450</td></tr></table></div></div>
+<p class="iq-p">הממוצע כאן הוא 430, ולכן חוזרות שלוש הזמנות.</p>
+</section>
+<section class="iq-sec" id="in"><h2 class="iq-h2">תת-שאילתה עם IN</h2>
+<p class="iq-p">כשתת-השאילתה מחזירה רשימה, משתמשים ב-<code>IN</code>. למשל לקוחות שהזמינו במרץ:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> name
+<span class="iq-kw">FROM</span> customers
+<span class="iq-kw">WHERE</span> customer_id <span class="iq-kw">IN</span> (<span class="iq-kw">SELECT</span> customer_id
+                      <span class="iq-kw">FROM</span> orders
+                      <span class="iq-kw">WHERE</span> order_date &gt;= <span class="iq-str">&#x27;2026-03-01&#x27;</span>)
+<span class="iq-kw">ORDER BY</span> name;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>name</th></tr><tr><td>Dana</td></tr><tr><td>Noa</td></tr><tr><td>Yossi</td></tr></table></div></div>
+</section>
+<section class="iq-sec" id="exists"><h2 class="iq-h2">EXISTS, NOT EXISTS ומלכודת NOT IN</h2>
+<p class="iq-p">לקוחות שלא הזמינו אף פעם? הניסיון הטבעי הוא <code>NOT IN</code>, אבל כאן הוא מחזיר תוצאה ריקה, כי בטבלת ההזמנות יש <code>customer_id</code> שהוא NULL. כשיש NULL ברשימה, NOT IN לא מתקיים לאף שורה:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-cm">-- מלכודת: התוצאה ריקה בגלל ה-NULL</span>
+<span class="iq-kw">SELECT</span> name
+<span class="iq-kw">FROM</span> customers
+<span class="iq-kw">WHERE</span> customer_id <span class="iq-kw">NOT</span> <span class="iq-kw">IN</span> (<span class="iq-kw">SELECT</span> customer_id <span class="iq-kw">FROM</span> orders);</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (0 שורות)</div><div class="iq-empty">התוצאה ריקה</div></div>
+<p class="iq-p"><code>NOT EXISTS</code> בודק רק אם קיימת שורה מתאימה, ולא נופל במלכודת:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> c.name
+<span class="iq-kw">FROM</span> customers c
+<span class="iq-kw">WHERE</span> <span class="iq-kw">NOT</span> <span class="iq-kw">EXISTS</span> (<span class="iq-kw">SELECT</span> 1 <span class="iq-kw">FROM</span> orders o
+                  <span class="iq-kw">WHERE</span> o.customer_id = c.customer_id);</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>name</th></tr><tr><td>Avi</td></tr></table></div></div>
+<p class="iq-p">כלל אצבע: לבדיקה "אין התאמה" משתמשים ב-NOT EXISTS או ב-LEFT JOIN עם IS NULL, כמו שמוסבר ב<a href="sql-join.html">מדריך ה-JOIN</a>.</p>
+</section>
+<section class="iq-sec" id="from"><h2 class="iq-h2">תת-שאילתה ב-FROM: טבלה זמנית</h2>
+<p class="iq-p">תת-שאילתה שמחזירה טבלה אפשר לשים ב-FROM, כמו כל טבלה אחרת. חובה לתת לה כינוי. כאן מחשבים קודם סך הקניות של כל לקוח, ואז את הממוצע בין הלקוחות:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(total)) <span class="iq-kw">AS</span> avg_per_customer
+<span class="iq-kw">FROM</span> (<span class="iq-kw">SELECT</span> customer_id, <span class="iq-kw">SUM</span>(amount) <span class="iq-kw">AS</span> total
+      <span class="iq-kw">FROM</span> orders
+      <span class="iq-kw">WHERE</span> customer_id <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+      <span class="iq-kw">GROUP BY</span> customer_id) t;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>avg_per_customer</th></tr><tr><td>838</td></tr></table></div></div>
+<p class="iq-p">זה ממוצע של ארבעה לקוחות (1,000, 2,000, 200 ו-150), ולא של שמונה הזמנות. שאלות כאלה, "ממוצע של סכומים", הן בדיוק המקום לתת-שאילתה ב-FROM.</p>
+</section>
+<section class="iq-sec" id="select"><h2 class="iq-h2">תת-שאילתה ב-SELECT</h2>
+<p class="iq-p">תת-שאילתה שמחזירה ערך אחד אפשר לכתוב גם כעמודה. כאן לכל לקוח מוצג מספר ההזמנות שלו, כולל 0 ל-Avi:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> c.name,
+       (<span class="iq-kw">SELECT</span> <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">FROM</span> orders o
+        <span class="iq-kw">WHERE</span> o.customer_id = c.customer_id) <span class="iq-kw">AS</span> orders
+<span class="iq-kw">FROM</span> customers c
+<span class="iq-kw">ORDER BY</span> orders <span class="iq-kw">DESC</span>, c.name;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (5 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>name</th><th>orders</th></tr><tr><td>Dana</td><td>3</td></tr><tr><td>Yossi</td><td>2</td></tr><tr><td>Michal</td><td>1</td></tr><tr><td>Noa</td><td>1</td></tr><tr><td>Avi</td><td>0</td></tr></table></div></div>
+</section>
+<section class="iq-sec" id="correlated"><h2 class="iq-h2">תת-שאילתה מתואמת</h2>
+<p class="iq-p">בשתי הדוגמאות האחרונות תת-השאילתה משתמשת ב-<code>c.customer_id</code> מהשאילתה החיצונית. זו <strong>תת-שאילתה מתואמת</strong> (Correlated Subquery): היא מחושבת מחדש לכל שורה. שימוש קלאסי הוא ההזמנה האחרונה של כל לקוח:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> o.customer_id, o.order_id, o.order_date, o.amount
+<span class="iq-kw">FROM</span> orders o
+<span class="iq-kw">WHERE</span> o.order_date = (<span class="iq-kw">SELECT</span> <span class="iq-kw">MAX</span>(o2.order_date)
+                      <span class="iq-kw">FROM</span> orders o2
+                      <span class="iq-kw">WHERE</span> o2.customer_id = o.customer_id)
+<span class="iq-kw">ORDER BY</span> o.customer_id;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (4 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>customer_id</th><th>order_id</th><th>order_date</th><th>amount</th></tr><tr><td>1</td><td>106</td><td>2026-03-20</td><td>250</td></tr><tr><td>2</td><td>105</td><td>2026-03-02</td><td>800</td></tr><tr><td>3</td><td>104</td><td>2026-02-14</td><td>200</td></tr><tr><td>5</td><td>107</td><td>2026-03-25</td><td>150</td></tr></table></div></div>
+<p class="iq-p">הזמנה 108 לא חוזרת, כי ללקוח NULL אין התאמה בתנאי <code>o2.customer_id = o.customer_id</code>. בטבלאות גדולות אותה שאלה נכתבת לרוב עם ROW_NUMBER, כמו ב<a href="sql-window-functions.html">מדריך פונקציות החלון</a>.</p>
+</section>
+<section class="iq-sec" id="cte"><h2 class="iq-h2">CTE: תת-שאילתה עם שם</h2>
+<p class="iq-p"><strong>CTE</strong> (Common Table Expression) מגדירים בתחילת השאילתה עם <code>WITH</code>. זו אותה תת-שאילתה מ-FROM, אבל עם שם, ולכן קל יותר לקרוא אותה ולבדוק אותה לבד:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> customer_totals <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> customer_id, <span class="iq-kw">SUM</span>(amount) <span class="iq-kw">AS</span> total
+  <span class="iq-kw">FROM</span> orders
+  <span class="iq-kw">WHERE</span> customer_id <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+  <span class="iq-kw">GROUP BY</span> customer_id
+)
+<span class="iq-kw">SELECT</span> c.name, t.total
+<span class="iq-kw">FROM</span> customer_totals t
+<span class="iq-kw">JOIN</span> customers c <span class="iq-kw">ON</span> c.customer_id = t.customer_id
+<span class="iq-kw">ORDER BY</span> t.total <span class="iq-kw">DESC</span>;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (4 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>name</th><th>total</th></tr><tr><td>Yossi</td><td>2000</td></tr><tr><td>Dana</td><td>1000</td></tr><tr><td>Michal</td><td>200</td></tr><tr><td>Noa</td><td>150</td></tr></table></div></div>
+<p class="iq-p">היתרון הגדול מגיע כשיש כמה שלבים. אפשר לשרשר כמה CTE, וכל אחד יכול להשתמש בקודמים. כאן השלב השני מחשב את הממוצע מתוך השלב הראשון, והשאילתה הסופית מחזירה את הלקוחות שמעליו:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> customer_totals <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> customer_id, <span class="iq-kw">SUM</span>(amount) <span class="iq-kw">AS</span> total
+  <span class="iq-kw">FROM</span> orders
+  <span class="iq-kw">WHERE</span> customer_id <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+  <span class="iq-kw">GROUP BY</span> customer_id
+),
+avg_total <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> <span class="iq-kw">AVG</span>(total) <span class="iq-kw">AS</span> avg_t <span class="iq-kw">FROM</span> customer_totals
+)
+<span class="iq-kw">SELECT</span> c.name, t.total
+<span class="iq-kw">FROM</span> customer_totals t
+<span class="iq-kw">JOIN</span> customers c <span class="iq-kw">ON</span> c.customer_id = t.customer_id
+<span class="iq-kw">CROSS JOIN</span> avg_total a
+<span class="iq-kw">WHERE</span> t.total &gt; a.avg_t
+<span class="iq-kw">ORDER BY</span> t.total <span class="iq-kw">DESC</span>;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (2 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>name</th><th>total</th></tr><tr><td>Yossi</td><td>2000</td></tr><tr><td>Dana</td><td>1000</td></tr></table></div></div>
+</section>
+<section class="iq-sec" id="recursive"><h2 class="iq-h2">CTE רקורסיבי</h2>
+<p class="iq-p"><code>WITH RECURSIVE</code> מאפשר ל-CTE לקרוא לעצמו. שימוש מעשי: לייצר רצף של מספרים או תאריכים, כדי להציג גם חודשים שאין בהם אף הזמנה. כאן מייצרים את החודשים 1 עד 4, ומחברים אליהם את ההזמנות:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> RECURSIVE months <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> 1 <span class="iq-kw">AS</span> m
+  <span class="iq-kw">UNION ALL</span>
+  <span class="iq-kw">SELECT</span> m + 1 <span class="iq-kw">FROM</span> months <span class="iq-kw">WHERE</span> m &lt; 4
+)
+<span class="iq-kw">SELECT</span> months.m <span class="iq-kw">AS</span> month_num,
+       <span class="iq-kw">COUNT</span>(o.order_id) <span class="iq-kw">AS</span> orders,
+       <span class="iq-kw">COALESCE</span>(<span class="iq-kw">SUM</span>(o.amount), 0) <span class="iq-kw">AS</span> total
+<span class="iq-kw">FROM</span> months
+<span class="iq-kw">LEFT JOIN</span> orders o <span class="iq-kw">ON</span> SUBSTR(o.order_date, 6, 2) + 0 = months.m
+<span class="iq-kw">GROUP BY</span> months.m
+<span class="iq-kw">ORDER BY</span> months.m;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (4 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>month_num</th><th>orders</th><th>total</th></tr><tr><td>1</td><td>2</td><td>1500</td></tr><tr><td>2</td><td>2</td><td>650</td></tr><tr><td>3</td><td>4</td><td>1290</td></tr><tr><td>4</td><td>0</td><td>0</td></tr></table></div></div>
+<p class="iq-p">חודש 4 מופיע עם 0, למרות שאין בו אף הזמנה. בלי הרצף, הוא פשוט היה חסר בדוח.</p>
+</section>
+<section class="iq-sec" id="which"><h2 class="iq-h2">מתי להשתמש במה</h2>
+<p class="iq-p"><strong>ערך אחד להשוואה</strong> (ממוצע, מקסימום): תת-שאילתה ב-WHERE. <strong>בדיקת קיום</strong>: EXISTS או NOT EXISTS. <strong>סיכום של סיכום</strong> או כמה שלבים: CTE. <strong>רצף שחסר בנתונים</strong>: CTE רקורסיבי. ו<strong>הכי חשוב</strong>: בשאילתה של יותר משני שלבים, CTE עם שמות ברורים חוסך שעות של קריאה בפעם הבאה שתפתחו אותה.</p>
+</section>
+<section class="iq-sec" id="faq"><h2 class="iq-h2">שאלות נפוצות</h2>
+<article class="iq-q"><h3 class="iq-h3">מה זו תת-שאילתה ב-SQL?</h3><p class="iq-p">תת-שאילתה (Subquery) היא שאילתה שכתובה בתוך שאילתה אחרת, בסוגריים. התוצאה שלה משמשת את השאילתה החיצונית: כערך אחד בתנאי, כרשימת ערכים ל-IN, או כטבלה זמנית ב-FROM.</p></article>
+<article class="iq-q"><h3 class="iq-h3">מה ההבדל בין תת-שאילתה ל-CTE?</h3><p class="iq-p">בדרך כלל אין הבדל בתוצאה ולרוב גם לא בביצועים. CTE מוגדר מראש עם WITH ומקבל שם, ולכן קל יותר לקרוא אותו, לבדוק אותו לבד ולהשתמש בו כמה פעמים באותה שאילתה. CTE רקורסיבי אפשר לכתוב רק עם WITH.</p></article>
+<article class="iq-q"><h3 class="iq-h3">מה זו תת-שאילתה מתואמת?</h3><p class="iq-p">תת-שאילתה מתואמת (Correlated Subquery) משתמשת בעמודה מהשאילתה החיצונית, ולכן היא מחושבת מחדש לכל שורה. למשל ההזמנה האחרונה של כל לקוח.</p></article>
+<article class="iq-q"><h3 class="iq-h3">למה NOT IN מחזיר תוצאה ריקה?</h3><p class="iq-p">אם תת-השאילתה מחזירה ולו NULL אחד, התנאי NOT IN לא יכול להיות אמת לאף שורה, והתוצאה ריקה. NOT EXISTS לא סובל מהבעיה הזו, ולכן עדיף להשתמש בו.</p></article>
+<article class="iq-q"><h3 class="iq-h3">האם יש CTE ב-MySQL?</h3><p class="iq-p">כן, מגרסה 8.0, כולל CTE רקורסיבי עם WITH RECURSIVE. ב-MySQL 5.7 ובגרסאות ישנות יותר אין WITH, וכותבים תתי-שאילתות במקום.</p></article>
+</section>
+<section class="iq-sec" id="next"><h2 class="iq-h2">איך ממשיכים מכאן</h2><p class="iq-p">הדרך היחידה להבין את זה באמת היא לכתוב שאילתות בעצמכם. כל אלה חינמיים ורצים בדפדפן:</p><div class="iq-cta"><a href="tirgul-kurs-4.html"><b>תרגול תתי שאילתות ו-CASE WHEN</b><span>60 שאלות עם הסברים משיעור 4 בקורס</span></a><a href="tirgul-kurs-5.html"><b>תרגול WITH ופונקציות חלון</b><span>40 שאלות עם הסברים משיעור 5 בקורס</span></a><a href="sql-join.html"><b>JOIN ב-SQL</b><span>כל סוגי ה-JOIN עם דוגמאות ופלט</span></a><a href="sql-window-functions.html"><b>פונקציות חלון ב-SQL</b><span>ROW_NUMBER, RANK, LAG וסכום מצטבר</span></a><a href="sql-group-by.html"><b>GROUP BY ו-HAVING ב-SQL</b><span>סיכום נתונים לפי קבוצות</span></a><a href="sql-interview-questions.html"><b>שאלות ראיון SQL עם תשובות</b><span>24 שאלות נפוצות עם פלט</span></a></div></section></div>
+<script>
+function toggleMenu(){
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+</script>
+<script id="mobile-safe-bottom">
+(function(){
+  if (!window.matchMedia || !matchMedia('(max-width:900px)').matches) return;
+  function pad(){
+    var best=0;
+    var els=document.body.getElementsByTagName('*');
+    for (var i=0;i<els.length;i++){
+      var e=els[i], cs;
+      try{ cs=getComputedStyle(e); }catch(err){ continue; }
+      if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') continue;
+      var b=e.getBoundingClientRect();
+      if(b.height<8||b.width<innerWidth*0.34) continue;
+      if(b.bottom > innerHeight-6 && b.top > innerHeight*0.55) best=Math.max(best,b.height);
+    }
+    document.body.style.paddingBottom = best ? (best+14)+'px' : '';
+  }
+  addEventListener('load',pad); addEventListener('resize',pad);
+  setTimeout(pad,1200); setTimeout(pad,3500);
+})();
+</script>
+<script>(function(){
+  var D=document,H=D.documentElement;
+  function cur(){return H.getAttribute('data-theme')==='light'?'light':'dark';}
+  var wrap=D.createElement('div');
+  wrap.className='egr-theme';wrap.id='egrTheme';
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label','Theme');
+  var bD=D.createElement('button'),bL=D.createElement('button');
+  bD.type='button';bL.type='button';
+  bD.id='egrThemeDark';bL.id='egrThemeLight';
+  bD.innerHTML='<span class="egr-i" aria-hidden="true">\u263E</span><span>Dark Mode</span>';
+  bL.innerHTML='<span class="egr-i" aria-hidden="true">\u2600</span><span>Light Mode</span>';
+  bD.title='Dark Mode';bL.title='Light Mode';
+  bD.setAttribute('aria-label','Dark Mode');bL.setAttribute('aria-label','Light Mode');
+  wrap.appendChild(bD);wrap.appendChild(bL);
+  function paint(){var l=cur()==='light';
+    bD.setAttribute('aria-pressed',l?'false':'true');
+    bL.setAttribute('aria-pressed',l?'true':'false');
+    var mt=D.querySelector('meta[name="theme-color"]');
+    if(mt){if(!mt.dataset.egrDark)mt.dataset.egrDark=mt.getAttribute('content')||'';
+      mt.setAttribute('content',l?'#f2f4f8':mt.dataset.egrDark);}}
+  function set(t){H.setAttribute('data-theme',t);
+    try{localStorage.setItem('egr-theme',t);}catch(e){}
+    paint();}
+  bD.addEventListener('click',function(){set('dark');});
+  bL.addEventListener('click',function(){set('light');});
+  function box(el){if(!el)return null;
+    var c=el.closest?el.closest('header,.topnav,.topbar,.header,nav'):null;
+    return c||el.parentElement||el;}
+  function float(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);
+    wrap.style.marginInlineStart='';wrap.classList.add('egr-floating');
+    D.body.appendChild(wrap);}
+  function mount(){
+    var fl=D.querySelectorAll('a[title="\u05E2\u05D1\u05E8\u05D9\u05EA"],a[title="English"],a[title="\u4E2D\u6587"]');
+    var anchor=null,mode=0;
+    if(fl.length>=2&&fl[0].parentNode){anchor=fl[0];mode=1;}
+    else{
+      anchor=D.querySelector('.lang-flags')||D.querySelector('.lang')||
+             D.querySelector('.topnav-right')||D.querySelector('.header-right')||
+             D.querySelector('.nav-right')||D.querySelector('.topbar-right')||
+             D.querySelector('header .hd')||D.querySelector('.header-inner')||
+             D.querySelector('.topbar')||D.querySelector('.topnav')||
+             D.querySelector('header');
+      mode=anchor?2:0;
+    }
+    if(!mode){float();paint();return;}
+    var frame=box(anchor);
+    var h0=frame?frame.getBoundingClientRect().height:0;
+    var restore=null;
+    if(mode===1){
+      if(anchor.style&&anchor.style.marginInlineStart==='auto'){
+        restore=anchor;wrap.style.marginInlineStart='auto';anchor.style.marginInlineStart='0';
+      }
+      anchor.parentNode.insertBefore(wrap,anchor);
+    }else{anchor.appendChild(wrap);}
+    function fits(){
+      var r=wrap.getBoundingClientRect();
+      var h1=frame?frame.getBoundingClientRect().height:0;
+      var fr=frame?frame.getBoundingClientRect():null;
+      if(r.width<40||r.height<10)return false;
+      if(frame&&h1>h0+1)return false;
+      if(fr&&(r.right>fr.right+2||r.left<fr.left-2))return false;
+      return true;
+    }
+    if(!fits()){
+      // keep the full wording, just tighten it
+      wrap.classList.add('egr-mid');
+      if(!fits()){
+        // last try inside the header: shorter words
+        wrap.classList.remove('egr-mid');wrap.classList.add('egr-compact');
+        bD.lastChild.textContent='Dark';bL.lastChild.textContent='Light';
+        if(!fits()){
+          wrap.classList.remove('egr-compact');
+          bD.lastChild.textContent='Dark Mode';bL.lastChild.textContent='Light Mode';
+          if(restore)restore.style.marginInlineStart='auto';
+          float();
+        }
+      }
+    }
+    paint();}
+  function guardCovered(){
+    if(wrap.classList.contains('egr-floating'))return;
+    var r=wrap.getBoundingClientRect();
+    if(r.width<10)return;
+    var t=D.elementFromPoint(r.left+r.width*0.75, r.top+r.height/2);
+    if(t&&!wrap.contains(t)){float();paint();}
+  }
+  function start(){mount();
+    setTimeout(guardCovered,3000);setTimeout(guardCovered,8000);}
+  if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();</script></body>
+</html>
