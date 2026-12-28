@@ -169,9 +169,9 @@ h:"AVG(PTS) GROUP BY team ORDER BY avg_pts DESC",
 s:"SELECT team, ROUND(AVG(PTS),1) AS avg_pts FROM player_stats GROUP BY team ORDER BY avg_pts DESC;"},
 
 {n:12,
-t:"הצג את כל המשחקים שהתקיימו בין 1 בינואר 2020 ל-31 דצמבר 2020",
-h:"WHERE date BETWEEN '2020-01-01' AND '2020-12-31'",
-s:"SELECT date, away_team, away_score, home_team, home_score FROM game_info WHERE date BETWEEN '2020-01-01' AND '2020-12-31' LIMIT 20;"},
+t:"הצג את כל המשחקים שהתקיימו בין 1 בינואר 2016 ל-31 דצמבר 2016",
+h:"WHERE date BETWEEN '2016-01-01' AND '2016-12-31'",
+s:"SELECT date, away_team, away_score, home_team, home_score FROM game_info WHERE date BETWEEN '2016-01-01' AND '2016-12-31' LIMIT 20;"},
 
 {n:13,
 t:"הצג שחקנים שהיו חברי קבוצת GSW (גולדן סטייט) עם ניקוד מעל 20",
@@ -236,8 +236,8 @@ s:"SELECT team, COUNT(*) AS double_doubles FROM player_stats WHERE TRB>=10 AND A
 
 {n:25,
 t:"הצג סיכום ל-FG%, 3P% ו-FT% הממוצעים של כל קבוצה ב-team_stats",
-h:"AVG(FGp), AVG(3Pp), AVG(FTp) GROUP BY team",
-s:'SELECT team, ROUND(AVG(FGp)*100,1) AS fgp, ROUND(AVG("3Pp")*100,1) AS "3pp", ROUND(AVG(FTp)*100,1) AS ftp FROM team_stats GROUP BY team ORDER BY fgp DESC;'},
+h:"AVG(FGp), AVG(3Pp), 100.0*SUM(FT)/SUM(FTA) GROUP BY team",
+s:'SELECT team, ROUND(AVG(FGp)*100,1) AS fgp, ROUND(AVG("3Pp")*100,1) AS "3pp", ROUND(100.0*SUM(FT)/SUM(FTA),1) AS ftp FROM team_stats GROUP BY team ORDER BY fgp DESC;'},
 
 {n:26,
 t:"מצא שחקנים שקלעו מעל 30 נקודות, עם פחות מ-3 טעויות (TOV<3) — יעילות גבוהה",

@@ -169,9 +169,9 @@ h:"AVG(PTS) GROUP BY team ORDER BY avg_pts DESC",
 s:"SELECT team, ROUND(AVG(PTS),1) AS avg_pts FROM player_stats GROUP BY team ORDER BY avg_pts DESC;"},
 
 {n:12,
-t:"Show all the games that took place between January 1, 2020 and December 31, 2020",
-h:"WHERE date BETWEEN '2020-01-01' AND '2020-12-31'",
-s:"SELECT date, away_team, away_score, home_team, home_score FROM game_info WHERE date BETWEEN '2020-01-01' AND '2020-12-31' LIMIT 20;"},
+t:"Show all the games that took place between January 1, 2016 and December 31, 2016",
+h:"WHERE date BETWEEN '2016-01-01' AND '2016-12-31'",
+s:"SELECT date, away_team, away_score, home_team, home_score FROM game_info WHERE date BETWEEN '2016-01-01' AND '2016-12-31' LIMIT 20;"},
 
 {n:13,
 t:"Show players who were members of GSW (Golden State) with a score above 20",
@@ -236,8 +236,8 @@ s:"SELECT team, COUNT(*) AS double_doubles FROM player_stats WHERE TRB>=10 AND A
 
 {n:25,
 t:"Show a summary of the average FG%, 3P%, and FT% for every team in team_stats",
-h:"AVG(FGp), AVG(3Pp), AVG(FTp) GROUP BY team",
-s:'SELECT team, ROUND(AVG(FGp)*100,1) AS fgp, ROUND(AVG("3Pp")*100,1) AS "3pp", ROUND(AVG(FTp)*100,1) AS ftp FROM team_stats GROUP BY team ORDER BY fgp DESC;'},
+h:"AVG(FGp), AVG(3Pp), 100.0*SUM(FT)/SUM(FTA) GROUP BY team",
+s:'SELECT team, ROUND(AVG(FGp)*100,1) AS fgp, ROUND(AVG("3Pp")*100,1) AS "3pp", ROUND(100.0*SUM(FT)/SUM(FTA),1) AS ftp FROM team_stats GROUP BY team ORDER BY fgp DESC;'},
 
 {n:26,
 t:"Find players who scored over 30 points, with fewer than 3 turnovers (TOV<3) — high efficiency",

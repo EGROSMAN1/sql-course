@@ -162,7 +162,7 @@
     border-radius: 10px; font-size: 10.5px;
   }
   
-  .q-list { display: grid; gap: 8px; }
+  .q-list { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
   .q-card {
     background: var(--bg2);
     border: 1px solid var(--border);
@@ -1107,10 +1107,6 @@
     "url": "https://egrosman.co.il"
   }
 }</script>
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <link rel="icon" type="image/png" href="../favicon.png">
-  <link rel="apple-touch-icon" href="../favicon.png">
-  <link rel="manifest" href="../manifest.json">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://egrosman.co.il/en/sql-algorithms.html">
 <link rel="alternate" hreflang="he" href="https://egrosman.co.il/sql-algorithms.html">
@@ -2822,7 +2818,8 @@ ORDER BY ep.avg_score DESC;</code></pre><p><b>Final Challenge - 4 different cond
 3. Number of promotions
 4. Tenure &gt;= 3 years</p>
 <h3>Churn prediction in Telecom - a multi-dimensional risk model</h3><p>8 Telecom tables: Customers, Lines, Plans, Calls, SMS, DataUsage, Bills, Payments.
-Identify customers at high risk of churn: (1) a 30%+ drop in usage (calls+sms+data) over the last 3 months, (2) 2+ months behind on payment, (3) customer service contacted them 5+ times, (4) they're on a top-tier plan but usage is below 25% of the allocation. Rank by risk score.</p><pre dir="ltr"><code>WITH usage_by_month AS (
+Identify customers at high risk of churn: (1) a 30%+ drop in usage (calls+sms+data) over the last 3 months, (2) 2+ months behind on payment, (3) customer service contacted them 5+ times, (4) they're on a top-tier plan but usage is below 25% of the allocation. Rank by risk score.
+For this exercise, "today" is 2024-06-14.</p><pre dir="ltr"><code>WITH usage_by_month AS (
   SELECT l.customer_id, strftime('%Y-%m', x.dt) AS ym, SUM(x.units) AS total_usage
   FROM Lines l
   JOIN (
@@ -2834,8 +2831,8 @@ Identify customers at high risk of churn: (1) a 30%+ drop in usage (calls+sms+da
 ),
 usage_trend AS (
   SELECT customer_id,
-         (SUM(CASE WHEN ym &gt;= strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END) * 1.0) /
-         NULLIF(SUM(CASE WHEN ym &lt; strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END), 0) AS recent_ratio
+         (SUM(CASE WHEN ym &gt;= strftime('%Y-%m', date('2024-06-14','-3 months')) THEN total_usage ELSE 0 END) * 1.0) /
+         NULLIF(SUM(CASE WHEN ym &lt; strftime('%Y-%m', date('2024-06-14','-3 months')) THEN total_usage ELSE 0 END), 0) AS recent_ratio
   FROM usage_by_month GROUP BY customer_id
 ),
 overdue AS (
@@ -2867,7 +2864,8 @@ JOIN overdue o ON o.customer_id = c.id
 JOIN plan_usage pu ON pu.customer_id = c.id
 WHERE ut.recent_ratio &lt; 0.7
 ORDER BY risk_score DESC;</code></pre><p><b>4 risk conditions + combined score.</b> % decline between periods, payment delinquency, usage-to-capacity ratio.</p>
-<h3>At-risk patients analysis - healthcare system</h3><p>8 tables: Patients, Doctors, Appointments, Prescriptions, Diagnoses, Hospitals, InsuranceClaims, LabTests. Find at-risk patients: (1) 3+ chronic diagnoses, (2) 5+ active prescriptions, (3) visited 4+ different doctors in 90 days, (4) an abnormal test in the last month, (5) a claim at 3 different hospitals this year.</p><pre dir="ltr"><code>WITH chronic AS (
+<h3>At-risk patients analysis - healthcare system</h3><p>8 tables: Patients, Doctors, Appointments, Prescriptions, Diagnoses, Hospitals, InsuranceClaims, LabTests. Find at-risk patients: (1) 3+ chronic diagnoses, (2) 5+ active prescriptions, (3) visited 4+ different doctors in 90 days, (4) an abnormal test in the last month, (5) a claim at 3 different hospitals this year.
+For this exercise, "today" is 2024-03-20.</p><pre dir="ltr"><code>WITH chronic AS (
   SELECT patient_id, COUNT(*) AS chronic_count
   FROM Diagnoses WHERE is_chronic = 1
   GROUP BY patient_id HAVING COUNT(*) &gt;= 3
@@ -2880,18 +2878,18 @@ active_rx AS (
 many_docs AS (
   SELECT patient_id, COUNT(DISTINCT doctor_id) AS doc_count
   FROM Appointments
-  WHERE julianday('now') - julianday(visit_at) &lt;= 90
+  WHERE julianday('2024-03-20') - julianday(visit_at) &lt;= 90
   GROUP BY patient_id HAVING COUNT(DISTINCT doctor_id) &gt;= 4
 ),
 abnormal AS (
   SELECT DISTINCT patient_id FROM LabTests
   WHERE (value &lt; normal_low OR value &gt; normal_high)
-    AND julianday('now') - julianday(test_at) &lt;= 30
+    AND julianday('2024-03-20') - julianday(test_at) &lt;= 30
 ),
 multi_hosp AS (
   SELECT patient_id, COUNT(DISTINCT hospital_id) AS hosp_count
   FROM InsuranceClaims
-  WHERE strftime('%Y', claim_at) = strftime('%Y', 'now')
+  WHERE strftime('%Y', claim_at) = strftime('%Y', '2024-03-20')
   GROUP BY patient_id HAVING COUNT(DISTINCT hospital_id) &gt;= 3
 )
 SELECT p.name, c.chronic_count, r.rx_count, m.doc_count, mh.hosp_count
@@ -2902,7 +2900,8 @@ JOIN many_docs m ON m.patient_id = p.id
 JOIN abnormal a ON a.patient_id = p.id
 JOIN multi_hosp mh ON mh.patient_id = p.id
 ORDER BY c.chronic_count + r.rx_count DESC;</code></pre><p><b>5 risk criteria - 5 CTEs.</b> Date math to compute 90 days, BETWEEN for outlier checks.</p>
-<h3>Identifying stars in HR - advanced model</h3><p>8 HR tables: Employees, Departments, Salaries, Reviews, Vacations, Projects, Attendance, Promotions. Identify the 'stars': (1) scores of 5 in 3+ reviews, (2) led 4+ projects, (3) vacation &lt; 50% of allocation, (4) attendance &gt; 95%, (5) received 2+ promotions. Rank by salary growth.</p><pre dir="ltr"><code>WITH top_reviewers AS (
+<h3>Identifying stars in HR - advanced model</h3><p>8 HR tables: Employees, Departments, Salaries, Reviews, Vacations, Projects, Attendance, Promotions. Identify the 'stars': (1) scores of 5 in 3+ reviews, (2) led 4+ projects, (3) vacation &lt; 50% of allocation, (4) attendance &gt; 95%, (5) received 2+ promotions. Rank by salary growth.
+For this exercise, "today" is 2024-01-01.</p><pre dir="ltr"><code>WITH top_reviewers AS (
   SELECT employee_id FROM Reviews WHERE score = 5
   GROUP BY employee_id HAVING COUNT(*) &gt;= 3
 ),
@@ -2912,12 +2911,12 @@ project_leads AS (
 ),
 low_vacation AS (
   SELECT employee_id FROM Vacations
-  WHERE year = strftime('%Y','now')
+  WHERE year = strftime('%Y','2024-01-01')
   GROUP BY employee_id HAVING SUM(days_used) &lt; 12.5
 ),
 high_attendance AS (
   SELECT employee_id FROM Attendance
-  WHERE year = strftime('%Y','now')
+  WHERE year = strftime('%Y','2024-01-01')
   GROUP BY employee_id HAVING 1.0 * SUM(days_attended) / SUM(days_total) &gt; 0.95
 ),
 multi_promo AS (
@@ -2963,7 +2962,8 @@ SELECT
 FROM route_stats
 WHERE flight_count &gt;= 3
 ORDER BY rev_per_flight DESC;</code></pre><p><b>Route profitability: load × price × volume.</b> GROUP BY route (from, to).</p>
-<h3>Influence analysis on a social network</h3><p>8 social tables: Users, Posts, Comments, Likes, Follows, Messages, Notifications, Groups. Identify influencers: (1) 1000+ followers, (2) engagement rate &gt; 5%, (3) 50+ posts this year, (4) viral - at least 1 post with 100+ likes, (5) active in groups (5+).</p><pre dir="ltr"><code>WITH followers AS (
+<h3>Influence analysis on a social network</h3><p>8 social tables: Users, Posts, Comments, Likes, Follows, Messages, Notifications, Groups. Identify influencers: (1) 1000+ followers, (2) engagement rate &gt; 5%, (3) 50+ posts this year, (4) viral - at least 1 post with 100+ likes, (5) active in groups (5+).
+For this exercise, "today" is 2024-03-01.</p><pre dir="ltr"><code>WITH followers AS (
   SELECT followee_id AS user_id, COUNT(*) AS follower_count
   FROM Follows GROUP BY followee_id
 ),
@@ -2975,7 +2975,7 @@ post_engagement AS (
   FROM Posts p
   LEFT JOIN Likes l ON l.post_id = p.id
   LEFT JOIN Comments c ON c.post_id = p.id
-  WHERE strftime('%Y', p.posted_at) = strftime('%Y', 'now')
+  WHERE strftime('%Y', p.posted_at) = strftime('%Y', '2024-03-01')
   GROUP BY p.user_id
 ),
 top_post AS (
@@ -3083,9 +3083,10 @@ SELECT
   ROUND(dt.avg_delivery_days, 1) AS avg_delivery_days,
   (SELECT MAX(lifetime_value) FROM ltv) AS max_ltv
 FROM funnel f, delivery_times dt;</code></pre><p><b>Full funnel analysis with conversion rates.</b> Sessions→Cart→Order→Payment→Delivery→Review.</p>
-<h3>Comprehensive HR Analysis - 10 Tables</h3><p>10 complete HR tables: Companies, Departments, Employees, Salaries, Reviews, Promotions, Trainings, Projects, Attendance, Benefits. Build a Talent Score: (1) performance (AVG reviews), (2) tenure normalized per employee-group, (3) promotions relative to the team, (4) trainings completed, (5) projects led, (6) salary relative to team peers, (7) attendance.</p><pre dir="ltr"><code>WITH emp_data AS (
+<h3>Comprehensive HR Analysis - 10 Tables</h3><p>10 complete HR tables: Companies, Departments, Employees, Salaries, Reviews, Promotions, Trainings, Projects, Attendance, Benefits. Build a Talent Score: (1) performance (AVG reviews), (2) tenure normalized per employee-group, (3) promotions relative to the team, (4) trainings completed, (5) projects led, (6) salary relative to team peers, (7) attendance.
+For this exercise, "today" is 2024-01-01.</p><pre dir="ltr"><code>WITH emp_data AS (
   SELECT e.id, e.name, e.dept_id,
-         (julianday('now') - julianday(e.hired_at)) / 365 AS tenure_yrs,
+         (julianday('2024-01-01') - julianday(e.hired_at)) / 365 AS tenure_yrs,
          (SELECT AVG(score) FROM Reviews WHERE employee_id = e.id) AS avg_review,
          (SELECT COUNT(*) FROM Promotions WHERE employee_id = e.id) AS promo_count,
          (SELECT COUNT(*) FROM Trainings WHERE employee_id = e.id AND completed = 1) AS trainings_done,
@@ -3294,11 +3295,12 @@ SELECT d.name AS department, r.name AS employee, r.total_comp, r.rk
 FROM ranked r JOIN Departments d ON d.id = r.dept_id
 WHERE r.rk = 3
 ORDER BY r.total_comp DESC;</code></pre><p><b>Total comp = salary + bonus + stocks. DENSE_RANK per dept.</b></p>
-<h3>Stock Options analysis - vesting schedule</h3><p>8 tables: Employees, Grants, VestingSchedules, Exercises, Stocks, StockPrices, Departures, Distributions. Calculate how many options are vested per employee today + current value + potential profit.</p><pre dir="ltr"><code>WITH vested_options AS (
+<h3>Stock Options analysis - vesting schedule</h3><p>8 tables: Employees, Grants, VestingSchedules, Exercises, Stocks, StockPrices, Departures, Distributions. Calculate how many options are vested per employee today + current value + potential profit.
+For this exercise, "today" is 2026-01-01.</p><pre dir="ltr"><code>WITH vested_options AS (
   SELECT g.id AS grant_id, g.employee_id, g.total_options, g.strike_price, g.stock_id,
          SUM(vs.vest_pct) AS vested_pct
   FROM Grants g
-  LEFT JOIN VestingSchedules vs ON vs.grant_id = g.id AND vs.vest_at &lt;= date('now')
+  LEFT JOIN VestingSchedules vs ON vs.grant_id = g.id AND vs.vest_at &lt;= date('2026-01-01')
   GROUP BY g.id, g.employee_id, g.total_options, g.strike_price, g.stock_id
 ),
 exercised AS (
@@ -3450,7 +3452,8 @@ SELECT name AS agent,
        ROUND(100.0 * fcr_count / NULLIF(total_issues, 0), 1) AS fcr_pct
 FROM agent_fcr
 ORDER BY fcr_pct DESC;</code></pre><p><b>FCR = issues resolved in 1 call / total issues. Per agent.</b></p>
-<h3>AWS billing analysis - waste detection</h3><p>8 tables: Accounts, Services, Resources, Usage, Bills, Reservations, Tags, Budgets. Identify sources of waste: (1) Resources with no usage for 30+ days, (2) exceeding budget, (3) no reservation but high usage.</p><pre dir="ltr"><code>WITH resource_usage AS (
+<h3>AWS billing analysis - waste detection</h3><p>8 tables: Accounts, Services, Resources, Usage, Bills, Reservations, Tags, Budgets. Identify sources of waste: (1) Resources with no usage for 30+ days, (2) exceeding budget, (3) no reservation but high usage.
+For this exercise, "today" is 2024-01-15.</p><pre dir="ltr"><code>WITH resource_usage AS (
   SELECT r.id, r.name, r.account_id, r.service_id, r.created_at,
          (SELECT MAX(usage_at) FROM Usage WHERE resource_id = r.id) AS last_use,
          (SELECT SUM(cost) FROM Usage WHERE resource_id = r.id) AS total_cost,
@@ -3469,24 +3472,25 @@ SELECT
   ru.last_use,
   COALESCE(ru.total_cost, 0) AS total_cost,
   CASE 
-    WHEN ru.last_use IS NULL OR julianday('now') - julianday(ru.last_use) &gt; 30 THEN 'idle_30d'
+    WHEN ru.last_use IS NULL OR julianday('2024-01-15') - julianday(ru.last_use) &gt; 30 THEN 'idle_30d'
     WHEN ru.has_reservation = 0 AND ru.total_cost &gt; 50 THEN 'unreserved_high_cost'
     ELSE 'ok'
   END AS waste_type
 FROM resource_usage ru
 JOIN Services s ON s.id = ru.service_id
-WHERE ru.last_use IS NULL OR julianday('now') - julianday(ru.last_use) &gt; 30 OR (ru.has_reservation = 0 AND ru.total_cost &gt; 50);</code></pre><p><b>Identify wasteful resources via multi-criteria.</b></p>
-<h3>Gym member analysis - churn prediction</h3><p>8 tables: Gyms, Members, Memberships, CheckIns, Classes, Trainers, Bookings, Payments. Identify at-risk members: declining attendance, not paying, not making bookings.</p><pre dir="ltr"><code>WITH activity_recent AS (
+WHERE ru.last_use IS NULL OR julianday('2024-01-15') - julianday(ru.last_use) &gt; 30 OR (ru.has_reservation = 0 AND ru.total_cost &gt; 50);</code></pre><p><b>Identify wasteful resources via multi-criteria.</b></p>
+<h3>Gym member analysis - churn prediction</h3><p>8 tables: Gyms, Members, Memberships, CheckIns, Classes, Trainers, Bookings, Payments. Identify at-risk members: declining attendance, not paying, not making bookings.
+For this exercise, "today" is 2024-12-31.</p><pre dir="ltr"><code>WITH activity_recent AS (
   SELECT m.id, m.name,
-         COUNT(CASE WHEN julianday('now') - julianday(c.checked_at) &lt;= 30 THEN 1 END) AS visits_30d,
-         COUNT(CASE WHEN julianday('now') - julianday(c.checked_at) BETWEEN 31 AND 60 THEN 1 END) AS visits_31_60d,
+         COUNT(CASE WHEN julianday('2024-12-31') - julianday(c.checked_at) &lt;= 30 THEN 1 END) AS visits_30d,
+         COUNT(CASE WHEN julianday('2024-12-31') - julianday(c.checked_at) BETWEEN 31 AND 60 THEN 1 END) AS visits_31_60d,
          MAX(c.checked_at) AS last_visit
   FROM Members m LEFT JOIN CheckIns c ON c.member_id = m.id
   GROUP BY m.id, m.name
 ),
 booking_stats AS (
   SELECT member_id, COUNT(*) AS bookings
-  FROM Bookings WHERE julianday('now') - julianday(booked_at) &lt;= 30
+  FROM Bookings WHERE julianday('2024-12-31') - julianday(booked_at) &lt;= 30
   GROUP BY member_id
 )
 SELECT ar.name,
@@ -3827,15 +3831,16 @@ JOIN Sales s ON s.fuel_id = f.id
 JOIN Prices p ON p.fuel_id = f.id
 GROUP BY f.id, f.name, p.sell_price, p.cost
 ORDER BY total_profit DESC;</code></pre><p><b>Margin per fuel = (price - cost) × liters.</b></p>
-<h3>Traffic fines - collection opportunity</h3><p>8 tables: Drivers, Vehicles, Violations, Fines, Payments, Appeals, Officers, Locations. Find unpaid fines &gt; 60 days old with high collection potential.</p><pre dir="ltr"><code>SELECT d.name, v.plate, vio.vtype, f.amount, f.due_at,
-  CAST(julianday('now') - julianday(f.due_at) AS INTEGER) AS days_overdue,
+<h3>Traffic fines - collection opportunity</h3><p>8 tables: Drivers, Vehicles, Violations, Fines, Payments, Appeals, Officers, Locations. Find unpaid fines &gt; 60 days old with high collection potential.
+For this exercise, "today" is 2024-04-15.</p><pre dir="ltr"><code>SELECT d.name, v.plate, vio.vtype, f.amount, f.due_at,
+  CAST(julianday('2024-04-15') - julianday(f.due_at) AS INTEGER) AS days_overdue,
   CASE WHEN EXISTS (SELECT 1 FROM Appeals WHERE fine_id = f.id) THEN 'in_appeal' ELSE 'collect' END AS recommended_action
 FROM Fines f
 JOIN Violations vio ON vio.id = f.violation_id
 JOIN Vehicles v ON v.id = vio.vehicle_id
 JOIN Drivers d ON d.id = v.driver_id
 LEFT JOIN Payments p ON p.fine_id = f.id
-WHERE p.id IS NULL AND julianday('now') - julianday(f.due_at) &gt; 60
+WHERE p.id IS NULL AND julianday('2024-04-15') - julianday(f.due_at) &gt; 60
 ORDER BY days_overdue DESC;</code></pre><p><b>Unpaid fines over 60 days.</b></p>
 <h3>Crypto wallet - detecting suspicious transactions</h3><p>8 tables: Wallets, Tokens, Transactions, Contracts, Exchanges, Gas, Bridges, Compliance. Find wallets with suspicious transfers to a preferred exchange.</p><pre dir="ltr"><code>SELECT w1.address AS from_addr, w2.address AS to_addr,
   COUNT(t.id) AS txn_count,
@@ -3937,7 +3942,8 @@ HAVING COUNT(*) &gt; 1;</code></pre><p><b>Find teacher/room booked twice same ti
 FROM Concerts c JOIN Reviews r ON r.concert_id = c.id
 GROUP BY c.id, c.concert_at
 ORDER BY nps DESC;</code></pre><p><b>NPS = % promoters (9-10) - % detractors (0-6).</b></p>
-<h3>Construction projects - budget overrun analysis</h3><p>8 tables: Projects, Contractors, Materials, Labor, Budgets, Expenses, Phases, Inspections. Find projects that went over budget by 10%+.</p><pre dir="ltr"><code>SELECT p.name,
+<h3>Construction projects - budget overrun analysis</h3><p>8 tables: Projects, Contractors, Materials, Labor, Budgets, Expenses, Phases, Inspections. Find projects that went over budget by 10%+.</p><pre dir="ltr"><code>SELECT * FROM (
+SELECT p.name,
   b.amount AS budget,
   COALESCE((SELECT SUM(amount) FROM Expenses WHERE project_id = p.id), 0) +
   COALESCE((SELECT SUM(cost) FROM Labor WHERE project_id = p.id), 0) AS total_spent,
@@ -3946,12 +3952,14 @@ ORDER BY nps DESC;</code></pre><p><b>NPS = % promoters (9-10) - % detractors (0-
     COALESCE((SELECT SUM(cost) FROM Labor WHERE project_id = p.id), 0) - b.amount
   ) / b.amount, 1) AS overage_pct
 FROM Projects p JOIN Budgets b ON b.project_id = p.id
-HAVING overage_pct &gt; 10
+)
+WHERE overage_pct &gt; 10
 ORDER BY overage_pct DESC;</code></pre><p><b>Total expenses vs budget.</b></p>
-<h3>Garage - frequent repairs by model</h3><p>8 tables: Garages, Vehicles, Owners, Services, Parts, Mechanics, Invoices, Warranties. Find models with 3+ identical repairs within 6 months.</p><pre dir="ltr"><code>SELECT v.make, v.model, v.year, s.problem,
+<h3>Garage - frequent repairs by model</h3><p>8 tables: Garages, Vehicles, Owners, Services, Parts, Mechanics, Invoices, Warranties. Find models with 3+ identical repairs within 6 months.
+For this exercise, "today" is 2024-04-15.</p><pre dir="ltr"><code>SELECT v.make, v.model, v.year, s.problem,
   COUNT(*) AS recurrence_count
 FROM Vehicles v JOIN Services s ON s.vehicle_id = v.id
-WHERE julianday('now') - julianday(s.service_at) &lt;= 180
+WHERE julianday('2024-04-15') - julianday(s.service_at) &lt;= 180
 GROUP BY v.make, v.model, v.year, s.problem
 HAVING COUNT(*) &gt;= 3
 ORDER BY recurrence_count DESC;</code></pre><p><b>Same problem 3+ times in 6 months.</b></p>
@@ -4012,17 +4020,19 @@ JOIN Rates r ON r.season_id = s.id
 JOIN Bookings b ON b.check_in BETWEEN s.start_at AND s.end_at
 GROUP BY s.id, s.name, r.rate
 ORDER BY revenue DESC;</code></pre><p><b>Bookings per season + nights.</b></p>
-<h3>Smart devices - daily usage pattern</h3><p>8 tables: Houses, Devices, Events, Schedules, Users, Energy, Automation, Voice_Commands. Find devices that haven't been active for 30+ days.</p><pre dir="ltr"><code>SELECT d.dtype, h.address,
+<h3>Smart devices - daily usage pattern</h3><p>8 tables: Houses, Devices, Events, Schedules, Users, Energy, Automation, Voice_Commands. Find devices that haven't been active for 30+ days.
+For this exercise, "today" is 2024-04-10.</p><pre dir="ltr"><code>SELECT d.dtype, h.address,
   (SELECT MAX(event_at) FROM Events WHERE device_id = d.id) AS last_use,
-  CAST(julianday('now') - julianday((SELECT MAX(event_at) FROM Events WHERE device_id = d.id)) AS INTEGER) AS days_idle
+  CAST(julianday('2024-04-10') - julianday((SELECT MAX(event_at) FROM Events WHERE device_id = d.id)) AS INTEGER) AS days_idle
 FROM Devices d JOIN Houses h ON h.id = d.house_id
-WHERE julianday('now') - julianday((SELECT MAX(event_at) FROM Events WHERE device_id = d.id)) &gt; 30
+WHERE julianday('2024-04-10') - julianday((SELECT MAX(event_at) FROM Events WHERE device_id = d.id)) &gt; 30
 ORDER BY days_idle DESC;</code></pre><p><b>Last event &gt; 30 days ago.</b></p>
-<h3>Component sales - dead inventory</h3><p>8 tables: Vendors, Components, Inventory, Sales, Receipts, Returns, Suppliers, Categories. Find components with no movement for 180+ days = dead stock.</p><pre dir="ltr"><code>SELECT c.name, c.id, i.qty, i.last_movement,
-  CAST(julianday('now') - julianday(i.last_movement) AS INTEGER) AS days_idle,
-  CASE WHEN julianday('now') - julianday(i.last_movement) &gt; 180 THEN 'dead_stock' ELSE 'active' END AS status
+<h3>Component sales - dead inventory</h3><p>8 tables: Vendors, Components, Inventory, Sales, Receipts, Returns, Suppliers, Categories. Find components with no movement for 180+ days = dead stock.
+For this exercise, "today" is 2024-10-01.</p><pre dir="ltr"><code>SELECT c.name, c.id, i.qty, i.last_movement,
+  CAST(julianday('2024-10-01') - julianday(i.last_movement) AS INTEGER) AS days_idle,
+  CASE WHEN julianday('2024-10-01') - julianday(i.last_movement) &gt; 180 THEN 'dead_stock' ELSE 'active' END AS status
 FROM Components c JOIN Inventory i ON i.component_id = c.id
-WHERE julianday('now') - julianday(i.last_movement) &gt; 180
+WHERE julianday('2024-10-01') - julianday(i.last_movement) &gt; 180
 ORDER BY days_idle DESC;</code></pre><p><b>Last movement &gt; 180 days.</b></p>
 <h3>MOOC - completion rates by subject</h3><p>8 tables: Platforms, Courses, Modules, Students, Enrollments, Lectures, Quizzes, Certificates. Calculate completion rate by course category.</p><pre dir="ltr"><code>SELECT c.category,
   COUNT(e.id) AS enrollments,
@@ -4052,10 +4062,11 @@ FROM Students s
 JOIN Grades g ON g.student_id = s.id
 GROUP BY s.id, s.name
 HAVING AVG(g.grade) &gt; 80;</code></pre><p><b>AVG + HAVING.</b></p>
-<h3>Active players this week</h3><p>4 tables: Players, Games, Sessions, Achievements. Find players who logged in during the last 7 days.</p><pre dir="ltr"><code>SELECT DISTINCT p.name
+<h3>Active players this week</h3><p>4 tables: Players, Games, Sessions, Achievements. Find players who logged in during the last 7 days.
+For this exercise, "today" is 2024-01-11.</p><pre dir="ltr"><code>SELECT DISTINCT p.name
 FROM Players p
 JOIN Sessions s ON s.player_id = p.id
-WHERE julianday('now') - julianday(s.started_at) &lt;= 7
+WHERE julianday('2024-01-11') - julianday(s.started_at) &lt;= 7
 ORDER BY p.name;</code></pre><p><b>Date filter + DISTINCT.</b></p>
 <h3>Completed shipments</h3><p>3 tables: Drivers, Packages, Deliveries. Count deliveries per driver.</p><pre dir="ltr"><code>SELECT d.name, 
   COUNT(CASE WHEN del.status='delivered' THEN 1 END) AS completed
@@ -4087,10 +4098,11 @@ FROM Owners o
 JOIN Pets p ON p.owner_id = o.id
 LEFT JOIN Visits v ON v.pet_id = p.id
 GROUP BY o.id, o.name;</code></pre><p><b>COUNT DISTINCT.</b></p>
-<h3>Workouts per week</h3><p>3 tables: Members, Workouts, Sessions. Find members with 3+ workouts this week.</p><pre dir="ltr"><code>SELECT m.name, COUNT(s.id) AS workouts_this_week
+<h3>Workouts per week</h3><p>3 tables: Members, Workouts, Sessions. Find members with 3+ workouts this week.
+For this exercise, "today" is 2024-04-25.</p><pre dir="ltr"><code>SELECT m.name, COUNT(s.id) AS workouts_this_week
 FROM Members m
 JOIN Sessions s ON s.member_id = m.id
-WHERE julianday('now') - julianday(s.started_at) &lt;= 7
+WHERE julianday('2024-04-25') - julianday(s.started_at) &lt;= 7
 GROUP BY m.id, m.name
 HAVING COUNT(s.id) &gt;= 3;</code></pre><p><b>Date filter + HAVING.</b></p>
 <h3>Popular Products in a Coffee Shop</h3><p>3 tables: Items, Orders, OrderItems. Rank products by sales.</p><pre dir="ltr"><code>SELECT i.name, SUM(oi.qty) AS units_sold, SUM(oi.qty * i.price) AS revenue
@@ -4222,7 +4234,7 @@ ORDER BY improvement DESC;</code></pre><p><b>MIN vs MAX score.</b></p>
 </div>
 <script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
 <!-- prerender:end -->
-<script src="../assets/data/sql-algorithms-4dcbdba5d4.js"></script>
+<script src="../assets/data/sql-algorithms-be3698d28e.js"></script>
 
 
 

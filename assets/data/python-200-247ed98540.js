@@ -88,7 +88,7 @@ window.PY200_EXERCISES = [
   "points": 10,
   "tags": [
    "variables",
-   "placement"
+   "assignment"
   ],
   "desc": "<p>Given two variables in the code:</p><pre>a = 5\nb = 9</pre><p>Swap them, so that at the end of the run <code>a</code> holds 9 and <code>b</code> holds 5. Don't change the first two assignment lines — add code after them.</p><p><b>Example:</b> before — <code>a=5, b=9</code>; after — <code>a=9, b=5</code>.</p>",
   "hint": "In Python you can assign to multiple variables at once: <code>x, y = 1, 2</code>. The right-hand side is fully evaluated before anything is written to the left-hand side.",
@@ -124,7 +124,7 @@ window.PY200_EXERCISES = [
   "tags": [
    "variables",
    "Arithmetic",
-   "placement"
+   "assignment"
   ],
   "desc": "<p>A variable can change its value during the program. The shorthand <code>x += 5</code> is equivalent to <code>x = x + 5</code>, and <code>x -= 5</code> is equivalent to <code>x = x - 5</code>.</p><p>Start from <code>salary = 8000</code> and apply to it, in this order:</p><ol><li>A raise of 1200</li><li>A tax deduction of 1500</li></ol><p>Then create a new variable <code>annual</code> that is the final salary times 12.</p><p><b>Expected values:</b> <code>salary</code> = 7700, <code>annual</code> = 92400.</p>",
   "hint": "Every line executes in order. <code>salary += 1200</code> reads the current value, adds to it, and writes back to the same variable.",
@@ -177,7 +177,7 @@ window.PY200_EXERCISES = [
    },
    {
     "name": "name is a string",
-    "code": "assert name == \"computer\" and isinstance(name, str)"
+    "code": "assert name == \"Computer\" and isinstance(name, str)"
    },
    {
     "name": "in_stock is a boolean",
@@ -1097,7 +1097,7 @@ window.PY200_EXERCISES = [
   "desc": "<p>From here on, every exercise is written as a <b>function</b> that returns a value. Instead of printing a result, the function\n ends with <code>return</code>, and the checker calls it with several different inputs.</p>\n <p>Write a function <code>sign(n)</code> that takes a number and returns a string:</p>\n <ul>\n   <li><code>\"positive\"</code> if the number is greater than zero</li>\n   <li><code>\"negative\"</code> if the number is less than zero</li>\n   <li><code>\"zero\"</code> if the number equals zero</li>\n </ul>\n <p>Example: <code>sign(5)</code> will return <code>\"positive\"</code>, <code>sign(-2.5)</code> will return\n <code>\"negative\"</code>, <code>sign(0)</code> will return <code>\"zero\"</code>.</p>",
   "hint": "Three mutually exclusive cases — exactly the structure of if / elif / else. Note: return ends the function immediately.",
   "starter": "def sign(n):\n    # write here\n    pass\n",
-  "solution": "def sign(n):\n    if n > 0:\n        return \"Positive\"\n    elif n < 0:\n        return \"Negative\"\n    else:\n        return \"Zero\"\n",
+  "solution": "def sign(n):\n    if n > 0:\n        return \"positive\"\n    elif n < 0:\n        return \"negative\"\n    else:\n        return \"zero\"\n",
   "explanation": "<p>An <code>if / elif / else</code> chain is checked top to bottom and stops at the first condition that holds.\n So by the time we reach <code>elif n &lt; 0</code> we already know for certain that <code>n &gt; 0</code> did not hold,\n and there's no need to check it again.</p>\n <p>The <code>else</code> catches everything left over — here just the case <code>n == 0</code>. You could have written\n <code>elif n == 0</code>, but <code>else</code> ensures the function always returns a value and not <code>None</code>.</p>\n <p><code>return</code> doesn't just return a value — it also <b>ends</b> the function, so the remaining branches won't run.</p>",
   "tests": [
    {
@@ -3572,7 +3572,7 @@ window.PY200_EXERCISES = [
   "tags": [
    "functions",
    "closure",
-   "mode"
+   "state"
   ],
   "desc": "<p>Write a function <code>solve(start=0)</code> that returns an <b>accumulator</b> function:\nEvery call to it adds a number to the internal sum and returns the running total.</p>\n<pre>acc = solve()\nacc(10)   -&gt; 10\nacc(5)    -&gt; 15\n\nother = solve(100)\nother(0)  -&gt; 100     # private state per accumulator\nacc(1)    -&gt; 16</pre>\n<p><b>Important note about the environment:</b> the word <code>nonlocal</code> isn't supported in the engine running you.\nto keep mutable state inside a closure, hold it inside a mutable object — for example a single-element list\none <code>box = [start]</code> and then <code>box[0] += x</code>.</p>",
   "hint": "An assignment like <code>total = total + x</code> inside the inner function will create a new local variable. Instead, <b>mutate</b> an existing object in place — <code>box[0] += x</code> isn't an assignment to the name <code>box</code> but a change to the list's content.",
@@ -3777,7 +3777,7 @@ window.PY200_EXERCISES = [
    "lambda",
    "sorting"
   ],
-  "desc": "<p>You are given a list of student records, each a tuple in the form <code>(name, score, age)</code>.\nWrite <code>solve(records)</code> that returns a list of <b>names</b> only, sorted as follows:</p>\n<ol>\n<li>Higher score first (descending order);</li>\n<li>On a score tie — by name in ascending alphabetical order.</li>\n</ol>\n<pre>solve([(\"Dana\", 90, 20), (\"Avi\", 95, 22), (\"Gil\", 90, 19)])\n    -&gt; [\"Avi\", \"Gil\", \"Dana\"]\n\nsolve([])  -&gt; []</pre>",
+  "desc": "<p>You are given a list of student records, each a tuple in the form <code>(name, score, age)</code>.\nWrite <code>solve(records)</code> that returns a list of <b>names</b> only, sorted as follows:</p>\n<ol>\n<li>Higher score first (descending order);</li>\n<li>On a score tie — by name in ascending alphabetical order.</li>\n</ol>\n<pre>solve([(\"Dana\", 90, 20), (\"Avi\", 95, 22), (\"Gil\", 90, 19)])\n    -&gt; [\"Avi\", \"Dana\", \"Gil\"]\n\nsolve([])  -&gt; []</pre>",
   "hint": "You can't use <code>reverse=True</code> here, because it would also flip the alphabetical sort. The standard solution for a mixed ascending/descending sort on a numeric key: flip the sign — <code>key=lambda r: (-r[1], r[0])</code>.",
   "starter": "def solve(records):\n    # write here\n    pass\n",
   "solution": "def solve(records):\n    # minus on the grade = descending order, the name stays ascending\n    ordered = sorted(records, key=lambda r: (-r[1], r[0]))\n    return [name for name, grade, age in ordered]\n",
@@ -3785,7 +3785,7 @@ window.PY200_EXERCISES = [
   "tests": [
    {
     "name": "Sorting by score then name",
-    "code": "assert solve([(\"Dana\", 90, 20), (\"Avi\", 95, 22), (\"Gil\", 90, 19)]) == [\"Avi\", \"Gil\", \"Dana\"]"
+    "code": "assert solve([(\"Dana\", 90, 20), (\"Avi\", 95, 22), (\"Gil\", 90, 19)]) == [\"Avi\", \"Dana\", \"Gil\"]"
    },
    {
     "name": "Edge case: empty list",
@@ -5984,7 +5984,7 @@ window.PY200_EXERCISES = [
   "tags": [
    "deque",
    "Sliding window",
-   "turn"
+   "queue"
   ],
   "desc": "<p>Write a function <code>solve(nums, k)</code> that returns a list of the averages of every contiguous window\nof size <code>k</code>, each rounded to two decimal places (<code>round(x, 2)</code>).</p>\n<p>If <code>k</code> isn't valid (less than or equal to-0, or greater than the list length) — return an empty list.</p>\n<p><b>Required complexity:</b> <code>O(n)</code> time — a rolling sum, without recomputing the sum of\nevery window (<code>O(n*k)</code>).</p>\n<pre>solve([1,2,3,4], 2)     -&gt; [1.5, 2.5, 3.5]\nsolve([5,5,5], 3)       -&gt; [5.0]\nsolve([1,2], 5)         -&gt; []</pre>",
   "hint": "<code>deque</code> (a double-ended queue) allows <code>append</code> on the right and <code>popleft</code> on the left\nin <code>O(1)</code> time. Keep the window in it, and alongside it one variable with the current sum:\nadd the entering value to the sum and subtract the leaving value from it.",
@@ -6026,7 +6026,7 @@ window.PY200_EXERCISES = [
   "diff": "hard",
   "points": 40,
   "tags": [
-   "departments",
+   "classes",
    "stack",
    "Data structures"
   ],
@@ -6198,7 +6198,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 50,
   "tags": [
-   "departments",
+   "classes",
    "stack",
    "Data structures"
   ],
@@ -6290,8 +6290,8 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 50,
   "tags": [
-   "departments",
-   "turn",
+   "classes",
+   "queue",
    "Data structures"
   ],
   "desc": "<p>Implement the class <code>CircularQueue</code> — a FIFO queue over a fixed-size array (ring buffer):</p>\n<ul>\n<li><code>__init__(capacity)</code> — creates an empty queue with a given capacity.</li>\n<li><code>enqueue(x)</code> — adds to the end. Returns <code>True</code> on success,\nand <code>False</code> if the queue is full (without throwing an error).</li>\n<li><code>dequeue()</code> — removes and returns the first. On an empty queue — <code>IndexError</code>.</li>\n<li><code>front()</code> — returns the first without removing it. On an empty queue — <code>IndexError</code>.</li>\n<li><code>is_full()</code>, <code>is_empty()</code> — booleans.</li>\n<li><code>__len__</code> — number of items in the queue.</li>\n</ul>\n<p><b>Required complexity:</b> every operation in <code>O(1)</code>, and constant memory <code>O(capacity)</code> —\nwithout shifting items and without growing lists.</p>\n<pre>q = CircularQueue(2)\nq.enqueue(1)  -&gt; True\nq.enqueue(2)  -&gt; True\nq.enqueue(3)  -&gt; False   (full)\nq.dequeue()   -&gt; 1\nq.enqueue(3)  -&gt; True    (the spot freed up and was reused)</pre>",
@@ -6334,8 +6334,8 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 50,
   "tags": [
-   "departments",
-   "turn",
+   "classes",
+   "queue",
    "stack"
   ],
   "desc": "<p>Implement a class <code>MyQueue</code> — a FIFO queue whose internal implementation is allowed to use\n<b>only on two lists used as stacks</b> (<code>append</code> and <code>pop()</code> from the end only;\n<code>pop(0)</code> or <code>insert(0, ...)</code> are not allowed).</p>\n<ul>\n<li><code>enqueue(x)</code> — adds to the end of the queue.</li>\n<li><code>dequeue()</code> — removes and returns the first. On an empty queue — <code>IndexError</code>.</li>\n<li><code>peek()</code> — returns the first without removing it. On an empty queue — <code>IndexError</code>.</li>\n<li><code>__len__</code> — the number of items.</li>\n</ul>\n<p><b>Required complexity:</b> <code>enqueue</code> in <code>O(1)</code>, and <code>dequeue</code>\nIn <code>O(1)</code> <b>amortized</b> — that is, <code>n</code> operations together cost <code>O(n)</code>,\neven if a single operation might cost more.</p>\n<pre>q = MyQueue()\nq.enqueue(1); q.enqueue(2)\nq.peek()     -&gt; 1\nq.dequeue()  -&gt; 1\nq.enqueue(3)\nq.dequeue()  -&gt; 2</pre>",
@@ -6378,7 +6378,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 50,
   "tags": [
-   "departments",
+   "classes",
    "A linked list",
    "Data structures"
   ],
@@ -6426,7 +6426,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 50,
   "tags": [
-   "departments",
+   "classes",
    "dictionaries",
    "cache"
   ],
@@ -6657,7 +6657,7 @@ window.PY200_EXERCISES = [
    "matrices",
    "stack",
    "sets",
-   "charts"
+   "graphs"
   ],
   "desc": "<p>Given a 2D grid of <code>0</code> (water) and <code>1</code> (land).\n<b>An island</b> is a group of dry cells connected to each other horizontally or vertically (not diagonally).</p>\n<p>Write a function <code>solve(grid)</code> that returns the number of islands in the grid. An empty grid — 0.\nThe input must not be changed.</p>\n<p><b>Required complexity:</b> <code>O(r * c)</code> — every cell is checked a constant number of times.\nUse iterative traversal with a stack, not deep recursion (a large grid could exceed the recursion depth).</p>\n<pre>solve([[1,1,0],\n       [0,1,0],\n       [1,0,1]])   -&gt; 3\n\nsolve([[0,0],[0,0]]) -&gt; 0</pre>",
   "hint": "Go over all the cells. When you encounter a land cell you haven't visited yet — that's a new island: increment the counter\nand flood from it to all connected cells (flood fill) using a stack and a \"visited\" set,\nso they don't get counted again.",
@@ -6747,7 +6747,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 50,
   "tags": [
-   "departments",
+   "classes",
    "dictionaries",
    "sorting",
    "Data structures"
@@ -7240,7 +7240,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 60,
   "tags": [
-   "charts",
+   "graphs",
    "DFS",
    "dictionaries"
   ],
@@ -7280,7 +7280,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 60,
   "tags": [
-   "charts",
+   "graphs",
    "DFS",
    "Connected components"
   ],
@@ -7320,7 +7320,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 60,
   "tags": [
-   "charts",
+   "graphs",
    "matrices",
    "scanning"
   ],
@@ -7360,7 +7360,7 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 60,
   "tags": [
-   "charts",
+   "graphs",
    "BFS",
    "matrices"
   ],
@@ -7400,9 +7400,9 @@ window.PY200_EXERCISES = [
   "diff": "expert",
   "points": 60,
   "tags": [
-   "charts",
+   "graphs",
    "DFS",
-   "circles"
+   "cycles"
   ],
   "desc": "<p>Given a <b>directed</b> graph with <code>n</code> nodes <code>0..n-1</code> and an edge list where\n<code>[a, b]</code> means an arrow from <code>a</code> to <code>b</code>.</p>\n<p>Write a function <code>solve(n, edges)</code> that returns <code>True</code> if there's a cycle in the graph\nintended, and <code>False</code> otherwise. (This is exactly the question \"can all the courses be completed\" when\nEvery course has prerequisites.)</p>\n<pre>solve(3, [[0,1],[1,2],[2,0]])   -&gt; True     # 0-&gt;1-&gt;2-&gt;0\nsolve(3, [[0,1],[1,2]])         -&gt; False    # a straight chain\nsolve(2, [[0,0]])               -&gt; True     # self-loop\nsolve(0, [])                    -&gt; False</pre>\n<p>Note: in a directed graph, two paths that merge (for example <code>0-&gt;2</code> and <code>1-&gt;2</code>)\naren't a cycle — so \"I've already been here\" alone isn't a sufficient test.</p>",
   "hint": "Mark each node with one of three colors: <b>white</b> (not yet visited), <b>gray</b> (currently on the active\nrecursion path), and <b>black</b> (finished it and all its descendants). A cycle exists if and only if you reach\na <b>gray</b> node — you've returned to a node still open on the current path. A black node is safe and can be skipped.",
@@ -7440,13 +7440,13 @@ window.PY200_EXERCISES = [
   "id": 187,
   "num": 187,
   "level": 7,
-  "title": "All the proceeds",
+  "title": "All the permutations",
   "diff": "expert",
   "points": 60,
   "tags": [
    "backtracking",
    "recursion",
-   "proceeds"
+   "permutations"
   ],
   "desc": "<p>Write a function <code>solve(nums)</code> that returns a list of <b>all the permutations</b>\n(permutations) of the given list — meaning all possible arrangements of its elements. Each permutation is\nA list on its own. You may assume all elements are distinct from each other.</p>\n<p>The order in which the permutations are returned doesn't matter, but each permutation must appear <b>exactly once</b>.</p>\n<pre>solve([1, 2, 3])  -&gt; [[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]]\nsolve([5])        -&gt; [[5]]\nsolve([])         -&gt; [[]]      # one permutation: the empty list</pre>\n<p>You may not use <code>itertools.permutations</code> - the goal is to implement backtracking.</p>",
   "hint": "Write an inner function that takes two things: what's been built so far, and what's left to arrange. If nothing is\nleft — we've reached a complete permutation, and we add a <b>copy</b> of it to the result (<code>list(current)</code>),\nbecause the list itself will change later. Otherwise, try each of the remaining elements as the next element in the permutation, and backtrack\nusing <code>pop</code>.",
@@ -7769,7 +7769,7 @@ window.PY200_EXERCISES = [
   "points": 60,
   "tags": [
    "union-find",
-   "charts",
+   "graphs",
    "Data structures"
   ],
   "desc": "<p><b>Union-Find</b> (also called Disjoint Set Union) is a data structure that manages a partition into sets\ndisjoint and supports two operations: <code>find</code> - who is the representative of the group an element belongs to,\nand <code>union</code> - the union of two sets.</p>\n<p>Write a function <code>solve(n, edges)</code> that takes <code>n</code> nodes\n(<code>0..n-1</code>) and a list of connections, and returns the <b>size of the largest component</b>.\nImplement the solution with Union-Find (not with a graph scan).</p>\n<pre>solve(6, [[0,1],[1,2],[3,4]])   -&gt; 3     # {0,1,2}\nsolve(4, [])                    -&gt; 1     # every node on its own\nsolve(3, [[0,1],[1,2],[0,2]])   -&gt; 3\nsolve(0, [])                    -&gt; 0</pre>",
@@ -7809,8 +7809,8 @@ window.PY200_EXERCISES = [
   "points": 60,
   "tags": [
    "union-find",
-   "charts",
-   "circles"
+   "graphs",
+   "cycles"
   ],
   "desc": "<p>Given an undirected graph built from a tree with <code>n</code> nodes (numbered <code>1..n</code>)\nto which <b>one additional edge</b> was added, creating exactly one cycle in it. The edge list is given\nin insertion order.</p>\n<p>Write a function <code>solve(edges)</code> that returns the edge that must be removed to get back to a tree.\nIf there are several candidates — return the one that appears <b>last</b> in the list. If there's no cycle at all — return\nan empty list.</p>\n<pre>solve([[1,2],[1,3],[2,3]])              -&gt; [2,3]\nsolve([[1,2],[2,3],[3,4],[1,4],[1,5]])  -&gt; [1,4]\nsolve([[1,2],[2,3]])                    -&gt; []\nsolve([])                               -&gt; []</pre>",
   "hint": "Add the edges one by one to Union-Find. An edge that connects two nodes already <b>in the same group</b>\ncloses a cycle — and that's exactly the answer: the cycle closes the moment its last edge is added,\nso the first edge that closes a cycle is also the latest among that cycle's edges.\nThe nodes are numbered from 1, so you size the <code>parent</code> array to the largest\nnode number plus 1 (index 0 simply isn't used).",
@@ -7893,7 +7893,7 @@ window.PY200_EXERCISES = [
   "points": 60,
   "tags": [
    "matrices",
-   "Fixed place",
+   "constant space",
    "Algorithms"
   ],
   "desc": "<p>Given a matrix. For every cell whose value is <code>0</code>, you must zero out <b>its entire row and entire column</b>.\nThe change must happen <b>in place</b> (in-place) on the given matrix, and the function also returns\nit.</p>\n<p><b>The challenge:</b> you may not use an auxiliary matrix or groups of rows/columns — the extra memory\nmust be <code>O(1)</code>.</p>\n<pre>solve([[1,1,1],\n       [1,0,1],\n       [1,1,1]])   -&gt; [[1,0,1],\n                       [0,0,0],\n                       [1,0,1]]\n\nsolve([[1,2],[3,4]])  -&gt; [[1,2],[3,4]]     # no zeros\nsolve([])             -&gt; []</pre>\n<p>Watch out for the trap: if you zero out cells while scanning, the new zeros \"infect\" the entire matrix.</p>",

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>סימולטור Case Study לאנליסט דאטה — נטישת לקוחות ב-13 שלבים | SQL.course</title>
@@ -2361,6 +2366,223 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
   </div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>סימולטור Case Study לאנליסט דאטה — נטישת לקוחות ב-13 שלבים</h2>
+<p>סימולטור Case Study מלא בעברית ב-13 שלבים על נטישת לקוחות (Customer Churn): הגדרת הבעיה, בחינת הנתונים, ניתוח ב-SQL, תובנות והמלצה. תרגול מדויק למשימת הבית בראיונות לאנליסט דאטה.</p>
+<h3>1. גודל הבעיה</h3><p>קודם כל בואו נבין את גודל הבעיה. <strong>כמה לקוחות סך הכל יש לחברה</strong>, וכמה מהם נטשו? <strong>מה אחוז הנטישה הכולל</strong>? ה-CMO אמר 12-13% — תוודא שאתה רואה את אותו הנתון בדאטה.</p><pre dir="ltr"><code>SELECT
+  COUNT(*) AS total,
+  SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers;</code></pre><p>רמז: התחל עם שאילתה פשוטה על טבלת <code>customers</code>. השתמש ב-<code>COUNT</code> וב-<code>CASE WHEN</code> או <code>SUM</code> כדי לחשב את האחוז של הנוטשים.</p><p><strong>גודל הבעיה התאמת:</strong> מתוך 6,000 לקוחות, כ-<code>764</code> נטשו (~<code>12.7%</code>).
+    זה אכן פי 4 משיעור הנטישה ההיסטורי של 3%. אבל זה רק התחלה — עכשיו צריך להבין <em>מתי</em>, <em>מי</em>, ו<em>למה</em>.</p>
+<h3>2. מתי הקפיצה התרחשה?</h3><p>ה-CMO אמר ש-Q1 2026 היה הרבעון הבעייתי. <strong>תוכיח</strong>: הצג את הנטישה לפי חודשים או רבעונים. האם הקפיצה אכן ב-Q1 או שזה היה מגמה הדרגתית?</p><pre dir="ltr"><code>SELECT
+  strftime('%Y-%m', churn_date) AS month,
+  COUNT(*) AS churns
+FROM churn_events
+GROUP BY month
+ORDER BY month;</code></pre><p>רמז: השתמש בטבלה <code>churn_events</code> והעבר את <code>churn_date</code> דרך <code>strftime</code> כדי לקבוצ לפי חודש או רבעון. שים לב לפורמט: <code>'%Y-%m'</code>.</p><p><strong>הקפיצה אכן מרוכזת ב-Q1 2026:</strong> כ-<code>85%</code> מהנטישה התרחשה בינואר-מרץ 2026.
+    בחודשים קודמים היו 10-15 נטישות לחודש; בינואר-מרץ זה קפץ ל-200+ לחודש.
+    זה אומר ש<em>משהו השתנה</em> בסביבת הלקוחות בתקופה הזו.</p>
+<h3>3. איזה מסלולים סובלים?</h3><p>עכשיו בוא נפלח: <strong>איזה מסלולים</strong> סובלים מהנטישה הגבוהה ביותר? חשב את שיעור הנטישה לכל מסלול. האם יש מסלולים חריגים?</p><pre dir="ltr"><code>SELECT
+  p.plan_name,
+  COUNT(*) AS total,
+  SUM(CASE WHEN c.status = 'churned' THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN c.status = 'churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers c
+JOIN plans p ON c.plan_id = p.plan_id
+GROUP BY p.plan_name
+ORDER BY churn_pct DESC;</code></pre><p>רמז: <code>JOIN</code> בין <code>customers</code> ל-<code>plans</code>, ואז <code>GROUP BY plan_name</code> עם חישוב אחוז כמו בשלב 1. בסוף — <code>ORDER BY churn_pct DESC</code>.</p><strong>שני המסלולים הישנים הם המקור העיקרי לבעיה:</strong>
+    <ul>
+      <li><code>מסלול ותיק 10</code>: <strong>~32% נטישה</strong></li>
+      <li><code>מסלול ותיק 5</code>: <strong>~30% נטישה</strong></li>
+      <li>כל המסלולים החדשים: <strong>4-8% נטישה</strong> בלבד</li>
+    </ul>
+    הפער עצום. המסלולים הישנים מהווים רק ~25% מהבסיס אבל אחראים ל-~60% מהנוטשים.
+<h3>4. מה מיוחד במסלולים הישנים?</h3><p>מצוין — אבל למה הם נוטשים? בוא נסתכל על המסלולים עצמם. <strong>מה מבדיל</strong> את <code>מסלול ותיק 5</code> ו-<code>מסלול ותיק 10</code> מהמסלולים החדשים? מחיר? כמות הדאטה? תאריך השקה?</p><pre dir="ltr"><code>SELECT
+  plan_name,
+  monthly_price,
+  data_gb,
+  ROUND(monthly_price / data_gb, 2) AS price_per_gb,
+  launched_date
+FROM plans
+ORDER BY launched_date;</code></pre><p>רמז: שאילתה פשוטה על <code>plans</code> שמראה את כל המאפיינים. שים לב במיוחד ל-<code>monthly_price</code>, <code>data_gb</code>, וה-<code>launched_date</code>. אפשר גם לחשב מחיר ל-GB.</p><strong>המסלולים הישנים יקרים יותר ומציעים פחות:</strong>
+    <ul>
+      <li><code>מסלול ותיק 5</code> (2018): 129 ₪ עבור <strong>5GB בלבד</strong> = 25.8 ₪/GB</li>
+      <li><code>מסלול ותיק 10</code> (2019): 99 ₪ עבור <strong>10GB</strong> = 9.9 ₪/GB</li>
+      <li><code>מסלול 20</code> (2022): 69 ₪ עבור 20GB = <strong>3.45 ₪/GB</strong> — פי 7 יותר משתלם ממסלול ותיק 5!</li>
+    </ul>
+    הלקוחות במסלולים הישנים <em>משלמים יותר ומקבלים פחות</em>. כל הצצה חטופה במחירון של מתחרה — והם מקבלים החלטה.
+<h3>5. השפעת השירות</h3><p>מסלול יקר זו רק חלק מהתמונה. <strong>האם פניות שירות פתוחות</strong> מנבאות נטישה? השווה את שיעור הנטישה בין לקוחות עם פניות פתוחות ל-90 הימים האחרונים לבין לקוחות בלי.</p><pre dir="ltr"><code>WITH open_recent AS (
+  SELECT customer_id, COUNT(*) AS open_cnt
+  FROM support_tickets
+  WHERE status = 'פתוח'
+    AND created_at &gt;= date('2026-01-01', '-90 days')
+  GROUP BY customer_id
+)
+SELECT
+  CASE WHEN COALESCE(o.open_cnt, 0) &gt;= 2 THEN '2+ פניות פתוחות' ELSE '0-1 פניות' END AS bucket,
+  COUNT(*) AS customers,
+  ROUND(100.0 * SUM(CASE WHEN c.status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers c
+LEFT JOIN open_recent o ON c.customer_id = o.customer_id
+GROUP BY bucket;</code></pre><p>רמז: שלב 1: ספור לכל לקוח כמה פניות פתוחות יש לו ב-90 הימים האחרונים. שלב 2: <code>JOIN</code> חזרה ל-<code>customers</code> והשווה את שיעור הנטישה. תוכל להשתמש ב-<code>WITH</code> (CTE) כדי לסדר את הלוגיקה.</p><p><strong>קשר חזק וברור:</strong> לקוחות עם <code>2+ פניות פתוחות</code> ב-90 הימים האחרונים
+    נוטשים בשיעור של ~<code>22%</code>, לעומת ~<code>11%</code> בשאר הבסיס. <em>פי 2 סיכון</em>.
+    כשפניה לא נפתרת, הלקוח מאבד אמון. זה גורם עצמאי שמצטרף לבעיית המסלולים הישנים.</p>
+<h3>6. דפוסי גלישה ו-overage</h3><p>עכשיו <strong>חיובי overage</strong>. לקוחות שמשלמים פעם אחר פעם הרבה מעבר למחיר הבסיס — האם הם נוטשים יותר? ספור כמה חודשים כל לקוח חויב מעל 50% מהמחיר הבסיסי.</p><pre dir="ltr"><code>WITH overage AS (
+  SELECT u.customer_id,
+         SUM(CASE WHEN u.overage_charges &gt; 0.5 * p.monthly_price THEN 1 ELSE 0 END) AS over_months
+  FROM usage_monthly u
+  JOIN customers c USING(customer_id)
+  JOIN plans p USING(plan_id)
+  GROUP BY u.customer_id
+)
+SELECT
+  CASE WHEN over_months &gt;= 3 THEN '3+ חודשי overage' ELSE 'פחות' END AS bucket,
+  COUNT(*) AS customers,
+  ROUND(100.0 * SUM(CASE WHEN c.status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM overage o
+JOIN customers c USING(customer_id)
+GROUP BY bucket;</code></pre><p>רמז: <code>JOIN</code> בין <code>usage_monthly</code>, <code>customers</code>, ו-<code>plans</code> כדי להשוות את ה-<code>overage_charges</code> מול <code>monthly_price</code>. אפשר להשתמש ב-CTE כדי לספור חודשי חריגה לכל לקוח, ואז להצליב מול הנטישה.</p><p><strong>גם זה גורם אמיתי:</strong> לקוחות עם <code>3+ חודשי overage</code> (חויבו מעל 50%
+    מעבר לבסיס) נוטשים ב-~<code>18%</code> לעומת <code>~11%</code> בשאר. החיוב המפתיע בכל חודש שוחק את הלקוח.
+    <em>שים לב</em>: זה קשור למסלולים הישנים — להם יש את הגבולות הנמוכים, אז הם מתחייבים יותר ב-overage.</p>
+<h3>7. ניתוח גיאוגרפי</h3><p><strong>האם יש עיר ספציפית עם בעיה?</strong> אולי מתחרה מקומי או בעיית כיסוי? פלח את הנטישה לפי עיר וחפש חריגות.</p><pre dir="ltr"><code>SELECT
+  city,
+  COUNT(*) AS total,
+  ROUND(100.0 * SUM(CASE WHEN status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers
+GROUP BY city
+HAVING COUNT(*) &gt;= 100
+ORDER BY churn_pct DESC;</code></pre><p>רמז: <code>GROUP BY city</code> עם חישוב churn rate. סנן רק ערים עם מספיק לקוחות (לפחות 100) באמצעות <code>HAVING</code> — אחרת ערים קטנות יתנו לך אחוזים מטעים.</p><p><strong>חיפה בולטת כלפי מעלה:</strong> שיעור נטישה של ~<code>17-18%</code> לעומת ממוצע של 12-13%
+    בשאר הערים. ההפרש קטן יותר מהאפקטים הקודמים, אבל מובהק.
+    זה <em>עשוי</em> להעיד על קמפיין של מתחרה מקומי או בעיית רשת. שווה לבדוק עם הצוות התפעולי.</p>
+<h3>8. פילוח דמוגרפי</h3><p><strong>האם הגיל משפיע על הנטישה?</strong> חלק את הלקוחות לקבוצות גיל ובדוק. שים לב שלא תמיד הגיל הוא הגורם — לפעמים זה רק קשור (correlation, not causation).</p><pre dir="ltr"><code>SELECT
+  CASE
+    WHEN age &lt; 30 THEN '18-29'
+    WHEN age &lt; 45 THEN '30-44'
+    WHEN age &lt; 60 THEN '45-59'
+    ELSE '60+'
+  END AS age_group,
+  COUNT(*) AS total,
+  ROUND(100.0 * SUM(CASE WHEN status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers
+GROUP BY age_group
+ORDER BY age_group;</code></pre><p>רמז: השתמש ב-<code>CASE WHEN</code> כדי לחלק את <code>age</code> לקבוצות (למשל 18-29, 30-44, 45-59, 60+) ואז <code>GROUP BY</code> על הקבוצה החדשה.</p><p><strong>הגיל משפיע מעט:</strong> קבוצת 60+ נוטשת בשיעור גבוה מעט יותר מהממוצע (~15%
+    לעומת 12-13%). זה אפקט חלש — לא הגורם המרכזי, אבל שווה לזכור כשמעצבים את ההתערבות
+    (לקוחות מבוגרים אולי צריכים גישת שירות שונה).</p>
+<h3>9. סגמנט הסיכון העליון</h3><p>סוף סוף החלק המעניין: <strong>מה קורה כששני גורמים מצטברים?</strong>
+    מצא את הסגמנט שמשלב <em>מסלול ישן</em> + <em>2+ פניות פתוחות</em>. מה שיעור הנטישה שם?
+    זה הסגמנט שצריך לקבל את ההתערבות המיידית.</p><pre dir="ltr"><code>WITH risk AS (
+  SELECT c.customer_id, c.status,
+    CASE WHEN c.plan_id IN (1, 2) THEN 1 ELSE 0 END AS is_legacy,
+    (SELECT COUNT(*) FROM support_tickets t
+     WHERE t.customer_id = c.customer_id
+       AND t.status = 'פתוח'
+       AND t.created_at &gt;= date('2026-01-01','-90 days')) AS open_tickets
+  FROM customers c
+)
+SELECT
+  is_legacy, (open_tickets &gt;= 2) AS has_tickets,
+  COUNT(*) AS customers,
+  ROUND(100.0*SUM(CASE WHEN status='churned' THEN 1 ELSE 0 END)/COUNT(*),1) AS churn_pct
+FROM risk
+GROUP BY is_legacy, has_tickets
+ORDER BY churn_pct DESC;</code></pre><p>רמז: שלב את התנאים משלבים 3 ו-5. CTE עם דגלים בינאריים (<code>is_legacy</code>, <code>has_open_tickets</code>) ואז <code>GROUP BY</code> שני הדגלים. הסגמנט הקטסטרופלי יהיה כשהשניים = 1.</p><p><strong>הסגמנט הקטסטרופלי:</strong> לקוחות שמשלבים <code>מסלול ישן</code> + <code>2+ פניות פתוחות</code>
+    נוטשים בשיעור של ~<code>43%</code> — מעל פי 3 מהממוצע!
+    הסגמנט הזה קטן יחסית (~150-200 לקוחות), אבל הוא ההזדמנות המיידית: <em>כל לקוח שמטפלים בו פה
+    שווה פי 3-4 בהשפעה</em>.</p>
+<h3>10. דירוג עם Window Function</h3><p>כעת לשלב הבא: <strong>פונקציות חלון</strong>. דרג את המסלולים לפי שיעור הנטישה — הצג שם, מספר לקוחות, churn_pct, ו<strong>דירוג</strong>. השתמש ב-<code>RANK()</code> או <code>DENSE_RANK()</code> מעל <code>OVER (ORDER BY churn_pct DESC)</code>.
+    <em>למה זה חשוב</em>: window functions מאפשרות חישובי דירוג, ממוצע, וצבירה מבלי לאבד את פירוט השורות — בניגוד ל-GROUP BY רגיל.</p><pre dir="ltr"><code>WITH plan_stats AS (
+  SELECT
+    p.plan_name,
+    COUNT(*) AS total_customers,
+    ROUND(100.0 * SUM(CASE WHEN c.status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+  FROM customers c
+  JOIN plans p USING(plan_id)
+  GROUP BY p.plan_name
+)
+SELECT
+  plan_name,
+  total_customers,
+  churn_pct,
+  RANK()       OVER (ORDER BY churn_pct DESC) AS rank_simple,
+  DENSE_RANK() OVER (ORDER BY churn_pct DESC) AS rank_dense
+FROM plan_stats
+ORDER BY rank_simple;</code></pre><p>רמז: המבנה: ראשית CTE שמחשבת churn_pct לכל מסלול (בדיוק כמו בשלב 3), ואז <code>SELECT</code> חיצוני שמוסיף עמודה: <code>RANK() OVER (ORDER BY churn_pct DESC) AS rank</code>. שים לב — <code>OVER()</code> תמיד בא <em>אחרי</em> שם הפונקציה.</p><strong>הכרת את כוח ה-Window Functions!</strong>
+    מסלול ותיק 10 ומסלול ותיק 5 תופסים את שני המקומות הראשונים.
+    <ul>
+      <li>RANK() — נותן אותו דירוג במקרי שוויון, אבל "מדלג" (1, 1, 3, 4...)</li>
+      <li>DENSE_RANK() — אותו דירוג בשוויון, בלי דילוג (1, 1, 2, 3...)</li>
+      <li>ROW_NUMBER() — תמיד ייחודי (1, 2, 3, 4...)</li>
+    </ul>
+    היתרון: קיבלת דירוג <em>בלי לאבד</em> את הפירוט של כל שורה.
+<h3>11. מגמה חודשית עם LAG()</h3><p>בשלב 2 ראית את הקפיצה ב-Q1. עכשיו <strong>כמת אותה</strong>: לכל חודש, הצג את מספר הנטישות, את החודש הקודם, ואת <em>אחוז השינוי</em>.
+    השתמש ב-<code>LAG()</code> — פונקציית חלון שמחזירה ערך מהשורה הקודמת.
+    <em>למה זה חשוב</em>: ניתוח מגמה הוא הלחם והחמאה של BI — חודש על חודש, רבעון על רבעון, שבוע על שבוע.</p><pre dir="ltr"><code>WITH monthly AS (
+  SELECT
+    strftime('%Y-%m', churn_date) AS month,
+    COUNT(*) AS churns
+  FROM churn_events
+  GROUP BY month
+)
+SELECT
+  month,
+  churns,
+  LAG(churns) OVER (ORDER BY month) AS prev_month_churns,
+  ROUND(
+    100.0 * (churns - LAG(churns) OVER (ORDER BY month))
+          / LAG(churns) OVER (ORDER BY month),
+    1
+  ) AS pct_change
+FROM monthly
+ORDER BY month;</code></pre><p>רמז: <code>LAG(churns)</code> מחזיר את ערך <code>churns</code> מהשורה הקודמת (לפי ה-<code>ORDER BY</code> שבתוך <code>OVER</code>).
+    אחוז שינוי: <code>(current - prev) / prev * 100</code>. שים לב — בחודש הראשון <code>LAG()</code> יחזיר <code>NULL</code>.</p><strong>הקפיצה זועקת מהנתונים:</strong>
+    <ul>
+      <li>אוקטובר → נובמבר → דצמבר 2025: מספרים יציבים, שינויים קטנים</li>
+      <li>דצמבר 2025 → <code>ינואר 2026</code>: <strong>קפיצה של מאות אחוזים</strong></li>
+      <li>פברואר ומרץ: רמה גבוהה חדשה</li>
+    </ul>
+    <code>LAG()</code> חוסך self-joins מסורבלים. במגמות זמן זה כלי חובה.
+<h3>12. ניתוח אישי עם Correlated Subquery</h3><p>שאלה מתקדמת: <strong>לכל לקוח שנטש, כמה פניות פתוחות היו לו ב-30 הימים שלפני הנטישה שלו?</strong>
+    כל נוטש קיבל תאריך נטישה שונה — אז התשובה חייבת להיות "אישית" לכל אחד. השתמש ב-<strong>correlated subquery</strong>.
+    הצג את 10 הנוטשים עם הכי הרבה פניות פתוחות לפני הנטישה.</p><pre dir="ltr"><code>SELECT
+  c.customer_id,
+  c.full_name,
+  c.city,
+  c.churn_date,
+  (SELECT COUNT(*)
+   FROM support_tickets t
+   WHERE t.customer_id = c.customer_id
+     AND t.status = 'פתוח'
+     AND t.created_at &gt;= date(c.churn_date, '-30 days')
+     AND t.created_at &lt; c.churn_date
+  ) AS open_tickets_30d_before
+FROM customers c
+WHERE c.status = 'churned'
+ORDER BY open_tickets_30d_before DESC, c.churn_date DESC
+LIMIT 10;</code></pre><p>רמז: <code>Correlated subquery</code> = תת-שאילתה שמשתמשת בשורה של ה-outer query.
+    המבנה: <code>SELECT c.customer_id, (SELECT COUNT(*) FROM tickets t WHERE t.customer_id = c.customer_id AND ...) AS x FROM customers c</code>.
+    כאן <code>c.customer_id</code> וגם <code>c.churn_date</code> משמשים בתוך ה-subquery.</p><p><strong>הכוח של Correlated Subqueries:</strong> לכל נוטש קיבלת ניתוח אישי משלו.
+    הנוטשים הקיצוניים החזיקו 3-5 פניות פתוחות בחודש שלפני הנטישה — <em>סימן מוקדם שאפשר היה לתפוס</em>.
+    <strong>אפליקטיבית</strong>: הניתוח הזה הוא הבסיס למודל retention proactive —
+    "לקוח עם 2+ פניות פתוחות שנפתחו ב-30 הימים האחרונים = high risk → אסקלציה אוטומטית".
+    כך בונים feature לדאשבורד/לאלגוריתם.</p>
+<h3>13. בנה את הניתוח הסופי</h3><p>הגעת לשלב האחרון. <strong>חבר את כל הניתוח</strong> במסגרת תשובה ל-CMO:
+    מהי ההשערה הראשית? מה הממצאים המכריעים? אילו 3 פעולות הוא צריך לעשות השבוע?
+    זה חיבור בכתב — לא SQL.</p><pre dir="ltr"><code>השערה (משפט אחד): העלייה ב-churn נובעת מ-...
+
+ממצאים מרכזיים:
+1. ...
+2. ...
+3. ...
+
+3 פעולות מיידיות:
+א. ...
+ב. ...
+ג. ...</code></pre><p>רמז: מבנה מומלץ:</p><p></p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script id="db-init" type="text/plain"></script><script src="assets/data/case_study_simulator_v2-db-init-4ce8660490.js"></script>
 <script src="assets/data/case_study_simulator_v2-420f8feed8.js"></script>
 

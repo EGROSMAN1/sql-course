@@ -169,9 +169,9 @@ h:"AVG(PTS) GROUP BY team ORDER BY avg_pts DESC",
 s:"SELECT team, ROUND(AVG(PTS),1) AS avg_pts FROM player_stats GROUP BY team ORDER BY avg_pts DESC;"},
 
 {n:12,
-t:"显示在 2020 年 1 月 1 日和 2020 年 12 月 31 日之间进行的所有比赛",
-h:"WHERE date BETWEEN '2020-01-01' AND '2020-12-31'",
-s:"SELECT date, away_team, away_score, home_team, home_score FROM game_info WHERE date BETWEEN '2020-01-01' AND '2020-12-31' LIMIT 20;"},
+t:"显示在 2016 年 1 月 1 日和 2016 年 12 月 31 日之间进行的所有比赛",
+h:"WHERE date BETWEEN '2016-01-01' AND '2016-12-31'",
+s:"SELECT date, away_team, away_score, home_team, home_score FROM game_info WHERE date BETWEEN '2016-01-01' AND '2016-12-31' LIMIT 20;"},
 
 {n:13,
 t:"显示效力于 GSW（金州）且得分超过 20 的球员",
@@ -236,8 +236,8 @@ s:"SELECT team, COUNT(*) AS double_doubles FROM player_stats WHERE TRB>=10 AND A
 
 {n:25,
 t:"显示 team_stats 中每支球队的平均 FG%、3P% 和 FT% 的汇总",
-h:"AVG(FGp), AVG(3Pp), AVG(FTp) GROUP BY team",
-s:'SELECT team, ROUND(AVG(FGp)*100,1) AS fgp, ROUND(AVG("3Pp")*100,1) AS "3pp", ROUND(AVG(FTp)*100,1) AS ftp FROM team_stats GROUP BY team ORDER BY fgp DESC;'},
+h:"AVG(FGp), AVG(3Pp), 100.0*SUM(FT)/SUM(FTA) GROUP BY team",
+s:'SELECT team, ROUND(AVG(FGp)*100,1) AS fgp, ROUND(AVG("3Pp")*100,1) AS "3pp", ROUND(100.0*SUM(FT)/SUM(FTA),1) AS ftp FROM team_stats GROUP BY team ORDER BY fgp DESC;'},
 
 {n:26,
 t:"找出得分超过 30 分且失误少于 3 次（TOV<3）的球员——高效率",

@@ -162,7 +162,7 @@
     border-radius: 10px; font-size: 10.5px;
   }
   
-  .q-list { display: grid; gap: 8px; }
+  .q-list { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
   .q-card {
     background: var(--tc16);
     border: 1px solid var(--tc3);
@@ -1087,11 +1087,6 @@
   <meta property="og:title" content="385 שאלות SQL מתקדמות בעברית - IDE LeetCode-style | egrosman">
   <meta property="og:description" content="125 שאלות SQL מורכבות בעברית עם 5+ טבלאות, רמזים מדורגים, פתרונות מפורטים. דירוג קל/בינוני/קשה. הפלטפורמה הגדולה ביותר לתרגול SQL מתקדם בעברית.">
   <!-- Twitter Cards -->
-  
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="manifest" href="manifest.json">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://egrosman.co.il/sql-algorithms.html">
 <link rel="alternate" hreflang="he" href="https://egrosman.co.il/sql-algorithms.html">
@@ -1598,6 +1593,7 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
   <div class="q-list" id="q-list"></div>
   <div class="q-view" id="q-view"></div>
 </div>
+
 
 
 
@@ -2845,7 +2841,8 @@ ORDER BY ep.avg_score DESC;</code></pre><p><b>אתגר סופי - 4 תנאים �
 3. מספר קידומים
 4. ותק &gt;= 3 שנים</p>
 <h3>חיזוי נטישה ב-Telecom - מודל סיכון רב-ממדי</h3><p>8 טבלאות Telecom: Customers, Lines, Plans, Calls, SMS, DataUsage, Bills, Payments.
-זהה לקוחות בסיכון גבוה לנטישה: (1) ירידה של 30%+ בשימוש (calls+sms+data) ב-3 חודשים אחרונים, (2) פיגור 2+ חודשים בתשלום, (3) שירות לקוחות פנה אליהם 5+ פעמים, (4) הם בתוכנית עליונה אבל שימוש נמוך מ-25% מהקצאה. דרג לפי ציון סיכון.</p><pre dir="ltr"><code>WITH usage_by_month AS (
+זהה לקוחות בסיכון גבוה לנטישה: (1) ירידה של 30%+ בשימוש (calls+sms+data) ב-3 חודשים אחרונים, (2) פיגור 2+ חודשים בתשלום, (3) שירות לקוחות פנה אליהם 5+ פעמים, (4) הם בתוכנית עליונה אבל שימוש נמוך מ-25% מהקצאה. דרג לפי ציון סיכון.
+לצורך התרגיל, התאריך של "היום" הוא 2024-06-14.</p><pre dir="ltr"><code>WITH usage_by_month AS (
   SELECT l.customer_id, strftime('%Y-%m', x.dt) AS ym, SUM(x.units) AS total_usage
   FROM Lines l
   JOIN (
@@ -2857,8 +2854,8 @@ ORDER BY ep.avg_score DESC;</code></pre><p><b>אתגר סופי - 4 תנאים �
 ),
 usage_trend AS (
   SELECT customer_id,
-         (SUM(CASE WHEN ym &gt;= strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END) * 1.0) /
-         NULLIF(SUM(CASE WHEN ym &lt; strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END), 0) AS recent_ratio
+         (SUM(CASE WHEN ym &gt;= strftime('%Y-%m', date('2024-06-14','-3 months')) THEN total_usage ELSE 0 END) * 1.0) /
+         NULLIF(SUM(CASE WHEN ym &lt; strftime('%Y-%m', date('2024-06-14','-3 months')) THEN total_usage ELSE 0 END), 0) AS recent_ratio
   FROM usage_by_month GROUP BY customer_id
 ),
 overdue AS (
@@ -2890,7 +2887,8 @@ JOIN overdue o ON o.customer_id = c.id
 JOIN plan_usage pu ON pu.customer_id = c.id
 WHERE ut.recent_ratio &lt; 0.7
 ORDER BY risk_score DESC;</code></pre><p><b>4 תנאי סיכון + ציון משולב.</b> ירידה% בין periods, פיגורי תשלום, יחס שימוש לקיבולת.</p>
-<h3>ניתוח חולים בסיכון - מערכת בריאות</h3><p>8 טבלאות: Patients, Doctors, Appointments, Prescriptions, Diagnoses, Hospitals, InsuranceClaims, LabTests. מצא חולים בסיכון: (1) 3+ אבחנות כרוניות, (2) 5+ מרשמים פעילים, (3) ביקרו 4+ רופאים שונים ב-90 יום, (4) בדיקה חריגה בחודש האחרון, (5) תביעה ב-3 בתי חולים שונים השנה.</p><pre dir="ltr"><code>WITH chronic AS (
+<h3>ניתוח חולים בסיכון - מערכת בריאות</h3><p>8 טבלאות: Patients, Doctors, Appointments, Prescriptions, Diagnoses, Hospitals, InsuranceClaims, LabTests. מצא חולים בסיכון: (1) 3+ אבחנות כרוניות, (2) 5+ מרשמים פעילים, (3) ביקרו 4+ רופאים שונים ב-90 יום, (4) בדיקה חריגה בחודש האחרון, (5) תביעה ב-3 בתי חולים שונים השנה.
+לצורך התרגיל, התאריך של "היום" הוא 2024-03-20.</p><pre dir="ltr"><code>WITH chronic AS (
   SELECT patient_id, COUNT(*) AS chronic_count
   FROM Diagnoses WHERE is_chronic = 1
   GROUP BY patient_id HAVING COUNT(*) &gt;= 3
@@ -2903,18 +2901,18 @@ active_rx AS (
 many_docs AS (
   SELECT patient_id, COUNT(DISTINCT doctor_id) AS doc_count
   FROM Appointments
-  WHERE julianday('now') - julianday(visit_at) &lt;= 90
+  WHERE julianday('2024-03-20') - julianday(visit_at) &lt;= 90
   GROUP BY patient_id HAVING COUNT(DISTINCT doctor_id) &gt;= 4
 ),
 abnormal AS (
   SELECT DISTINCT patient_id FROM LabTests
   WHERE (value &lt; normal_low OR value &gt; normal_high)
-    AND julianday('now') - julianday(test_at) &lt;= 30
+    AND julianday('2024-03-20') - julianday(test_at) &lt;= 30
 ),
 multi_hosp AS (
   SELECT patient_id, COUNT(DISTINCT hospital_id) AS hosp_count
   FROM InsuranceClaims
-  WHERE strftime('%Y', claim_at) = strftime('%Y', 'now')
+  WHERE strftime('%Y', claim_at) = strftime('%Y', '2024-03-20')
   GROUP BY patient_id HAVING COUNT(DISTINCT hospital_id) &gt;= 3
 )
 SELECT p.name, c.chronic_count, r.rx_count, m.doc_count, mh.hosp_count
@@ -3021,7 +3019,8 @@ JOIN Candidates c ON c.id = dr.candidate_id
 JOIN Parties p ON p.id = c.party_id
 WHERE dr.rank = 1
 ORDER BY margin DESC;</code></pre><p><b>Per-district winner + margin via Window functions.</b></p>
-<h3>מודל סיכון אשראי מתקדם - 10 טבלאות</h3><p>10 טבלאות בנקאיות מלאות: Customers, Accounts, Loans, Payments, Collateral, CreditScores, Transactions, Branches, Officers, RiskFlags. חשב Credit Risk Score ללקוחות: (1) DTI ratio (חוב/הכנסה) &gt; 40%, (2) 3+ פיגורי תשלום ב-6 חודשים, (3) דירוג אשראי ירד ב-50+ נקודות שנה, (4) ביטחונות בערך נמוך מההלוואה, (5) 2+ דגלי סיכון פעילים, (6) עברו לסניף חדש פעמיים. דרג top-N עם score משוקלל.</p><pre dir="ltr"><code>WITH dti AS (
+<h3>מודל סיכון אשראי מתקדם - 10 טבלאות</h3><p>10 טבלאות בנקאיות מלאות: Customers, Accounts, Loans, Payments, Collateral, CreditScores, Transactions, Branches, Officers, RiskFlags. חשב Credit Risk Score ללקוחות: (1) DTI ratio (חוב/הכנסה) &gt; 40%, (2) 3+ פיגורי תשלום ב-6 חודשים, (3) דירוג אשראי ירד ב-50+ נקודות שנה, (4) ביטחונות בערך נמוך מההלוואה, (5) 2+ דגלי סיכון פעילים, (6) עברו לסניף חדש פעמיים. דרג top-N עם score משוקלל.
+לצורך התרגיל, התאריך של "היום" הוא 2024-06-01.</p><pre dir="ltr"><code>WITH dti AS (
   SELECT l.customer_id, SUM(l.principal) AS total_debt, c.annual_income,
          1.0 * SUM(l.principal) / NULLIF(c.annual_income, 0) AS dti_ratio
   FROM Loans l JOIN Customers c ON c.id = l.customer_id
@@ -3033,7 +3032,7 @@ late_payments AS (
   SELECT l.customer_id, COUNT(*) AS late_count
   FROM Payments p JOIN Loans l ON l.id = p.loan_id
   WHERE (p.paid_at IS NULL OR julianday(p.paid_at) - julianday(p.due_at) &gt; 7)
-    AND julianday('now') - julianday(p.due_at) &lt;= 180
+    AND julianday('2024-06-01') - julianday(p.due_at) &lt;= 180
   GROUP BY l.customer_id
   HAVING COUNT(*) &gt;= 3
 ),
@@ -3041,7 +3040,7 @@ credit_drop AS (
   SELECT customer_id,
          MAX(score) - MIN(score) AS drop_amount
   FROM CreditScores
-  WHERE julianday('now') - julianday(recorded_at) &lt;= 365
+  WHERE julianday('2024-06-01') - julianday(recorded_at) &lt;= 365
   GROUP BY customer_id
   HAVING MAX(score) - MIN(score) &gt;= 50
 ),
@@ -3303,11 +3302,12 @@ SELECT d.name AS department, r.name AS employee, r.total_comp, r.rk
 FROM ranked r JOIN Departments d ON d.id = r.dept_id
 WHERE r.rk = 3
 ORDER BY r.total_comp DESC;</code></pre><p><b>Total comp = salary + bonus + stocks. DENSE_RANK per dept.</b></p>
-<h3>ניתוח Stock Options - vesting schedule</h3><p>8 טבלאות: Employees, Grants, VestingSchedules, Exercises, Stocks, StockPrices, Departures, Distributions. חשב כמה אופציות vested לכל עובד היום + שווי נוכחי + רווח פוטנציאלי.</p><pre dir="ltr"><code>WITH vested_options AS (
+<h3>ניתוח Stock Options - vesting schedule</h3><p>8 טבלאות: Employees, Grants, VestingSchedules, Exercises, Stocks, StockPrices, Departures, Distributions. חשב כמה אופציות vested לכל עובד היום + שווי נוכחי + רווח פוטנציאלי.
+לצורך התרגיל, התאריך של "היום" הוא 2026-01-01.</p><pre dir="ltr"><code>WITH vested_options AS (
   SELECT g.id AS grant_id, g.employee_id, g.total_options, g.strike_price, g.stock_id,
          SUM(vs.vest_pct) AS vested_pct
   FROM Grants g
-  LEFT JOIN VestingSchedules vs ON vs.grant_id = g.id AND vs.vest_at &lt;= date('now')
+  LEFT JOIN VestingSchedules vs ON vs.grant_id = g.id AND vs.vest_at &lt;= date('2026-01-01')
   GROUP BY g.id, g.employee_id, g.total_options, g.strike_price, g.stock_id
 ),
 exercised AS (
@@ -3369,7 +3369,7 @@ JOIN Responses res ON res.respondent_id = r.id
 JOIN Options o ON o.id = res.option_id
 GROUP BY age_group, r.gender
 ORDER BY age_group, r.gender;</code></pre><p><b>PIVOT manually with CASE WHEN.</b></p>
-<h3>ניתוח חזיון YouTube - שעות שיא ובוסטים</h3><p>8 טבלאות video: Channels, Videos, Views, Watchers, Subscriptions, Likes, Comments, Recommendations. מצא וידאו שהגיע ל-Trending: 10K+ צפיות תוך 24 שעות, וצמיחה של 200% בין יומיים.</p><pre dir="ltr"><code>WITH daily_views AS (
+<h3>ניתוח חזיון YouTube - שעות שיא ובוסטים</h3><p>8 טבלאות video: Channels, Videos, Views, Watchers, Subscriptions, Likes, Comments, Recommendations. מצא וידאו שמספר הצפיות היומי שלו לפחות הוכפל מיום אחד לבא אחריו (צמיחה של 100% ומעלה).</p><pre dir="ltr"><code>WITH daily_views AS (
   SELECT v.id AS video_id, v.title, date(vw.watched_at) AS day,
          COUNT(*) AS daily_count
   FROM Videos v JOIN Views vw ON vw.video_id = v.id
@@ -3385,7 +3385,7 @@ with_lag AS (
 SELECT title, day, daily_count, prev_day,
        ROUND(growth_pct * 100, 1) AS growth_pct
 FROM with_lag
-WHERE growth_pct &gt; 1.0
+WHERE growth_pct &gt;= 1.0
 ORDER BY growth_pct DESC;</code></pre><p><b>Day-over-day growth using LAG.</b></p>
 <h3>אופטימיזציית מסלול ליקוט במחסן</h3><p>8 טבלאות: Warehouses, Zones, Aisles, Shelves, Products, Inventory, Orders, OrderLines. מצא הזמנות שהפריטים בהן ב-5+ מסדרונות שונים - אלה הקשות לליקוט.</p><pre dir="ltr"><code>WITH order_aisles AS (
   SELECT o.id AS order_id,
@@ -3488,12 +3488,13 @@ SELECT name,
 FROM artist_prices
 WHERE 1.0 * (avg_recent - avg_old) / NULLIF(avg_old, 0) &gt;= 1.0
 ORDER BY growth_pct DESC;</code></pre><p><b>Avg price by artist over time periods.</b></p>
-<h3>סוכנות רכב - אינדקס תקופת מכירה</h3><p>8 טבלאות: Dealerships, Cars, Models, Customers, Sales, TestDrives, FinancingDeals, Services. חשב Days on Lot ממוצע, ומצא דגמים שצריך לתת להם הנחה.</p><pre dir="ltr"><code>WITH car_status AS (
+<h3>סוכנות רכב - אינדקס תקופת מכירה</h3><p>8 טבלאות: Dealerships, Cars, Models, Customers, Sales, TestDrives, FinancingDeals, Services. חשב Days on Lot ממוצע, ומצא דגמים שצריך לתת להם הנחה.
+לצורך התרגיל, התאריך של "היום" הוא 2024-03-01.</p><pre dir="ltr"><code>WITH car_status AS (
   SELECT m.make || ' ' || m.model_name AS model,
          c.vin, c.arrived_at,
          s.sold_at,
          CASE 
-           WHEN s.sold_at IS NULL THEN julianday('now') - julianday(c.arrived_at)
+           WHEN s.sold_at IS NULL THEN julianday('2024-03-01') - julianday(c.arrived_at)
            ELSE julianday(s.sold_at) - julianday(c.arrived_at)
          END AS days_on_lot,
          CASE WHEN s.sold_at IS NULL THEN 'in_stock' ELSE 'sold' END AS status
@@ -3612,7 +3613,8 @@ SELECT title, enrolled, started, halfway, completed, certified,
        ROUND(100.0 * completed / enrolled, 1) AS completion_pct,
        ROUND(100.0 * certified / enrolled, 1) AS cert_pct
 FROM course_funnel;</code></pre><p><b>Funnel: enrolled → started → halfway → completed → certified.</b></p>
-<h3>עמותה - ניתוח תורמים ויעילות מסעות</h3><p>8 טבלאות: Charities, Donors, Donations, Campaigns, Beneficiaries, Grants, Events, Expenses. דרג קמפיינים לפי יחס תרומות/הוצאות (ROI), זהה תורמים גדולים שעצרו לתרום.</p><pre dir="ltr"><code>WITH campaign_roi AS (
+<h3>עמותה - ניתוח תורמים ויעילות מסעות</h3><p>8 טבלאות: Charities, Donors, Donations, Campaigns, Beneficiaries, Grants, Events, Expenses. דרג קמפיינים לפי יחס תרומות/הוצאות (ROI), זהה תורמים גדולים שעצרו לתרום.
+לצורך התרגיל, התאריך של "היום" הוא 2023-06-01.</p><pre dir="ltr"><code>WITH campaign_roi AS (
   SELECT c.id, c.name,
          SUM(d.amount) AS donations,
          (SELECT SUM(amount) FROM Expenses WHERE campaign_id = c.id) AS expenses,
@@ -3624,10 +3626,10 @@ lapsed_donors AS (
   SELECT d.id, d.name,
          SUM(don.amount) AS lifetime_giving,
          MAX(don.donated_at) AS last_donation,
-         julianday('now') - julianday(MAX(don.donated_at)) AS days_since_last
+         julianday('2023-06-01') - julianday(MAX(don.donated_at)) AS days_since_last
   FROM Donors d JOIN Donations don ON don.donor_id = d.id
   GROUP BY d.id, d.name
-  HAVING julianday('now') - julianday(MAX(don.donated_at)) &gt; 180 AND SUM(don.amount) &gt;= 5000
+  HAVING julianday('2023-06-01') - julianday(MAX(don.donated_at)) &gt; 180 AND SUM(don.amount) &gt;= 5000
 )
 SELECT 'campaign' AS type, cr.name, cr.donations, cr.expenses, cr.net AS metric
 FROM campaign_roi cr
@@ -3776,10 +3778,11 @@ SELECT name AS neighborhood,
 FROM ranked
 GROUP BY id, name, cnt
 ORDER BY median_rent DESC;</code></pre><p><b>Median price per neighborhood.</b></p>
-<h3>מערכת Escrow - אישור עסקאות</h3><p>8 טבלאות: Users, Escrows, Deposits, Releases, Disputes, Conditions, Verifications, Fees. מצא עסקאות שמוחזקות &gt; 30 ימים ללא שחרור.</p><pre dir="ltr"><code>SELECT e.id, e.amount, e.created_at,
-  julianday('now') - julianday(e.created_at) AS days_held,
+<h3>מערכת Escrow - אישור עסקאות</h3><p>8 טבלאות: Users, Escrows, Deposits, Releases, Disputes, Conditions, Verifications, Fees. מצא עסקאות שמוחזקות &gt; 30 ימים ללא שחרור.
+לצורך התרגיל, התאריך של "היום" הוא 2024-03-15.</p><pre dir="ltr"><code>SELECT e.id, e.amount, e.created_at,
+  julianday('2024-03-15') - julianday(e.created_at) AS days_held,
   (SELECT 1 FROM Disputes WHERE escrow_id = e.id) AS has_dispute,
-  CASE WHEN julianday('now') - julianday(e.created_at) &gt; 30 THEN 'overdue' ELSE 'ok' END AS status
+  CASE WHEN julianday('2024-03-15') - julianday(e.created_at) &gt; 30 THEN 'overdue' ELSE 'ok' END AS status
 FROM Escrows e
 LEFT JOIN Releases r ON r.escrow_id = e.id
 WHERE r.id IS NULL
@@ -4057,10 +4060,11 @@ FROM Owners o
 JOIN Pets p ON p.owner_id = o.id
 LEFT JOIN Visits v ON v.pet_id = p.id
 GROUP BY o.id, o.name;</code></pre><p><b>COUNT DISTINCT.</b></p>
-<h3>אימונים בשבוע</h3><p>3 טבלאות: Members, Workouts, Sessions. מצא חברים עם 3+ אימונים השבוע.</p><pre dir="ltr"><code>SELECT m.name, COUNT(s.id) AS workouts_this_week
+<h3>אימונים בשבוע</h3><p>3 טבלאות: Members, Workouts, Sessions. מצא חברים עם 3+ אימונים השבוע.
+לצורך התרגיל, התאריך של "היום" הוא 2024-04-25.</p><pre dir="ltr"><code>SELECT m.name, COUNT(s.id) AS workouts_this_week
 FROM Members m
 JOIN Sessions s ON s.member_id = m.id
-WHERE julianday('now') - julianday(s.started_at) &lt;= 7
+WHERE julianday('2024-04-25') - julianday(s.started_at) &lt;= 7
 GROUP BY m.id, m.name
 HAVING COUNT(s.id) &gt;= 3;</code></pre><p><b>Date filter + HAVING.</b></p>
 <h3>מוצרים פופולריים בבית קפה</h3><p>3 טבלאות: Items, Orders, OrderItems. דרג מוצרים לפי מכירות.</p><pre dir="ltr"><code>SELECT i.name, SUM(oi.qty) AS units_sold, SUM(oi.qty * i.price) AS revenue
@@ -4080,9 +4084,10 @@ JOIN Screenings s ON s.theater_id = t.id
 JOIN Tickets ti ON ti.screening_id = s.id
 GROUP BY t.id, t.name, t.capacity
 ORDER BY occupancy_pct DESC;</code></pre><p><b>COUNT + capacity %.</b></p>
-<h3>טיפולים החודש</h3><p>3 טבלאות: Pets, Treatments, Vets. ספור טיפולים החודש לכל וטרינר.</p><pre dir="ltr"><code>SELECT v.name, COUNT(t.id) AS treatments_this_month
+<h3>טיפולים החודש</h3><p>3 טבלאות: Pets, Treatments, Vets. ספור טיפולים החודש לכל וטרינר.
+לצורך התרגיל, התאריך של "היום" הוא 2024-04-25.</p><pre dir="ltr"><code>SELECT v.name, COUNT(t.id) AS treatments_this_month
 FROM Vets v
-LEFT JOIN Treatments t ON t.vet_id = v.id AND julianday('now') - julianday(t.treated_at) &lt;= 30
+LEFT JOIN Treatments t ON t.vet_id = v.id AND julianday('2024-04-25') - julianday(t.treated_at) &lt;= 30
 GROUP BY v.id, v.name
 ORDER BY treatments_this_month DESC;</code></pre><p><b>Date filter.</b></p>
 <h3>ארנקים פעילים</h3><p>3 טבלאות: Wallets, Coins, Transactions. מצא ארנקים עם 5+ עסקאות.</p><pre dir="ltr"><code>SELECT w.address, COUNT(t.id) AS txn_count
@@ -4217,7 +4222,7 @@ ORDER BY improvement DESC;</code></pre><p><b>MIN vs MAX score.</b></p>
 </section>
 <!-- about:end -->
 
-<script src="assets/data/sql-algorithms-227ddf37e4.js"></script>
+<script src="assets/data/sql-algorithms-6c310822e3.js"></script>
 
 
 

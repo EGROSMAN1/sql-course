@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
 <script>
@@ -2747,6 +2752,314 @@ body {
   </div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>Data Analyst Interview Simulation — Customer Churn in SQL</h2>
+<p>Data analyst job interview simulation: solve a real Case Study on customer churn at a telecom company in 13 SQL steps, from COUNT to Window Functions.</p>
+<h3>1. Problem size</h3><p>First, let's understand the scale of the problem. <strong>How many customers does the company have in total</strong>, and how many of them churned? <strong>What's the overall churn rate</strong>? The CMO said 12-13% — make sure you see the same figure in the data.</p><pre dir="ltr"><code>SELECT
+  COUNT(*) AS total,
+  SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers;</code></pre><p>Hint: Start with a simple query on the <code>customers</code> table. Use <code>COUNT</code> and <code>CASE WHEN</code> or <code>SUM</code> to calculate the percentage of churned customers.</p><p><strong>The technique:</strong> combining <code>COUNT(*)</code> with <code>SUM(CASE WHEN ...)</code> lets you compute a total and a conditional measure in a single scan of the table.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><code>COUNT(*)</code> — counts all rows (all customers).</li>
+<li><code>SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END)</code> — counts only the churned. The CASE returns 1 for every customer who meets the condition and 0 for the rest, and the SUM adds them up.</li>
+<li><code>ROUND(100.0 * churned / total, 1)</code> - percentage calculation. <em>Note the 100.0</em>: using a decimal forces exact division in SQLite, otherwise you'll get zero.</li>
+</ul>
+<p><strong>Why this matters:</strong> this is the classic pattern for computing conditional metrics — instead of a double query (once for the total, once for the filtered value), it's all in a single scan. On 50 million rows, that's the difference between seconds and minutes.</p> <strong>Scoping the problem:</strong> out of 6,000 customers, about <code>764</code> churned (~<code>12.7%</code>).
+    That is indeed 4x the historical churn rate of 3%. But that is just the start — now we need to understand <em>when</em>, <em>who</em>, and <em>why</em>.
+<h3>2. When did the jump happen?</h3><p>The CMO said Q1 2026 was the problematic quarter. <strong>Prove it</strong>: show churn by month or by quarter. Did the jump actually happen in Q1, or was it a gradual trend?</p><pre dir="ltr"><code>SELECT
+  strftime('%Y-%m', churn_date) AS month,
+  COUNT(*) AS churns
+FROM churn_events
+GROUP BY month
+ORDER BY month;</code></pre><p>Hint: Use the <code>churn_events</code> table and pass <code>churn_date</code> through <code>strftime</code> to group by month or quarter. Note the format: <code>'%Y-%m'</code>.</p><p><strong>The technique:</strong> <code>strftime('%Y-%m', date)</code> + <code>GROUP BY</code> — aggregating a time series by month.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><code>strftime('%Y-%m', churn_date)</code> converts a full date (2026-01-15) to a month string (<code>2026-01</code>).</li>
+<li>The <code>GROUP BY</code> on this string groups all the churn from the same month into one group.</li>
+<li><code>ORDER BY month</code> sorts chronologically — the YYYY-MM format sorts correctly alphabetically too (that's the magic of ISO 8601).</li>
+</ul>
+<p><strong>Why this matters:</strong> <code>strftime</code> in SQLite (<code>DATE_FORMAT</code> in MySQL, <code>TO_CHAR</code> in Postgres) is the central tool for aggregating by period. <em>Every</em> time-series analysis starts here.</p> <strong>The spike really is concentrated in Q1 2026:</strong> about <code>85%</code> of the churn happened in January-March 2026.
+    In prior months there were 10-15 cancellations per month; in January-March that jumped to 200+ per month.
+    This means <em>something changed</em> in the customer environment during this period.
+<h3>3. Which tracks suffer?</h3><p>Now let's segment: <strong>which tracks</strong> suffer from the highest churn? Calculate the churn rate for each track. Are there any outlier tracks?</p><pre dir="ltr"><code>SELECT
+  p.plan_name,
+  COUNT(*) AS total,
+  SUM(CASE WHEN c.status = 'churned' THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN c.status = 'churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers c
+JOIN plans p ON c.plan_id = p.plan_id
+GROUP BY p.plan_name
+ORDER BY churn_pct DESC;</code></pre><p>Hint: <code>JOIN</code> between <code>customers</code> and <code>plans</code>, then <code>GROUP BY plan_name</code> with a percentage calculation like in step 1. Finally — <code>ORDER BY churn_pct DESC</code>.</p><p><strong>The technique:</strong> a <code>JOIN</code> between two tables + <code>GROUP BY</code> + a conditional percentage calculation.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><code>JOIN plans ON customers.plan_id = plans.plan_id</code> — connects every customer to their plan via a foreign key.</li>
+<li><code>GROUP BY plan_name</code> — groups all customers by their plan.</li>
+<li>Within each group — the total number of customers, the number of churned customers, and the churn percentage by track.</li>
+</ul>
+<p><strong>Why this matters:</strong> The first look at the global numbers (12.7%) hides the real story — <em>some tracks suffer far more than others</em>. <code>GROUP BY</code> is the tool that exposes heterogeneity. This is the "segmentation" pattern needed in almost every business analysis.</p> <strong>The two old tracks are the main source of the problem:</strong>
+    <ul>
+      <li><code>Legacy track 10</code>: <strong>~32% churn</strong></li>
+      <li><code>Legacy track 5</code>: <strong>~30% churn</strong></li>
+      <li>All the new tracks: <strong>4-8% churn</strong> only</li>
+    </ul>
+    The gap is huge. The old tracks make up only ~25% of the base but account for ~60% of churners.
+<h3>4. What's special about the old tracks?</h3><p>Great — but why do they churn? Let's look at the tracks themselves. <strong>What distinguishes</strong> <code>Legacy Track 5</code> and <code>Legacy Track 10</code> from the new tracks? Price? Amount of data? Launch date?</p><pre dir="ltr"><code>SELECT
+  plan_name,
+  monthly_price,
+  data_gb,
+  ROUND(monthly_price / data_gb, 2) AS price_per_gb,
+  launched_date
+FROM plans
+ORDER BY launched_date;</code></pre><p>Hint: A simple query on <code>plans</code> that shows all the attributes. Pay special attention to <code>monthly_price</code>, <code>data_gb</code>, and <code>launched_date</code>. You can also calculate price per GB.</p><p><strong>The technique:</strong> comparing two segments (old plans vs. new plans) using <code>CASE</code> inside an aggregation.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>The <code>CASE WHEN launched_date &lt; '2023-01-01'</code> creates two "buckets" (groups) — old versus new.</li>
+<li>The <code>GROUP BY</code> on this expression groups the routes into just two groups.</li>
+<li>Summary measures: average price, churn rate statistics, and Data GB.</li>
+</ul>
+<p><strong>Why this matters:</strong> this is the <strong>Bucketing/Binning</strong> pattern — turning a continuous value (a date) into a small number of meaningful categories (old/new). This is a critical tool in comparative analysis. Without this grouping you'd only see the overall average and wouldn't see that there are gaps.</p> <strong>The old tracks are more expensive and offer less:</strong>
+    <ul>
+      <li><code>Legacy Plan 5</code> (2018): 129 ₪ for <strong>5GB only</strong> = 25.8 ₪/GB</li>
+      <li><code>Veteran Plan 10</code> (2019): ₪99 for <strong>10GB</strong> = ₪9.9/GB</li>
+      <li><code>Plan 20</code> (2022): 69 ₪ for 20GB = <strong>3.45 ₪/GB</strong> — 7x more cost-effective than old Plan 5!</li>
+    </ul>
+    Customers on the old plans <em>pay more and get less</em>. Every quick glance at a competitor's price list — and they make a decision.
+<h3>5. Service impact</h3><p>An expensive plan is only part of the picture. <strong>Do open service tickets</strong> predict churn? Compare the churn rate between customers with open tickets in the last 90 days and customers without.</p><pre dir="ltr"><code>WITH open_recent AS (
+  SELECT customer_id, COUNT(*) AS open_cnt
+  FROM support_tickets
+  WHERE status = 'open'
+    AND created_at &gt;= date('2026-01-01', '-90 days')
+  GROUP BY customer_id
+)
+SELECT
+  CASE WHEN COALESCE(o.open_cnt, 0) &gt;= 2 THEN '2+ open tickets' ELSE '0-1 tickets' END AS bucket,
+  COUNT(*) AS customers,
+  ROUND(100.0 * SUM(CASE WHEN c.status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers c
+LEFT JOIN open_recent o ON c.customer_id = o.customer_id
+GROUP BY bucket;</code></pre><p>Hint: Step 1: for each customer, count how many open tickets they have in the last 90 days. Step 2: <code>JOIN</code> back to <code>customers</code> and compare the churn rate. You can use <code>WITH</code> (CTE) to organize the logic.</p><p><strong>The technique:</strong> <code>LEFT JOIN</code> + <code>COUNT</code> + <code>GROUP BY</code> to map service interactions for each customer.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><code>LEFT JOIN</code> — keeps <em>all</em> customers, including those who never opened a support ticket (they'll get NULL).</li>
+<li><code>COUNT(t.ticket_id)</code> — counts only actual tickets (NULL is ignored), so a customer with no tickets gets 0.</li>
+<li>The <code>GROUP BY</code> on customer status reveals the correlation between number of tickets and churn.</li>
+</ul>
+<p><strong>Why this matters:</strong> the difference between <code>INNER JOIN</code> and <code>LEFT JOIN</code> is critical: with INNER you would lose all the customers who didn't open a card, and get a biased picture. <em>Always ask yourself</em>: "do I want to lose the NULLs or include them?"</p> <strong>Strong, clear relationship:</strong> customers with <code>2+ open tickets</code> in the last 90 days
+    churn at a rate of ~<code>22%</code>, versus ~<code>11%</code> for the rest of the base. <em>2x the risk</em>.
+    When a ticket isn't resolved, the customer loses trust. This is an independent factor that adds to the problem of the old plans.
+<h3>6. Browsing patterns and overage</h3><p>Now <strong>overage charges</strong>. Customers who repeatedly pay far more than the base price — do they churn more? Count how many months each customer was charged more than 50% above the base price.</p><pre dir="ltr"><code>WITH overage AS (
+  SELECT u.customer_id,
+         SUM(CASE WHEN u.overage_charges &gt; 0.5 * p.monthly_price THEN 1 ELSE 0 END) AS over_months
+  FROM usage_monthly u
+  JOIN customers c USING(customer_id)
+  JOIN plans p USING(plan_id)
+  GROUP BY u.customer_id
+)
+SELECT
+  CASE WHEN over_months &gt;= 3 THEN '3+ months overage' ELSE 'less' END AS bucket,
+  COUNT(*) AS customers,
+  ROUND(100.0 * SUM(CASE WHEN c.status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM overage o
+JOIN customers c USING(customer_id)
+GROUP BY bucket;</code></pre><p>Hint: <code>JOIN</code> <code>usage_monthly</code>, <code>customers</code>, and <code>plans</code> to compare <code>overage_charges</code> against <code>monthly_price</code>. You can use a CTE to count overage months per customer, then cross-reference against churn.</p><p><strong>The technique:</strong> a CTE that crosses <code>usage_monthly</code> with <code>customers</code> and <code>plans</code>, counts months of overage per customer, and then crosses it against churn.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><code>JOIN</code> between <code>usage_monthly</code>, <code>customers</code> and <code>plans</code> — lets you compare each month's <code>overage_charges</code> against the <code>monthly_price</code> of the plan.</li>
+<li><code>SUM(CASE WHEN overage_charges &gt; 0.5 * monthly_price THEN 1 ELSE 0 END)</code> - counts, for each customer, how many months they were charged more than 50% above the base.</li>
+<li>The outer <code>CASE</code> splits into groups (3+ overage months vs. fewer), and <code>GROUP BY</code> compares the churn rate between them.</li>
+</ul>
+<p><strong>Why this matters:</strong> you succeeded in calculating a business metric that doesn't exist as a single column — it's created by cross-referencing sources and conditional counting. <em>This is the core of a data analyst's job</em>: not just reading data, but assembling new insights from it.</p> <strong>This is also a real factor:</strong> customers with <code>3+ overage months</code> (billed over 50%
+    above their base) churn at ~<code>18%</code> versus <code>~11%</code> for the rest. The surprising charge every month wears the customer down.
+    <em>Note</em>: this is tied to the older plans — they have the lower limits, so they incur overage more.
+<h3>7. Geographic analysis</h3><p><strong>Is there a specific city with a problem?</strong> Maybe a local competitor or a coverage issue? Segment churn by city and look for outliers.</p><pre dir="ltr"><code>SELECT
+  city,
+  COUNT(*) AS total,
+  ROUND(100.0 * SUM(CASE WHEN status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers
+GROUP BY city
+HAVING COUNT(*) &gt;= 100
+ORDER BY churn_pct DESC;</code></pre><p>Hint: <code>GROUP BY city</code> with a churn rate calculation. Filter only cities with enough customers (at least 100) using <code>HAVING</code> — otherwise small cities will give you misleading percentages.</p><p><strong>The technique:</strong> <code>GROUP BY city</code> + filtering with <code>HAVING</code> + sorting by churn percentage.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>One group per city with its own calculations.</li>
+<li><code>HAVING COUNT(*) &gt;= 100</code> — filters out cities too small to learn from (unstable statistics).</li>
+<li><code>ORDER BY churn_pct DESC</code> — worst first.</li>
+</ul>
+<p><strong>Why this matters:</strong> <code>HAVING</code> is different from <code>WHERE</code>: <em>WHERE</em> filters <em>before</em> aggregation, <em>HAVING</em> filters <em>after</em>. Here we need HAVING because we want to filter by <em>COUNT</em> — a value that doesn't exist before aggregation. This pattern shows up in almost every geographic or demographic analysis.</p> <strong>Haifa stands out on the high side:</strong> a churn rate of ~<code>17-18%</code> versus an average of 12-13%
+    in the other cities. The gap is smaller than the previous effects, but significant.
+    This <em>may</em> point to a local competitor’s campaign or a network issue. Worth checking with the operations team.
+<h3>8. Demographic segmentation</h3><p><strong>Does age affect churn?</strong> Split customers into age groups and check. Note that age isn't always the cause — sometimes it's just correlated (correlation, not causation).</p><pre dir="ltr"><code>SELECT
+  CASE
+    WHEN age &lt; 30 THEN '18-29'
+    WHEN age &lt; 45 THEN '30-44'
+    WHEN age &lt; 60 THEN '45-59'
+    ELSE '60+'
+  END AS age_group,
+  COUNT(*) AS total,
+  ROUND(100.0 * SUM(CASE WHEN status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+FROM customers
+GROUP BY age_group
+ORDER BY age_group;</code></pre><p>Hint: Use <code>CASE WHEN</code> to split <code>age</code> into groups (for example 18-29, 30-44, 45-59, 60+) and then <code>GROUP BY</code> on the new group.</p><p><strong>The technique:</strong> <code>CASE WHEN</code> to create Age Bands + <code>GROUP BY</code> on the CASE.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>Age is a continuous value (16, 17, 18, ...) — not useful on its own for segmentation.</li>
+<li>The <code>CASE</code> converts it into buckets (18-29, 30-44, 45-59, 60+) — categories you can talk about.</li>
+<li><code>GROUP BY</code> on the whole expression (not just age) groups by the buckets.</li>
+</ul>
+<p><strong>Why this matters:</strong> this is an example of <strong>Feature Engineering</strong> within SQL — creating a new dimension from an existing one. <em>Remember:</em> if you use CASE in the SELECT, you must repeat it in the GROUP BY (or use an alias via a CTE).</p> <strong>Age has a small effect:</strong> the 60+ group churns at a slightly higher rate than average (~15%
+    versus 12-13%). This is a weak effect — not the main driver, but worth remembering when designing the intervention
+    (older customers may need a different service approach).
+<h3>9. The top risk segment</h3><p>Finally, the interesting part: <strong>what happens when two factors accumulate?</strong>
+    Find the segment that combines an <em>old plan</em> + <em>2+ open tickets</em>. What's the churn rate there?
+    This is the segment that needs the immediate intervention.</p><pre dir="ltr"><code>WITH risk AS (
+  SELECT c.customer_id, c.status,
+    CASE WHEN c.plan_id IN (1, 2) THEN 1 ELSE 0 END AS is_legacy,
+    (SELECT COUNT(*) FROM support_tickets t
+     WHERE t.customer_id = c.customer_id
+       AND t.status = 'open'
+       AND t.created_at &gt;= date('2026-01-01','-90 days')) AS open_tickets
+  FROM customers c
+)
+SELECT
+  is_legacy, (open_tickets &gt;= 2) AS has_tickets,
+  COUNT(*) AS customers,
+  ROUND(100.0*SUM(CASE WHEN status='churned' THEN 1 ELSE 0 END)/COUNT(*),1) AS churn_pct
+FROM risk
+GROUP BY is_legacy, has_tickets
+ORDER BY churn_pct DESC;</code></pre><p>Hint: Combine the conditions from steps 3 and 5. A CTE with binary flags (<code>is_legacy</code>, <code>has_open_tickets</code>) and then <code>GROUP BY</code> both flags. The catastrophic segment will be when both = 1.</p><p><strong>The technique:</strong> a <em>horizontal</em> cut across two attributes — an old plan <strong>and</strong> 2+ open service tickets.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>A CTE (<code>WITH</code>) that computes two flags for each customer: <code>is_legacy</code> (track 1 or 2) and the number of open referrals in the last 90 days (a correlated subquery).</li>
+<li><code>GROUP BY is_legacy, has_tickets</code> — groups customers into the 4 possible intersections of the two conditions.</li>
+<li>The calculation reveals the "top risk segment" — the customers where both signals are impacted together.</li>
+</ul>
+<p><strong>Why this matters:</strong> In Customer Analytics, <em>risk segmentation</em> is the core of every churn-warning system (Churn Prediction). The idea: you don't need to predict churn for every customer — it's enough to know which X% group is at the highest risk and save them.</p> <strong>The catastrophic segment:</strong> customers who combine <code>old plan</code> + <code>2+ open tickets</code>
+    churn at a rate of ~<code>43%</code> — over 3x the average!
+    This segment is relatively small (~150-200 customers), but it's the immediate opportunity: <em>every customer handled here
+    is worth 3-4x the impact</em>.
+<h3>10. Ranking with a Window Function</h3><p>Now for the next step: <strong>window functions</strong>. Rank the tracks by churn rate — show name, number of customers, churn_pct, and <strong>rank</strong>. Use <code>RANK()</code> or <code>DENSE_RANK()</code> over <code>OVER (ORDER BY churn_pct DESC)</code>.
+    <em>Why does this matter</em>: window functions allow rank, average, and aggregate calculations without losing row-level detail — unlike a regular GROUP BY.</p><pre dir="ltr"><code>WITH plan_stats AS (
+  SELECT
+    p.plan_name,
+    COUNT(*) AS total_customers,
+    ROUND(100.0 * SUM(CASE WHEN c.status='churned' THEN 1 ELSE 0 END) / COUNT(*), 1) AS churn_pct
+  FROM customers c
+  JOIN plans p USING(plan_id)
+  GROUP BY p.plan_name
+)
+SELECT
+  plan_name,
+  total_customers,
+  churn_pct,
+  RANK()       OVER (ORDER BY churn_pct DESC) AS rank_simple,
+  DENSE_RANK() OVER (ORDER BY churn_pct DESC) AS rank_dense
+FROM plan_stats
+ORDER BY rank_simple;</code></pre><p>Hint: The structure: first a CTE that computes churn_pct per track (exactly like in step 3), and then an outer <code>SELECT</code> that adds a column: <code>RANK() OVER (ORDER BY churn_pct DESC) AS rank</code>. Note — <code>OVER()</code> always comes <em>after</em> the function name.</p><p><strong>The technique:</strong> <code>RANK() OVER (ORDER BY ...)</code> — a Window Function that ranks all the rows by value, without collapsing them.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>First a CTE that computes <code>churn_pct</code> for each track (like in step 3).</li>
+<li><code>OVER (ORDER BY churn_pct DESC)</code> — defines the window: all plans together, sorted from worst (high churn rate) to best. Here there is <em>no</em> <code>PARTITION BY</code> because you're ranking all the plans as one group.</li>
+<li><code>RANK()</code> — gives a rank number, with <em>the same rank for equal values</em> (1, 1, 3 instead of 1, 2, 3). <code>DENSE_RANK()</code> is similar but without gaps (1, 1, 2).</li>
+</ul>
+<p><strong>Why this matters:</strong> Window Functions are the reason SQL didn't stay stuck in 1990. They let you compute context-dependent metrics (position within a group) <em>without</em> losing the detail. Alternatives: <code>DENSE_RANK</code> (1, 1, 2) or <code>ROW_NUMBER</code> (1, 2, 3, always distinct).</p> <strong>You've discovered the power of Window Functions!</strong>
+    <code>Veteran Plan 10</code> and <code>Veteran Plan 5</code> take the top two spots.
+    <ul>
+      <li><code>RANK()</code> — gives the same rank in case of a tie, but "skips" (1, 1, 3, 4...)</li>
+      <li><code>DENSE_RANK()</code> — the same rank on ties, with no gaps (1, 1, 2, 3...)</li>
+      <li><code>ROW_NUMBER()</code> — always unique (1, 2, 3, 4...)</li>
+    </ul>
+    The advantage: you got a ranking <em>without losing</em> the detail of every row.
+<h3>11. Monthly trend with LAG()</h3><p>In step 2 you saw the jump in Q1. Now <strong>quantify it</strong>: for each month, show the number of churns, the previous month, and the <em>percent change</em>.
+    Use <code>LAG()</code> — a window function that returns a value from the previous row.
+    <em>Why this matters</em>: trend analysis is the bread and butter of BI — month over month, quarter over quarter, week over week.</p><pre dir="ltr"><code>WITH monthly AS (
+  SELECT
+    strftime('%Y-%m', churn_date) AS month,
+    COUNT(*) AS churns
+  FROM churn_events
+  GROUP BY month
+)
+SELECT
+  month,
+  churns,
+  LAG(churns) OVER (ORDER BY month) AS prev_month_churns,
+  ROUND(
+    100.0 * (churns - LAG(churns) OVER (ORDER BY month))
+          / LAG(churns) OVER (ORDER BY month),
+    1
+  ) AS pct_change
+FROM monthly
+ORDER BY month;</code></pre><p>Hint: <code>LAG(churns)</code> returns the value of <code>churns</code> from the previous row (per the <code>ORDER BY</code> inside <code>OVER</code>).
+    Percent change: <code>(current - prev) / prev * 100</code>. Note — in the first month <code>LAG()</code> will return <code>NULL</code>.</p><p><strong>The technique:</strong> <code>LAG()</code> Window Function — pulls a value from a previous row without a self JOIN.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li><code>LAG(churns) OVER (ORDER BY month)</code> — for each month, brings the churns of the previous month.</li>
+<li>Compare the current month to the previous month — calculate percent change.</li>
+<li>Without <code>LAG</code> you'd need a self JOIN or a complicated subquery for every row.</li>
+</ul>
+<p><strong>Why this matters:</strong> LAG/LEAD are the tool for time trend analysis. Every time you see "<em>month-over-month growth rate</em>" under a report — underneath, that’s LAG. A similar pattern: <code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTH_VALUE</code>.</p> <strong>The jump screams from the data:</strong>
+    <ul>
+      <li>October → November → December 2025: stable numbers, small changes</li>
+      <li>December 2025 → <code>January 2026</code>: <strong>a jump of hundreds of percent</strong></li>
+      <li>February and March: a new, higher level</li>
+    </ul>
+    <code>LAG()</code> saves you clunky self-joins. For time trends it's an essential tool.
+<h3>12. Personal analysis with a Correlated Subquery</h3><p>Advanced question: <strong>For every customer who churned, how many open tickets did they have in the 30 days before their churn?</strong>
+    Every churned customer has a different churn date — so the answer has to be "personal" to each one. Use a <strong>correlated subquery</strong>.
+    Show the 10 churned customers with the most open tickets before churning.</p><pre dir="ltr"><code>SELECT
+  c.customer_id,
+  c.full_name,
+  c.city,
+  c.churn_date,
+  (SELECT COUNT(*)
+   FROM support_tickets t
+   WHERE t.customer_id = c.customer_id
+     AND t.status = 'open'
+     AND t.created_at &gt;= date(c.churn_date, '-30 days')
+     AND t.created_at &lt; c.churn_date
+  ) AS open_tickets_30d_before
+FROM customers c
+WHERE c.status = 'churned'
+ORDER BY open_tickets_30d_before DESC, c.churn_date DESC
+LIMIT 10;</code></pre><p>Hint: <code>Correlated subquery</code> = a subquery that uses a row from the outer query.
+    The structure: <code>SELECT c.customer_id, (SELECT COUNT(*) FROM tickets t WHERE t.customer_id = c.customer_id AND ...) AS x FROM customers c</code>.
+    Here both <code>c.customer_id</code> and <code>c.churn_date</code> are used inside the subquery.</p><p><strong>The technique:</strong> <strong>Correlated Subquery</strong> — a subquery that runs for each row separately, with a reference to the outer row.</p>
+<p><strong>How it works:</strong></p>
+<ul>
+<li>The outer query runs over every customer.</li>
+<li>For each customer, the subquery runs: <code>SELECT COUNT(*) FROM support_tickets t WHERE t.customer_id = c.customer_id AND ...</code> — and counts the open tickets in the 30 days before <em>their</em> churn date.</li>
+<li>It's <em>correlated</em> because the subquery depends on the value of the outer row.</li>
+</ul>
+<p><strong>Why this matters:</strong> Correlated Subqueries are powerful but <em>slow</em> — they run once per row. On 1,000 rows that's fine, on 1 million it's slow. <em>Alternative</em>: you can often convert it to a JOIN + GROUP BY that runs only once. Know when to use each.</p> <strong>The power of Correlated Subqueries:</strong> for every churned customer you got their own personal analysis.
+    The most extreme churners held 3-5 open tickets in the month before churning — <em>an early sign that could have been caught</em>.
+    <strong>In practice</strong>: this analysis is the basis for a proactive retention model —
+    "a customer with 2+ open tickets opened in the last 30 days = high risk → automatic escalation".
+    That's how you build a feature for a dashboard/algorithm.
+<h3>13. Build the final analysis</h3><p>You've reached the final stage. <strong>Bring together the whole analysis</strong> in a response to the CMO:
+    What is the main hypothesis? What are the decisive findings? What 3 actions does he need to take this week?
+    This is a written composition — not SQL.</p><pre dir="ltr"><code>Hypothesis (one sentence): the rise in churn is due to...
+
+Key findings:
+1. ...
+2. ...
+3. ...
+
+3 immediate actions:
+a. ...
+b. ...
+c. ...</code></pre><p>Hint: Recommended structure:</p><p><strong>The summary step:</strong> here you are not writing SQL — you are translating everything you found into a business answer.</p>
+<p><strong>How to build a good answer:</strong></p>
+<ul>
+<li><strong>Hypothesis:</strong> a concise claim about the root cause. Example: "<em>the jump in churn is mainly caused by X, Y, Z</em>".</li>
+<li><strong>Findings:</strong> 3-5 bullet points, each with a specific number. <em>Don't write "the old tracks are problematic"</em> — write "<em>Track X has 32% churn vs 6% in the new tracks</em>".</li>
+<li><strong>Recommendation:</strong> a specific action with a measured impact. <em>Don't write "improve service"</em> — write "<em>Move the top 1,200 at-risk customers to Plan B with a 15% discount — expected churn savings: 4-6%</em>".</li>
+</ul>
+<p><strong>Why this matters:</strong> a data analyst interview <em>never</em> ends at the query — it always ends at the business truth. An analyst who knows SQL but doesn’t know how to summarize is a data engineer. An analyst who knows how to summarize without SQL is a consultant. Only a combination of both is a <strong>Data Analyst</strong>.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script id="db-init" type="text/plain"></script><script src="../assets/data/interview-telecom-db-init-4ce8660490.js"></script>
 <script src="../assets/data/interview-telecom-479b84cde6.js"></script>
 
