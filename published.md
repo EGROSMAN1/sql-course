@@ -1,2 +1,3 @@
 # דפים שעלו
 - 28.12.2026: vlookup-xlookup, power-query, masad-netunim, sql-distinct, sql-null, sql-union, sql-views, sql-insert-update-delete
+- 28.12.2026, ערב: learn-sql-hebrew. תוכן גלוי נוסף ל-22 דפי תרגול וקורס, והוסר טקסט מוסתר מ-python-playground בעברית ובאנגלית.
