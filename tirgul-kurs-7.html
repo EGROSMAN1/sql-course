@@ -233,6 +233,30 @@ code.long{white-space:normal;overflow-wrap:anywhere}
   </div>
 </main>
 
+
+
+
+
+
+<!-- about:start -->
+<style id="about-css">.about-page{max-width:900px;margin:2.5rem auto 0;padding:1.75rem 1.25rem 5rem;border-top:1px solid rgba(127,127,127,.35);line-height:1.8;font-size:15px;text-align:right;overflow-wrap:anywhere;box-sizing:border-box;width:100%}.about-page h2{font-size:1.35rem;margin:0 0 .6rem;line-height:1.4}.about-page h3{font-size:1.08rem;margin:1.5rem 0 .4rem}.about-page h4{font-size:1rem;margin:1.2rem 0 .3rem}.about-page p{margin:.4rem 0}.about-page ul,.about-page ol{margin:.4rem 0;padding-inline-start:1.4rem}.about-page li{margin:.3rem 0}.about-page a{color:inherit;text-decoration:underline}.about-page pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:.8rem 1rem;margin:.5rem 0;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:13px;line-height:1.6;background:rgba(127,127,127,.1);white-space:pre}.about-page pre code{white-space:pre-wrap;overflow-wrap:break-word;display:block;font-size:inherit;padding:0;border:0}.about-page code{font-family:"IBM Plex Mono",Consolas,monospace;color:inherit;background:none}.about-page .about-meta{font-size:13px;opacity:.8}</style>
+<section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
+<h2 id="about-h">תרגול SQL על WITH ROLLUP ותרגול מסכם: מה יש בדף?</h2>
+<p>40 שאלות תרגול בעברית לשיעור 7 בקורס ה-SQL, בנושאי WITH ROLLUP ותרגול מסכם. לכל תשובה יש הסבר. חינם ובלי הרשמה.</p>
+<p class="about-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
+<h3>נושאים</h3><p><bdi>ROLLUP</bdi>, <bdi dir="rtl">NULL של סיכום</bdi>, <bdi dir="rtl">ROLLUP מול UNION ALL</bdi>, <bdi dir="rtl">סיכום מחושב מחדש</bdi>, <bdi>COALESCE</bdi>, <bdi>IFNULL</bdi>, <bdi>GROUPING</bdi>, <bdi dir="rtl">NULL אמיתי</bdi>, <bdi>ORDER BY</bdi>, <bdi dir="rtl">כמה עמודות</bdi>, <bdi dir="rtl">סדר העמודות</bdi>, <bdi dir="rtl">היררכיה</bdi>, <bdi>CTE</bdi>, <bdi dir="rtl">פונקציות חלון</bdi>, <bdi>LAG</bdi>, <bdi dir="rtl">ראיון</bdi>, <bdi dir="rtl">תחביר ROLLUP</bdi>, <bdi dir="rtl">מספר שורות</bdi>, <bdi dir="rtl">שורת הסיכום</bdi>, <bdi dir="rtl">תיוג</bdi>, <bdi dir="rtl">AVG ו-ROLLUP</bdi>, <bdi>COUNT DISTINCT</bdi>, <bdi dir="rtl">תיוג NULL אמיתי</bdi>, <bdi dir="rtl">סדר עמודות</bdi>, <bdi dir="rtl">שנה וחודש</bdi>, <bdi dir="rtl">תוויות לכמה רמות</bdi>, <bdi>RANK</bdi>, <bdi dir="rtl">סכום מצטבר</bdi>, <bdi>LEFT JOIN</bdi>.</p><h3>שאלות לדוגמה עם תשובות</h3><h4>מה מוסיף <code dir="ltr">WITH ROLLUP</code> לשאילתה עם GROUP BY?</h4><p><strong>תשובה:</strong> שורות סיכום: סיכומי ביניים ושורת סיכום כללי, מעבר לשורה של כל קבוצה</p><p>ROLLUP = הפירוט + סיכומי ביניים + סיכום כללי, באותה תוצאה.</p><h4>שאילתה עם <code dir="ltr">AVG(shipping_fee)</code> ו-ROLLUP. מה מופיע בשורת הסיכום?</h4><p><strong>תשובה:</strong> הממוצע של כל ההזמנות יחד</p><p>שורת הסיכום = אותה פונקציה על כל הנתונים, לא חיבור של השורות.</p><h4>ל-5 הזמנות אין shipper_id. מה הבעיה כשמריצים ROLLUP על shipper_id?</h4><p><strong>תשובה:</strong> יש שתי שורות NULL, ואי אפשר לדעת איזו מהן הסיכום</p><p>NULL אמיתי + NULL של ROLLUP = בלבול. מתייגים את האמיתי לפני הקיבוץ.</p><h4>באיזה דוח ROLLUP על שתי עמודות הכי שימושי?</h4><p><strong>תשובה:</strong> הכנסות לפי שנה וחודש, עם סיכום לכל שנה</p><p>ROLLUP מתאים להיררכיות: זמן, גאוגרפיה, קטלוג, ארגון.</p><h4>איזו שאילתה מחזירה מספר הזמנות לכל shipper_id ושורת סיכום כללי?</h4><pre dir="ltr"><code>SELECT shipper_id, COUNT(*)
+FROM orders
+GROUP BY shipper_id WITH ROLLUP;</code></pre><p>GROUP BY עמודה WITH ROLLUP; (ב-MariaDB אין ROLLUP(...) בסוגריים).</p><h4>איזו שאילתה מציגה Not paid ל-10 ההזמנות בלי אמצעי תשלום, ו-Total לשורת הסיכום?</h4><pre dir="ltr"><code>WITH o2 AS (
+  SELECT COALESCE(payment_type, 'Not paid')
+    AS pay_type FROM orders)
+SELECT COALESCE(pay_type, 'Total'), COUNT(*)
+FROM o2
+GROUP BY pay_type WITH ROLLUP;</code></pre><p>NULL אמיתי מתייגים לפני הקיבוץ (CTE), ואת הסיכום ב-SELECT.</p>
+<h3>להמשך לימוד</h3>
+<ul><li><a href="kurs-sql.html">כל שיעורי קורס ה-SQL</a></li><li><a href="sql.html">כל ה-SQL באתר</a></li></ul>
+</section>
+<!-- about:end -->
+
 <footer>
   <div class="wrap">קורס SQL · אלירן גרוסמן · <a href="https://egrosman.co.il">egrosman.co.il</a></div>
 </footer>

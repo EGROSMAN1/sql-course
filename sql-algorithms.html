@@ -1594,6 +1594,104 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
   <div class="q-view" id="q-view"></div>
 </div>
 
+
+
+
+
+
+<!-- about:start -->
+<style id="about-css">.about-page{max-width:900px;margin:2.5rem auto 0;padding:1.75rem 1.25rem 5rem;border-top:1px solid rgba(127,127,127,.35);line-height:1.8;font-size:15px;text-align:right;overflow-wrap:anywhere;box-sizing:border-box;width:100%}.about-page h2{font-size:1.35rem;margin:0 0 .6rem;line-height:1.4}.about-page h3{font-size:1.08rem;margin:1.5rem 0 .4rem}.about-page h4{font-size:1rem;margin:1.2rem 0 .3rem}.about-page p{margin:.4rem 0}.about-page ul,.about-page ol{margin:.4rem 0;padding-inline-start:1.4rem}.about-page li{margin:.3rem 0}.about-page a{color:inherit;text-decoration:underline}.about-page pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:.8rem 1rem;margin:.5rem 0;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:13px;line-height:1.6;background:rgba(127,127,127,.1);white-space:pre}.about-page pre code{white-space:pre-wrap;overflow-wrap:break-word;display:block;font-size:inherit;padding:0;border:0}.about-page code{font-family:"IBM Plex Mono",Consolas,monospace;color:inherit;background:none}.about-page .about-meta{font-size:13px;opacity:.8}</style>
+<section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
+<h2 id="about-h">אתגרי SQL מתקדמים עם פתרונות</h2>
+<p>400 אתגרי SQL בעברית: 37 קלים, 148 בינוניים ו-215 קשים. בכל אתגר יש מבנה טבלאות, נתונים לדוגמה, הסבר לדרך הפתרון ושאילתה מלאה. הכול חינם, בלי הרשמה ובלי התקנה.</p>
+<p class="about-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
+<h3>אתגרים לדוגמה עם פתרון</h3><h4>אורחים נאמנים במלונות</h4><p>Hotels, Rooms, Bookings, Guests, Reviews: מצא אורחים שהזמינו לפחות 3 מלונות שונים, כתבו ביקורת חיובית (&gt;= 4) לכולם. הצג: שם אורח, מספר מלונות, ממוצע ציון, סך הוצאה.</p><pre dir="ltr"><code>SELECT 
+  g.name AS guest,
+  COUNT(DISTINCT h.id) AS hotels_count,
+  ROUND(AVG(r.rating), 2) AS avg_rating,
+  SUM(b.total_paid) AS total_spent
+FROM Guests g
+JOIN Bookings b ON b.guest_id = g.id
+JOIN Rooms rm ON rm.id = b.room_id
+JOIN Hotels h ON h.id = rm.hotel_id
+JOIN Reviews r ON r.booking_id = b.id
+GROUP BY g.id, g.name
+HAVING COUNT(DISTINCT h.id) &gt;= 3 AND MIN(r.rating) &gt;= 4
+ORDER BY total_spent DESC;</code></pre><h4>זיהוי מובילי דעה</h4><p>Users, Posts, Comments, Likes, Followers: מצא משתמשים שהם "מובילים": - לפחות 4 עוקבים - ממוצע לייקים לפוסט &gt;= 3 - לפחות 4 פוסטים  ב-30 יום אחרונים הצג: שם, עוקבים, ממוצע לייקים, פוסטים אחרונים.</p><pre dir="ltr"><code>WITH follower_count AS (
+  SELECT followee_id, COUNT(*) AS followers
+  FROM Followers GROUP BY followee_id
+),
+recent_posts AS (
+  SELECT user_id, COUNT(*) AS post_count
+  FROM Posts
+  WHERE JULIANDAY('2026-06-01') - JULIANDAY(posted_at) &lt;= 30
+  GROUP BY user_id
+),
+post_likes AS (
+  SELECT p.user_id, p.id AS post_id, COUNT(l.id) AS likes
+  FROM Posts p
+  LEFT JOIN Likes l ON l.post_id = p.id
+  WHERE JULIANDAY('2026-06-01') - JULIANDAY(p.posted_at) &lt;= 30
+  GROUP BY p.user_id, p.id
+),
+avg_likes AS (
+  SELECT user_id, AVG(likes) AS avg_likes_per_post
+  FROM post_likes GROUP BY user_id
+)
+SELECT 
+  u.username,
+  fc.followers,
+  ROUND(al.avg_likes_per_post, 1) AS avg_likes,
+  rp.post_count AS recent_posts
+FROM Users u
+JOIN follower_count fc ON fc.followee_id = u.id
+JOIN recent_posts rp ON rp.user_id = u.id
+JOIN avg_likes al ON al.user_id = u.id
+WHERE fc.followers &gt;= 4
+  AND al.avg_likes_per_post &gt;= 3
+  AND rp.post_count &gt;= 4
+ORDER BY fc.followers DESC;</code></pre><h4>זיהוי פעילות חשודה בחשבונות</h4><p>Customers, Accounts, Cards, Transactions, Branches: מצא לקוחות חשודים: לפחות 5 עסקאות מעל $1000 בתוך 7 ימים באותו חודש, מסניפים שונים (לפחות 2). הצג: שם לקוח, מספר עסקאות, סך הכל, מספר סניפים.</p><pre dir="ltr"><code>WITH big_tx AS (
+  SELECT 
+    c.id AS customer_id,
+    c.name,
+    t.id AS tx_id,
+    t.branch_id,
+    t.amount,
+    t.tx_date,
+    STRFTIME('%Y-%m', t.tx_date) AS month
+  FROM Customers c
+  JOIN Accounts a ON a.customer_id = c.id
+  JOIN Cards cd ON cd.account_id = a.id
+  JOIN Transactions t ON t.card_id = cd.id
+  WHERE t.amount &gt;= 1000
+),
+windows AS (
+  SELECT 
+    b1.customer_id,
+    b1.name,
+    b1.tx_date AS window_start,
+    COUNT(DISTINCT b2.tx_id) AS tx_count,
+    SUM(b2.amount) AS total,
+    COUNT(DISTINCT b2.branch_id) AS branches
+  FROM big_tx b1
+  JOIN big_tx b2 ON b2.customer_id = b1.customer_id
+    AND b2.month = b1.month
+    AND JULIANDAY(b2.tx_date) BETWEEN JULIANDAY(b1.tx_date) AND JULIANDAY(b1.tx_date, '+7 days')
+  GROUP BY b1.customer_id, b1.name, b1.tx_date
+  HAVING COUNT(DISTINCT b2.tx_id) &gt;= 5 AND COUNT(DISTINCT b2.branch_id) &gt;= 2
+)
+SELECT DISTINCT 
+  name AS customer,
+  MAX(tx_count) AS suspicious_tx_count,
+  MAX(total) AS total_amount,
+  MAX(branches) AS branches_used
+FROM windows
+GROUP BY customer_id, name;</code></pre>
+<h3>להמשך לימוד</h3>
+<ul><li><a href="sql-window-functions.html">מדריך פונקציות חלון</a></li><li><a href="sql-interview-questions.html">שאלות ראיון SQL</a></li><li><a href="sql-advanced-400.html">400 תרגילי SQL למתקדמים</a></li></ul>
+</section>
+<!-- about:end -->
+
 <script src="assets/data/sql-algorithms-227ddf37e4.js"></script>
 
 
