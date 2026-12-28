@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגילי JOIN ב-SQL עם פתרונות — 30 תרגילים בעברית | SQL.course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080C14;--bg2:#0D1220;--bg3:#111828;--bg4:#16202E;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --text:#F1F5FF;--text2:#8896AA;--text3:#2A3450;
+  --blue:#2D6FFF;--blue2:#1a52cc;--blue3:#0a2a7a;
+  --cyan:#00E5FF;--green:#00E5A0;--green2:#00b380;
+  --orange:#FFB020;--yellow:#FFB020;--red:#FF4060;--purple:#9B5CFF;
+  --purple:#d2a8ff;
+  --font:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace;
+;--tc1:#080C14;--tc2:#F1F5FF;--tc3:rgba(6,10,15,.95);--tc4:rgba(255,255,255,.06);--tc5:#00E5FF;--tc6:#8896AA;--tc7:#2A3450;--tc8:#0D1220;--tc9:#111828;--tc10:rgba(74,158,255,.06);--tc11:rgba(74,158,255,.1);--tc12:rgba(74,158,255,.25);--tc13:#2D6FFF;--tc14:#00E5FF;--tc15:rgba(0,212,255,.05);--tc16:#FFB020;--tc17:rgba(74,158,255,.2);--tc18:#2D6FFF;--tc19:rgba(0,230,118,.05);--tc20:rgba(0,230,118,.2);--tc21:#00b380;--tc22:rgba(255,209,102,.05);--tc23:rgba(255,209,102,.2);--tc24:#FFB020;--tc25:rgba(255,255,255,.015);--tc26:#00E5A0;--tc27:#FF4060;--tc28:#0a2a7a;--tc29:rgba(74,158,255,.2);--tc30:rgba(0,230,118,.15);--tc31:rgba(255,140,66,.15);--tc32:rgba(210,168,255,.15);--tc33:#9B5CFF;--tc34:rgba(0,212,255,.15);--tc35:rgba(255,71,87,.15);--tc36:rgba(255,209,102,.15);--tc37:rgba(0,168,150,.15);--tc38:#00d4aa;--tc39:rgba(6,10,15,.98);--tc40:rgba(0,0,0,.15)}
+body{background:var(--tc1);color:var(--tc2);font-family:var(--font);line-height:1.6}
+
+/* NAV */
+.topnav{background:var(--tc3);backdrop-filter:blur(12px);border-bottom:1px solid var(--tc4);padding:.75rem 1.5rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.back-btn{color:var(--tc5);text-decoration:none;font-size:13px;font-weight:700;font-family:var(--mono)}
+.topnav-title{font-size:14px;font-weight:700;color:var(--tc6)}
+.topnav-links{margin-right:auto;display:flex;gap:1rem;flex-wrap:wrap}
+.topnav-link{color:var(--tc7);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.topnav-link:hover{color:var(--tc5)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--tc8),var(--tc9));border-bottom:1px solid var(--tc4);padding:2.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,var(--tc10) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--tc11);border:1px solid var(--tc12);color:var(--tc13);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:1rem;letter-spacing:.5px}
+.hero-title{font-size:2rem;font-weight:900;margin-bottom:.5rem}
+.hero-sub{color:var(--tc6);font-size:14px}
+
+/* TABS */
+.tabs{background:var(--tc8);border-bottom:1px solid var(--tc4);padding:0 1rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:sticky;top:49px;z-index:90}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{padding:.85rem 1.2rem;font-size:13px;font-weight:700;cursor:pointer;color:var(--tc7);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-right:none;border-left:none;font-family:var(--font)}
+.tab-btn:hover{color:var(--tc6)}
+.tab-btn.active{color:var(--tc5);border-bottom-color:var(--tc14)}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* SECTION HEADER */
+.sec-header{background:linear-gradient(135deg,var(--tc8),var(--tc9));border:1px solid var(--tc4);border-radius:16px;padding:1.75rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.sec-header::before{content:'';position:absolute;top:0;right:0;width:180px;height:180px;background:radial-gradient(circle,var(--tc15) 0%,transparent 70%)}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--tc5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.4rem}
+.sec-title{font-size:1.6rem;font-weight:900;margin-bottom:.5rem}
+.sec-desc{color:var(--tc6);font-size:14px;line-height:1.8}
+
+/* CONTENT SECTION */
+.content-sec{margin-bottom:2.5rem}
+.content-sec-title{font-size:.95rem;font-weight:700;color:var(--tc16);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.content-sec-title::before{content:'';display:block;width:3px;height:16px;background:#FFB020;border-radius:2px;flex-shrink:0}
+
+/* CONCEPT BOX */
+.concept{background:var(--tc8);border:1px solid var(--tc4);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.concept-lbl{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--tc7);text-transform:uppercase;margin-bottom:.4rem;font-family:var(--mono)}
+.concept-body{color:var(--tc6);font-size:14px;line-height:1.85}
+.concept-body strong{color:var(--tc2);font-weight:600}
+.concept-body code{background:var(--tc9);border:1px solid var(--tc4);color:var(--tc5);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
+
+/* HIGHLIGHT */
+.hl{border-radius:10px;padding:1rem 1.25rem;margin:.75rem 0;display:flex;gap:.75rem;align-items:flex-start}
+.hl.info{background:var(--tc10);border:1px solid var(--tc17);border-right:3px solid var(--tc18)}
+.hl.tip{background:var(--tc19);border:1px solid var(--tc20);border-right:3px solid var(--tc21)}
+.hl.warn{background:var(--tc22);border:1px solid var(--tc23);border-right:3px solid var(--tc24)}
+.hl-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.hl-text{font-size:13.5px;color:var(--tc6);line-height:1.7}
+.hl-text strong{color:var(--tc2)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:13px}
+.data-table th{background:var(--tc9);color:var(--tc6);font-weight:700;padding:.65rem 1rem;text-align:right;border:1px solid var(--tc4)}
+.data-table td{padding:.6rem 1rem;border:1px solid var(--tc4);color:var(--tc6);vertical-align:top;line-height:1.6}
+.data-table tr:nth-child(even) td{background:var(--tc25)}
+.data-table .pk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .fk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .good{color:var(--tc26)}
+.data-table .bad{color:var(--tc27)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:.6rem;margin:.75rem 0}
+.step{display:flex;gap:.75rem;align-items:flex-start}
+.step-n{width:28px;height:28px;border-radius:8px;background:var(--tc28);color:var(--tc13);font-size:12px;font-weight:700;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-t{font-size:13.5px;color:var(--tc6);line-height:1.6;flex:1}
+.step-t strong{color:var(--tc2)}
+
+/* NORTHWIND DIAGRAM */
+.diagram-wrap{background:var(--tc8);border:1px solid var(--tc4);border-radius:14px;overflow:hidden;margin:.75rem 0}
+.diagram-header{background:var(--tc9);border-bottom:1px solid var(--tc4);padding:.75rem 1rem;font-size:13px;font-weight:700;color:var(--tc6)}
+.diagram-body{padding:1.25rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.db-table{background:var(--tc9);border-radius:10px;overflow:hidden;border:1px solid var(--tc4)}
+.db-table-header{padding:.5rem .75rem;font-size:12px;font-weight:700;font-family:var(--mono);text-align:center}
+.db-table-header.blue{background:var(--tc29);color:var(--tc13)}
+.db-table-header.green{background:var(--tc30);color:var(--tc26)}
+.db-table-header.orange{background:var(--tc31);color:var(--tc16)}
+.db-table-header.purple{background:var(--tc32);color:var(--tc33)}
+.db-table-header.cyan{background:var(--tc34);color:var(--tc5)}
+.db-table-header.red{background:var(--tc35);color:var(--tc27)}
+.db-table-header.yellow{background:var(--tc36);color:var(--tc16)}
+.db-table-header.teal{background:var(--tc37);color:var(--tc38)}
+.db-col{padding:.3rem .75rem;font-size:11.5px;color:var(--tc7);font-family:var(--mono);border-top:1px solid var(--tc4)}
+.db-col.pk-col{color:var(--tc16)}
+.db-col.fk-col{color:var(--tc16)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;z-index:200}
+.hamburger span{display:block;width:24px;height:2px;background:#F1F5FF;border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;inset:0;top:49px;background:var(--tc39);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--tc2);text-decoration:none;font-size:1.3rem;font-weight:700;padding:.5rem 2rem;border-radius:10px}
+
+@media(max-width:768px){
+.hamburger{display:flex}
+.topnav-links{display:none}
+.main{padding:1rem .75rem 4rem}
+.diagram-body{grid-template-columns:repeat(2,1fr)}
+.tab-btn{font-size:11px;padding:.65rem .75rem}
+.data-table{font-size:11px}
+}
+
+@media(max-width:768px){
+  /* Better touch targets */
+  a, button{min-height:40px;display:inline-flex;align-items:center}
+  /* Prevent horizontal scroll */
+  body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  /* Better table display on mobile */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* Code blocks */
+  pre,code{font-size:11px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;white-space:pre-wrap;word-break:break-word}
+  /* Images responsive */
+  img{max-width:100%;height:auto}
+}
+@media(max-width:480px){
+  body{font-size:14px}
+  h1{font-size:1.5rem!important}
+  h2{font-size:1.2rem!important}
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width:768px){
+  /* Topnav */
+  .topnav{padding:.5rem .75rem;flex-wrap:wrap;gap:.4rem;height:auto}
+  .topnav-links,.nav-links-desktop{display:none!important}
+  .topnav-title{font-size:12px;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .back-btn{font-size:11px}
+  .hamburger{display:flex!important}
+  
+  /* Layout */
+  .main,.main-content,.content{padding:.75rem .6rem 3rem!important}
+  .layout{flex-direction:column!important}
+  .sidebar-left,.sidebar{display:none!important}
+  
+  /* Typography */
+  h1{font-size:1.5rem!important;line-height:1.2}
+  h2{font-size:1.25rem!important}
+  h3{font-size:1.05rem!important}
+  pre,code{font-size:11px!important;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  
+  /* Tables */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  
+  /* Practice page */
+  .lesson-tabs{overflow-x:auto;flex-wrap:nowrap!important;gap:.25rem;padding:.25rem .5rem}
+  .lesson-tab{font-size:11px!important;padding:.5rem .6rem!important;white-space:nowrap;flex-shrink:0}
+  .lesson-badge{display:none!important}
+  .q-card{padding:.85rem!important}
+  .q-text{font-size:13.5px!important;line-height:1.6}
+  .q-hint,.q-answer{font-size:12.5px!important;padding:.6rem .75rem!important}
+  .q-actions{flex-wrap:wrap;gap:.4rem}
+  .q-meta{flex-wrap:wrap;gap:.3rem}
+  .section-divider{padding:.5rem .6rem!important;font-size:13px!important}
+  
+  /* Quiz pages */
+  .quiz-container,.quiz-wrap{padding:.75rem!important}
+  .question-card{padding:1rem!important;border-radius:10px}
+  .q-text,.question-text{font-size:14px!important;line-height:1.6}
+  .options,.answers{gap:.5rem!important}
+  .option-btn,.answer-btn{font-size:13px!important;padding:.7rem .85rem!important;text-align:right;border-radius:8px}
+  .explain-box{font-size:12.5px!important;padding:.65rem .85rem!important}
+  .hero-title,.quiz-title{font-size:1.5rem!important}
+  .hero-stats,.quiz-stats{gap:.6rem!important;flex-wrap:wrap}
+  .hero-stat-num,.stat-number{font-size:1.4rem!important}
+  .finish-card{padding:1.5rem 1rem!important}
+  .finish-score{font-size:2.2rem!important}
+  .hero,.quiz-hero{padding:2rem .75rem 1.5rem!important}
+  
+  /* Videos pages */
+  .video-grid{grid-template-columns:1fr!important}
+  .filter-row,.filter-bar{flex-wrap:wrap!important;gap:.35rem!important}
+  .filter-btn{font-size:11px!important;padding:.25rem .6rem!important}
+  .video-card,.vid-card{border-radius:8px}
+  .video-thumb,.vid-thumb{border-radius:8px 8px 0 0}
+  
+  /* Course / Study / Lessons */
+  .chapter,.section-block{padding:.85rem!important}
+  .code-block,.sql-block{margin:.5rem 0!important;border-radius:8px!important;font-size:11.5px!important}
+  .tip-box,.note-box,.info-box{padding:.75rem!important;font-size:13px}
+  .step-body p{font-size:13px!important}
+  .file-grid{grid-template-columns:1fr!important}
+  .progress-section{flex-direction:column!important;gap:.75rem!important}
+  
+  /* Reference page */
+  .cards{grid-template-columns:1fr!important}
+  .catnav,.cat-nav{padding:.3rem .5rem!important}
+  .cbtn,.cat-btn{font-size:10.5px!important;padding:.2rem .55rem!important}
+  
+  /* Setup page */
+  .steps-grid{grid-template-columns:1fr!important}
+  .step-card{padding:1rem!important}
+  
+  /* General touch improvements */
+  a,button{min-height:40px}
+  .btn,.button{padding:.65rem 1.1rem!important;font-size:13px!important}
+  img{max-width:100%;height:auto}
+  
+  /* Score badges */
+  .score-badge,.badge{font-size:11px!important;padding:3px 8px!important}
+  
+  /* Bottom padding for mobile */
+  body{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+@media(max-width:480px){
+  .topnav-title{font-size:11px}
+  .q-text,.question-text{font-size:13px!important}
+  .option-btn,.answer-btn{font-size:12.5px!important}
+  .hero-title,.quiz-title{font-size:1.3rem!important}
+  pre,code{font-size:10.5px!important}
+  .main,.main-content,.content{padding:.6rem .5rem 2.5rem!important}
+}
+
+/* trilingual flag toggle — compact on mobile (3 langs) */
+@media(max-width:560px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:11px;padding:3px 7px;gap:3px}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:16px;height:11px}
+  .lang-flags{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:380px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:0;padding:3px 5px;gap:0}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:18px;height:12px}
+}
+</style>
+<style id="iq-page">
+.iq-wrap{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.iq-intro{color:var(--tc6);font-size:15px;line-height:1.8;margin-bottom:1rem}
+.iq-intro strong{color:var(--text)}
+.iq-meta{font-size:12px;color:var(--tc6);margin-bottom:1.5rem}
+.iq-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 2rem}
+.iq-toc a{font-size:13px;text-decoration:none;color:var(--tc5);border:1px solid var(--border2);border-radius:999px;padding:6px 12px;background:var(--bg2)}
+.iq-toc a:hover{border-color:var(--tc5)}
+.iq-sec{margin-bottom:2.5rem;scroll-margin-top:80px}
+.iq-h2{font-size:1.35rem;font-weight:800;color:var(--text);margin:0 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border2)}
+.iq-q{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1rem;scroll-margin-top:80px}
+.iq-h3{font-size:1.05rem;font-weight:700;color:var(--text);margin:0 0 .6rem;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.iq-n{flex:0 0 auto;min-width:28px;height:28px;border-radius:8px;background:var(--tc11);color:var(--tc5);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.iq-p{color:var(--tc6);font-size:14.5px;line-height:1.8;margin:0 0 .6rem}
+.iq-p strong{color:var(--text)}
+.iq-p code,.iq-intro code{font-family:var(--mono);font-size:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.iq-sql{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin:.75rem 0 .4rem;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;color:var(--text);white-space:pre}
+.iq-kw{color:var(--tc5);font-weight:600}
+.iq-str{color:#e3b341}
+.iq-cm{color:var(--tc6);font-style:italic}
+.iq-out{margin:0 0 .9rem}
+.iq-out-lbl{font-size:11.5px;color:var(--tc6);margin-bottom:2px}
+.iq-scroll{overflow-x:auto}
+.iq-table{direction:ltr;margin:.25rem 0;font-family:var(--mono);font-size:12.5px;width:auto;min-width:50%}
+.iq-table th,.iq-table td{text-align:left;padding:.35rem .8rem}
+.iq-null{color:var(--tc6);font-style:italic}
+.iq-empty{font-size:13px;color:var(--tc6);padding:.5rem .8rem;border:1px dashed var(--border2);border-radius:8px;display:inline-block}
+.iq-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:1rem}
+.iq-cta a{display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;color:var(--text)}
+.iq-cta a:hover{border-color:var(--tc5)}
+.iq-cta b{display:block;font-size:14px;margin-bottom:3px}
+.iq-cta span{font-size:12.5px;color:var(--tc6);line-height:1.6}
+html[data-theme="light"] .iq-sql{background:#f7f8fb}
+html[data-theme="light"] .iq-str{color:#9a6700}
+</style>
+<meta name="description" content="30 תרגילי JOIN ב-SQL בעברית עם פתרון, פלט והסבר: INNER JOIN, LEFT JOIN וחיבור של שלוש טבלאות דרך טבלת קשר, על מסד נתונים של סרטים.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="תרגילי JOIN ב-SQL עם פתרונות">
+<meta property="og:description" content="30 תרגילי JOIN ב-SQL בעברית עם פתרון, פלט והסבר: INNER JOIN, LEFT JOIN וחיבור של שלוש טבלאות דרך טבלת קשר, על מסד נתונים של סרטים.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://egrosman.co.il/targilei-join.html">
+<link rel="alternate" hreflang="he" href="https://egrosman.co.il/targilei-join.html">
+<link rel="alternate" hreflang="x-default" href="https://egrosman.co.il/targilei-join.html">
+<meta property="og:url" content="https://egrosman.co.il/targilei-join.html">
+<meta property="og:site_name" content="SQL.course · אלירן גרוסמן">
+<meta property="og:image" content="https://egrosman.co.il/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://egrosman.co.il/og-cover.png">
+<meta name="twitter:title" content="תרגילי JOIN ב-SQL עם פתרונות">
+<meta name="twitter:description" content="30 תרגילי JOIN ב-SQL בעברית עם פתרון, פלט והסבר: INNER JOIN, LEFT JOIN וחיבור של שלוש טבלאות דרך טבלת קשר, על מסד נתונים של סרטים.">
+<meta name="author" content="אלירן גרוסמן">
+<!--seo-jsonld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "headline": "תרגילי JOIN ב-SQL עם פתרונות", "description": "30 תרגילי JOIN ב-SQL בעברית עם פתרון, פלט והסבר: INNER JOIN, LEFT JOIN וחיבור של שלוש טבלאות דרך טבלת קשר, על מסד נתונים של סרטים.", "url": "https://egrosman.co.il/targilei-join.html", "inLanguage": "he", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "author": {"@type": "Person", "name": "אלירן גרוסמן", "jobTitle": "מרצה SQL ומנהל אנליסטים, Partner"}, "publisher": {"@type": "Organization", "name": "SQL.course", "url": "https://egrosman.co.il/"}, "about": ["SQL", "JOIN"], "isAccessibleForFree": true, "image": "https://egrosman.co.il/og-cover.png", "name": "תרגילי JOIN ב-SQL עם פתרונות", "learningResourceType": "תרגול"}</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://egrosman.co.il/"}, {"@type": "ListItem", "position": 2, "name": "כל ה-SQL", "item": "https://egrosman.co.il/sql.html"}, {"@type": "ListItem", "position": 3, "name": "תרגילי JOIN ב-SQL עם פתרונות", "item": "https://egrosman.co.il/targilei-join.html"}]}</script>
+<!--seo-jsonld-->
+
+<style id="mobile-polish-v1">
+/* ===== ליטוש נייד — נוצר מתוך סריקה אמיתית של כל הדפים ===== */
+@media (max-width:900px){
+
+  /* --- 1. סרגל עליון: לא גולש מחוץ למסך --- */
+  .header-inner{ gap:8px; padding:0 10px; flex-wrap:nowrap; }
+  .header-right{ gap:8px; }
+  .lang{ flex:0 0 auto; }
+  .logo{ flex:0 1 auto; min-width:0; white-space:nowrap; }
+  .header-right{ flex:0 0 auto; margin-inline-start:auto; }
+  .topnav, .topbar{ flex-wrap:wrap; row-gap:6px; }
+  /* כותרת סימולטור ה-Case Study: הכפתורים היו רחבים מהמסך ונחתכו בקצה */
+  header{ gap:8px; padding-inline:10px; }
+  .header-actions{ flex-shrink:1; min-width:0; flex-wrap:nowrap;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; }
+  .header-actions::-webkit-scrollbar{ display:none; }
+  .header-actions .btn{ flex:0 0 auto; }
+  .header-brand, .header-title, header > :first-child{ min-width:0; }
+
+  /* --- 2. אזורי מגע: 40px מינימום לכל דבר לחיץ --- */
+  #clear-btn,
+  #drawerClose,
+  #egrThemeDark,
+  #egrThemeLight,
+  #exSearch,
+  #fb-login-btn,
+  #formulaInput,
+  #gam-hud-btn,
+  #gam-mute-btn,
+  #hamburger,
+  #hint-btn,
+  #next-btn,
+  #prev-btn,
+  #reset-btn,
+  #reset-score-btn,
+  #run-btn,
+  #runBtn,
+  #schemaBtn1,
+  #search,
+  #search-input,
+  #si,
+  #sol-btn,
+  #stats-btn,
+  #tb-clear,
+  #tb-copy,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #tglAuto,
+  #tglMirror,
+  #tlink-editor,
+  #tlink-erd,
+  a.active.active, button.active.active, summary.active.active, label.active.active,
+  a.back.back, button.back.back, summary.back.back, label.back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bar-btn.bar-btn,
+  a.chip.chip, button.chip.chip, summary.chip.chip, label.chip.chip,
+  .clear-dash.clear-dash,
+  a.copy.copy, button.copy.copy, summary.copy.copy, label.copy.copy,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-nav-btn.ex-nav-btn,
+  .fb-clear.fb-clear,
+  .fb-help.fb-help,
+  .fb-run.fb-run,
+  .filter-pill.filter-pill,
+  .footer-link.footer-link,
+  .gam-celebration-close.gam-celebration-close,
+  .h-action.h-action,
+  .hbg.hbg,
+  .home-btn.home-btn,
+  .ilink.ilink,
+  .jump-btn.jump-btn,
+  .logo.logo,
+  a.lt.lt, button.lt.lt, summary.lt.lt, label.lt.lt,
+  a.ltab.ltab, button.ltab.ltab, summary.ltab.ltab, label.ltab.ltab,
+  a.mtab.mtab, button.mtab.mtab, summary.mtab.mtab, label.mtab.mtab,
+  a.on.on, button.on.on, summary.on.on, label.on.on,
+  .page-add.page-add,
+  a.pill.pill, button.pill.pill, summary.pill.pill, label.pill.pill,
+  .reset-btn.reset-btn,
+  .run-dax.run-dax,
+  .site-back.site-back,
+  .step-btn.step-btn,
+  .tb-btn.tb-btn,
+  .tools-btn.tools-btn,
+  a.xb.xb, button.xb.xb, summary.xb.xb, label.xb.xb,
+  a.xbtn.xbtn, button.xbtn.xbtn, summary.xbtn.xbtn, label.xbtn.xbtn{
+    min-height:40px; min-width:40px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  a.logo{ justify-content:flex-start; min-width:0; flex:0 1 auto; }
+  .lang a{ min-height:36px; min-width:36px; display:inline-flex;
+    align-items:center; justify-content:center; }
+  /* מתגים מעוצבים שומרים על הצורה שלהם — אזור המגע מגיע מהתווית שסביבם */
+  .switch input, .switch input[type="checkbox"],
+  #tglAuto, #tglMirror{ min-width:0; min-height:0; }
+  .switch, label:has(> input[type="checkbox"]){
+    min-height:44px; display:inline-flex; align-items:center; }
+  input[type="checkbox"]:not(.switch input), input[type="radio"]{
+    min-width:22px; min-height:22px; }
+
+  /* --- 3. גודל טקסט קריא: 12px רצפה לכל תווית וכיתוב --- */
+  #dbst,
+  #dst,
+  #exJumpHint,
+  #fb-login-btn,
+  #globalScore,
+  #introSt,
+  #kernelStatus,
+  #max-score,
+  #moduleLabel,
+  #nextBtn,
+  #pandasCount,
+  #prevBtn,
+  #progTxt,
+  #progress-label,
+  #pyStatus,
+  #pythonCount,
+  #rSt,
+  #reset-score-btn,
+  #rowCount,
+  #runBtn,
+  #selectedVizName,
+  #sql-status,
+  #startSub,
+  #stats-btn,
+  #tab-0,
+  #tab-1,
+  #tab-2,
+  #tab-3,
+  #tb-chap,
+  #tb-clear,
+  #tb-copy,
+  #tb-count,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #wbtn-0,
+  #wbtn-1,
+  #wbtn-10,
+  #wbtn-11,
+  #wbtn-12,
+  #wbtn-13,
+  #wbtn-14,
+  #wbtn-15,
+  #wbtn-16,
+  #wbtn-17,
+  #wbtn-18,
+  #wbtn-19,
+  #wbtn-2,
+  #wbtn-20,
+  #wbtn-21,
+  #wbtn-22,
+  #wbtn-23,
+  #wbtn-24,
+  #wbtn-25,
+  #wbtn-26,
+  #wbtn-27,
+  #wbtn-28,
+  #wbtn-29,
+  #wbtn-3,
+  #wbtn-30,
+  #wbtn-31,
+  #wbtn-32,
+  #wbtn-33,
+  #wbtn-34,
+  #wbtn-35,
+  #wbtn-36,
+  #wbtn-37,
+  #wbtn-38,
+  #wbtn-4,
+  #wbtn-5,
+  #wbtn-6,
+  #wbtn-7,
+  #wbtn-8,
+  #wbtn-9,
+  #xpNextLabel,
+  .about-item-desc.about-item-desc,
+  .add-calc-col.add-calc-col,
+  .add-calc-table.add-calc-table,
+  .add-measure.add-measure,
+  .back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bad.bad,
+  .badge.badge,
+  .badge-new.badge-new,
+  .card-num.card-num,
+  .card-tag.card-tag,
+  .cards-label.cards-label,
+  .case-stat-label.case-stat-label,
+  .case-subtitle.case-subtitle,
+  .case-tag.case-tag,
+  .case-technique.case-technique,
+  .cbtn.cbtn,
+  .ch-meta.ch-meta,
+  .chip.chip,
+  .clear-dash.clear-dash,
+  .concept-label.concept-label,
+  .concept-lbl.concept-lbl,
+  .copy.copy,
+  .dash-stat-lbl.dash-stat-lbl,
+  .db-badge.db-badge,
+  .desc.desc,
+  .diff-badge.diff-badge,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-label.ex-label,
+  .ex-num.ex-num,
+  .ex-tag.ex-tag,
+  .ex-topic.ex-topic,
+  .exec-tag.exec-tag,
+  .eyebrow.eyebrow,
+  .fb-run.fb-run,
+  .filter-bar-label.filter-bar-label,
+  .filter-btn.filter-btn,
+  .footer-link.footer-link,
+  .footer-text.footer-text,
+  .good.good,
+  .hero-badge.hero-badge,
+  .hero-feature.hero-feature,
+  .hero-tag.hero-tag,
+  .home-btn.home-btn,
+  .hs-l.hs-l,
+  .ilink.ilink,
+  .label.label,
+  .lang.lang,
+  .lbl.lbl,
+  .lc-hot.lc-hot,
+  .lesson-num.lesson-num,
+  .lesson-tab.lesson-tab,
+  .lesson-tag.lesson-tag,
+  .ln-st.ln-st,
+  .lt-chap.lt-chap,
+  .ltab.ltab,
+  .meta.meta,
+  .mtab.mtab,
+  .nav-t.nav-t,
+  .on.on,
+  .opt-text.opt-text,
+  .page-add.page-add,
+  .page-tab.page-tab,
+  .panel-hdr.panel-hdr,
+  .part-badge.part-badge,
+  .pg-dir.pg-dir,
+  .pill.pill,
+  .prog.prog,
+  .prog-step.prog-step,
+  .project-tag.project-tag,
+  .q-diff.q-diff,
+  .q-num.q-num,
+  .q-sec-tag.q-sec-tag,
+  .q-section.q-section,
+  .q-section-tag.q-section-tag,
+  .q-topic.q-topic,
+  .qg-legend-item.qg-legend-item,
+  .qg-stats.qg-stats,
+  .qjump-t.qjump-t,
+  .relationships-btn.relationships-btn,
+  .required-badge.required-badge,
+  .reset-btn.reset-btn,
+  .result-tag.result-tag,
+  .rp-build.rp-build,
+  .rp-hdr.rp-hdr,
+  .rp-sub.rp-sub,
+  .sb-filter.sb-filter,
+  .sb-group.sb-group,
+  .sb-item-diff.sb-item-diff,
+  .sb-item-num.sb-item-num,
+  .sb-item-points.sb-item-points,
+  .score-pill.score-pill,
+  .sec-cnt.sec-cnt,
+  .sec-label.sec-label,
+  .sec-meta.sec-meta,
+  .sec-num.sec-num,
+  .section-eyebrow.section-eyebrow,
+  .section-label.section-label,
+  .section-title.section-title,
+  .stat-label.stat-label,
+  .stat-lbl.stat-lbl,
+  .stat-mini-label.stat-mini-label,
+  .stat-pill-label.stat-pill-label,
+  .step-n.step-n,
+  .step-status-badge.step-status-badge,
+  .sub.sub,
+  .tab-btn.tab-btn,
+  .tag.tag,
+  .tag-group-title.tag-group-title,
+  .tier-tab.tier-tab,
+  .topic-tag.topic-tag,
+  .topnav-link.topnav-link,
+  .topnav-title.topnav-title,
+  .vfp-empty.vfp-empty,
+  .video-part.video-part,
+  .xbtn.xbtn{ font-size:12px; }
+
+  /* אזור מגע לא נדחס על ידי המיכל */
+  .home-btn, .back-btn, .lang a, .lang-link, .tb-btn, .chip{ flex:0 0 auto; }
+  .home-btn{ min-width:44px; padding-inline:12px; }
+  .lang-link, footer a, .foot-inner a, .footer-link{
+    min-height:40px; display:inline-flex; align-items:center; }
+
+  /* --- 3ב. כיתובים קטנים שנשארו מתחת ל-12px --- */
+  body small, body th, body td,
+  body code:not(.CodeMirror code):not(pre code),
+  .topnav-link.topnav-link, .sub.sub, .label.label, .desc.desc,
+  .badge.badge, .m-chip.m-chip, .lesson-tab.lesson-tab, .copy.copy,
+  .fp-section-hdr.fp-section-hdr, .fp-drop.fp-drop,
+  .mobile-drag-hint.mobile-drag-hint, #exJumpHint,
+  .qjump-t.qjump-t, .ln-st.ln-st, .hs-l.hs-l{ font-size:12px; }
+
+  /* --- 4. שדות קלט: 16px מונע זום אוטומטי ב-iOS --- */
+  input[type="text"], input[type="search"], input[type="email"],
+  input[type="number"], textarea, select{ font-size:16px; }
+
+  /* --- 5. טבלאות רחבות גוללות בתוך עצמן ולא שוברות את העמוד --- */
+  table{ max-width:100%; }
+  table:not(.rgrid table):not(.CodeMirror table){
+    display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* --- 5ג. בלוקי תוכן לא חורגים מרוחב המסך --- */
+  .concept, .concept-text, .concept-label, .concept-box,
+  .card, .box, .panel, blockquote, figure{
+    max-width:100%; min-width:0; overflow-wrap:anywhere; }
+}
+
+/* --- 5ב. יוצאים מן הכלל: דפים שהכריזו !important על גודל הטקסט --- */
+@media (max-width:900px){
+  .lesson-tab, .ex-nav-btn, .concept-text code, .theory pre,
+  .lesson-tabs button, .ex-nav a, .ex-nav button, .cbtn,
+  small, .filter-btn, .score-badge, .vfp-empty,
+  .sq-hdr, .fp-drop, .mobile-drag-hint{ font-size:12px !important; }
+  .ex-nav-btn, .ex-nav a{ min-height:40px !important; display:inline-flex !important;
+    align-items:center; justify-content:center; }
+  .topnav a, .topnav-link{ min-height:40px; display:inline-flex; align-items:center; }
+}
+
+/* --- 6. טלפונים (≤430px): הסרגל העליון מצטמצם כדי להיכנס במלואו --- */
+@media (max-width:430px){
+  .lang a{ min-width:32px; padding-inline:4px; font-size:10.5px; }
+  .header-inner{ gap:7px; padding:0 9px; }
+  a.logo{ min-width:76px; font-size:12.5px; }
+  .egr-theme.egr-mid button, .egr-theme.egr-compact button{ padding-inline:7px; }
+}
+/* מתחת ל-380px אין מקום לתוויות הכפתור — נשארים האייקונים, השם נשמר ב-aria-label */
+@media (max-width:380px){
+  .lang a{ min-width:30px; padding-inline:3px; }
+  a.logo{ min-width:64px; font-size:11.5px; }
+  .header-inner{ gap:6px; padding:0 8px; }
+}
+</style>
+<script>(function(){try{var t=localStorage.getItem('egr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script><style id="theme-toggle-css">
+:root{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+.egr-theme{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  padding:2px;border-radius:999px;vertical-align:middle;box-sizing:border-box;
+  margin-inline-start:8px;line-height:1;white-space:nowrap;
+  background:rgba(128,128,128,.16);border:1px solid rgba(128,128,128,.34);
+  font-family:inherit;-webkit-tap-highlight-color:transparent}
+.egr-theme button{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:3px 9px;border-radius:999px;background:transparent;color:inherit;
+  font:600 11px/1 inherit;font-family:inherit;letter-spacing:.2px;
+  opacity:.72;transition:background .15s ease,opacity .15s ease}
+.egr-theme button:hover{opacity:1}
+.egr-theme button[aria-pressed="true"]{opacity:1;
+  background:rgba(128,128,128,.30);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.egr-theme button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.egr-theme .egr-i{font-size:11px;line-height:1}
+html[data-theme="light"] .egr-theme{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18)}
+html[data-theme="light"] .egr-theme button[aria-pressed="true"]{background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.egr-theme.egr-mid{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-mid button{padding:2px 7px;font-size:10px;gap:3px;letter-spacing:0}
+.egr-theme.egr-mid .egr-i{font-size:9.5px}
+.egr-theme.egr-compact{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-compact button{padding:2px 7px;font-size:10.5px;gap:3px}
+.egr-theme.egr-compact .egr-i{font-size:10px}
+.egr-theme.egr-floating{position:fixed;inset-block-end:16px;inset-inline-start:16px;
+  z-index:2147483000;margin:0;
+  background:rgba(20,22,32,.92);border-color:rgba(255,255,255,.22);color:#fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95);
+  border-color:rgba(0,0,0,.16);color:#1b1f24;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.egr-theme.egr-floating button{padding:5px 11px;font-size:12px}
+/* בנייד: הכפתור הצף יושב מעל סרגל הניווט הקבוע, ומצטמצם לאייקונים בלבד
+   כדי לא לכסות את התוכן. השם נשאר ב-title ובתווית הנגישות. */
+@media (max-width:900px){
+  .egr-theme.egr-floating{inset-block-end:calc(80px + env(safe-area-inset-bottom));
+    inset-inline-start:8px;padding:2px;gap:2px;opacity:.93}
+  .egr-theme.egr-floating button{padding:0;min-width:38px;min-height:38px;
+    justify-content:center;font-size:0}
+  .egr-theme.egr-floating .egr-i{font-size:15px}
+  .egr-theme.egr-floating button>span:not(.egr-i){display:none}
+}
+/* בנייד: אזור מגע של 40px, והמצב הפעיל מוצג כאייקון בלבד —
+   כך הכפתור נשאר ברור אבל לא דוחף את שאר הסרגל אל מחוץ למסך. */
+@media (max-width:900px){
+  .egr-theme button{min-height:40px;padding-block:0;padding-inline:9px}
+  .egr-theme button>span:not(.egr-i){display:none}
+  .egr-theme button{min-width:40px;justify-content:center;padding-inline:8px}
+  .egr-theme .egr-i{font-size:15px}
+  .egr-theme.egr-mid button,.egr-theme.egr-compact button{min-height:40px;font-size:11.5px}
+  .egr-theme.egr-floating button{min-height:40px;min-width:40px}
+}
+@media print{.egr-theme{display:none}}
+</style><style id="theme-light">html[data-theme="light"]{--bg:#eef0f4;--bg2:#e4e6ed;--bg3:#dde0e8;--bg4:#dce0e5;--border:rgba(0,0,0,0.045);--border2:rgba(0,0,0,0.075);--text:#2348a5;--text2:#4a535f;--text3:#7480a3;--tc1:#eef0f4;--tc2:#2348a5;--tc3:rgba(211,223,238,0.95);--tc4:rgba(0,0,0,0.045);--tc5:#14575f;--tc6:#4a535f;--tc7:#7480a3;--tc8:#e4e6ed;--tc9:#dde0e8;--tc10:rgba(211,223,238,0.06);--tc11:rgba(211,223,238,0.1);--tc12:rgba(174,197,224,0.25);--tc13:#3164d3;--tc14:#3c6e74;--tc15:rgba(211,234,238,0.05);--tc16:#664a16;--tc17:rgba(174,197,224,0.2);--tc18:#51699e;--tc19:rgba(211,238,225,0.05);--tc20:rgba(174,224,200,0.2);--tc21:#3a7061;--tc22:rgba(238,230,211,0.05);--tc23:rgba(224,209,174,0.2);--tc24:#78643e;--tc25:rgba(0,0,0,0.02);--tc26:#135944;--tc27:#ab243b;--tc28:#d8dde8;--tc29:rgba(211,223,238,0.2);--tc30:rgba(211,238,225,0.15);--tc31:rgba(238,221,211,0.15);--tc32:rgba(224,211,238,0.15);--tc33:#793fd6;--tc34:rgba(211,234,238,0.15);--tc35:rgba(238,211,213,0.15);--tc36:rgba(238,230,211,0.15);--tc37:rgba(211,238,235,0.15);--tc38:#13594b;--tc39:rgba(211,223,238,0.95);--tc40:rgba(0,0,0,0.09)}</style>
+<meta property="og:locale" content="he_IL">
+<style id="ex-css">.ex details,.schema{border:1px solid var(--border2);border-radius:10px;margin:.6rem 0;background:rgba(127,140,160,.05)}.ex summary,.schema summary{cursor:pointer;padding:.65rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box;color:var(--tc5)}.ex details[open]>summary{border-bottom:1px solid var(--border2)}.ex details>*:not(summary),.schema>*:not(summary){margin-inline:1rem}.ex details>.iq-p:last-child{padding-bottom:.8rem}.ex ul,.ex ol,.know{padding-inline-start:1.4rem;margin:.5rem 0;line-height:1.8;font-size:14.5px;color:var(--text2)}.ex .iq-p code,.ex li code,.know code{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:.92em}.iq-q.ex{scroll-margin-top:80px}</style>
+</head>
+<body>
+
+<div class="topnav">
+  <a href="index.html" class="back-btn">← דף הבית</a><a href="sql.html" class="back-btn">כל ה-SQL</a>
+  <div class="topnav-title">תרגילי JOIN ב-SQL עם פתרונות</div>
+  <div class="topnav-links">
+    <a href="sql.html" class="topnav-link">SQL</a>
+    <a href="powerbi.html" class="topnav-link">Power BI</a>
+    <a href="python.html" class="topnav-link">פייתון</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="תפריט">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">דף הבית</a>
+  <a href="sql.html">כל ה-SQL</a>
+  <a href="powerbi.html">כל ה-Power BI</a>
+  <a href="python.html">כל הפייתון</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge">תרגול SQL</div>
+  <h1 class="hero-title">תרגילי JOIN ב-SQL עם פתרונות</h1>
+  <p class="hero-sub">30 תרגילים עם רמז, פתרון והסבר בעברית</p>
+</div>
+<div class="iq-wrap">
+<p class="iq-intro">30 תרגילים שמתחילים מחיבור של שתי טבלאות ומגיעים לשלוש ויותר. לכל תרגיל יש רמז, שאילתת פתרון, הפלט שלה והסבר.</p>
+<p class="iq-meta">מתוך מאגרי התרגול של SQL.course, האתר של אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-29 בדצמבר 2026</p>
+<nav class="iq-toc" aria-label="תוכן העניינים"><a href="#know">מה צריך לדעת</a><a href="#s1">INNER JOIN: חיבור שתי טבלאות</a><a href="#s2">LEFT JOIN: גם מי שאין לו התאמה</a><a href="#s3">שלוש טבלאות ויותר</a></nav>
+<section class="iq-sec" id="know"><h2 class="iq-h2">מה צריך לדעת לפני שמתחילים</h2><ul class="know"><li><strong>INNER JOIN</strong> מחזיר רק שורות שיש להן התאמה בשתי הטבלאות.</li><li><strong>LEFT JOIN</strong> שומר את כל השורות מהטבלה הראשונה, ומשלים NULL כשאין התאמה.</li><li>כדי לחבר סרטים לשחקנים עוברים דרך <strong>טבלת קשר</strong>, שמחזיקה את המפתח של שתי הטבלאות.</li><li>כדי למצוא שורות בלי התאמה: LEFT JOIN, ואחריו WHERE על המפתח הימני עם IS NULL.</li></ul><p class="iq-p">כל התרגילים רצים על מסד נתונים מומצא של הוליווד: אולפנים, סרטים, שחקנים והכנסות. השמות והמספרים בדויים, והפלטים הופקו מהרצה של השאילתות ב-SQLite.</p><details class="schema"><summary>הטבלאות שבהן משתמשים בדף</summary><div class="iq-out"><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>table</th><th>columns</th><th>rows</th></tr><tr><td>movies</td><td>movie_id, title, release_date, studio_id, director_id, franchise_id, runtime_min, budget_musd, mpaa_rating, imdb_score, language</td><td>304</td></tr><tr><td>studios</td><td>studio_id, studio_name, founded_year, city, country</td><td>12</td></tr><tr><td>cast_members</td><td>cast_id, movie_id, actor_id, character_name, billing_order, is_lead, salary_musd, screen_time_min</td><td>2428</td></tr><tr><td>actors</td><td>actor_id, actor_name, gender, birth_date, nationality, height_cm, debut_year, star_power</td><td>220</td></tr><tr><td>box_office</td><td>box_id, movie_id, region, gross_musd, opening_weekend_musd</td><td>608</td></tr><tr><td>directors</td><td>director_id, director_name, gender, birth_date, nationality, debut_year</td><td>60</td></tr><tr><td>reviews</td><td>review_id, movie_id, publication, critic_name, score, review_date</td><td>1507</td></tr><tr><td>franchises</td><td>franchise_id, franchise_name, start_year</td><td>8</td></tr><tr><td>nominations</td><td>nomination_id, ceremony_year, award_id, movie_id, actor_id, director_id, has_won</td><td>1518</td></tr><tr><td>movie_genres</td><td>movie_id, genre_id</td><td>603</td></tr><tr><td>genres</td><td>genre_id, genre_name</td><td>18</td></tr><tr><td>awards</td><td>award_id, award_name, category</td><td>15</td></tr></table></div></div></details></section>
+<section class="iq-sec" id="s1"><h2 class="iq-h2">INNER JOIN: חיבור שתי טבלאות</h2>
+<article class="iq-q ex" id="ex-1"><h3 class="iq-h3">1. סרטים והאולפן שהפיק אותם</h3>
+<p class="iq-p">זו הפעם הראשונה שמחברים שתי טבלאות עם <code>INNER JOIN</code>. כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>studios</code> (בכינוי <code>s</code>) לפי <code>m.studio_id = s.studio_id</code>, ומציגה שתי עמודות: <code>title</code> מטבלת <code>movies</code> ו-<code>studio_name</code> מטבלת <code>studios</code>. מיינו לפי <code>movie_id</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">המבנה הוא <code>FROM movies m INNER JOIN studios s ON m.studio_id = s.studio_id</code> — התנאי אחרי <code>ON</code> הוא זה שמחבר לכל סרט את שורת האולפן המתאימה לו.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, s.studio_name
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> m.studio_id = s.studio_id
+<span class="iq-kw">ORDER BY</span> m.movie_id <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>studio_name</th></tr><tr><td>Silent Anthem</td><td>Vertex Entertainment</td></tr><tr><td>Savage Mirror</td><td>Vertex Entertainment</td></tr><tr><td>Distant Lantern</td><td>Ironwood Media</td></tr><tr><td>Restless Compass</td><td>Silverline Pictures</td></tr><tr><td>Hollow Lantern</td><td>Summit Row Studios</td></tr><tr><td>Iron Anthem</td><td>Blue Cedar Productions</td></tr><tr><td>Second Circuit</td><td>Silverline Pictures</td></tr><tr><td>Midnight Frontier</td><td>Harbour Light Films</td></tr></table></div></div><p class="iq-p">עד עכשיו כל שאילתה שאבה נתונים מטבלה אחת. <code>INNER JOIN</code> מאפשר לשלב שתי טבלאות לשורה אחת רחבה יותר: לכל שורה ב-<code>movies</code> המנוע מחפש ב-<code>studios</code> שורה שבה <code>studio_id</code> שווה, ומדביק את שתיהן יחד. הכינויים <code>m</code> ו-<code>s</code> נקבעים ב-<code>FROM</code> ומשמשים אחר כך לציין מאיזו טבלה כל עמודה מגיעה — כתיבת <code>m.studio_id</code> במקום סתם <code>studio_id</code> חשובה כי העמודה הזאת קיימת בשתי הטבלאות, וללא הכינוי ה-SQL לא יודע לאיזו מהן להתכוון.</p><p class="iq-p">נקודה חשובה: <code>INNER JOIN</code> מציג רק שורות שיש להן התאמה בשתי הטבלאות. אילו היה סרט עם <code>studio_id</code> שלא קיים בטבלת <code>studios</code>, הוא פשוט לא היה מופיע בפלט כלל — לא כשורה עם ערכי NULL, אלא נעלם לגמרי. טעות נפוצה היא לשכוח את <code>ON</code>, מה שיוצר מכפלה קרטזית של כל שורה בטבלה אחת עם כל שורה בטבלה השנייה.</p></details></article>
+<article class="iq-q ex" id="ex-2"><h3 class="iq-h3">2. רשימת השחקנים בסרט אחד</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>cast_members</code> (בכינוי <code>c</code>) לבין <code>actors</code> (בכינוי <code>a</code>) לפי <code>c.actor_id = a.actor_id</code>, ומסננת רק שורות שבהן <code>c.movie_id = 1</code>. הציגו שתי עמודות: <code>character_name</code> ו-<code>actor_name</code>, ומיינו לפי <code>billing_order</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">ה-<code>WHERE</code> בא אחרי ה-<code>ON</code>, ומסנן מהתוצאה המחוברת רק את השורות ששייכות לסרט המבוקש.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> c.character_name, a.actor_name
+<span class="iq-kw">FROM</span> cast_members c
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> c.actor_id = a.actor_id
+<span class="iq-kw">WHERE</span> c.movie_id = 1
+<span class="iq-kw">ORDER BY</span> c.billing_order <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (7 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>character_name</th><th>actor_name</th></tr><tr><td>Xenia Everly</td><td>Bennett Thornbury</td></tr><tr><td>Elliot Inglewood</td><td>Thea Fairbanks</td></tr><tr><td>Percy Harrington</td><td>Colette Pemberton</td></tr><tr><td>Paloma Underhill</td><td>Xenia Drummond</td></tr><tr><td>August Marchetti</td><td>Ursula Prescott</td></tr><tr><td>Thea Pemberton</td><td>Silas Kingsley</td></tr><tr><td>Ulysses Ashford</td><td>Genevieve Abernathy</td></tr></table></div></div><p class="iq-p">הטבלה <code>cast_members</code> מחזיקה שורה לכל שחקן שהופיע בסרט מסוים, עם <code>actor_id</code> שמצביע על מי השחקן וכינוי הדמות שלו. חיבורה ל-<code>actors</code> מוסיף לכל שורה כזו את שם השחקן האמיתי. ה-<code>WHERE c.movie_id = 1</code> חייב לציין מאיזו טבלה מגיע <code>movie_id</code> — בטבלת <code>actors</code> אין בכלל עמודה כזו, אבל ההרגל לציין את הכינוי חשוב תמיד, כי לפעמים שתי הטבלאות המחוברות כן חולקות עמודה בשם דומה.</p><p class="iq-p">טעות נפוצה: להניח שהמיון לפי <code>billing_order</code> נעשה אוטומטית לפי סדר ההופעה בטבלה — בלי <code>ORDER BY</code> מפורש אין שום הבטחה על סדר השורות שמחזיר SQLite.</p></details></article>
+<article class="iq-q ex" id="ex-3"><h3 class="iq-h3">3. הכנסות מקומיות לפי סרט</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>box_office</code> (בכינוי <code>b</code>) לבין <code>movies</code> (בכינוי <code>m</code>) לפי <code>b.movie_id = m.movie_id</code>, ומסננת רק שורות שבהן <code>b.region = 'Domestic'</code>. הציגו שתי עמודות: <code>title</code> ו-<code>gross_musd</code>, מיינו לפי <code>gross_musd</code> בסדר יורד והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בכל סרט יש שתי שורות ב-<code>box_office</code> — אחת <code>'Domestic'</code> ואחת <code>'International'</code>. הסינון ב-<code>WHERE</code> משאיר רק את השורה המקומית.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, b.gross_musd
+<span class="iq-kw">FROM</span> box_office b
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> b.movie_id = m.movie_id
+<span class="iq-kw">WHERE</span> b.region = 'Domestic'
+<span class="iq-kw">ORDER BY</span> b.gross_musd <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>gross_musd</th></tr><tr><td>Silent Archive</td><td>679.2</td></tr><tr><td>Midnight Circuit</td><td>638.6</td></tr><tr><td>Golden Rivers</td><td>598.8</td></tr><tr><td>Wild Verdict</td><td>540.3</td></tr><tr><td>Northern Reckoning</td><td>522.4</td></tr><tr><td>Burning Horizon</td><td>496</td></tr><tr><td>Crimson Cathedral</td><td>492.8</td></tr><tr><td>Burning Cathedral</td><td>475.4</td></tr></table></div></div><p class="iq-p">לכל סרט יש בדיוק שתי שורות בטבלת <code>box_office</code>: הכנסה מקומית (<code>'Domestic'</code>) והכנסה בינלאומית (<code>'International'</code>). ה-<code>INNER JOIN</code> מדביק לכל אחת מהשורות האלה את כותרת הסרט המתאימה, ואז ה-<code>WHERE</code> משאיר רק את שורות ה-<code>'Domestic'</code>. שימו לב ש-<code>gross_musd</code> הוא לא ההכנסה העולמית — היא סכום של שתי השורות, ולא זו שמוצגת כאן.</p><p class="iq-p">טעות נפוצה: לשכוח את הסינון על <code>region</code> ולקבל בטעות גם שורות בינלאומיות בתוצאה, מה שמכפיל את מספר השורות ומערבב שני סוגי הכנסה יחד.</p></details></article>
+<article class="iq-q ex" id="ex-4"><h3 class="iq-h3">4. סרטים של במאים יפנים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>directors</code> (בכינוי <code>d</code>) לפי <code>director_id</code>, ומסננת רק סרטים שבהם <code>d.nationality = 'Japan'</code>. הציגו שלוש עמודות: <code>title</code>, <code>director_name</code> ו-<code>imdb_score</code>, מיינו לפי <code>imdb_score</code> בסדר יורד והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">הלאום שייך לבמאי, לא לסרט — לכן <code>d.nationality</code> ולא <code>m.nationality</code> (עמודה כזו בכלל לא קיימת ב-<code>movies</code>).</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, d.director_name, m.imdb_score
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> directors d <span class="iq-kw">ON</span> m.director_id = d.director_id
+<span class="iq-kw">WHERE</span> d.nationality = 'Japan'
+<span class="iq-kw">ORDER BY</span> m.imdb_score <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>director_name</th><th>imdb_score</th></tr><tr><td>Iron Chapter</td><td>Lucian Underhill</td><td>8.9</td></tr><tr><td>Iron Testament</td><td>Silas Novak</td><td>8.1</td></tr><tr><td>Velvet Signal</td><td>Lucian Underhill</td><td>7.2</td></tr><tr><td>Restless Harbour</td><td>Rhys Vandermeer</td><td>7.2</td></tr><tr><td>Cold Horizon</td><td>Silas Novak</td><td>7</td></tr><tr><td>Endless Departure</td><td>Rhys Vandermeer</td><td>7</td></tr><tr><td>Hollow Rivers</td><td>Silas Novak</td><td>6.8</td></tr><tr><td>Restless Ashes</td><td>Lucian Underhill</td><td>6.5</td></tr></table></div></div><p class="iq-p">הסינון כאן מתבצע על עמודה שקיימת רק בטבלת <code>directors</code>, ולכן חובה לגשת אליה דרך הכינוי <code>d</code>. מכיוון של-<code>movies</code> אין בכלל עמודת <code>nationality</code> משלה, כתיבת <code>nationality</code> בלי כינוי כלל לא הייתה עמומה כאן — אבל היא הייתה עדיין נשענת על כך שרק טבלה אחת מהחיבור מכילה עמודה בשם הזה, וזו הרגל שלא כדאי לפתח.</p><p class="iq-p">טעות נפוצה: למיין לפי <code>imdb_score</code> בלי לשים לב שהעמודה הזו מכילה גם ערכי NULL עבור סרטים לא מדורגים — ב-SQLite שורות עם NULL ב-<code>ORDER BY ... DESC</code> מופיעות בסוף, כך שאם היו סרטים כאלה ברשימה הם פשוט לא היו מגיעים ל-10 השורות הראשונות.</p></details></article>
+<article class="iq-q ex" id="ex-5"><h3 class="iq-h3">5. ביקורות טובות לסרטי PG-13</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>reviews</code> (בכינוי <code>r</code>) לבין <code>movies</code> (בכינוי <code>m</code>) לפי <code>movie_id</code>, ומסננת רק שורות שבהן <code>m.mpaa_rating = 'PG-13'</code> וגם <code>r.score &gt; 85</code>. הציגו שלוש עמודות: <code>title</code>, <code>critic_name</code> ו-<code>score</code>, מיינו לפי <code>score</code> בסדר יורד והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">כאן שני התנאים שייכים לשתי טבלאות שונות: <code>mpaa_rating</code> הוא של הסרט, <code>score</code> הוא של הביקורת.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, r.critic_name, r.score
+<span class="iq-kw">FROM</span> reviews r
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> r.movie_id = m.movie_id
+<span class="iq-kw">WHERE</span> m.mpaa_rating = 'PG-13' <span class="iq-kw">AND</span> r.score &gt; 85
+<span class="iq-kw">ORDER BY</span> r.score <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>critic_name</th><th>score</th></tr><tr><td>Second Compass</td><td>Astrid Grantham</td><td>100</td></tr><tr><td>Northern Departure</td><td>Adeline Hawthorne</td><td>100</td></tr><tr><td>Savage Lantern</td><td>Thea Calloway</td><td>100</td></tr><tr><td>Endless Corridor</td><td>Adrian Grantham</td><td>100</td></tr><tr><td>Endless Corridor</td><td>Nolan Ashford</td><td>100</td></tr><tr><td>Northern Circuit</td><td>Rosalind Jarrow</td><td>100</td></tr><tr><td>Iron Chapter</td><td>Grayson Ashford</td><td>100</td></tr><tr><td>Quiet Kingdom</td><td>Xenia Oakhurst</td><td>100</td></tr></table></div></div><p class="iq-p">זו הפעם הראשונה בבלוק הזה שבה שני תנאי <code>WHERE</code> מגיעים משתי טבלאות שונות: <code>m.mpaa_rating</code> מ-<code>movies</code> ו-<code>r.score</code> מ-<code>reviews</code>. ה-<code>AND</code> דורש ששתי הדרישות יתקיימו יחד עבור אותה שורה מחוברת — כלומר, לביקורת עם ציון גבוה על סרט שהדירוג שלו הוא לא PG-13 לא תוכלל בתוצאה.</p><p class="iq-p">טעות נפוצה: להתבלבל ולכתוב <code>r.mpaa_rating</code> או <code>m.score</code> — כלומר לצרף את הכינוי הלא נכון לעמודה. כלל אצבע: <code>mpaa_rating</code>, <code>title</code> ו-<code>imdb_score</code> תמיד מגיעות מ-<code>movies</code>; <code>critic_name</code>, <code>publication</code> ו-<code>score</code> (של ביקורת) תמיד מגיעות מ-<code>reviews</code>.</p></details></article>
+<article class="iq-q ex" id="ex-6"><h3 class="iq-h3">6. סרטים של אולפנים ותיקים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>studios</code> (בכינוי <code>s</code>) לפי <code>studio_id</code>, ומסננת רק סרטים שבהם <code>s.founded_year &lt; 1950</code>. הציגו שלוש עמודות: <code>title</code>, <code>studio_name</code> ו-<code>founded_year</code>, מיינו לפי <code>founded_year</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>founded_year</code> קיימת רק ב-<code>studios</code>, לכן <code>s.founded_year</code> גם ב-<code>WHERE</code> וגם ב-<code>ORDER BY</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, s.studio_name, s.founded_year
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> m.studio_id = s.studio_id
+<span class="iq-kw">WHERE</span> s.founded_year &lt; 1950
+<span class="iq-kw">ORDER BY</span> s.founded_year <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>studio_name</th><th>founded_year</th></tr><tr><td>Restless Compass</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Second Circuit</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Silent Corridor</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Iron Harbour</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Final Orchard</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Second Cathedral</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Iron Departure</td><td>Silverline Pictures</td><td>1928</td></tr><tr><td>Quiet Cathedral</td><td>Silverline Pictures</td><td>1928</td></tr></table></div></div><p class="iq-p">השאילתה מסננת לפי שנת ההקמה של האולפן, שהיא מאפיין של האולפן ולא של הסרט הבודד — כל סרטי אותו אולפן יקבלו אותו ערך <code>founded_year</code>. שימו לב שגם ה-<code>ORDER BY</code> משתמש בעמודה הזו, כך שסרטים ממספר אולפנים ותיקים שונים יופיעו מקובצים לפי הוותק של האולפן שלהם.</p><p class="iq-p">טעות נפוצה: לחשוב שהמיון לפי <code>founded_year</code> ימיין גם את הסרטים בתוך אותו אולפן לפי סדר יציאתם — ה-<code>ORDER BY</code> היחיד כאן הוא לפי שנת ההקמה, כך שסדר הסרטים בתוך אותו אולפן אינו מוגדר ועלול להשתנות בין הרצות.</p></details></article>
+<article class="iq-q ex" id="ex-7"><h3 class="iq-h3">7. התפקידים המובילים של שחקניות</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>cast_members</code> (בכינוי <code>c</code>) לבין <code>actors</code> (בכינוי <code>a</code>) לפי <code>actor_id</code>, ומסננת רק שורות שבהן <code>a.gender = 'F'</code> וגם <code>c.billing_order = 1</code>. הציגו שלוש עמודות: <code>movie_id</code>, <code>actor_name</code> ו-<code>character_name</code>, מיינו לפי <code>movie_id</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>gender</code> היא תכונה של השחקן/ית (<code>actors</code>), ו-<code>billing_order</code> היא תכונה של ההופעה הספציפית בסרט (<code>cast_members</code>).</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> c.movie_id, a.actor_name, c.character_name
+<span class="iq-kw">FROM</span> cast_members c
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> c.actor_id = a.actor_id
+<span class="iq-kw">WHERE</span> a.gender = 'F' <span class="iq-kw">AND</span> c.billing_order = 1
+<span class="iq-kw">ORDER BY</span> c.movie_id <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>actor_name</th><th>character_name</th></tr><tr><td>2</td><td>Paloma Jessup</td><td>Juno Fontaine</td></tr><tr><td>3</td><td>Harlow Vance</td><td>Vaughn Quintrell</td></tr><tr><td>5</td><td>Beatrix Vandermeer</td><td>Quentin Yarrow</td></tr><tr><td>6</td><td>Delphine Fairbanks</td><td>Cormac Grantham</td></tr><tr><td>12</td><td>Sylvie Kavanagh</td><td>Ulysses Jessup</td></tr><tr><td>13</td><td>Juno Lockhart</td><td>Vivienne Quintrell</td></tr><tr><td>15</td><td>Ursula Fontaine</td><td>Juno Oakhurst</td></tr><tr><td>17</td><td>Delphine Fairbanks</td><td>Wilder Galloway</td></tr></table></div></div><p class="iq-p">השאילתה מוצאת את השחקנית שמובילה את הקאסט (<code>billing_order = 1</code>) בכל סרט, ומסננת רק את אלה שבהן השחקן/ית המובילה היא אישה. שני התנאים חייבים כינוי מדויק: <code>a.gender</code> כי מגדר הוא תכונה של השחקן/ית ולא משתנה בין סרטים, ו-<code>c.billing_order</code> כי סדר הקרדיטים משתנה מסרט לסרט עבור אותו/ה שחקן/ית.</p><p class="iq-p">טעות נפוצה: להשתמש ב-<code>c.movie_id</code> בעמודת ה-<code>SELECT</code> אך לשכוח שהיא לא קיימת כלל בטבלת <code>actors</code> — לכן חובה לקחת אותה מ-<code>c</code> ולא ניתן לכתוב <code>a.movie_id</code>.</p></details></article>
+<article class="iq-q ex" id="ex-8"><h3 class="iq-h3">8. הכנסה מקומית של סרטים יקרים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>box_office</code> (בכינוי <code>b</code>) לבין <code>movies</code> (בכינוי <code>m</code>) לפי <code>movie_id</code>, ומסננת רק שורות שבהן <code>m.budget_musd &gt; 50</code> וגם <code>b.region = 'Domestic'</code>. הציגו שלוש עמודות: <code>title</code>, <code>budget_musd</code> ו-<code>gross_musd</code>, מיינו לפי <code>gross_musd</code> בסדר יורד והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">התקציב (<code>budget_musd</code>) שייך לסרט עצמו; ה-<code>region</code> וה-<code>gross_musd</code> שייכים לשורת ה-box office.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, m.budget_musd, b.gross_musd
+<span class="iq-kw">FROM</span> box_office b
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> b.movie_id = m.movie_id
+<span class="iq-kw">WHERE</span> m.budget_musd &gt; 50 <span class="iq-kw">AND</span> b.region = 'Domestic'
+<span class="iq-kw">ORDER BY</span> b.gross_musd <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>budget_musd</th><th>gross_musd</th></tr><tr><td>Silent Archive</td><td>213.2</td><td>679.2</td></tr><tr><td>Midnight Circuit</td><td>201.3</td><td>638.6</td></tr><tr><td>Golden Rivers</td><td>158.6</td><td>598.8</td></tr><tr><td>Wild Verdict</td><td>144.3</td><td>540.3</td></tr><tr><td>Northern Reckoning</td><td>300</td><td>522.4</td></tr><tr><td>Burning Horizon</td><td>134.1</td><td>496</td></tr><tr><td>Crimson Cathedral</td><td>130.8</td><td>492.8</td></tr><tr><td>Burning Cathedral</td><td>292.4</td><td>475.4</td></tr></table></div></div><p class="iq-p">השאילתה מוצאת סרטים עם תקציב גבוה מ-50 מיליון דולר, ומציגה לצידם את ההכנסה שלהם בשוק המקומי בלבד. שני התנאים ב-<code>WHERE</code> מגיעים כל אחד מטבלה אחרת: <code>m.budget_musd</code> תכונה קבועה של הסרט, ו-<code>b.region</code> קובעת איזו משתי שורות ה-box office של אותו סרט להשאיר.</p><p class="iq-p">טעות נפוצה: לשכוח את הסינון על <code>region</code> — ואז לקבל בטעות גם את השורה הבינלאומית של אותו סרט, כך שכל סרט מופיע פעמיים בתוצאה עם שני ערכי <code>gross_musd</code> שונים.</p></details></article>
+<article class="iq-q ex" id="ex-9"><h3 class="iq-h3">9. במאים פוריים עם ציון IMDb גבוה בממוצע</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>directors</code> (בכינוי <code>d</code>) לפי <code>director_id</code>, ומקבצת לפי <code>director_name</code>. הציגו רק במאים שביימו 5 סרטים לפחות (<code>HAVING COUNT(*) &gt;= 5</code>). הציגו שתי עמודות: <code>director_name</code> וממוצע דירוג ה-IMDb בעמודה בשם <code>avg_score</code> (<code>ROUND(AVG(m.imdb_score), 2)</code>). מיינו לפי <code>avg_score</code> בסדר יורד והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>HAVING</code> מסנן קבוצות שלמות אחרי הקיבוץ, בניגוד ל-<code>WHERE</code> שמסנן שורות בודדות לפני הקיבוץ — כאן הוא בודק כמה סרטים נכנסו לכל קבוצת במאי.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.imdb_score), 2) <span class="iq-kw">AS</span> avg_score
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> directors d <span class="iq-kw">ON</span> m.director_id = d.director_id
+<span class="iq-kw">GROUP BY</span> d.director_name
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 5
+<span class="iq-kw">ORDER BY</span> avg_score <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>avg_score</th></tr><tr><td>Caleb Lockhart</td><td>7.38</td></tr><tr><td>Forrest Ormsby</td><td>7.27</td></tr><tr><td>Xenia Calloway</td><td>7.2</td></tr><tr><td>Ottilie Novak</td><td>7.06</td></tr><tr><td>Forrest Thornbury</td><td>7.02</td></tr><tr><td>Emmett Merriwether</td><td>7.01</td></tr><tr><td>Celeste Whitlock</td><td>6.97</td></tr><tr><td>Adrian Zephyr</td><td>6.95</td></tr></table></div></div><p class="iq-p">השאילתה מחברת כל סרט לבמאי שלו, מקבצת את הסרטים לפי הבמאי, ומחשבת לכל במאי ממוצע דירוג IMDb על פני כל הסרטים שלו. ה-<code>HAVING COUNT(*) &gt;= 5</code> מסנן החוצה במאים עם פחות מ-5 סרטים — כדי שהממוצע לא יתבסס על מדגם קטן מדי (סרט אחד עם דירוג יוצא דופן). שימו לב ש-<code>AVG(m.imdb_score)</code> מתעלם אוטומטית מסרטים בלי דירוג (<code>NULL</code>), כלומר הממוצע מחושב רק על הסרטים שכן דורגו.</p><p class="iq-p">טעות נפוצה: לכתוב <code>WHERE COUNT(*) &gt;= 5</code> במקום <code>HAVING</code> — SQLite יזרוק שגיאה, כי פונקציות צבירה כמו <code>COUNT</code> אינן מותרות ב-<code>WHERE</code>, שפועל לפני שהקבוצות בכלל נוצרות.</p></details></article>
+<article class="iq-q ex" id="ex-10"><h3 class="iq-h3">10. הסרטים המדורגים ביותר על ידי המבקרים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>reviews</code> (בכינוי <code>r</code>) לבין <code>movies</code> (בכינוי <code>m</code>) לפי <code>movie_id</code>, ומקבצת לפי <code>title</code>. הציגו רק סרטים עם 5 ביקורות לפחות (<code>HAVING COUNT(*) &gt;= 5</code>). הציגו שתי עמודות: <code>title</code> וממוצע הציונים בעמודה בשם <code>avg_score</code> (<code>ROUND(AVG(r.score), 2)</code>). מיינו לפי <code>avg_score</code> בסדר יורד והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">מקבצים לפי <code>m.title</code> (כותרות הסרטים ייחודיות בטבלה זו), ובודקים ב-<code>HAVING</code> כמה ביקורות נצברו לכל קבוצה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(r.score), 2) <span class="iq-kw">AS</span> avg_score
+<span class="iq-kw">FROM</span> reviews r
+<span class="iq-kw">INNER</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> r.movie_id = m.movie_id
+<span class="iq-kw">GROUP BY</span> m.title
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 5
+<span class="iq-kw">ORDER BY</span> avg_score <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>avg_score</th></tr><tr><td>Crimson Orchard</td><td>88.2</td></tr><tr><td>Broken Testament</td><td>88</td></tr><tr><td>Quiet Constellation</td><td>87.5</td></tr><tr><td>Broken Cathedral</td><td>87</td></tr><tr><td>Iron Chapter</td><td>86.33</td></tr><tr><td>Wild Corridor</td><td>86</td></tr><tr><td>Restless Cathedral</td><td>85.83</td></tr><tr><td>Northern Circuit</td><td>85</td></tr></table></div></div><p class="iq-p">לכל סרט יש בין שלוש לשבע ביקורות, כך שהקיבוץ לפי <code>title</code> מרכז את כל הביקורות של אותו סרט לשורה אחת ומחשב עליהן ממוצע. ה-<code>HAVING COUNT(*) &gt;= 5</code> משאיר רק סרטים שקיבלו לפחות 5 ביקורות, כדי שהממוצע יתבסס על מדגם רחב יותר. שימו לב שהקיבוץ הוא לפי <code>title</code> ולא לפי <code>movie_id</code> — שני העמודות היו עובדות פה באותה מידה כי הכותרות ייחודיות, אבל צריך לבחור אחת ולהציג אותה כפי שמבוקש.</p><p class="iq-p">טעות נפוצה: לשכוח שגם ה-<code>ORDER BY</code> וגם ה-<code>HAVING</code> מתייחסים לביטוי המצטבר (<code>COUNT(*)</code> או <code>avg_score</code>) ולא לעמודה בודדת מטבלת <code>reviews</code> — לאחר <code>GROUP BY</code> אין יותר גישה לשורת ביקורת ספציפית.</p></details></article>
+</section>
+<section class="iq-sec" id="s2"><h2 class="iq-h2">LEFT JOIN: גם מי שאין לו התאמה</h2>
+<article class="iq-q ex" id="ex-11"><h3 class="iq-h3">11. כל הסרטים וסרט הזיכיון שלהם</h3>
+<p class="iq-p">עד עכשיו כל <code>JOIN</code> שכתבתם היה <code>INNER JOIN</code> — הוא מציג רק שורות שיש להן התאמה בשתי הטבלאות. עכשיו לומדים את <code>LEFT JOIN</code>: הוא משאיר <b>כל שורה</b> מהטבלה שמופיעה משמאל ל-<code>LEFT JOIN</code> (הטבלה שאחרי <code>FROM</code>), גם אם אין לה שום התאמה בטבלה שמימין. כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>franchises</code> (בכינוי <code>f</code>) לפי <code>m.franchise_id = f.franchise_id</code>, באמצעות <code>LEFT JOIN</code>. הציגו שתי עמודות: <code>title</code> ו-<code>franchise_name</code>, מיינו לפי <code>movie_id</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">המבנה הוא <code>FROM movies m LEFT JOIN franchises f ON m.franchise_id = f.franchise_id</code> — כיוון שהטבלה שאחרי <code>FROM</code> היא <code>movies</code>, כל סרט יופיע בתוצאה בוודאות, גם אם אין לו זיכיון.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, f.franchise_name
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> franchises f <span class="iq-kw">ON</span> m.franchise_id = f.franchise_id
+<span class="iq-kw">ORDER BY</span> m.movie_id <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>franchise_name</th></tr><tr><td>Silent Anthem</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Savage Mirror</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Distant Lantern</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Restless Compass</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Hollow Lantern</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Iron Anthem</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Second Circuit</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Midnight Frontier</td><td><span class="iq-null">NULL</span></td></tr></table></div></div><p class="iq-p">רוב הסרטים בטבלה הם סרטים עצמאיים — <code>franchise_id</code> שלהם הוא <code>NULL</code>. ב-<code>INNER JOIN</code> סרטים כאלה היו נעלמים לגמרי מהתוצאה, כי אין להם שום שורה מתאימה ב-<code>franchises</code>. אבל <code>LEFT JOIN</code> מתנהג אחרת: הוא תמיד מציג את כל שורות <code>movies</code>, ובמקום להשמיט את הסרטים חסרי הזיכיון הוא ממלא את עמודת <code>franchise_name</code> שלהם בערך <code>NULL</code>. שימו לב שרוב השורות בפלט הזה יראו <code>NULL</code> ב-<code>franchise_name</code>, וזה בדיוק הצפוי.</p><p class="iq-p">טעות נפוצה: לחשוב ש-<code>LEFT JOIN</code> יכול להחזיר פחות שורות מטבלת <code>movies</code>, כמו <code>INNER JOIN</code>. זה לא נכון — מספר השורות בתוצאה של <code>LEFT JOIN</code> תמיד גדול או שווה למספר השורות בטבלה השמאלית (הוא יכול להיות גדול יותר אם לשורה שמאלית יש כמה התאמות בטבלה הימנית, אבל לעולם לא קטן יותר).</p></details></article>
+<article class="iq-q ex" id="ex-12"><h3 class="iq-h3">12. סרט אחד בלי אף מועמדות</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>nominations</code> (בכינוי <code>n</code>) לפי <code>m.movie_id = n.movie_id</code> באמצעות <code>LEFT JOIN</code>, ומסננת רק את הסרט שבו <code>m.movie_id = 2</code>. הציגו שלוש עמודות: <code>title</code>, <code>award_id</code> ו-<code>has_won</code>.</p><p class="iq-p"><b>הפלט הצפוי:</b></p><p class="iq-p">שורה אחת, 3 עמודות — עם <code>NULL</code> בשתי העמודות האחרונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">לסרט הזה אין אף שורה בטבלת <code>nominations</code>. עם <code>INNER JOIN</code> הוא היה נעלם לגמרי; עם <code>LEFT JOIN</code> הוא עדיין מופיע — פעם אחת, עם <code>NULL</code> בעמודות שמגיעות מ-<code>nominations</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, n.award_id, n.has_won
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> nominations n <span class="iq-kw">ON</span> m.movie_id = n.movie_id
+<span class="iq-kw">WHERE</span> m.movie_id = 2;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>award_id</th><th>has_won</th></tr><tr><td>Savage Mirror</td><td><span class="iq-null">NULL</span></td><td><span class="iq-null">NULL</span></td></tr></table></div></div><p class="iq-p">סרט מספר 2 (<code>Savage Mirror</code>) מעולם לא היה מועמד לאף פרס — אין לו אף שורה בטבלת <code>nominations</code>. זו ההזדמנות לראות בצורה הכי ברורה מה עושה <code>LEFT JOIN</code>: במקום להשמיט את הסרט מהתוצאה (כפי ש-<code>INNER JOIN</code> היה עושה), המנוע עדיין מחזיר שורה אחת בשביל הסרט הזה, ופשוט ממלא את <code>award_id</code> ואת <code>has_won</code> — שתי העמודות שמגיעות מהטבלה הימנית — בערך <code>NULL</code>, כי אין שום שורה מ-<code>nominations</code> להדביק אליה.</p><p class="iq-p">טעות נפוצה: לצפות שהשאילתה תחזיר 0 שורות, כי ״אין לסרט הזה מועמדות״. זו בדיוק ההנחה השגויה שמבלבלת בין <code>INNER JOIN</code> (שהיה באמת מחזיר 0 שורות כאן) לבין <code>LEFT JOIN</code>, שמבטיח שורה אחת לכל שורה בטבלה השמאלית — גם אם כל מה שיש בה מהטבלה הימנית הוא <code>NULL</code>.</p></details></article>
+<article class="iq-q ex" id="ex-13"><h3 class="iq-h3">13. במאי בלי אף מועמדות</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>directors</code> (בכינוי <code>d</code>) לבין <code>nominations</code> (בכינוי <code>n</code>) לפי <code>d.director_id = n.director_id</code> באמצעות <code>LEFT JOIN</code>, ומסננת רק את הבמאי שבו <code>d.director_id = 3</code>. הציגו שלוש עמודות: <code>director_name</code>, <code>nomination_id</code> ו-<code>has_won</code>.</p><p class="iq-p"><b>הפלט הצפוי:</b></p><p class="iq-p">שורה אחת, 3 עמודות — עם <code>NULL</code> בשתי העמודות האחרונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אותו רעיון בדיוק, עם <code>directors</code> ועמודת <code>director_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name, n.nomination_id, n.has_won
+<span class="iq-kw">FROM</span> directors d
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> nominations n <span class="iq-kw">ON</span> d.director_id = n.director_id
+<span class="iq-kw">WHERE</span> d.director_id = 3;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>nomination_id</th><th>has_won</th></tr><tr><td>Quentin Whitlock</td><td><span class="iq-null">NULL</span></td><td><span class="iq-null">NULL</span></td></tr></table></div></div><p class="iq-p">הבמאי <code>Quentin Whitlock</code> (מספר 3) הוא אחד מבין חמישה במאים בלבד בטבלה שמעולם לא היו מועמדים לפרס כלשהו. שוב, <code>LEFT JOIN</code> לא משמיט אותו — הוא מקבל שורה אחת עם <code>NULL</code> בעמודות שמגיעות מ-<code>nominations</code>. שלושת התרגילים האחרונים (263-265) הראו את אותה תופעה בדיוק על שלושה זוגות טבלאות שונים: סרט-מועמדות, שחקן-מועמדות ובמאי-מועמדות — כי זהו עקרון כללי של <code>LEFT JOIN</code> ולא תכונה מיוחדת של טבלה מסוימת.</p><p class="iq-p">טעות נפוצה: לחשוב שצריך תנאי <code>WHERE</code> מיוחד כדי ״לגלות״ שאין מועמדות. בתרגיל הזה לא היה צורך בשום דבר מיוחד — סתם ביקשנו את הבמאי הזה, וה-<code>LEFT JOIN</code> כבר דאג לכך שהוא יופיע גם בלי התאמה. תרגילים בהמשך ילמדו איך למצוא באופן שיטתי את <b>כל</b> השורות חסרות ההתאמה בעזרת <code>IS NULL</code>.</p></details></article>
+<article class="iq-q ex" id="ex-14"><h3 class="iq-h3">14. שחקנים שמעולם לא היו מועמדים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>actors</code> (בכינוי <code>a</code>) לבין <code>nominations</code> (בכינוי <code>n</code>) לפי <code>a.actor_id = n.actor_id</code> באמצעות <code>LEFT JOIN</code>, ומציגה רק שחקנים שבהם <code>n.nomination_id IS NULL</code>. הציגו עמודה אחת: <code>actor_name</code>. מיינו לפי <code>actor_id</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אותה תבנית בדיוק כמו בתרגיל הקודם: <code>LEFT JOIN</code> ואז <code>WHERE n.nomination_id IS NULL</code> — הפעם ברמת שחקן ולא ברמת סרט.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_name
+<span class="iq-kw">FROM</span> actors a
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> nominations n <span class="iq-kw">ON</span> a.actor_id = n.actor_id
+<span class="iq-kw">WHERE</span> n.nomination_id <span class="iq-kw">IS</span> <span class="iq-kw">NULL</span>
+<span class="iq-kw">ORDER BY</span> a.actor_id <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th></tr><tr><td>Yvette Yarrow</td></tr><tr><td>Harlow Holloway</td></tr><tr><td>Dahlia Beaumont</td></tr><tr><td>Bruno Underhill</td></tr><tr><td>Orson Inglewood</td></tr><tr><td>Caleb Prescott</td></tr><tr><td>Hollis Everly</td></tr><tr><td>Kiera Underhill</td></tr></table></div></div><p class="iq-p">מתוך 220 השחקנים בטבלה, ל-31 מהם אין אף שורה בטבלת <code>nominations</code> — הם מעולם לא הוצעו לשום פרס. השאילתה בונה את הרשימה הזאת בדיוק כמו בתרגיל 266: <code>LEFT JOIN</code> מדביק לכל שחקן את כל שורות המועמדות שלו (אם יש כאלה), ו-<code>WHERE n.nomination_id IS NULL</code> משאיר רק שחקנים שאין להם אף שורה כזאת.</p><p class="iq-p">טעות נפוצה: להשתמש בעמודה <code>n.actor_id</code> עצמה לבדיקת ה-<code>IS NULL</code> במקום <code>n.nomination_id</code>. במקרה הספציפי הזה זה דווקא היה עובד, כי <code>actor_id</code> נמלאת רק במועמדויות משחק — אבל זה מקרה גבולי ולא הרגל טוב: אם היינו מחברים לפי <code>director_id</code> ובודקים <code>IS NULL</code> על עמודה שיכולה להיות ריקה גם בשורה תקינה, היינו מקבלים תוצאה שגויה. עדיף תמיד לבדוק <code>IS NULL</code> על מפתח שאף פעם לא ריק בשורה אמיתית, כמו <code>nomination_id</code>.</p></details></article>
+<article class="iq-q ex" id="ex-15"><h3 class="iq-h3">15. הזיכיון שאין לו אף סרט</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>franchises</code> (בכינוי <code>f</code>) לבין <code>movies</code> (בכינוי <code>m</code>) לפי <code>f.franchise_id = m.franchise_id</code> באמצעות <code>LEFT JOIN</code>, ומציגה רק זיכיונות שבהם <code>m.movie_id IS NULL</code>. הציגו עמודה אחת: <code>franchise_name</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">מתוך 8 הזיכיונות, רק לאחד אין אף סרט. בודקים זאת דרך <code>IS NULL</code> על מפתח מטבלת <code>movies</code>, למשל <code>m.movie_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> f.franchise_name
+<span class="iq-kw">FROM</span> franchises f
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> f.franchise_id = m.franchise_id
+<span class="iq-kw">WHERE</span> m.movie_id <span class="iq-kw">IS</span> <span class="iq-kw">NULL</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>franchise_name</th></tr><tr><td>Deep Signal</td></tr></table></div></div><p class="iq-p">זה בדיוק אותו זיכיון שראיתם ב-<code>NULL</code> בתרגיל 262 — <code>Deep Signal</code>. אבל שם היינו צריכים לגלול לתוצאה ולשים לב איפה מופיע <code>NULL</code>; כאן, בעזרת <code>WHERE m.movie_id IS NULL</code>, השאילתה מבצעת בשבילנו את החיפוש ומחזירה ישירות רק את הזיכיון שאין לו סרטים. שימו לב שהתוצאה היא שורה אחת בלבד — וזה תקין לגמרי לפי כללי התרגיל (לפחות שורה אחת), למרות שזה מספר קטן.</p><p class="iq-p">טעות נפוצה: לבדוק <code>IS NULL</code> על עמודה כמו <code>m.franchise_id</code> במקום <code>m.movie_id</code>. במקרה הזה שתי הבדיקות היו נותנות את אותה תוצאה, אבל <code>m.movie_id</code> היא הבחירה הבטוחה יותר בתור מפתח ראשי של הטבלה הימנית — היא לעולם לא <code>NULL</code> בשורה אמיתית, ולכן היא תמיד מבטיחה שה-<code>NULL</code> שנבדק מגיע מהיעדר התאמה ולא ממשהו אחר.</p></details></article>
+<article class="iq-q ex" id="ex-16"><h3 class="iq-h3">16. מועמדות לפרס הסרט הטוב ביותר, לכל סרט</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>movies</code> (בכינוי <code>m</code>) לבין <code>nominations</code> (בכינוי <code>n</code>) באמצעות <code>LEFT JOIN</code>, כשתנאי ההתאמה הוא <code>m.movie_id = n.movie_id AND n.award_id = 1</code> (פרס מספר 1 הוא <code>'Best Picture'</code> של <code>Golden Reel</code>). הציגו שתי עמודות: <code>title</code> ו-<code>has_won</code>. מיינו לפי <code>movie_id</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">התנאי <code>n.award_id = 1</code> נמצא בתוך ה-<code>ON</code>, לא ב-<code>WHERE</code> — כך <b>כל</b> סרט ממשיך להופיע, גם אם מעולם לא הוצע לפרס הזה הספציפי.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, n.has_won
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> nominations n <span class="iq-kw">ON</span> m.movie_id = n.movie_id <span class="iq-kw">AND</span> n.award_id = 1
+<span class="iq-kw">ORDER BY</span> m.movie_id <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>has_won</th></tr><tr><td>Silent Anthem</td><td>0</td></tr><tr><td>Savage Mirror</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Distant Lantern</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Restless Compass</td><td>0</td></tr><tr><td>Hollow Lantern</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Iron Anthem</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Second Circuit</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Midnight Frontier</td><td>1</td></tr></table></div></div><p class="iq-p">המשימה כאן היא לא רק 'האם לסרט יש מועמדות כלשהי', אלא ספציפית 'מה הסטטוס שלו בפרס הסרט הטוב ביותר'. לכן מוסיפים לתנאי ה-<code>ON</code> את <code>n.award_id = 1</code>, כדי שההתאמה תתבצע רק מול שורות מועמדות מהקטגוריה הזאת. מתוך 304 הסרטים, רק 97 הוצעו אי-פעם לפרס הזה — כל השאר יקבלו <code>NULL</code> בעמודת <code>has_won</code>, כי אין שום שורה שעונה על שני התנאים גם יחד (<code>movie_id</code> תואם וגם <code>award_id = 1</code>).</p><p class="iq-p">טעות נפוצה וקריטית: להעביר את <code>award_id = 1</code> מה-<code>ON</code> ל-<code>WHERE</code>, כלומר לכתוב <code>... ON m.movie_id = n.movie_id WHERE n.award_id = 1</code>. זה נראה דומה, אבל ההבדל עצום: <code>WHERE</code> פועל <b>אחרי</b> שה-<code>LEFT JOIN</code> כבר יצר שורה לכל סרט (כולל <code>NULL</code> לסרטים בלי אף מועמדות בכלל). התנאי <code>n.award_id = 1</code> לא מתקיים עבור שורות עם <code>award_id = NULL</code> — <code>NULL = 1</code> אינו אמת, גם לא שקר, אלא <code>UNKNOWN</code>, וה-<code>WHERE</code> משמיט כל שורה כזאת. התוצאה: כל 207 הסרטים שמעולם לא הוצעו לפרס הזה היו נעלמים לגמרי מהפלט, במקום להופיע עם <code>NULL</code> — בדיוק כמו שהיה קורה עם <code>INNER JOIN</code> רגיל. תרגיל 274 בהמשך יחזור לנקודה הזו לעומק.</p></details></article>
+<article class="iq-q ex" id="ex-17"><h3 class="iq-h3">17. מועמדות לפרס הבמאי הטוב ביותר, לכל במאי</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>directors</code> (בכינוי <code>d</code>) לבין <code>nominations</code> (בכינוי <code>n</code>) באמצעות <code>LEFT JOIN</code>, כשתנאי ההתאמה הוא <code>d.director_id = n.director_id AND n.award_id = 2</code> (פרס מספר 2 הוא <code>'Best Director'</code> של <code>Golden Reel</code>). הציגו שתי עמודות: <code>director_name</code> ו-<code>has_won</code>. מיינו לפי <code>director_id</code> בסדר עולה והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בדיוק כמו בתרגיל 271, רק עם <code>directors</code> ופרס אחר — <code>award_id = 2</code> בתוך ה-<code>ON</code>, לא ב-<code>WHERE</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name, n.has_won
+<span class="iq-kw">FROM</span> directors d
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> nominations n <span class="iq-kw">ON</span> d.director_id = n.director_id <span class="iq-kw">AND</span> n.award_id = 2
+<span class="iq-kw">ORDER BY</span> d.director_id <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>has_won</th></tr><tr><td>Forrest Thornbury</td><td>0</td></tr><tr><td>Forrest Thornbury</td><td>0</td></tr><tr><td>Forrest Thornbury</td><td>0</td></tr><tr><td>Bruno Merriwether</td><td>0</td></tr><tr><td>Quentin Whitlock</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Wilder Fairbanks</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Xander Novak</td><td>0</td></tr><tr><td>Xander Novak</td><td>0</td></tr></table></div></div><p class="iq-p">אותו רעיון בדיוק כמו בתרגיל 271, הפעם על פרס הבמאי הטוב ביותר. בגלל שהתנאי <code>n.award_id = 2</code> נמצא בתוך ה-<code>ON</code>, כל 60 הבמאים ממשיכים להופיע — כולל במאים שקיבלו מועמדויות בקטגוריות אחרות (כמו <code>Best Picture</code>) אבל לא בקטגוריית הבמאי הטוב ביותר, וכולל חמשת הבמאים שמעולם לא היו מועמדים לשום דבר. כל אלה יקבלו <code>NULL</code> ב-<code>has_won</code>, בדיוק כמו במאי שיש לו שורת מועמדות אמיתית לקטגוריה הזאת אבל לא זכה (<code>has_won = 0</code>) — חשוב להבחין בין שני מצבים שונים אלה: <code>NULL</code> משמעו ״לא הוצע בכלל״, ואילו <code>0</code> משמעו ״הוצע אבל לא זכה״.</p><p class="iq-p">טעות נפוצה: לבלבל בין <code>NULL</code> ל-<code>0</code> ב-<code>has_won</code> ולחשוב ששניהם אומרים ״לא זכה״. מבחינה עובדתית שניהם אכן ״לא זכה״, אבל הם מספרים שני סיפורים שונים לגמרי — <code>NULL</code> אומר שהבמאי אפילו לא היה מועמד, בעוד ש-<code>0</code> אומר שהוא כן היה מועמד והפסיד. שאילתה שממזגת ביניהם (למשל עם <code>IFNULL(has_won, 0)</code> בלי לחשוב) מאבדת מידע חשוב.</p></details></article>
+<article class="iq-q ex" id="ex-18"><h3 class="iq-h3">18. זיכיונות חדשים וכל הסרטים שלהם</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>franchises</code> (בכינוי <code>f</code>) לבין <code>movies</code> (בכינוי <code>m</code>) לפי <code>f.franchise_id = m.franchise_id</code> באמצעות <code>LEFT JOIN</code>, ומסננת ב-<code>WHERE</code> רק זיכיונות שבהם <code>f.start_year &gt;= 2010</code>. הציגו שתי עמודות: <code>franchise_name</code> ו-<code>title</code>. מיינו לפי <code>franchise_id</code> בסדר עולה, ובתוך אותו זיכיון לפי <code>movie_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>f.start_year</code> שייכת לטבלה השמאלית (<code>franchises</code>), כך שמותר לגמרי לסנן לפיה ב-<code>WHERE</code> בלי לפגוע בעיקרון של ה-<code>LEFT JOIN</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> f.franchise_name, m.title
+<span class="iq-kw">FROM</span> franchises f
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> f.franchise_id = m.franchise_id
+<span class="iq-kw">WHERE</span> f.start_year &gt;= 2010
+<span class="iq-kw">ORDER BY</span> f.franchise_id <span class="iq-kw">ASC</span>, m.movie_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>franchise_name</th><th>title</th></tr><tr><td>The Ember Saga</td><td>The Last Constellation</td></tr><tr><td>The Ember Saga</td><td>Iron Verdict</td></tr><tr><td>The Ember Saga</td><td>Quiet Orchard</td></tr><tr><td>The Ember Saga</td><td>Crimson Lantern</td></tr><tr><td>The Ember Saga</td><td>Midnight Archive</td></tr><tr><td>The Ember Saga</td><td>Silent Passage</td></tr><tr><td>The Ember Saga</td><td>Iron Testament</td></tr><tr><td>Wandering Star</td><td>Midnight Undertow</td></tr></table></div></div><p class="iq-p">עוד דוגמה לתנאי <code>WHERE</code> בטוח: <code>f.start_year</code> היא עמודה של הזיכיון עצמו (הטבלה השמאלית), ולא של סרט ספציפי, ולכן הסינון עליה לא נוגע כלל בשאלה אם יש התאמה בטבלת <code>movies</code>. מתוך 8 הזיכיונות, שניים התחילו ב-2010 ואילך; ה-<code>WHERE</code> בוחר רק אותם, וה-<code>LEFT JOIN</code> ממשיך להבטיח שכל סרט שלהם יופיע. שימו לב שאם אחד משני הזיכיונות האלה היה נטול סרטים לגמרי, הוא עדיין היה מופיע כאן עם <code>title = NULL</code> — בדיוק כמו <code>Deep Signal</code> בתרגיל 262 (אבל <code>Deep Signal</code> עצמו לא נכנס לפלט הזה, כי הוא התחיל לפני 2010).</p><p class="iq-p">טעות נפוצה: לבלבל את התרגיל הזה עם המלכודת של תרגיל 274, ולחשוב שגם כאן חייבים להעביר את <code>f.start_year &gt;= 2010</code> ל-<code>ON</code>. אין בכך צורך ואף לא הגיון — התנאי הזה כלל לא קובע איזה סרט מתאים לאיזה זיכיון, אלא רק אילו זיכיונות מעניינים אותנו מלכתחילה. ההבחנה החשובה היא תמיד: מאיזו טבלה מגיעה העמודה שמסננים לפיה.</p></details></article>
+<article class="iq-q ex" id="ex-19"><h3 class="iq-h3">19. כמה סרטים מדורגים מעל 8.5 יש לכל אולפן</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>studios</code> (בכינוי <code>s</code>) לבין <code>movies</code> (בכינוי <code>m</code>) באמצעות <code>LEFT JOIN</code>, כשתנאי ההתאמה הוא <code>s.studio_id = m.studio_id AND m.imdb_score &gt;= 8.5</code>. קבצו לפי <code>studio_name</code>. הציגו שתי עמודות: <code>studio_name</code> ומספר הסרטים המדורגים כך בעמודה בשם <code>top_score_count</code> (<code>COUNT(m.movie_id)</code>). מיינו לפי <code>top_score_count</code> בסדר יורד.</p><p class="iq-p"><b>הפלט הצפוי:</b></p><p class="iq-p">12 שורות, 2 עמודות — כולל אולפנים עם <code>top_score_count = 0</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">התנאי <code>m.imdb_score &gt;= 8.5</code> חייב להיות בתוך ה-<code>ON</code> יחד עם <code>studio_id</code> — כדי שכל 12 האולפנים יופיעו, גם אלה שאין להם אף סרט מדורג כל כך גבוה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> s.studio_name, <span class="iq-kw">COUNT</span>(m.movie_id) <span class="iq-kw">AS</span> top_score_count
+<span class="iq-kw">FROM</span> studios s
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> s.studio_id = m.studio_id <span class="iq-kw">AND</span> m.imdb_score &gt;= 8.5
+<span class="iq-kw">GROUP BY</span> s.studio_name
+<span class="iq-kw">ORDER BY</span> top_score_count <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>top_score_count</th></tr><tr><td>Northgate Studios</td><td>3</td></tr><tr><td>Summit Row Studios</td><td>2</td></tr><tr><td>Vertex Entertainment</td><td>1</td></tr><tr><td>Pacific Crown</td><td>1</td></tr><tr><td>Meridian Motion</td><td>1</td></tr><tr><td>Ironwood Media</td><td>1</td></tr><tr><td>Harbour Light Films</td><td>1</td></tr><tr><td>Aurora Frame</td><td>1</td></tr></table></div></div><p class="iq-p">זהו תרגיל 274 (המלכודת הקלאסית) בגרסת <code>GROUP BY</code> — ולכן ההבדל בין הפתרון הנכון לטעות בולט אפילו יותר, כי הוא נראה במספר השורות שחוזרות. הפתרון למעלה שם את <code>m.imdb_score &gt;= 8.5</code> בתוך ה-<code>ON</code>: כך כל 12 האולפנים בטבלה נשמרים (בזכות ה-<code>LEFT JOIN</code>), וכל אחד מקבל את המספר האמיתי של הסרטים שלו שעברו את הסף — כולל 0, לאולפנים כמו <code>Silverline Pictures</code> שאין להם אף סרט כזה.</p><p class="iq-p">עכשיו נבחן את הטעות: אילו כתבנו <code>INNER JOIN movies m ON s.studio_id = m.studio_id WHERE m.imdb_score &gt;= 8.5</code> (או, באותה מידה, <code>LEFT JOIN ... ON s.studio_id = m.studio_id WHERE m.imdb_score &gt;= 8.5</code> — שתי הצורות שקולות בפועל), רק אולפנים שיש להם <b>לפחות</b> סרט אחד מדורג 8.5+ היו נכנסים לתוצאה בכלל, כי אולפן בלי סרט כזה מקבל <code>NULL</code> ב-<code>m.imdb_score</code>, והתנאי <code>NULL &gt;= 8.5</code> לעולם לא אמת. בטבלה הזאת יש בדיוק 8 אולפנים כאלה מתוך 12 — כלומר 4 אולפנים שלמים היו נעלמים לגמרי מהתוצאה, במקום להופיע עם <code>top_score_count = 0</code>.</p><p class="iq-p">טעות נפוצה: להניח שכיוון שהמטרה היא ״לספור״, אין משמעות לאיפה שם את התנאי — כאילו <code>COUNT</code> ״יתקן״ את הבעיה. זה לא נכון: הבעיה לא בספירה עצמה אלא בכך שהאולפן כולו נעלם משורות הקלט לפני שהגענו ל-<code>GROUP BY</code> בכלל, ולכן אין אפילו שורה לקבץ עבורו.</p></details></article>
+<article class="iq-q ex" id="ex-20"><h3 class="iq-h3">20. השחקנים עם הכי הרבה תפקידים ראשיים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת בין <code>actors</code> (בכינוי <code>a</code>) לבין <code>cast_members</code> (בכינוי <code>c</code>) באמצעות <code>LEFT JOIN</code>, כשתנאי ההתאמה הוא <code>a.actor_id = c.actor_id AND c.is_lead = 1</code>. קבצו לפי <code>actor_name</code>. הציגו שתי עמודות: <code>actor_name</code> ומספר התפקידים הראשיים בעמודה בשם <code>lead_count</code> (<code>COUNT(c.cast_id)</code>). מיינו לפי <code>lead_count</code> בסדר יורד והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אותו רעיון בדיוק כמו בתרגיל 270, רק שהפעם סופרים במקום רק לבדוק <code>IS NULL</code> — <code>c.is_lead = 1</code> נשאר בתוך ה-<code>ON</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_name, <span class="iq-kw">COUNT</span>(c.cast_id) <span class="iq-kw">AS</span> lead_count
+<span class="iq-kw">FROM</span> actors a
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> cast_members c <span class="iq-kw">ON</span> a.actor_id = c.actor_id <span class="iq-kw">AND</span> c.is_lead = 1
+<span class="iq-kw">GROUP BY</span> a.actor_name
+<span class="iq-kw">ORDER BY</span> lead_count <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th><th>lead_count</th></tr><tr><td>Bennett Lindqvist</td><td>17</td></tr><tr><td>Zane Mortimer</td><td>15</td></tr><tr><td>Killian Ravensworth</td><td>15</td></tr><tr><td>Rhys Sinclair</td><td>14</td></tr><tr><td>Zane Oakhurst</td><td>13</td></tr><tr><td>Bennett Thornbury</td><td>13</td></tr><tr><td>Xander Hawthorne</td><td>12</td></tr><tr><td>Forrest Drummond</td><td>12</td></tr></table></div></div><p class="iq-p">זהו שדרוג של תרגיל 270: שם רק סיננו <code>IS NULL</code> כדי למצוא את מי שאף פעם לא היה ראשי (104 שחקנים); כאן, בעזרת <code>GROUP BY</code> ו-<code>COUNT(c.cast_id)</code>, מקבלים לכל אחד מ-220 השחקנים את המספר המדויק של התפקידים הראשיים שלו — כולל 0 למי שמעולם לא היה ראשי. חשוב לספור <code>c.cast_id</code> (עמודה מהטבלה הימנית) ולא <code>*</code>, מאותה סיבה בדיוק כמו בתרגיל 276: אחרת שחקן בלי אף תפקיד ראשי היה מקבל <code>lead_count = 1</code> (מהשורה עם ה-<code>NULL</code> שה-<code>LEFT JOIN</code> יצר בשבילו) במקום 0.</p><p class="iq-p">טעות נפוצה: לחשוב שכיוון שהתוצאה ממוינת לפי <code>lead_count</code> יורד ומוגבלת ל-15 שורות, לא משנה איך מטפלים בשחקנים עם 0 — הרי הם ממילא לא יופיעו בראש הרשימה. זה נכון לתרגיל הספציפי הזה, אבל זה הרגל מסוכן: ברגע שמישהו ישנה את סדר המיון ל-<code>ASC</code> כדי למצוא דווקא את השחקנים עם הכי <b>פחות</b> תפקידים ראשיים, ספירה שגויה עם <code>COUNT(*)</code> תיתן תוצאה שגויה לגמרי.</p></details></article>
+</section>
+<section class="iq-sec" id="s3"><h2 class="iq-h2">שלוש טבלאות ויותר</h2>
+<article class="iq-q ex" id="ex-21"><h3 class="iq-h3">21. התפקידים של גרייסון אוקהרסט</h3>
+<p class="iq-p">עד עכשיו חיברתם זוג טבלאות בכל שאילתה. עכשיו לומדים לחבר <b>שלוש</b> טבלאות באותה שאילתה. כתבו שאילתה שמחברת את <code>cast_members</code> (בכינוי <code>c</code>) עם <code>actors</code> (בכינוי <code>a</code>) לפי <code>c.actor_id = a.actor_id</code>, ואת <code>cast_members</code> עם <code>movies</code> (בכינוי <code>m</code>) לפי <code>c.movie_id = m.movie_id</code> — שני תנאי <code>JOIN</code> נפרדים, כל אחד בשורת <code>JOIN</code> משלו. סננו רק את השחקן שבו <code>a.actor_id = 203</code>. הציגו שלוש עמודות: <code>title</code>, <code>character_name</code> ו-<code>billing_order</code>, ומיינו לפי <code>movie_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">המבנה הוא <code>FROM cast_members c JOIN actors a ON c.actor_id = a.actor_id JOIN movies m ON c.movie_id = m.movie_id</code> — טבלת <code>cast_members</code> היא ה'צומת' שמחברת בין השחקן לסרט, כי היא היחידה שמחזיקה גם <code>actor_id</code> וגם <code>movie_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, c.character_name, c.billing_order
+<span class="iq-kw">FROM</span> cast_members c
+<span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> c.actor_id = a.actor_id
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> c.movie_id = m.movie_id
+<span class="iq-kw">WHERE</span> a.actor_id = 203
+<span class="iq-kw">ORDER BY</span> m.movie_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>character_name</th><th>billing_order</th></tr><tr><td>Midnight Frontier</td><td>Esme Northcote</td><td>8</td></tr><tr><td>Savage Testament</td><td>Rhys Holloway</td><td>9</td></tr><tr><td>Paper Harbour</td><td>Imogen Galloway</td><td>6</td></tr><tr><td>Second Reckoning</td><td>Adrian Kingsley</td><td>6</td></tr><tr><td>Silent Undertow</td><td>Maren Marchetti</td><td>7</td></tr><tr><td>The Last Frontier</td><td>Wilder Holloway</td><td>6</td></tr><tr><td>Final Verdict</td><td>Quinn Merriwether</td><td>9</td></tr><tr><td>Hollow Winter</td><td>Juno Beaumont</td><td>9</td></tr></table></div></div><p class="iq-p">זו הפעם הראשונה שאתם כותבים שאילתה עם שלוש טבלאות, וכדאי לשים לב לתבנית: כל טבלה חדשה מקבלת שורת <code>JOIN ... ON ...</code> נפרדת משלה, וכל טבלה מקבלת כינוי משלה (<code>c</code>, <code>a</code>, <code>m</code>) כדי שהעמודות יהיו ברורות. השחקן <code>Grayson Oakhurst</code> אינו מופיע בטבלת <code>movies</code> בעצמו — אין לו עמודת <code>actor_id</code> — ולכן חייבים לעבור דרך <code>cast_members</code>, שמחזיקה את שני המפתחות הזרים, כדי לחבר בין השחקן לכל אחד מ-19 הסרטים שבהם הוא הופיע.</p><p class="iq-p">טעות נפוצה: לנסות לחבר ישירות <code>actors</code> ל-<code>movies</code> בלי לעבור דרך <code>cast_members</code>. אין עמודה משותפת בין שתי הטבלאות האלה — <code>actors</code> לא מכילה <code>movie_id</code> ו-<code>movies</code> לא מכילה <code>actor_id</code> — כך שניסיון כזה פשוט יזרוק שגיאת SQL. טעות נוספת היא לשכוח כינוי לאחת הטבלאות, מה שהופך עמודות עם שם דומה (כמו שני מפתחות <code>_id</code>) לדו-משמעיות מבחינת מסד הנתונים.</p></details></article>
+<article class="iq-q ex" id="ex-22"><h3 class="iq-h3">22. הביקורות והז'אנרים של Second Compass</h3>
+<p class="iq-p">כתבו שאילתה שמחברת את <code>reviews</code> (בכינוי <code>r</code>) עם <code>movies</code> (בכינוי <code>m</code>) לפי <code>r.movie_id = m.movie_id</code>, את <code>movies</code> עם <code>movie_genres</code> (בכינוי <code>mg</code>) לפי <code>m.movie_id = mg.movie_id</code>, ואת <code>movie_genres</code> עם <code>genres</code> (בכינוי <code>g</code>) לפי <code>mg.genre_id = g.genre_id</code>. סננו רק את הסרט שבו <code>m.movie_id = 19</code>. הציגו שלוש עמודות: <code>critic_name</code>, <code>score</code> ו-<code>genre_name</code>, מיינו לפי <code>review_id</code> בסדר עולה ובתוך אותה ביקורת לפי <code>genre_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">לסרט <code>Second Compass</code> (מספר 19) יש 4 ביקורות ו-2 ז'אנרים. כל ביקורת תופיע פעם אחת לכל ז'אנר של הסרט — לכן 4 × 2 = 8 שורות בסך הכול.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> r.critic_name, r.score, g.genre_name
+<span class="iq-kw">FROM</span> reviews r
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> r.movie_id = m.movie_id
+<span class="iq-kw">JOIN</span> movie_genres mg <span class="iq-kw">ON</span> m.movie_id = mg.movie_id
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> mg.genre_id = g.genre_id
+<span class="iq-kw">WHERE</span> m.movie_id = 19
+<span class="iq-kw">ORDER BY</span> r.review_id <span class="iq-kw">ASC</span>, g.genre_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>critic_name</th><th>score</th><th>genre_name</th></tr><tr><td>Astrid Grantham</td><td>100</td><td>Crime</td></tr><tr><td>Astrid Grantham</td><td>100</td><td>Biography</td></tr><tr><td>Tobias Fairbanks</td><td>85</td><td>Crime</td></tr><tr><td>Tobias Fairbanks</td><td>85</td><td>Biography</td></tr><tr><td>Astrid Ellsworth</td><td>70</td><td>Crime</td></tr><tr><td>Astrid Ellsworth</td><td>70</td><td>Biography</td></tr><tr><td>Adrian Mortimer</td><td>63</td><td>Crime</td></tr><tr><td>Adrian Mortimer</td><td>63</td><td>Biography</td></tr></table></div></div><p class="iq-p">הטבלה <code>movie_genres</code> היא טבלת קשר רבים-לרבים בין סרטים לז'אנרים — לכל סרט יכול להיות יותר מז'אנר אחד. כשמחברים אותה לשרשרת עם <code>reviews</code>, כל ביקורת 'מוכפלת' פעם אחת לכל ז'אנר של הסרט: הביקורת עצמה לא השתנתה, אבל היא מופיעה בכל שורה יחד עם ז'אנר אחר. הסרט <code>Second Compass</code> משתייך לשני ז'אנרים (<code>Crime</code> ו-<code>Biography</code>) ויש לו 4 ביקורות, ולכן התוצאה מכילה 4 × 2 = 8 שורות, לא 4.</p><p class="iq-p">טעות נפוצה: להתפלא שמספר השורות גדול ממספר הביקורות בפועל, ולחשוב שיש כפילות או שגיאה בנתונים. זו התנהגות תקינה לגמרי של <code>JOIN</code> מול טבלת קשר רבים-לרבים: כל שילוב (ביקורת, ז'אנר) הוא שורה נפרדת. אם רוצים ביקורת אחת בלבד לכל שורה (עם רשימת ז'אנרים מאוחדת), צריך כלים אחרים כמו <code>GROUP_CONCAT</code>, שילמדו בהמשך.</p></details></article>
+<article class="iq-q ex" id="ex-23"><h3 class="iq-h3">23. סרטי אקשן של אולפנים אמריקאים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת את <code>movie_genres</code> (בכינוי <code>mg</code>) עם <code>movies</code> (בכינוי <code>m</code>) לפי <code>mg.movie_id = m.movie_id</code>, ואת <code>movies</code> עם <code>studios</code> (בכינוי <code>s</code>) לפי <code>m.studio_id = s.studio_id</code>. סננו רק שורות שבהן <code>mg.genre_id = 1</code> (ז'אנר <code>Action</code>) וגם <code>s.country = 'USA'</code>. הציגו שלוש עמודות: <code>title</code>, <code>studio_name</code> ו-<code>release_date</code>, מיינו לפי <code>release_date</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>movie_genres</code> היא טבלת הקשר שממנה יוצאים לכיוון <code>movies</code>, ומ-<code>movies</code> ממשיכים ל-<code>studios</code> — שרשרת של שלוש טבלאות, לא כוכב.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, s.studio_name, m.release_date
+<span class="iq-kw">FROM</span> movie_genres mg
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> mg.movie_id = m.movie_id
+<span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> m.studio_id = s.studio_id
+<span class="iq-kw">WHERE</span> mg.genre_id = 1 <span class="iq-kw">AND</span> s.country = 'USA'
+<span class="iq-kw">ORDER BY</span> m.release_date <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>studio_name</th><th>release_date</th></tr><tr><td>Quiet Chapter</td><td>Harbour Light Films</td><td>2000-05-01</td></tr><tr><td>Silent Corridor</td><td>Silverline Pictures</td><td>2001-05-14</td></tr><tr><td>Hollow Undertow</td><td>Pacific Crown</td><td>2001-08-13</td></tr><tr><td>Velvet Signal</td><td>Northgate Studios</td><td>2004-01-28</td></tr><tr><td>Final Orchard</td><td>Silverline Pictures</td><td>2004-06-27</td></tr><tr><td>Midnight Horizon</td><td>Aurora Frame</td><td>2005-10-21</td></tr><tr><td>Savage Lantern</td><td>Harbour Light Films</td><td>2005-11-24</td></tr><tr><td>Iron Reckoning</td><td>Northgate Studios</td><td>2007-05-17</td></tr></table></div></div><p class="iq-p">השאילתה מתחילה דווקא מטבלת הקשר <code>movie_genres</code> ולא מ-<code>movies</code> — זה תקין לגמרי: סדר הטבלאות אחרי <code>FROM</code> ו-<code>JOIN</code> לא חייב להתאים לסדר ה'הגיוני' שבו חושבים על השאלה, כל עוד תנאי ה-<code>ON</code> נכונים. הסינון <code>mg.genre_id = 1</code> בוחר רק שורות קשר שמצביעות על ז'אנר <code>Action</code>, ומכיוון שלכל סרט יכולים להיות כמה ז'אנרים, סרט שהוא גם אקשן וגם קומדיה יופיע כאן פעם אחת בלבד (כי יש לו רק שורת קשר אחת ל-<code>genre_id = 1</code>).</p><p class="iq-p">טעות נפוצה: לסנן לפי <code>g.genre_name = 'Action'</code> על טבלת <code>genres</code>, שלא נכללה בכלל בשרשרת הזו. כשמכירים את ה-<code>id</code> המספרי של הערך שמחפשים (כאן <code>1</code>), אפשר לסנן ישירות עליו בטבלת הקשר בלי לחבר בכלל את טבלת <code>genres</code> — זה חוסך <code>JOIN</code> מיותר, אבל דורש לזכור או לבדוק מראש מהו ה-<code>id</code> הנכון.</p></details></article>
+<article class="iq-q ex" id="ex-24"><h3 class="iq-h3">24. המועמדויות של אוטיליה דרמונד לפי סרט</h3>
+<p class="iq-p">כתבו שאילתה שמחברת את <code>actors</code> (בכינוי <code>a</code>) עם <code>cast_members</code> (בכינוי <code>c</code>) לפי <code>a.actor_id = c.actor_id</code>, ואת <code>cast_members</code> עם <code>movies</code> (בכינוי <code>m</code>) לפי <code>c.movie_id = m.movie_id</code> — שני <code>JOIN</code> רגילים. ואז מוסיפים <code>LEFT JOIN</code> אל <code>nominations</code> (בכינוי <code>n</code>) לפי <code>n.movie_id = c.movie_id AND n.actor_id = c.actor_id</code> — כלומר מתאימים רק את המועמדות של אותה שחקנית על אותו סרט. סננו רק את השחקנית שבה <code>a.actor_id = 211</code>. הציגו שלוש עמודות: <code>actor_name</code>, <code>title</code> ו-<code>has_won</code>, מיינו לפי <code>movie_id</code> בסדר עולה.</p><p class="iq-p"><b>הפלט הצפוי:</b></p><p class="iq-p">10 שורות, 3 עמודות — חלקן עם <code>NULL</code> ב-<code>has_won</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">תנאי ה-<code>LEFT JOIN</code> בודק שני דברים יחד: גם <code>movie_id</code> וגם <code>actor_id</code> — לא מספיק להתאים רק לפי סרט, כי אז היו מצטרפות גם מועמדויות של שחקנים אחרים באותו סרט.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_name, m.title, n.has_won
+<span class="iq-kw">FROM</span> actors a
+<span class="iq-kw">JOIN</span> cast_members c <span class="iq-kw">ON</span> a.actor_id = c.actor_id
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> c.movie_id = m.movie_id
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> nominations n <span class="iq-kw">ON</span> n.movie_id = c.movie_id <span class="iq-kw">AND</span> n.actor_id = c.actor_id
+<span class="iq-kw">WHERE</span> a.actor_id = 211
+<span class="iq-kw">ORDER BY</span> m.movie_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th><th>title</th><th>has_won</th></tr><tr><td>Ottilie Drummond</td><td>Velvet Ashes</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Ottilie Drummond</td><td>Broken Corridor</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Ottilie Drummond</td><td>Bright Rivers</td><td>0</td></tr><tr><td>Ottilie Drummond</td><td>Golden Meridian</td><td>1</td></tr><tr><td>Ottilie Drummond</td><td>Cold Reckoning</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Ottilie Drummond</td><td>Wild Archive</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Ottilie Drummond</td><td>Quiet Undertow</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Ottilie Drummond</td><td>Midnight Archive</td><td>0</td></tr></table></div></div><p class="iq-p">השחקנית <code>Ottilie Drummond</code> הדנית שיחקה ב-10 סרטים, ורק בארבעה מהם היא הייתה מועמדת לפרס כלשהו (שני ניצחונות, שתי הפסדים) — ביתר 6 הסרטים <code>has_won</code> מופיע כ-<code>NULL</code>, כי היא לא הייתה מועמדת בכלל על אותו סרט. שימו לב שתנאי ה-<code>ON</code> של ה-<code>LEFT JOIN</code> בודק גם <code>movie_id</code> וגם <code>actor_id</code> — בלי <code>n.actor_id = c.actor_id</code>, השאילתה הייתה מצרפת לכל סרט את <b>כל</b> המועמדויות שלו, כולל של שחקנים אחרים באותו סרט, לא רק של אוטיליה עצמה.</p><p class="iq-p">טעות נפוצה: לחשוב שאפשר לוותר על <code>n.actor_id = c.actor_id</code> ולסמוך רק על <code>n.movie_id = c.movie_id</code>, מתוך הנחה שממילא מסננים לפי <code>a.actor_id = 211</code> ב-<code>WHERE</code>. זו טעות: ה-<code>WHERE</code> מסנן את <b>שחקן</b> ה-<code>actors</code>, אבל לא את שורות <code>nominations</code> שהצטרפו — סרט שבו אוטיליה שיחקת יכול להיות בו גם מועמד אחר (למשל במאי או שחקן שני), וכל מועמדות כזו הייתה נספחת בטעות לשורה שלה.</p></details></article>
+<article class="iq-q ex" id="ex-25"><h3 class="iq-h3">25. הבמאים עם שתי זכיות או יותר בבמאי הטוב ביותר</h3>
+<p class="iq-p">כתבו שאילתה שמחברת את <code>nominations</code> (בכינוי <code>n</code>) עם <code>awards</code> (בכינוי <code>aw</code>) לפי <code>n.award_id = aw.award_id</code>, ואת <code>nominations</code> עם <code>directors</code> (בכינוי <code>d</code>) לפי <code>n.director_id = d.director_id</code>. סננו רק שורות שבהן <code>aw.category = 'Best Director'</code> וגם <code>n.has_won = 1</code>, וקבצו לפי <code>director_id</code>. הציגו שתי עמודות: <code>director_name</code> ומספר הזכיות בעמודה בשם <code>win_count</code>. הציגו רק במאים שבהם <code>win_count &gt;= 2</code>, מיינו לפי <code>win_count</code> בסדר יורד ובתוך אותו מספר זכיות לפי <code>director_name</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">השתמשו ב-<code>HAVING win_count &gt;= 2</code>, לא ב-<code>WHERE</code> — <code>WHERE</code> פועל על שורות בודדות לפני הקיבוץ, ואילו <code>HAVING</code> פועל אחרי הקיבוץ, על התוצאה המצטברת.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> win_count
+<span class="iq-kw">FROM</span> nominations n
+<span class="iq-kw">JOIN</span> awards aw <span class="iq-kw">ON</span> n.award_id = aw.award_id
+<span class="iq-kw">JOIN</span> directors d <span class="iq-kw">ON</span> n.director_id = d.director_id
+<span class="iq-kw">WHERE</span> aw.category = 'Best Director' <span class="iq-kw">AND</span> n.has_won = 1
+<span class="iq-kw">GROUP BY</span> d.director_id
+<span class="iq-kw">HAVING</span> win_count &gt;= 2
+<span class="iq-kw">ORDER BY</span> win_count <span class="iq-kw">DESC</span>, d.director_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>win_count</th></tr><tr><td>Orson Prescott</td><td>4</td></tr><tr><td>Paloma Ellsworth</td><td>4</td></tr><tr><td>Colette Brennan</td><td>3</td></tr><tr><td>Hollis Pemberton</td><td>3</td></tr><tr><td>Jasper Holloway</td><td>3</td></tr><tr><td>Kiera Castellane</td><td>3</td></tr><tr><td>Xenia Calloway</td><td>3</td></tr><tr><td>Emmett Merriwether</td><td>2</td></tr></table></div></div><p class="iq-p">קטגוריית <code>'Best Director'</code> מופיעה בשני גופי פרסים שונים (<code>Golden Reel</code> ו-<code>Silver Palm</code>), עם שני <code>award_id</code> שונים — ולכן חייבים לסנן לפי <code>aw.category</code>, לא לפי <code>award_id</code> בודד, כדי לתפוס זכיות בבמאי הטוב ביותר משני הגופים גם יחד. אחרי הסינון וה-<code>GROUP BY d.director_id</code>, כל שורה בתוצאת הביניים מייצגת במאי אחד עם מספר הזכיות הכולל שלו בקטגוריה הזו; <code>HAVING win_count &gt;= 2</code> משאירה רק במאים עם שתי זכיות ומעלה — 12 במאים מתוך 60.</p><p class="iq-p">טעות נפוצה: לכתוב <code>WHERE win_count &gt;= 2</code> במקום <code>HAVING</code>. בשלב שבו <code>WHERE</code> פועל, העמודה <code>win_count</code> עדיין לא קיימת — היא נוצרת רק אחרי <code>GROUP BY</code> וה-<code>COUNT</code>. מסד הנתונים יזרוק שגיאה על עמודה לא מוכרת, כי <code>WHERE</code> פועל על שורות הטבלאות המקוריות, לפני שהצבירה בכלל התרחשה, בעוד ש-<code>HAVING</code> נועד בדיוק לסינון על ערכים מצטברים כאלה.</p></details></article>
+<article class="iq-q ex" id="ex-26"><h3 class="iq-h3">26. הז'אנרים של הסרט Quiet Chapter</h3>
+<p class="iq-p">הטבלה <code>movie_genres</code> היא <b>טבלת קשר</b> (bridge table) בין <code>movies</code> ל-<code>genres</code>: לכל סרט יכולים להיות אחד עד שלושה ז'אנרים, ולכל ז'אנר יכולים להיות עשרות סרטים. כתבו שאילתה שמחברת את <code>movies</code> (בכינוי <code>m</code>) עם <code>movie_genres</code> (בכינוי <code>mg</code>) לפי <code>m.movie_id = mg.movie_id</code>, ואת <code>movie_genres</code> עם <code>genres</code> (בכינוי <code>g</code>) לפי <code>mg.genre_id = g.genre_id</code>. סננו רק את הסרט שבו <code>m.movie_id = 11</code> (הסרט <code>Quiet Chapter</code>). הציגו שתי עמודות: <code>title</code> ו-<code>genre_name</code>, מיינו לפי <code>genre_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">המבנה הוא <code>FROM movies m JOIN movie_genres mg ON m.movie_id = mg.movie_id JOIN genres g ON mg.genre_id = g.genre_id</code> — <code>movie_genres</code> היא ה'צומת' שמחזיקה גם <code>movie_id</code> וגם <code>genre_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title, g.genre_name
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> movie_genres mg <span class="iq-kw">ON</span> m.movie_id = mg.movie_id
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> mg.genre_id = g.genre_id
+<span class="iq-kw">WHERE</span> m.movie_id = 11
+<span class="iq-kw">ORDER BY</span> g.genre_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>genre_name</th></tr><tr><td>Quiet Chapter</td><td>Action</td></tr><tr><td>Quiet Chapter</td><td>Adventure</td></tr><tr><td>Quiet Chapter</td><td>Comedy</td></tr></table></div></div><p class="iq-p"><code>movies</code> ו-<code>genres</code> אינן מחוברות זו לזו בשום עמודה משותפת — בדיוק כפי ש-<code>actors</code> ו-<code>movies</code> לא היו מחוברות ישירות בפרק הקודם. הפתרון בשני המקרים דומה: טבלת קשר באמצע, שמחזיקה מפתח זר לכל אחת משתי הטבלאות שרוצים לחבר. כאן <code>movie_genres</code> מחזיקה גם <code>movie_id</code> וגם <code>genre_id</code>, ולכן שני ה-<code>JOIN</code>ים יוצאים ממנה: אחד ל-<code>movies</code> ואחד ל-<code>genres</code>. הסרט <code>Quiet Chapter</code> משויך לשלושה ז'אנרים — <code>Action</code>, <code>Adventure</code> ו-<code>Comedy</code>.</p><p class="iq-p">טעות נפוצה: לנסות לחבר <code>movies</code> ו-<code>genres</code> ישירות עם <code>JOIN genres g ON m.movie_id = g.genre_id</code>. זו שאילתה שרצה בלי שגיאה, אבל התוצאה חסרת משמעות — היא מתאימה בין שני מספרים שאין ביניהם שום קשר עסקי אמיתי. תמיד יש לעבור דרך טבלת הקשר עצמה.</p></details></article>
+<article class="iq-q ex" id="ex-27"><h3 class="iq-h3">27. כמה סרטים שיחק בהם Vaughn Oakhurst</h3>
+<p class="iq-p">כתבו שאילתה שסופרת כמה שורות יש בטבלת <code>cast_members</code> עבור <code>actor_id = 100</code> (השחקן <code>Vaughn Oakhurst</code>) — כלומר בכמה סרטים הוא הופיע. הציגו עמודה אחת בשם <code>film_count</code> עם התוצאה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">כמו בתרגיל הקודם: <code>cast_members</code> מחזיקה כבר את <code>actor_id</code>, כך ש-<code>COUNT(*)</code> עם <code>WHERE actor_id = 100</code> עונה על השאלה בלי שום <code>JOIN</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count
+<span class="iq-kw">FROM</span> cast_members
+<span class="iq-kw">WHERE</span> actor_id = 100;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>film_count</th></tr><tr><td>16</td></tr></table></div></div><p class="iq-p">כל שורה בטבלת <code>cast_members</code> מייצגת הופעה אחת של שחקן אחד בסרט אחד. סופרים את השורות עבור <code>actor_id = 100</code> ומקבלים את מספר הסרטים שהשחקן <code>Vaughn Oakhurst</code> הופיע בהם — 16. שימו לב שאם לשחקן היו שני תפקידים שונים באותו סרט (מצב שלא קורה בנתונים האלה), <code>COUNT(*)</code> היה סופר את זה פעמיים; במקרה הרגיל, כל שחקן מופיע פעם אחת לכל סרט, כך שהמספר תואם ישירות את מספר הסרטים.</p><p class="iq-p">טעות נפוצה: לחבר את טבלת <code>actors</code> כדי 'לוודא' שהשחקן קיים, על אף שהעמודה היחידה שצריך היא <code>actor_id</code> — שכבר נמצאת בטבלת <code>cast_members</code> עצמה. חיבור טבלה נוספת רק כדי לסנן לפי מפתח שכבר קיים בטבלה הנוכחית הוא <code>JOIN</code> מיותר.</p></details></article>
+<article class="iq-q ex" id="ex-28"><h3 class="iq-h3">28. שחקנים שחזרו על עצמם אצל הבמאי Orson Prescott</h3>
+<p class="iq-p">כתבו שאילתה שמחברת את <code>cast_members</code> (בכינוי <code>c</code>) עם <code>movies</code> (בכינוי <code>m</code>) לפי <code>c.movie_id = m.movie_id</code>, ואת <code>cast_members</code> עם <code>actors</code> (בכינוי <code>a</code>) לפי <code>c.actor_id = a.actor_id</code>. סננו רק שורות שבהן <code>m.director_id = 46</code> (הבמאי <code>Orson Prescott</code>), קבצו לפי <code>c.actor_id</code> והשאירו רק שחקנים שהופיעו ביותר מסרט אחד שלו (<code>COUNT(*) &gt; 1</code>). הציגו שתי עמודות: <code>actor_name</code> ומספר הסרטים בכינוי <code>film_count</code>, מיינו לפי <code>film_count</code> בסדר יורד ובתוך אותו מספר לפי <code>actor_name</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">המבנה זהה לתרגיל 307 (<code>JOIN</code> ואז <code>GROUP BY</code> + <code>HAVING</code>), רק שהפעם מקבצים לפי שחקן במקום לפי סרט, ומסננים לפי <code>director_id</code> לפני הקיבוץ.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count
+<span class="iq-kw">FROM</span> cast_members c
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> c.movie_id = m.movie_id
+<span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> c.actor_id = a.actor_id
+<span class="iq-kw">WHERE</span> m.director_id = 46
+<span class="iq-kw">GROUP BY</span> c.actor_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt; 1
+<span class="iq-kw">ORDER BY</span> film_count <span class="iq-kw">DESC</span>, a.actor_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 11 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th><th>film_count</th></tr><tr><td>Lorelei Grantham</td><td>3</td></tr><tr><td>Quinn Devereux</td><td>3</td></tr><tr><td>Adeline Northcote</td><td>2</td></tr><tr><td>Bennett Lindqvist</td><td>2</td></tr><tr><td>Damien Hawthorne</td><td>2</td></tr><tr><td>Dashiell Jarrow</td><td>2</td></tr><tr><td>Genevieve Vance</td><td>2</td></tr><tr><td>Harlow Prescott</td><td>2</td></tr></table></div></div><p class="iq-p">הבמאי <code>Orson Prescott</code> (מספר 46) ביים 10 סרטים, ובהם הופיעו 87 שורות שחקן-סרט — אך רק 74 שחקנים ייחודיים. ההפרש בין 87 ל-74 הוא בדיוק השחקנים ש'חוזרים' יותר מפעם אחת, וזו השאילתה שמאתרת אותם במפורש: <code>GROUP BY c.actor_id</code> אוסף את כל ההופעות של אותו שחקן אצל הבמאי, ו-<code>HAVING COUNT(*) &gt; 1</code> משאיר רק את מי שהופיע אצלו לפחות פעמיים. שני השחקנים <code>Quinn Devereux</code> ו-<code>Lorelei Grantham</code> מובילים עם שלושה סרטים כל אחד — נראה שהבמאי אוהב לעבוד איתם שוב ושוב.</p><p class="iq-p">טעות נפוצה: לשים את <code>m.director_id = 46</code> בתוך <code>HAVING</code> במקום ב-<code>WHERE</code>. התנאי הזה בודק עמודה של שורה בודדת (לפני קיבוץ), לא תוצאת צבירה — לכן מקומו הטבעי הוא ב-<code>WHERE</code>, שמסנן לפני ה-<code>GROUP BY</code> וכך גם חוסך לצבור נתונים על סרטים שלא רלוונטיים בכלל.</p></details></article>
+<article class="iq-q ex" id="ex-29"><h3 class="iq-h3">29. השחקנים והז'אנרים של Restless Compass</h3>
+<p class="iq-p">לסרט <code>Restless Compass</code> (<code>movie_id = 4</code>) יש 8 שחקנים בקאסט ו-3 ז'אנרים. כתבו שאילתה שמחברת את <code>cast_members</code> (בכינוי <code>c</code>) עם <code>actors</code> (בכינוי <code>a</code>) לפי <code>c.actor_id = a.actor_id</code>, ואת <code>cast_members</code> עם <code>movie_genres</code> (בכינוי <code>mg</code>) לפי <code>c.movie_id = mg.movie_id</code>, ואת <code>movie_genres</code> עם <code>genres</code> (בכינוי <code>g</code>) לפי <code>mg.genre_id = g.genre_id</code>. סננו רק שורות שבהן <code>c.movie_id = 4</code>. הציגו שתי עמודות: <code>actor_name</code> ו-<code>genre_name</code>, מיינו לפי <code>billing_order</code> בסדר עולה ובתוך אותו שחקן לפי <code>genre_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">השרשרת מחברת <b>שתי</b> טבלאות קשר לאותו סרט בו-זמנית — לכן מספר השורות הוא מכפלה: 8 שחקנים × 3 ז'אנרים = 24 שורות, לא 8 ולא 3.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_name, g.genre_name
+<span class="iq-kw">FROM</span> cast_members c
+<span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> c.actor_id = a.actor_id
+<span class="iq-kw">JOIN</span> movie_genres mg <span class="iq-kw">ON</span> c.movie_id = mg.movie_id
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> mg.genre_id = g.genre_id
+<span class="iq-kw">WHERE</span> c.movie_id = 4
+<span class="iq-kw">ORDER BY</span> c.billing_order <span class="iq-kw">ASC</span>, g.genre_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th><th>genre_name</th></tr><tr><td>Killian Ravensworth</td><td>War</td></tr><tr><td>Killian Ravensworth</td><td>Musical</td></tr><tr><td>Killian Ravensworth</td><td>Family</td></tr><tr><td>Emmett Holloway</td><td>War</td></tr><tr><td>Emmett Holloway</td><td>Musical</td></tr><tr><td>Emmett Holloway</td><td>Family</td></tr><tr><td>Quentin Sinclair</td><td>War</td></tr><tr><td>Quentin Sinclair</td><td>Musical</td></tr></table></div></div><p class="iq-p">זו ההדגמה הברורה ביותר לתופעת ה'הכפלה' שגורמת טבלת קשר. השאילתה מחברת את <code>cast_members</code> לשני כיוונים בו-זמנית: לכיוון <code>actors</code> (מי השחקנים) ולכיוון <code>movie_genres → genres</code> (מה הז'אנרים). מכיוון שאין תנאי שמקשר בין שני הכיוונים האלה, כל שחקן מצטרף עם <b>כל</b> ז'אנר של הסרט — התוצאה היא מכפלה קרטזית חלקית: 8 שחקנים × 3 ז'אנרים (<code>War</code>, <code>Musical</code>, <code>Family</code>) = 24 שורות. כל שחקן מופיע שלוש פעמים ברשימה, פעם לכל ז'אנר — לא כי הוא שיחק שלוש פעמים, אלא כי לסרט שלו שלושה ז'אנרים.</p><p class="iq-p">טעות נפוצה: להתפלא לראות אותו שם שחקן מופיע כמה פעמים ולחשוב שיש שגיאה בנתונים או כפילות בטבלה. זו התנהגות תקינה לגמרי כשמחברים שתי טבלאות קשר לאותה טבלת בסיס בלי תנאי שמקשר ביניהן: כל שילוב (שחקן, ז'אנר) הוא שורה נפרדת, כי אין שום קשר ישיר בין שחקן מסוים לז'אנר מסוים בתוך אותו סרט. כדי לקבל כל שחקן פעם אחת בלבד, יש להשמיט את החלק של הז'אנרים לגמרי מהשאילתה.</p></details></article>
+<article class="iq-q ex" id="ex-30"><h3 class="iq-h3">30. דוח כפילות שורות: שחקנים אצל במאים ותיקים</h3>
+<p class="iq-p">כתבו שאילתה שמחברת את <code>movies</code> (בכינוי <code>m</code>) עם <code>directors</code> (בכינוי <code>d</code>) לפי <code>m.director_id = d.director_id</code>, ואת <code>movies</code> עם <code>cast_members</code> (בכינוי <code>c</code>) לפי <code>c.movie_id = m.movie_id</code>. מקבצים לפי <code>d.director_id</code> ומשאירים רק במאים שביימו לפחות 6 סרטים שונים (<code>COUNT(DISTINCT m.movie_id) &gt;= 6</code>). הציגו שלוש עמודות: <code>director_name</code>, מספר שורות הקשר בכינוי <code>total_rows</code> (<code>COUNT(*)</code>) ומספר השחקנים הייחודיים בכינוי <code>distinct_actors</code> (<code>COUNT(DISTINCT c.actor_id)</code>). מיינו לפי <code>total_rows</code> בסדר יורד ובתוך אותו מספר לפי <code>director_name</code> בסדר עולה, והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">שלוש הצבירות רצות באותה קבוצה: <code>COUNT(DISTINCT m.movie_id)</code> ב-<code>HAVING</code> סופרת סרטים ייחודיים (לצורך הסינון), <code>COUNT(*)</code> סופרת שורות שחקן-סרט, ו-<code>COUNT(DISTINCT c.actor_id)</code> סופרת שחקנים ייחודיים.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> total_rows, <span class="iq-kw">COUNT</span>(<span class="iq-kw">DISTINCT</span> c.actor_id) <span class="iq-kw">AS</span> distinct_actors
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> directors d <span class="iq-kw">ON</span> m.director_id = d.director_id
+<span class="iq-kw">JOIN</span> cast_members c <span class="iq-kw">ON</span> c.movie_id = m.movie_id
+<span class="iq-kw">GROUP BY</span> d.director_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(<span class="iq-kw">DISTINCT</span> m.movie_id) &gt;= 6
+<span class="iq-kw">ORDER BY</span> total_rows <span class="iq-kw">DESC</span>, d.director_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>total_rows</th><th>distinct_actors</th></tr><tr><td>Orson Prescott</td><td>87</td><td>74</td></tr><tr><td>Ottilie Devereux</td><td>75</td><td>64</td></tr><tr><td>Colette Brennan</td><td>71</td><td>65</td></tr><tr><td>Delphine Quintrell</td><td>69</td><td>62</td></tr><tr><td>Zane Fairbanks</td><td>67</td><td>59</td></tr><tr><td>Beatrix Quintrell</td><td>64</td><td>55</td></tr><tr><td>Jasper Holloway</td><td>64</td><td>56</td></tr><tr><td>Hollis Pemberton</td><td>61</td><td>55</td></tr></table></div></div><p class="iq-p">זהו סיכום כללי של הרעיון שנבדק בתרגיל 310 עבור במאי בודד — הפעם על פני כל הבמאים הפוריים (עם 6 סרטים או יותר) בבת אחת. שלוש רמות הצבירה בשאילתה הזו קריטיות: <code>HAVING COUNT(DISTINCT m.movie_id) &gt;= 6</code> קובע אילו במאים נכללים בדוח (סופר סרטים ייחודיים, כי בלי <code>DISTINCT</code> כל סרט היה נספר פעם לכל שחקן שלו — הרבה יותר מ-6); <code>total_rows</code> סופר כל שורת שחקן-סרט בלי הבחנה; ו-<code>distinct_actors</code> סופר כל שחקן פעם אחת. הבמאי הפורה ביותר, <code>Orson Prescott</code>, מוביל עם 87 שורות אבל רק 74 שחקנים ייחודיים — פער של 13, שמייצג שחקנים ששיחקו אצלו יותר מפעם אחת.</p><p class="iq-p">טעות נפוצה: להשתמש ב-<code>COUNT(m.movie_id)</code> בלי <code>DISTINCT</code> בתנאי ה-<code>HAVING</code>. מכיוון שכל סרט מצטרף עם כמה שחקנים שונים דרך <code>cast_members</code>, הוא מופיע בקבוצה כמה פעמים — כך ש-<code>COUNT(m.movie_id)</code> בלי <code>DISTINCT</code> היה סופר בפועל את מספר שורות ה-<code>cast_members</code>, לא את מספר הסרטים, ומחזיר סף שגוי לגמרי (כמו לבדוק <code>total_rows &gt;= 6</code> במקום מספר סרטים אמיתי).</p></details></article>
+</section>
+<section class="iq-sec" id="next"><h2 class="iq-h2">איך ממשיכים מכאן</h2><div class="iq-cta"><a href="sql-hollywood-1000.html"><b>1,000 תרגילי SQL בדפדפן</b><span>אותו מסד, עם עורך ובדיקה אוטומטית</span></a><a href="sql-join.html"><b>מדריך JOIN המלא</b><span>כל סוגי ה-JOIN עם דוגמאות</span></a><a href="tirgul-kurs-3.html"><b>תרגול שיעור 3</b><span>60 שאלות על GROUP BY ו-JOIN</span></a></div></section>
+</div>
+<script>
+function toggleMenu(){
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+</script>
+<script id="mobile-safe-bottom">
+(function(){
+  if (!window.matchMedia || !matchMedia('(max-width:900px)').matches) return;
+  function pad(){
+    var best=0;
+    var els=document.body.getElementsByTagName('*');
+    for (var i=0;i<els.length;i++){
+      var e=els[i], cs;
+      try{ cs=getComputedStyle(e); }catch(err){ continue; }
+      if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') continue;
+      var b=e.getBoundingClientRect();
+      if(b.height<8||b.width<innerWidth*0.34) continue;
+      if(b.bottom > innerHeight-6 && b.top > innerHeight*0.55) best=Math.max(best,b.height);
+    }
+    document.body.style.paddingBottom = best ? (best+14)+'px' : '';
+  }
+  addEventListener('load',pad); addEventListener('resize',pad);
+  setTimeout(pad,1200); setTimeout(pad,3500);
+})();
+</script>
+<script>(function(){
+  var D=document,H=D.documentElement;
+  function cur(){return H.getAttribute('data-theme')==='light'?'light':'dark';}
+  var wrap=D.createElement('div');
+  wrap.className='egr-theme';wrap.id='egrTheme';
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label','Theme');
+  var bD=D.createElement('button'),bL=D.createElement('button');
+  bD.type='button';bL.type='button';
+  bD.id='egrThemeDark';bL.id='egrThemeLight';
+  bD.innerHTML='<span class="egr-i" aria-hidden="true">\u263E</span><span>Dark Mode</span>';
+  bL.innerHTML='<span class="egr-i" aria-hidden="true">\u2600</span><span>Light Mode</span>';
+  bD.title='Dark Mode';bL.title='Light Mode';
+  bD.setAttribute('aria-label','Dark Mode');bL.setAttribute('aria-label','Light Mode');
+  wrap.appendChild(bD);wrap.appendChild(bL);
+  function paint(){var l=cur()==='light';
+    bD.setAttribute('aria-pressed',l?'false':'true');
+    bL.setAttribute('aria-pressed',l?'true':'false');
+    var mt=D.querySelector('meta[name="theme-color"]');
+    if(mt){if(!mt.dataset.egrDark)mt.dataset.egrDark=mt.getAttribute('content')||'';
+      mt.setAttribute('content',l?'#f2f4f8':mt.dataset.egrDark);}}
+  function set(t){H.setAttribute('data-theme',t);
+    try{localStorage.setItem('egr-theme',t);}catch(e){}
+    paint();}
+  bD.addEventListener('click',function(){set('dark');});
+  bL.addEventListener('click',function(){set('light');});
+  function box(el){if(!el)return null;
+    var c=el.closest?el.closest('header,.topnav,.topbar,.header,nav'):null;
+    return c||el.parentElement||el;}
+  function float(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);
+    wrap.style.marginInlineStart='';wrap.classList.add('egr-floating');
+    D.body.appendChild(wrap);}
+  function mount(){
+    var fl=D.querySelectorAll('a[title="\u05E2\u05D1\u05E8\u05D9\u05EA"],a[title="English"],a[title="\u4E2D\u6587"]');
+    var anchor=null,mode=0;
+    if(fl.length>=2&&fl[0].parentNode){anchor=fl[0];mode=1;}
+    else{
+      anchor=D.querySelector('.lang-flags')||D.querySelector('.lang')||
+             D.querySelector('.topnav-right')||D.querySelector('.header-right')||
+             D.querySelector('.nav-right')||D.querySelector('.topbar-right')||
+             D.querySelector('header .hd')||D.querySelector('.header-inner')||
+             D.querySelector('.topbar')||D.querySelector('.topnav')||
+             D.querySelector('header');
+      mode=anchor?2:0;
+    }
+    if(!mode){float();paint();return;}
+    var frame=box(anchor);
+    var h0=frame?frame.getBoundingClientRect().height:0;
+    var restore=null;
+    if(mode===1){
+      if(anchor.style&&anchor.style.marginInlineStart==='auto'){
+        restore=anchor;wrap.style.marginInlineStart='auto';anchor.style.marginInlineStart='0';
+      }
+      anchor.parentNode.insertBefore(wrap,anchor);
+    }else{anchor.appendChild(wrap);}
+    function fits(){
+      var r=wrap.getBoundingClientRect();
+      var h1=frame?frame.getBoundingClientRect().height:0;
+      var fr=frame?frame.getBoundingClientRect():null;
+      if(r.width<40||r.height<10)return false;
+      if(frame&&h1>h0+1)return false;
+      if(fr&&(r.right>fr.right+2||r.left<fr.left-2))return false;
+      return true;
+    }
+    if(!fits()){
+      // keep the full wording, just tighten it
+      wrap.classList.add('egr-mid');
+      if(!fits()){
+        // last try inside the header: shorter words
+        wrap.classList.remove('egr-mid');wrap.classList.add('egr-compact');
+        bD.lastChild.textContent='Dark';bL.lastChild.textContent='Light';
+        if(!fits()){
+          wrap.classList.remove('egr-compact');
+          bD.lastChild.textContent='Dark Mode';bL.lastChild.textContent='Light Mode';
+          if(restore)restore.style.marginInlineStart='auto';
+          float();
+        }
+      }
+    }
+    paint();}
+  function guardCovered(){
+    if(wrap.classList.contains('egr-floating'))return;
+    var r=wrap.getBoundingClientRect();
+    if(r.width<10)return;
+    var t=D.elementFromPoint(r.left+r.width*0.75, r.top+r.height/2);
+    if(t&&!wrap.contains(t)){float();paint();}
+  }
+  function start(){mount();
+    setTimeout(guardCovered,3000);setTimeout(guardCovered,8000);}
+  if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();</script></body>
+</html>

@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגילי GROUP BY ו-HAVING עם פתרונות — 30 תרגילים בעברית | SQL.course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080C14;--bg2:#0D1220;--bg3:#111828;--bg4:#16202E;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --text:#F1F5FF;--text2:#8896AA;--text3:#2A3450;
+  --blue:#2D6FFF;--blue2:#1a52cc;--blue3:#0a2a7a;
+  --cyan:#00E5FF;--green:#00E5A0;--green2:#00b380;
+  --orange:#FFB020;--yellow:#FFB020;--red:#FF4060;--purple:#9B5CFF;
+  --purple:#d2a8ff;
+  --font:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace;
+;--tc1:#080C14;--tc2:#F1F5FF;--tc3:rgba(6,10,15,.95);--tc4:rgba(255,255,255,.06);--tc5:#00E5FF;--tc6:#8896AA;--tc7:#2A3450;--tc8:#0D1220;--tc9:#111828;--tc10:rgba(74,158,255,.06);--tc11:rgba(74,158,255,.1);--tc12:rgba(74,158,255,.25);--tc13:#2D6FFF;--tc14:#00E5FF;--tc15:rgba(0,212,255,.05);--tc16:#FFB020;--tc17:rgba(74,158,255,.2);--tc18:#2D6FFF;--tc19:rgba(0,230,118,.05);--tc20:rgba(0,230,118,.2);--tc21:#00b380;--tc22:rgba(255,209,102,.05);--tc23:rgba(255,209,102,.2);--tc24:#FFB020;--tc25:rgba(255,255,255,.015);--tc26:#00E5A0;--tc27:#FF4060;--tc28:#0a2a7a;--tc29:rgba(74,158,255,.2);--tc30:rgba(0,230,118,.15);--tc31:rgba(255,140,66,.15);--tc32:rgba(210,168,255,.15);--tc33:#9B5CFF;--tc34:rgba(0,212,255,.15);--tc35:rgba(255,71,87,.15);--tc36:rgba(255,209,102,.15);--tc37:rgba(0,168,150,.15);--tc38:#00d4aa;--tc39:rgba(6,10,15,.98);--tc40:rgba(0,0,0,.15)}
+body{background:var(--tc1);color:var(--tc2);font-family:var(--font);line-height:1.6}
+
+/* NAV */
+.topnav{background:var(--tc3);backdrop-filter:blur(12px);border-bottom:1px solid var(--tc4);padding:.75rem 1.5rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.back-btn{color:var(--tc5);text-decoration:none;font-size:13px;font-weight:700;font-family:var(--mono)}
+.topnav-title{font-size:14px;font-weight:700;color:var(--tc6)}
+.topnav-links{margin-right:auto;display:flex;gap:1rem;flex-wrap:wrap}
+.topnav-link{color:var(--tc7);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.topnav-link:hover{color:var(--tc5)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--tc8),var(--tc9));border-bottom:1px solid var(--tc4);padding:2.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,var(--tc10) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--tc11);border:1px solid var(--tc12);color:var(--tc13);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:1rem;letter-spacing:.5px}
+.hero-title{font-size:2rem;font-weight:900;margin-bottom:.5rem}
+.hero-sub{color:var(--tc6);font-size:14px}
+
+/* TABS */
+.tabs{background:var(--tc8);border-bottom:1px solid var(--tc4);padding:0 1rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:sticky;top:49px;z-index:90}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{padding:.85rem 1.2rem;font-size:13px;font-weight:700;cursor:pointer;color:var(--tc7);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-right:none;border-left:none;font-family:var(--font)}
+.tab-btn:hover{color:var(--tc6)}
+.tab-btn.active{color:var(--tc5);border-bottom-color:var(--tc14)}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* SECTION HEADER */
+.sec-header{background:linear-gradient(135deg,var(--tc8),var(--tc9));border:1px solid var(--tc4);border-radius:16px;padding:1.75rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.sec-header::before{content:'';position:absolute;top:0;right:0;width:180px;height:180px;background:radial-gradient(circle,var(--tc15) 0%,transparent 70%)}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--tc5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.4rem}
+.sec-title{font-size:1.6rem;font-weight:900;margin-bottom:.5rem}
+.sec-desc{color:var(--tc6);font-size:14px;line-height:1.8}
+
+/* CONTENT SECTION */
+.content-sec{margin-bottom:2.5rem}
+.content-sec-title{font-size:.95rem;font-weight:700;color:var(--tc16);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.content-sec-title::before{content:'';display:block;width:3px;height:16px;background:#FFB020;border-radius:2px;flex-shrink:0}
+
+/* CONCEPT BOX */
+.concept{background:var(--tc8);border:1px solid var(--tc4);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.concept-lbl{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--tc7);text-transform:uppercase;margin-bottom:.4rem;font-family:var(--mono)}
+.concept-body{color:var(--tc6);font-size:14px;line-height:1.85}
+.concept-body strong{color:var(--tc2);font-weight:600}
+.concept-body code{background:var(--tc9);border:1px solid var(--tc4);color:var(--tc5);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
+
+/* HIGHLIGHT */
+.hl{border-radius:10px;padding:1rem 1.25rem;margin:.75rem 0;display:flex;gap:.75rem;align-items:flex-start}
+.hl.info{background:var(--tc10);border:1px solid var(--tc17);border-right:3px solid var(--tc18)}
+.hl.tip{background:var(--tc19);border:1px solid var(--tc20);border-right:3px solid var(--tc21)}
+.hl.warn{background:var(--tc22);border:1px solid var(--tc23);border-right:3px solid var(--tc24)}
+.hl-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.hl-text{font-size:13.5px;color:var(--tc6);line-height:1.7}
+.hl-text strong{color:var(--tc2)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:13px}
+.data-table th{background:var(--tc9);color:var(--tc6);font-weight:700;padding:.65rem 1rem;text-align:right;border:1px solid var(--tc4)}
+.data-table td{padding:.6rem 1rem;border:1px solid var(--tc4);color:var(--tc6);vertical-align:top;line-height:1.6}
+.data-table tr:nth-child(even) td{background:var(--tc25)}
+.data-table .pk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .fk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .good{color:var(--tc26)}
+.data-table .bad{color:var(--tc27)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:.6rem;margin:.75rem 0}
+.step{display:flex;gap:.75rem;align-items:flex-start}
+.step-n{width:28px;height:28px;border-radius:8px;background:var(--tc28);color:var(--tc13);font-size:12px;font-weight:700;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-t{font-size:13.5px;color:var(--tc6);line-height:1.6;flex:1}
+.step-t strong{color:var(--tc2)}
+
+/* NORTHWIND DIAGRAM */
+.diagram-wrap{background:var(--tc8);border:1px solid var(--tc4);border-radius:14px;overflow:hidden;margin:.75rem 0}
+.diagram-header{background:var(--tc9);border-bottom:1px solid var(--tc4);padding:.75rem 1rem;font-size:13px;font-weight:700;color:var(--tc6)}
+.diagram-body{padding:1.25rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.db-table{background:var(--tc9);border-radius:10px;overflow:hidden;border:1px solid var(--tc4)}
+.db-table-header{padding:.5rem .75rem;font-size:12px;font-weight:700;font-family:var(--mono);text-align:center}
+.db-table-header.blue{background:var(--tc29);color:var(--tc13)}
+.db-table-header.green{background:var(--tc30);color:var(--tc26)}
+.db-table-header.orange{background:var(--tc31);color:var(--tc16)}
+.db-table-header.purple{background:var(--tc32);color:var(--tc33)}
+.db-table-header.cyan{background:var(--tc34);color:var(--tc5)}
+.db-table-header.red{background:var(--tc35);color:var(--tc27)}
+.db-table-header.yellow{background:var(--tc36);color:var(--tc16)}
+.db-table-header.teal{background:var(--tc37);color:var(--tc38)}
+.db-col{padding:.3rem .75rem;font-size:11.5px;color:var(--tc7);font-family:var(--mono);border-top:1px solid var(--tc4)}
+.db-col.pk-col{color:var(--tc16)}
+.db-col.fk-col{color:var(--tc16)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;z-index:200}
+.hamburger span{display:block;width:24px;height:2px;background:#F1F5FF;border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;inset:0;top:49px;background:var(--tc39);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--tc2);text-decoration:none;font-size:1.3rem;font-weight:700;padding:.5rem 2rem;border-radius:10px}
+
+@media(max-width:768px){
+.hamburger{display:flex}
+.topnav-links{display:none}
+.main{padding:1rem .75rem 4rem}
+.diagram-body{grid-template-columns:repeat(2,1fr)}
+.tab-btn{font-size:11px;padding:.65rem .75rem}
+.data-table{font-size:11px}
+}
+
+@media(max-width:768px){
+  /* Better touch targets */
+  a, button{min-height:40px;display:inline-flex;align-items:center}
+  /* Prevent horizontal scroll */
+  body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  /* Better table display on mobile */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* Code blocks */
+  pre,code{font-size:11px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;white-space:pre-wrap;word-break:break-word}
+  /* Images responsive */
+  img{max-width:100%;height:auto}
+}
+@media(max-width:480px){
+  body{font-size:14px}
+  h1{font-size:1.5rem!important}
+  h2{font-size:1.2rem!important}
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width:768px){
+  /* Topnav */
+  .topnav{padding:.5rem .75rem;flex-wrap:wrap;gap:.4rem;height:auto}
+  .topnav-links,.nav-links-desktop{display:none!important}
+  .topnav-title{font-size:12px;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .back-btn{font-size:11px}
+  .hamburger{display:flex!important}
+  
+  /* Layout */
+  .main,.main-content,.content{padding:.75rem .6rem 3rem!important}
+  .layout{flex-direction:column!important}
+  .sidebar-left,.sidebar{display:none!important}
+  
+  /* Typography */
+  h1{font-size:1.5rem!important;line-height:1.2}
+  h2{font-size:1.25rem!important}
+  h3{font-size:1.05rem!important}
+  pre,code{font-size:11px!important;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  
+  /* Tables */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  
+  /* Practice page */
+  .lesson-tabs{overflow-x:auto;flex-wrap:nowrap!important;gap:.25rem;padding:.25rem .5rem}
+  .lesson-tab{font-size:11px!important;padding:.5rem .6rem!important;white-space:nowrap;flex-shrink:0}
+  .lesson-badge{display:none!important}
+  .q-card{padding:.85rem!important}
+  .q-text{font-size:13.5px!important;line-height:1.6}
+  .q-hint,.q-answer{font-size:12.5px!important;padding:.6rem .75rem!important}
+  .q-actions{flex-wrap:wrap;gap:.4rem}
+  .q-meta{flex-wrap:wrap;gap:.3rem}
+  .section-divider{padding:.5rem .6rem!important;font-size:13px!important}
+  
+  /* Quiz pages */
+  .quiz-container,.quiz-wrap{padding:.75rem!important}
+  .question-card{padding:1rem!important;border-radius:10px}
+  .q-text,.question-text{font-size:14px!important;line-height:1.6}
+  .options,.answers{gap:.5rem!important}
+  .option-btn,.answer-btn{font-size:13px!important;padding:.7rem .85rem!important;text-align:right;border-radius:8px}
+  .explain-box{font-size:12.5px!important;padding:.65rem .85rem!important}
+  .hero-title,.quiz-title{font-size:1.5rem!important}
+  .hero-stats,.quiz-stats{gap:.6rem!important;flex-wrap:wrap}
+  .hero-stat-num,.stat-number{font-size:1.4rem!important}
+  .finish-card{padding:1.5rem 1rem!important}
+  .finish-score{font-size:2.2rem!important}
+  .hero,.quiz-hero{padding:2rem .75rem 1.5rem!important}
+  
+  /* Videos pages */
+  .video-grid{grid-template-columns:1fr!important}
+  .filter-row,.filter-bar{flex-wrap:wrap!important;gap:.35rem!important}
+  .filter-btn{font-size:11px!important;padding:.25rem .6rem!important}
+  .video-card,.vid-card{border-radius:8px}
+  .video-thumb,.vid-thumb{border-radius:8px 8px 0 0}
+  
+  /* Course / Study / Lessons */
+  .chapter,.section-block{padding:.85rem!important}
+  .code-block,.sql-block{margin:.5rem 0!important;border-radius:8px!important;font-size:11.5px!important}
+  .tip-box,.note-box,.info-box{padding:.75rem!important;font-size:13px}
+  .step-body p{font-size:13px!important}
+  .file-grid{grid-template-columns:1fr!important}
+  .progress-section{flex-direction:column!important;gap:.75rem!important}
+  
+  /* Reference page */
+  .cards{grid-template-columns:1fr!important}
+  .catnav,.cat-nav{padding:.3rem .5rem!important}
+  .cbtn,.cat-btn{font-size:10.5px!important;padding:.2rem .55rem!important}
+  
+  /* Setup page */
+  .steps-grid{grid-template-columns:1fr!important}
+  .step-card{padding:1rem!important}
+  
+  /* General touch improvements */
+  a,button{min-height:40px}
+  .btn,.button{padding:.65rem 1.1rem!important;font-size:13px!important}
+  img{max-width:100%;height:auto}
+  
+  /* Score badges */
+  .score-badge,.badge{font-size:11px!important;padding:3px 8px!important}
+  
+  /* Bottom padding for mobile */
+  body{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+@media(max-width:480px){
+  .topnav-title{font-size:11px}
+  .q-text,.question-text{font-size:13px!important}
+  .option-btn,.answer-btn{font-size:12.5px!important}
+  .hero-title,.quiz-title{font-size:1.3rem!important}
+  pre,code{font-size:10.5px!important}
+  .main,.main-content,.content{padding:.6rem .5rem 2.5rem!important}
+}
+
+/* trilingual flag toggle — compact on mobile (3 langs) */
+@media(max-width:560px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:11px;padding:3px 7px;gap:3px}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:16px;height:11px}
+  .lang-flags{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:380px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:0;padding:3px 5px;gap:0}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:18px;height:12px}
+}
+</style>
+<style id="iq-page">
+.iq-wrap{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.iq-intro{color:var(--tc6);font-size:15px;line-height:1.8;margin-bottom:1rem}
+.iq-intro strong{color:var(--text)}
+.iq-meta{font-size:12px;color:var(--tc6);margin-bottom:1.5rem}
+.iq-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 2rem}
+.iq-toc a{font-size:13px;text-decoration:none;color:var(--tc5);border:1px solid var(--border2);border-radius:999px;padding:6px 12px;background:var(--bg2)}
+.iq-toc a:hover{border-color:var(--tc5)}
+.iq-sec{margin-bottom:2.5rem;scroll-margin-top:80px}
+.iq-h2{font-size:1.35rem;font-weight:800;color:var(--text);margin:0 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border2)}
+.iq-q{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1rem;scroll-margin-top:80px}
+.iq-h3{font-size:1.05rem;font-weight:700;color:var(--text);margin:0 0 .6rem;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.iq-n{flex:0 0 auto;min-width:28px;height:28px;border-radius:8px;background:var(--tc11);color:var(--tc5);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.iq-p{color:var(--tc6);font-size:14.5px;line-height:1.8;margin:0 0 .6rem}
+.iq-p strong{color:var(--text)}
+.iq-p code,.iq-intro code{font-family:var(--mono);font-size:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.iq-sql{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin:.75rem 0 .4rem;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;color:var(--text);white-space:pre}
+.iq-kw{color:var(--tc5);font-weight:600}
+.iq-str{color:#e3b341}
+.iq-cm{color:var(--tc6);font-style:italic}
+.iq-out{margin:0 0 .9rem}
+.iq-out-lbl{font-size:11.5px;color:var(--tc6);margin-bottom:2px}
+.iq-scroll{overflow-x:auto}
+.iq-table{direction:ltr;margin:.25rem 0;font-family:var(--mono);font-size:12.5px;width:auto;min-width:50%}
+.iq-table th,.iq-table td{text-align:left;padding:.35rem .8rem}
+.iq-null{color:var(--tc6);font-style:italic}
+.iq-empty{font-size:13px;color:var(--tc6);padding:.5rem .8rem;border:1px dashed var(--border2);border-radius:8px;display:inline-block}
+.iq-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:1rem}
+.iq-cta a{display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;color:var(--text)}
+.iq-cta a:hover{border-color:var(--tc5)}
+.iq-cta b{display:block;font-size:14px;margin-bottom:3px}
+.iq-cta span{font-size:12.5px;color:var(--tc6);line-height:1.6}
+html[data-theme="light"] .iq-sql{background:#f7f8fb}
+html[data-theme="light"] .iq-str{color:#9a6700}
+</style>
+<meta name="description" content="30 תרגילי GROUP BY ו-HAVING ב-SQL בעברית עם פתרון, פלט והסבר: COUNT, SUM ו-AVG לכל קבוצה, סינון קבוצות וקיבוץ אחרי JOIN.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="תרגילי GROUP BY ו-HAVING עם פתרונות">
+<meta property="og:description" content="30 תרגילי GROUP BY ו-HAVING ב-SQL בעברית עם פתרון, פלט והסבר: COUNT, SUM ו-AVG לכל קבוצה, סינון קבוצות וקיבוץ אחרי JOIN.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://egrosman.co.il/targilei-group-by.html">
+<link rel="alternate" hreflang="he" href="https://egrosman.co.il/targilei-group-by.html">
+<link rel="alternate" hreflang="x-default" href="https://egrosman.co.il/targilei-group-by.html">
+<meta property="og:url" content="https://egrosman.co.il/targilei-group-by.html">
+<meta property="og:site_name" content="SQL.course · אלירן גרוסמן">
+<meta property="og:image" content="https://egrosman.co.il/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://egrosman.co.il/og-cover.png">
+<meta name="twitter:title" content="תרגילי GROUP BY ו-HAVING עם פתרונות">
+<meta name="twitter:description" content="30 תרגילי GROUP BY ו-HAVING ב-SQL בעברית עם פתרון, פלט והסבר: COUNT, SUM ו-AVG לכל קבוצה, סינון קבוצות וקיבוץ אחרי JOIN.">
+<meta name="author" content="אלירן גרוסמן">
+<!--seo-jsonld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "headline": "תרגילי GROUP BY ו-HAVING עם פתרונות", "description": "30 תרגילי GROUP BY ו-HAVING ב-SQL בעברית עם פתרון, פלט והסבר: COUNT, SUM ו-AVG לכל קבוצה, סינון קבוצות וקיבוץ אחרי JOIN.", "url": "https://egrosman.co.il/targilei-group-by.html", "inLanguage": "he", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "author": {"@type": "Person", "name": "אלירן גרוסמן", "jobTitle": "מרצה SQL ומנהל אנליסטים, Partner"}, "publisher": {"@type": "Organization", "name": "SQL.course", "url": "https://egrosman.co.il/"}, "about": ["SQL", "GROUP BY"], "isAccessibleForFree": true, "image": "https://egrosman.co.il/og-cover.png", "name": "תרגילי GROUP BY ו-HAVING עם פתרונות", "learningResourceType": "תרגול"}</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://egrosman.co.il/"}, {"@type": "ListItem", "position": 2, "name": "כל ה-SQL", "item": "https://egrosman.co.il/sql.html"}, {"@type": "ListItem", "position": 3, "name": "תרגילי GROUP BY ו-HAVING עם פתרונות", "item": "https://egrosman.co.il/targilei-group-by.html"}]}</script>
+<!--seo-jsonld-->
+
+<style id="mobile-polish-v1">
+/* ===== ליטוש נייד — נוצר מתוך סריקה אמיתית של כל הדפים ===== */
+@media (max-width:900px){
+
+  /* --- 1. סרגל עליון: לא גולש מחוץ למסך --- */
+  .header-inner{ gap:8px; padding:0 10px; flex-wrap:nowrap; }
+  .header-right{ gap:8px; }
+  .lang{ flex:0 0 auto; }
+  .logo{ flex:0 1 auto; min-width:0; white-space:nowrap; }
+  .header-right{ flex:0 0 auto; margin-inline-start:auto; }
+  .topnav, .topbar{ flex-wrap:wrap; row-gap:6px; }
+  /* כותרת סימולטור ה-Case Study: הכפתורים היו רחבים מהמסך ונחתכו בקצה */
+  header{ gap:8px; padding-inline:10px; }
+  .header-actions{ flex-shrink:1; min-width:0; flex-wrap:nowrap;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; }
+  .header-actions::-webkit-scrollbar{ display:none; }
+  .header-actions .btn{ flex:0 0 auto; }
+  .header-brand, .header-title, header > :first-child{ min-width:0; }
+
+  /* --- 2. אזורי מגע: 40px מינימום לכל דבר לחיץ --- */
+  #clear-btn,
+  #drawerClose,
+  #egrThemeDark,
+  #egrThemeLight,
+  #exSearch,
+  #fb-login-btn,
+  #formulaInput,
+  #gam-hud-btn,
+  #gam-mute-btn,
+  #hamburger,
+  #hint-btn,
+  #next-btn,
+  #prev-btn,
+  #reset-btn,
+  #reset-score-btn,
+  #run-btn,
+  #runBtn,
+  #schemaBtn1,
+  #search,
+  #search-input,
+  #si,
+  #sol-btn,
+  #stats-btn,
+  #tb-clear,
+  #tb-copy,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #tglAuto,
+  #tglMirror,
+  #tlink-editor,
+  #tlink-erd,
+  a.active.active, button.active.active, summary.active.active, label.active.active,
+  a.back.back, button.back.back, summary.back.back, label.back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bar-btn.bar-btn,
+  a.chip.chip, button.chip.chip, summary.chip.chip, label.chip.chip,
+  .clear-dash.clear-dash,
+  a.copy.copy, button.copy.copy, summary.copy.copy, label.copy.copy,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-nav-btn.ex-nav-btn,
+  .fb-clear.fb-clear,
+  .fb-help.fb-help,
+  .fb-run.fb-run,
+  .filter-pill.filter-pill,
+  .footer-link.footer-link,
+  .gam-celebration-close.gam-celebration-close,
+  .h-action.h-action,
+  .hbg.hbg,
+  .home-btn.home-btn,
+  .ilink.ilink,
+  .jump-btn.jump-btn,
+  .logo.logo,
+  a.lt.lt, button.lt.lt, summary.lt.lt, label.lt.lt,
+  a.ltab.ltab, button.ltab.ltab, summary.ltab.ltab, label.ltab.ltab,
+  a.mtab.mtab, button.mtab.mtab, summary.mtab.mtab, label.mtab.mtab,
+  a.on.on, button.on.on, summary.on.on, label.on.on,
+  .page-add.page-add,
+  a.pill.pill, button.pill.pill, summary.pill.pill, label.pill.pill,
+  .reset-btn.reset-btn,
+  .run-dax.run-dax,
+  .site-back.site-back,
+  .step-btn.step-btn,
+  .tb-btn.tb-btn,
+  .tools-btn.tools-btn,
+  a.xb.xb, button.xb.xb, summary.xb.xb, label.xb.xb,
+  a.xbtn.xbtn, button.xbtn.xbtn, summary.xbtn.xbtn, label.xbtn.xbtn{
+    min-height:40px; min-width:40px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  a.logo{ justify-content:flex-start; min-width:0; flex:0 1 auto; }
+  .lang a{ min-height:36px; min-width:36px; display:inline-flex;
+    align-items:center; justify-content:center; }
+  /* מתגים מעוצבים שומרים על הצורה שלהם — אזור המגע מגיע מהתווית שסביבם */
+  .switch input, .switch input[type="checkbox"],
+  #tglAuto, #tglMirror{ min-width:0; min-height:0; }
+  .switch, label:has(> input[type="checkbox"]){
+    min-height:44px; display:inline-flex; align-items:center; }
+  input[type="checkbox"]:not(.switch input), input[type="radio"]{
+    min-width:22px; min-height:22px; }
+
+  /* --- 3. גודל טקסט קריא: 12px רצפה לכל תווית וכיתוב --- */
+  #dbst,
+  #dst,
+  #exJumpHint,
+  #fb-login-btn,
+  #globalScore,
+  #introSt,
+  #kernelStatus,
+  #max-score,
+  #moduleLabel,
+  #nextBtn,
+  #pandasCount,
+  #prevBtn,
+  #progTxt,
+  #progress-label,
+  #pyStatus,
+  #pythonCount,
+  #rSt,
+  #reset-score-btn,
+  #rowCount,
+  #runBtn,
+  #selectedVizName,
+  #sql-status,
+  #startSub,
+  #stats-btn,
+  #tab-0,
+  #tab-1,
+  #tab-2,
+  #tab-3,
+  #tb-chap,
+  #tb-clear,
+  #tb-copy,
+  #tb-count,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #wbtn-0,
+  #wbtn-1,
+  #wbtn-10,
+  #wbtn-11,
+  #wbtn-12,
+  #wbtn-13,
+  #wbtn-14,
+  #wbtn-15,
+  #wbtn-16,
+  #wbtn-17,
+  #wbtn-18,
+  #wbtn-19,
+  #wbtn-2,
+  #wbtn-20,
+  #wbtn-21,
+  #wbtn-22,
+  #wbtn-23,
+  #wbtn-24,
+  #wbtn-25,
+  #wbtn-26,
+  #wbtn-27,
+  #wbtn-28,
+  #wbtn-29,
+  #wbtn-3,
+  #wbtn-30,
+  #wbtn-31,
+  #wbtn-32,
+  #wbtn-33,
+  #wbtn-34,
+  #wbtn-35,
+  #wbtn-36,
+  #wbtn-37,
+  #wbtn-38,
+  #wbtn-4,
+  #wbtn-5,
+  #wbtn-6,
+  #wbtn-7,
+  #wbtn-8,
+  #wbtn-9,
+  #xpNextLabel,
+  .about-item-desc.about-item-desc,
+  .add-calc-col.add-calc-col,
+  .add-calc-table.add-calc-table,
+  .add-measure.add-measure,
+  .back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bad.bad,
+  .badge.badge,
+  .badge-new.badge-new,
+  .card-num.card-num,
+  .card-tag.card-tag,
+  .cards-label.cards-label,
+  .case-stat-label.case-stat-label,
+  .case-subtitle.case-subtitle,
+  .case-tag.case-tag,
+  .case-technique.case-technique,
+  .cbtn.cbtn,
+  .ch-meta.ch-meta,
+  .chip.chip,
+  .clear-dash.clear-dash,
+  .concept-label.concept-label,
+  .concept-lbl.concept-lbl,
+  .copy.copy,
+  .dash-stat-lbl.dash-stat-lbl,
+  .db-badge.db-badge,
+  .desc.desc,
+  .diff-badge.diff-badge,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-label.ex-label,
+  .ex-num.ex-num,
+  .ex-tag.ex-tag,
+  .ex-topic.ex-topic,
+  .exec-tag.exec-tag,
+  .eyebrow.eyebrow,
+  .fb-run.fb-run,
+  .filter-bar-label.filter-bar-label,
+  .filter-btn.filter-btn,
+  .footer-link.footer-link,
+  .footer-text.footer-text,
+  .good.good,
+  .hero-badge.hero-badge,
+  .hero-feature.hero-feature,
+  .hero-tag.hero-tag,
+  .home-btn.home-btn,
+  .hs-l.hs-l,
+  .ilink.ilink,
+  .label.label,
+  .lang.lang,
+  .lbl.lbl,
+  .lc-hot.lc-hot,
+  .lesson-num.lesson-num,
+  .lesson-tab.lesson-tab,
+  .lesson-tag.lesson-tag,
+  .ln-st.ln-st,
+  .lt-chap.lt-chap,
+  .ltab.ltab,
+  .meta.meta,
+  .mtab.mtab,
+  .nav-t.nav-t,
+  .on.on,
+  .opt-text.opt-text,
+  .page-add.page-add,
+  .page-tab.page-tab,
+  .panel-hdr.panel-hdr,
+  .part-badge.part-badge,
+  .pg-dir.pg-dir,
+  .pill.pill,
+  .prog.prog,
+  .prog-step.prog-step,
+  .project-tag.project-tag,
+  .q-diff.q-diff,
+  .q-num.q-num,
+  .q-sec-tag.q-sec-tag,
+  .q-section.q-section,
+  .q-section-tag.q-section-tag,
+  .q-topic.q-topic,
+  .qg-legend-item.qg-legend-item,
+  .qg-stats.qg-stats,
+  .qjump-t.qjump-t,
+  .relationships-btn.relationships-btn,
+  .required-badge.required-badge,
+  .reset-btn.reset-btn,
+  .result-tag.result-tag,
+  .rp-build.rp-build,
+  .rp-hdr.rp-hdr,
+  .rp-sub.rp-sub,
+  .sb-filter.sb-filter,
+  .sb-group.sb-group,
+  .sb-item-diff.sb-item-diff,
+  .sb-item-num.sb-item-num,
+  .sb-item-points.sb-item-points,
+  .score-pill.score-pill,
+  .sec-cnt.sec-cnt,
+  .sec-label.sec-label,
+  .sec-meta.sec-meta,
+  .sec-num.sec-num,
+  .section-eyebrow.section-eyebrow,
+  .section-label.section-label,
+  .section-title.section-title,
+  .stat-label.stat-label,
+  .stat-lbl.stat-lbl,
+  .stat-mini-label.stat-mini-label,
+  .stat-pill-label.stat-pill-label,
+  .step-n.step-n,
+  .step-status-badge.step-status-badge,
+  .sub.sub,
+  .tab-btn.tab-btn,
+  .tag.tag,
+  .tag-group-title.tag-group-title,
+  .tier-tab.tier-tab,
+  .topic-tag.topic-tag,
+  .topnav-link.topnav-link,
+  .topnav-title.topnav-title,
+  .vfp-empty.vfp-empty,
+  .video-part.video-part,
+  .xbtn.xbtn{ font-size:12px; }
+
+  /* אזור מגע לא נדחס על ידי המיכל */
+  .home-btn, .back-btn, .lang a, .lang-link, .tb-btn, .chip{ flex:0 0 auto; }
+  .home-btn{ min-width:44px; padding-inline:12px; }
+  .lang-link, footer a, .foot-inner a, .footer-link{
+    min-height:40px; display:inline-flex; align-items:center; }
+
+  /* --- 3ב. כיתובים קטנים שנשארו מתחת ל-12px --- */
+  body small, body th, body td,
+  body code:not(.CodeMirror code):not(pre code),
+  .topnav-link.topnav-link, .sub.sub, .label.label, .desc.desc,
+  .badge.badge, .m-chip.m-chip, .lesson-tab.lesson-tab, .copy.copy,
+  .fp-section-hdr.fp-section-hdr, .fp-drop.fp-drop,
+  .mobile-drag-hint.mobile-drag-hint, #exJumpHint,
+  .qjump-t.qjump-t, .ln-st.ln-st, .hs-l.hs-l{ font-size:12px; }
+
+  /* --- 4. שדות קלט: 16px מונע זום אוטומטי ב-iOS --- */
+  input[type="text"], input[type="search"], input[type="email"],
+  input[type="number"], textarea, select{ font-size:16px; }
+
+  /* --- 5. טבלאות רחבות גוללות בתוך עצמן ולא שוברות את העמוד --- */
+  table{ max-width:100%; }
+  table:not(.rgrid table):not(.CodeMirror table){
+    display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* --- 5ג. בלוקי תוכן לא חורגים מרוחב המסך --- */
+  .concept, .concept-text, .concept-label, .concept-box,
+  .card, .box, .panel, blockquote, figure{
+    max-width:100%; min-width:0; overflow-wrap:anywhere; }
+}
+
+/* --- 5ב. יוצאים מן הכלל: דפים שהכריזו !important על גודל הטקסט --- */
+@media (max-width:900px){
+  .lesson-tab, .ex-nav-btn, .concept-text code, .theory pre,
+  .lesson-tabs button, .ex-nav a, .ex-nav button, .cbtn,
+  small, .filter-btn, .score-badge, .vfp-empty,
+  .sq-hdr, .fp-drop, .mobile-drag-hint{ font-size:12px !important; }
+  .ex-nav-btn, .ex-nav a{ min-height:40px !important; display:inline-flex !important;
+    align-items:center; justify-content:center; }
+  .topnav a, .topnav-link{ min-height:40px; display:inline-flex; align-items:center; }
+}
+
+/* --- 6. טלפונים (≤430px): הסרגל העליון מצטמצם כדי להיכנס במלואו --- */
+@media (max-width:430px){
+  .lang a{ min-width:32px; padding-inline:4px; font-size:10.5px; }
+  .header-inner{ gap:7px; padding:0 9px; }
+  a.logo{ min-width:76px; font-size:12.5px; }
+  .egr-theme.egr-mid button, .egr-theme.egr-compact button{ padding-inline:7px; }
+}
+/* מתחת ל-380px אין מקום לתוויות הכפתור — נשארים האייקונים, השם נשמר ב-aria-label */
+@media (max-width:380px){
+  .lang a{ min-width:30px; padding-inline:3px; }
+  a.logo{ min-width:64px; font-size:11.5px; }
+  .header-inner{ gap:6px; padding:0 8px; }
+}
+</style>
+<script>(function(){try{var t=localStorage.getItem('egr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script><style id="theme-toggle-css">
+:root{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+.egr-theme{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  padding:2px;border-radius:999px;vertical-align:middle;box-sizing:border-box;
+  margin-inline-start:8px;line-height:1;white-space:nowrap;
+  background:rgba(128,128,128,.16);border:1px solid rgba(128,128,128,.34);
+  font-family:inherit;-webkit-tap-highlight-color:transparent}
+.egr-theme button{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:3px 9px;border-radius:999px;background:transparent;color:inherit;
+  font:600 11px/1 inherit;font-family:inherit;letter-spacing:.2px;
+  opacity:.72;transition:background .15s ease,opacity .15s ease}
+.egr-theme button:hover{opacity:1}
+.egr-theme button[aria-pressed="true"]{opacity:1;
+  background:rgba(128,128,128,.30);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.egr-theme button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.egr-theme .egr-i{font-size:11px;line-height:1}
+html[data-theme="light"] .egr-theme{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18)}
+html[data-theme="light"] .egr-theme button[aria-pressed="true"]{background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.egr-theme.egr-mid{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-mid button{padding:2px 7px;font-size:10px;gap:3px;letter-spacing:0}
+.egr-theme.egr-mid .egr-i{font-size:9.5px}
+.egr-theme.egr-compact{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-compact button{padding:2px 7px;font-size:10.5px;gap:3px}
+.egr-theme.egr-compact .egr-i{font-size:10px}
+.egr-theme.egr-floating{position:fixed;inset-block-end:16px;inset-inline-start:16px;
+  z-index:2147483000;margin:0;
+  background:rgba(20,22,32,.92);border-color:rgba(255,255,255,.22);color:#fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95);
+  border-color:rgba(0,0,0,.16);color:#1b1f24;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.egr-theme.egr-floating button{padding:5px 11px;font-size:12px}
+/* בנייד: הכפתור הצף יושב מעל סרגל הניווט הקבוע, ומצטמצם לאייקונים בלבד
+   כדי לא לכסות את התוכן. השם נשאר ב-title ובתווית הנגישות. */
+@media (max-width:900px){
+  .egr-theme.egr-floating{inset-block-end:calc(80px + env(safe-area-inset-bottom));
+    inset-inline-start:8px;padding:2px;gap:2px;opacity:.93}
+  .egr-theme.egr-floating button{padding:0;min-width:38px;min-height:38px;
+    justify-content:center;font-size:0}
+  .egr-theme.egr-floating .egr-i{font-size:15px}
+  .egr-theme.egr-floating button>span:not(.egr-i){display:none}
+}
+/* בנייד: אזור מגע של 40px, והמצב הפעיל מוצג כאייקון בלבד —
+   כך הכפתור נשאר ברור אבל לא דוחף את שאר הסרגל אל מחוץ למסך. */
+@media (max-width:900px){
+  .egr-theme button{min-height:40px;padding-block:0;padding-inline:9px}
+  .egr-theme button>span:not(.egr-i){display:none}
+  .egr-theme button{min-width:40px;justify-content:center;padding-inline:8px}
+  .egr-theme .egr-i{font-size:15px}
+  .egr-theme.egr-mid button,.egr-theme.egr-compact button{min-height:40px;font-size:11.5px}
+  .egr-theme.egr-floating button{min-height:40px;min-width:40px}
+}
+@media print{.egr-theme{display:none}}
+</style><style id="theme-light">html[data-theme="light"]{--bg:#eef0f4;--bg2:#e4e6ed;--bg3:#dde0e8;--bg4:#dce0e5;--border:rgba(0,0,0,0.045);--border2:rgba(0,0,0,0.075);--text:#2348a5;--text2:#4a535f;--text3:#7480a3;--tc1:#eef0f4;--tc2:#2348a5;--tc3:rgba(211,223,238,0.95);--tc4:rgba(0,0,0,0.045);--tc5:#14575f;--tc6:#4a535f;--tc7:#7480a3;--tc8:#e4e6ed;--tc9:#dde0e8;--tc10:rgba(211,223,238,0.06);--tc11:rgba(211,223,238,0.1);--tc12:rgba(174,197,224,0.25);--tc13:#3164d3;--tc14:#3c6e74;--tc15:rgba(211,234,238,0.05);--tc16:#664a16;--tc17:rgba(174,197,224,0.2);--tc18:#51699e;--tc19:rgba(211,238,225,0.05);--tc20:rgba(174,224,200,0.2);--tc21:#3a7061;--tc22:rgba(238,230,211,0.05);--tc23:rgba(224,209,174,0.2);--tc24:#78643e;--tc25:rgba(0,0,0,0.02);--tc26:#135944;--tc27:#ab243b;--tc28:#d8dde8;--tc29:rgba(211,223,238,0.2);--tc30:rgba(211,238,225,0.15);--tc31:rgba(238,221,211,0.15);--tc32:rgba(224,211,238,0.15);--tc33:#793fd6;--tc34:rgba(211,234,238,0.15);--tc35:rgba(238,211,213,0.15);--tc36:rgba(238,230,211,0.15);--tc37:rgba(211,238,235,0.15);--tc38:#13594b;--tc39:rgba(211,223,238,0.95);--tc40:rgba(0,0,0,0.09)}</style>
+<meta property="og:locale" content="he_IL">
+<style id="ex-css">.ex details,.schema{border:1px solid var(--border2);border-radius:10px;margin:.6rem 0;background:rgba(127,140,160,.05)}.ex summary,.schema summary{cursor:pointer;padding:.65rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box;color:var(--tc5)}.ex details[open]>summary{border-bottom:1px solid var(--border2)}.ex details>*:not(summary),.schema>*:not(summary){margin-inline:1rem}.ex details>.iq-p:last-child{padding-bottom:.8rem}.ex ul,.ex ol,.know{padding-inline-start:1.4rem;margin:.5rem 0;line-height:1.8;font-size:14.5px;color:var(--text2)}.ex .iq-p code,.ex li code,.know code{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:.92em}.iq-q.ex{scroll-margin-top:80px}</style>
+</head>
+<body>
+
+<div class="topnav">
+  <a href="index.html" class="back-btn">← דף הבית</a><a href="sql.html" class="back-btn">כל ה-SQL</a>
+  <div class="topnav-title">תרגילי GROUP BY ו-HAVING עם פתרונות</div>
+  <div class="topnav-links">
+    <a href="sql.html" class="topnav-link">SQL</a>
+    <a href="powerbi.html" class="topnav-link">Power BI</a>
+    <a href="python.html" class="topnav-link">פייתון</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="תפריט">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">דף הבית</a>
+  <a href="sql.html">כל ה-SQL</a>
+  <a href="powerbi.html">כל ה-Power BI</a>
+  <a href="python.html">כל הפייתון</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge">תרגול SQL</div>
+  <h1 class="hero-title">תרגילי GROUP BY ו-HAVING עם פתרונות</h1>
+  <p class="hero-sub">30 תרגילים עם רמז, פתרון והסבר בעברית</p>
+</div>
+<div class="iq-wrap">
+<p class="iq-intro">30 תרגילים על סיכום נתונים: ספירה, סכום וממוצע לכל קבוצה, סינון קבוצות עם HAVING, ודוחות שמחברים כמה טבלאות.</p>
+<p class="iq-meta">מתוך מאגרי התרגול של SQL.course, האתר של אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-29 בדצמבר 2026</p>
+<nav class="iq-toc" aria-label="תוכן העניינים"><a href="#know">מה צריך לדעת</a><a href="#s1">ספירה וסיכום לכל קבוצה</a><a href="#s2">HAVING: סינון קבוצות</a><a href="#s3">GROUP BY עם JOIN</a></nav>
+<section class="iq-sec" id="know"><h2 class="iq-h2">מה צריך לדעת לפני שמתחילים</h2><ul class="know"><li><strong>GROUP BY</strong> מחזיר שורה אחת לכל קבוצה.</li><li>כל עמודה ב-SELECT צריכה להופיע ב-GROUP BY או להיות בתוך פונקציית צבירה.</li><li><strong>WHERE</strong> מסנן שורות לפני הקיבוץ, ו-<strong>HAVING</strong> מסנן קבוצות אחריו.</li><li>COUNT(*) סופר שורות, ו-COUNT(column) סופר רק ערכים שאינם NULL.</li></ul><p class="iq-p">כל התרגילים רצים על מסד נתונים מומצא של הוליווד: אולפנים, סרטים, שחקנים והכנסות. השמות והמספרים בדויים, והפלטים הופקו מהרצה של השאילתות ב-SQLite.</p><details class="schema"><summary>הטבלאות שבהן משתמשים בדף</summary><div class="iq-out"><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>table</th><th>columns</th><th>rows</th></tr><tr><td>movies</td><td>movie_id, title, release_date, studio_id, director_id, franchise_id, runtime_min, budget_musd, mpaa_rating, imdb_score, language</td><td>304</td></tr><tr><td>cast_members</td><td>cast_id, movie_id, actor_id, character_name, billing_order, is_lead, salary_musd, screen_time_min</td><td>2428</td></tr><tr><td>actors</td><td>actor_id, actor_name, gender, birth_date, nationality, height_cm, debut_year, star_power</td><td>220</td></tr><tr><td>reviews</td><td>review_id, movie_id, publication, critic_name, score, review_date</td><td>1507</td></tr><tr><td>nominations</td><td>nomination_id, ceremony_year, award_id, movie_id, actor_id, director_id, has_won</td><td>1518</td></tr><tr><td>movie_genres</td><td>movie_id, genre_id</td><td>603</td></tr><tr><td>box_office</td><td>box_id, movie_id, region, gross_musd, opening_weekend_musd</td><td>608</td></tr><tr><td>studios</td><td>studio_id, studio_name, founded_year, city, country</td><td>12</td></tr><tr><td>directors</td><td>director_id, director_name, gender, birth_date, nationality, debut_year</td><td>60</td></tr><tr><td>genres</td><td>genre_id, genre_name</td><td>18</td></tr><tr><td>franchises</td><td>franchise_id, franchise_name, start_year</td><td>8</td></tr></table></div></div></details></section>
+<section class="iq-sec" id="s1"><h2 class="iq-h2">ספירה וסיכום לכל קבוצה</h2>
+<article class="iq-q ex" id="ex-1"><h3 class="iq-h3">1. כמות סרטים לכל אולפן</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>studio_id</code> ומספר הסרטים שכל אולפן הפיק, בעמודה בשם <code>num_movies</code>. קבצו את השורות לפי <code>studio_id</code> באמצעות <code>GROUP BY</code>, ומיינו את התוצאה לפי <code>studio_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>GROUP BY studio_id</code> מאחד את כל השורות עם אותו <code>studio_id</code> לקבוצה אחת, ו-<code>COUNT(*)</code> סופר כמה שורות נמצאות בכל קבוצה כזו.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> studio_id
+<span class="iq-kw">ORDER BY</span> studio_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>num_movies</th></tr><tr><td>1</td><td>24</td></tr><tr><td>2</td><td>32</td></tr><tr><td>3</td><td>28</td></tr><tr><td>4</td><td>30</td></tr><tr><td>5</td><td>20</td></tr><tr><td>6</td><td>27</td></tr><tr><td>7</td><td>23</td></tr><tr><td>8</td><td>21</td></tr></table></div></div><p class="iq-p"><code>GROUP BY studio_id</code> מחלק את כל 304 השורות בטבלת <code>movies</code> לקבוצות לפי הערך בעמודת <code>studio_id</code> — כל הסרטים של אותו אולפן נכנסים לאותה קבוצה. <code>COUNT(*)</code> כאן לא סופר את כל הטבלה כמו בפונקציות צבירה רגילות, אלא רץ בנפרד על כל קבוצה ומחזיר שורה אחת לכל אולפן עם מספר הסרטים שלו. זהו ההבדל המרכזי בין צבירה על טבלה שלמה לצבירה עם <code>GROUP BY</code>: התוצאה היא שורה לכל קבוצה, לא שורה אחת לכל הטבלה.</p><p class="iq-p">טעות נפוצה: לשים ב-<code>SELECT</code> עמודה שאינה מופיעה ב-<code>GROUP BY</code> ואינה בתוך פונקציית צבירה — ב-SQLite זה עלול לרוץ בלי שגיאה, אבל הערך שיוחזר עבורה אינו מוגדר ולא אמין.</p></details></article>
+<article class="iq-q ex" id="ex-2"><h3 class="iq-h3">2. כמות סרטים לכל שפה</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>language</code> ומספר הסרטים בכל שפה, בעמודה בשם <code>num_movies</code>. קבצו לפי <code>language</code>, ומיינו את התוצאה לפי <code>num_movies</code> בסדר יורד.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אחרי <code>GROUP BY language</code> אפשר למיין לפי העמודה המחושבת <code>num_movies</code> בסדר יורד, בדיוק כמו לפי עמודה רגילה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> language, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> language
+<span class="iq-kw">ORDER BY</span> num_movies <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (5 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>language</th><th>num_movies</th></tr><tr><td>English</td><td>133</td></tr><tr><td>Korean</td><td>51</td></tr><tr><td>Japanese</td><td>49</td></tr><tr><td>Spanish</td><td>37</td></tr><tr><td>French</td><td>34</td></tr></table></div></div><p class="iq-p">לטבלת <code>movies</code> יש רק חמש שפות שונות, כך שהקיבוץ לפי <code>language</code> יוצר בדיוק חמש קבוצות. <code>COUNT(*)</code> סופר כמה סרטים יש בכל שפה, ו-<code>ORDER BY num_movies DESC</code> מציג את השפה הנפוצה ביותר בראש הרשימה. הסדר הוא: קודם <code>GROUP BY</code> מקבץ, ורק אחר כך <code>ORDER BY</code> ממיין את הקבוצות המוכנות לפי גודלן.</p><p class="iq-p">טעות נפוצה: למיין לפי <code>language</code> בסדר אלפביתי במקום לפי <code>num_movies</code> — זה ייתן תוצאה נכונה מבחינת השורות, אבל בסדר שגוי, וסדר השורות נבדק כאן כי יש <code>ORDER BY</code> בפתרון.</p></details></article>
+<article class="iq-q ex" id="ex-3"><h3 class="iq-h3">3. ציון IMDb ממוצע לכל אולפן</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>studio_id</code> ו-ציון ה-<code>imdb_score</code> הממוצע של סרטי כל אולפן, מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>avg_score</code>. קבצו לפי <code>studio_id</code>, ומיינו את התוצאה לפי <code>studio_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>ROUND(AVG(imdb_score), 2) AS avg_score</code> בתוך שאילתה עם <code>GROUP BY studio_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(imdb_score), 2) <span class="iq-kw">AS</span> avg_score
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> studio_id
+<span class="iq-kw">ORDER BY</span> studio_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>avg_score</th></tr><tr><td>1</td><td>6.6</td></tr><tr><td>2</td><td>6.97</td></tr><tr><td>3</td><td>6.3</td></tr><tr><td>4</td><td>6.8</td></tr><tr><td>5</td><td>6.98</td></tr><tr><td>6</td><td>6.53</td></tr><tr><td>7</td><td>7.2</td></tr><tr><td>8</td><td>6.76</td></tr></table></div></div><p class="iq-p">כאן <code>AVG</code> לא מחשב ממוצע אחד לכל הטבלה כמו בשיעור הקודם, אלא ממוצע נפרד לכל קבוצת <code>studio_id</code> — כל אולפן מקבל שורה אחת עם ציון ה-IMDb הממוצע של הסרטים שלו. <code>ROUND</code> עוטף את התוצאה כדי לעגל אותה לתצוגה נוחה. חשוב לזכור: יש 11 סרטים בלי ציון IMDb בכלל הטבלה, ובכל קבוצה בה יש כזה סרט, <code>AVG</code> מתעלם ממנו אוטומטית ומחשב את הממוצע רק על הסרטים המדורגים של אותו אולפן.</p><p class="iq-p">טעות נפוצה: לחשוב שסרט בלי ציון (<code>imdb_score IS NULL</code>) מוריד את הממוצע כאילו ציונו 0 — בפועל הוא פשוט לא נכנס לחישוב, לא במונה ולא במכנה.</p></details></article>
+<article class="iq-q ex" id="ex-4"><h3 class="iq-h3">4. סך התקציבים לכל אולפן</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>studio_id</code> וסכום התקציבים (<code>budget_musd</code>) של כל הסרטים של כל אולפן, מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>total_budget</code>. קבצו לפי <code>studio_id</code>, ומיינו את התוצאה לפי <code>total_budget</code> בסדר יורד.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>ROUND(SUM(budget_musd), 2) AS total_budget</code> עם <code>GROUP BY studio_id</code>, וממיינים לפי הסכום עצמו בסדר יורד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(budget_musd), 2) <span class="iq-kw">AS</span> total_budget
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> studio_id
+<span class="iq-kw">ORDER BY</span> total_budget <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>total_budget</th></tr><tr><td>10</td><td>1907.8</td></tr><tr><td>4</td><td>1649.7</td></tr><tr><td>2</td><td>1636</td></tr><tr><td>6</td><td>1341.2</td></tr><tr><td>9</td><td>1215.8</td></tr><tr><td>3</td><td>1214</td></tr><tr><td>8</td><td>1112.7</td></tr><tr><td>7</td><td>1102.7</td></tr></table></div></div><p class="iq-p"><code>SUM(budget_musd)</code> מחבר את כל התקציבים של הסרטים בכל קבוצת <code>studio_id</code> לסכום אחד, כך שכל שורת פלט מייצגת כמה מיליוני דולר השקיע אותו אולפן בסך כל הסרטים שלו לאורך השנים. המיון לפי <code>total_budget DESC</code> מציג בראש הרשימה את האולפן עם ההשקעה המצטברת הגבוהה ביותר.</p><p class="iq-p">טעות נפוצה: לבלבל בין <code>SUM</code> ל-<code>AVG</code> — <code>total_budget</code> כאן הוא סכום כולל, לא ממוצע לסרט, ולכן אולפן עם הרבה סרטים בתקציב בינוני עשוי להופיע גבוה יותר מאולפן עם מעט סרטים בתקציב ענק.</p></details></article>
+<article class="iq-q ex" id="ex-5"><h3 class="iq-h3">5. מספר השחקנים הגדול ביותר בסרט</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>cast_members</code> שתי עמודות: <code>movie_id</code> ומספר שורות השחקנים הרשומות לאותו סרט, בעמודה בשם <code>num_cast</code>. קבצו לפי <code>movie_id</code>, מיינו לפי <code>num_cast</code> בסדר יורד, והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">כל שורה בטבלת <code>cast_members</code> היא תפקיד אחד בסרט אחד — <code>GROUP BY movie_id</code> עם <code>COUNT(*)</code> סופר כמה תפקידים תועדו לכל סרט.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_cast
+<span class="iq-kw">FROM</span> cast_members
+<span class="iq-kw">GROUP BY</span> movie_id
+<span class="iq-kw">ORDER BY</span> num_cast <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>num_cast</th></tr><tr><td>303</td><td>10</td></tr><tr><td>296</td><td>10</td></tr><tr><td>291</td><td>10</td></tr><tr><td>286</td><td>10</td></tr><tr><td>283</td><td>10</td></tr><tr><td>276</td><td>10</td></tr><tr><td>271</td><td>10</td></tr><tr><td>269</td><td>10</td></tr></table></div></div><p class="iq-p">בטבלת <code>cast_members</code> יש 2428 שורות, שורה לכל שחקן בכל סרט. הקיבוץ לפי <code>movie_id</code> מאחד את כל השורות של אותו סרט, ו-<code>COUNT(*)</code> סופר כמה שחקנים מופיעים בו. המיון היורד ו-<code>LIMIT 10</code> חושפים את 10 הסרטים עם מצבת השחקנים הגדולה ביותר.</p><p class="iq-p">טעות נפוצה: לספור לפי <code>COUNT(actor_id)</code> במקום <code>COUNT(*)</code> — כאן זה ייתן אותה תוצאה כי <code>actor_id</code> תמיד קיים, אבל <code>COUNT(*)</code> הוא הבחירה הבטוחה כשרק רוצים לספור שורות בקבוצה, בלי תלות בעמודה מסוימת.</p></details></article>
+<article class="iq-q ex" id="ex-6"><h3 class="iq-h3">6. פופולריות ממוצעת לפי מגדר</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>actors</code> שתי עמודות: <code>gender</code> וה-<code>star_power</code> הממוצע של שחקני אותו מגדר, מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>avg_star_power</code>. קבצו לפי <code>gender</code>, ומיינו את התוצאה לפי <code>gender</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>GROUP BY gender</code> ייתן שתי קבוצות בלבד (<code>F</code> ו-<code>M</code>), עם ממוצע <code>star_power</code> נפרד לכל אחת.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> gender, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(star_power), 2) <span class="iq-kw">AS</span> avg_star_power
+<span class="iq-kw">FROM</span> actors
+<span class="iq-kw">GROUP BY</span> gender
+<span class="iq-kw">ORDER BY</span> gender;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (2 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>gender</th><th>avg_star_power</th></tr><tr><td>F</td><td>49.2</td></tr><tr><td>M</td><td>50.3</td></tr></table></div></div><p class="iq-p">עמודת <code>gender</code> מקבלת רק שני ערכים בטבלה זו, כך שהקיבוץ לפיה יוצר בדיוק שתי קבוצות. <code>AVG(star_power)</code> מחושב בנפרד בתוך כל קבוצה, כך שמקבלים השוואה ישירה בין הפופולריות הממוצעת של שחקניות לעומת שחקנים. <code>ORDER BY gender</code> קובע סדר יציב וצפוי לתוצאה — <code>F</code> לפני <code>M</code> לפי סדר אלפביתי.</p><p class="iq-p">טעות נפוצה: לחשב את הממוצע הכללי על כל הטבלה בלי <code>GROUP BY</code> ואז לחשוב שהוא מייצג את שני המגדרים בנפרד — בלי הקיבוץ מקבלים מספר אחד בלבד לכל הטבלה, לא השוואה בין קבוצות.</p></details></article>
+<article class="iq-q ex" id="ex-7"><h3 class="iq-h3">7. ציון ביקורת ממוצע לכל פרסום</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>reviews</code> שתי עמודות: <code>publication</code> וה-<code>score</code> הממוצע שאותו פרסום נתן, מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>avg_score</code>. קבצו לפי <code>publication</code>, ומיינו את התוצאה לפי <code>avg_score</code> בסדר יורד.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">יש עשרה פרסומים שונים בטבלה — <code>GROUP BY publication</code> עם <code>ROUND(AVG(score), 2)</code> ייתן שורה אחת לכל אחד מהם.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> publication, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(score), 2) <span class="iq-kw">AS</span> avg_score
+<span class="iq-kw">FROM</span> reviews
+<span class="iq-kw">GROUP BY</span> publication
+<span class="iq-kw">ORDER BY</span> avg_score <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>publication</th><th>avg_score</th></tr><tr><td>Reel Review</td><td>67.54</td></tr><tr><td>Panorama</td><td>67</td></tr><tr><td>Filmgoer</td><td>66.99</td></tr><tr><td>First Look</td><td>66.69</td></tr><tr><td>The Projector</td><td>66.61</td></tr><tr><td>The Daily Frame</td><td>66.32</td></tr><tr><td>Cinema Weekly</td><td>66.31</td></tr><tr><td>Night at the Movies</td><td>66.25</td></tr></table></div></div><p class="iq-p">בטבלת <code>reviews</code> יש 1507 ביקורות מעשרה פרסומים שונים. <code>GROUP BY publication</code> מאחד את כל הביקורות של אותו פרסום, ו-<code>AVG(score)</code> מחשב את הציון הממוצע שהוא נותן לסרטים לאורך כל הביקורות שלו. המיון לפי <code>avg_score DESC</code> מציג את הפרסום ה"נדיב" ביותר בראש הרשימה ואת ה"קפדן" ביותר בתחתית.</p><p class="iq-p">טעות נפוצה: לחשוב שההבדלים בין הפרסומים גדולים בהכרח — לעיתים הממוצעים קרובים מאוד זה לזה, וההבדל האמיתי בין פרסומים נראה יותר בטווח הציונים (<code>MIN</code>/<code>MAX</code>) מאשר בממוצע לבדו.</p></details></article>
+<article class="iq-q ex" id="ex-8"><h3 class="iq-h3">8. כמות סרטים לכל אולפן ודירוג</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שלוש עמודות: <code>studio_id</code>, <code>mpaa_rating</code>, ומספר הסרטים בכל צירוף כזה, בעמודה בשם <code>num_movies</code>. קבצו לפי שתי העמודות <code>studio_id</code> ו-<code>mpaa_rating</code> יחד, ומיינו את התוצאה לפי <code>studio_id</code> ואז לפי <code>mpaa_rating</code>, שתיהן בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אפשר לקבץ לפי יותר מעמודה אחת: <code>GROUP BY studio_id, mpaa_rating</code> יוצר קבוצה נפרדת לכל צירוף ייחודי של אולפן ודירוג יחד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, mpaa_rating, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> studio_id, mpaa_rating
+<span class="iq-kw">ORDER BY</span> studio_id, mpaa_rating;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>mpaa_rating</th><th>num_movies</th></tr><tr><td>1</td><td>G</td><td>1</td></tr><tr><td>1</td><td>PG</td><td>2</td></tr><tr><td>1</td><td>PG-13</td><td>12</td></tr><tr><td>1</td><td>R</td><td>9</td></tr><tr><td>2</td><td>G</td><td>2</td></tr><tr><td>2</td><td>PG</td><td>4</td></tr><tr><td>2</td><td>PG-13</td><td>14</td></tr><tr><td>2</td><td>R</td><td>12</td></tr></table></div></div><p class="iq-p">עד עכשיו קיבצנו לפי עמודה אחת בלבד; כאן <code>GROUP BY studio_id, mpaa_rating</code> יוצר קבוצה עבור כל צירוף ייחודי של שני הערכים ביחד — כל השורות עם אותו אולפן וגם אותו דירוג נכנסות לאותה קבוצה. אם לאולפן מסוים יש סרטים בשלושה דירוגים שונים, הוא יופיע בשלוש שורות נפרדות בתוצאה, אחת לכל דירוג. <code>ORDER BY studio_id, mpaa_rating</code> ממיין קודם לפי האולפן ובתוך כל אולפן לפי הדירוג, כך שכל הצירופים של אותו אולפן מופיעים רצופים בתוצאה.</p><p class="iq-p">טעות נפוצה: לחשוב שקיבוץ לפי שתי עמודות שקול לשני קיבוצים נפרדים — בפועל זה קיבוץ אחד לפי הצירוף (<code>studio_id</code>, <code>mpaa_rating</code>) כיחידה אחת; שינוי בכל אחת מהעמודות לבד יוצר קבוצה חדשה.</p></details></article>
+<article class="iq-q ex" id="ex-9"><h3 class="iq-h3">9. גודל צוות וזמן מסך ממוצע לכל סרט</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>cast_members</code> שלוש עמודות: <code>movie_id</code>, מספר השחקנים הרשומים לאותו סרט בעמודה בשם <code>num_cast</code>, וזמן המסך הממוצע שלהם (<code>screen_time_min</code>) מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>avg_screen_time</code>. קבצו לפי <code>movie_id</code>, מיינו לפי <code>num_cast</code> בסדר יורד, והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אפשר לחשב יותר מפונקציית צבירה אחת על אותה קבוצה: <code>COUNT(*)</code> וגם <code>ROUND(AVG(screen_time_min), 2)</code> יחד, על אותו <code>GROUP BY movie_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_cast, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(screen_time_min), 2) <span class="iq-kw">AS</span> avg_screen_time
+<span class="iq-kw">FROM</span> cast_members
+<span class="iq-kw">GROUP BY</span> movie_id
+<span class="iq-kw">ORDER BY</span> num_cast <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>num_cast</th><th>avg_screen_time</th></tr><tr><td>303</td><td>10</td><td>39.2</td></tr><tr><td>296</td><td>10</td><td>35.1</td></tr><tr><td>291</td><td>10</td><td>35.1</td></tr><tr><td>286</td><td>10</td><td>44.4</td></tr><tr><td>283</td><td>10</td><td>46</td></tr><tr><td>276</td><td>10</td><td>32.6</td></tr><tr><td>271</td><td>10</td><td>37.2</td></tr><tr><td>269</td><td>10</td><td>28.2</td></tr></table></div></div><p class="iq-p">השאילתה מקבצת לפי <code>movie_id</code> ומחשבת בתוך כל קבוצה שתי פונקציות צבירה בו-זמנית: <code>COUNT(*)</code> סופר כמה שורות שחקנים יש לסרט, ו-<code>AVG(screen_time_min)</code> מחשב את זמן המסך הממוצע שלהם. שתי הפונקציות פועלות באופן עצמאי על אותה קבוצה, וכל אחת מהן מחזירה עמודה נפרדת באותה שורת תוצאה. המיון לפי <code>num_cast DESC</code> ו-<code>LIMIT 10</code> מציגים את 10 הסרטים עם מצבת השחקנים הגדולה ביותר, יחד עם זמן המסך הממוצע שלהם.</p><p class="iq-p">טעות נפוצה: לצפות שסרט עם הרבה שחקנים (<code>num_cast</code> גבוה) יקבל בהכרח <code>avg_screen_time</code> גבוה — למעשה ההפך סביר יותר: ככל שיש יותר שחקנים לחלק ביניהם את זמן הסרט, כך זמן המסך הממוצע לשחקן נוטה לרדת.</p></details></article>
+<article class="iq-q ex" id="ex-10"><h3 class="iq-h3">10. מועמדויות וזכיות לפי שנת טקס, 2020 ואילך</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>nominations</code>, עבור שורות שבהן <code>ceremony_year &gt;= 2020</code> בלבד, שלוש עמודות: <code>ceremony_year</code>, <code>has_won</code>, ומספר השורות בכל צירוף כזה, בעמודה בשם <code>num_nominations</code>. קבצו לפי שתי העמודות <code>ceremony_year</code> ו-<code>has_won</code> יחד, ומיינו את התוצאה לפי <code>ceremony_year</code> ואז לפי <code>has_won</code>, שתיהן בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">שימו <code>WHERE ceremony_year &gt;= 2020</code> לפני ה-<code>GROUP BY</code> כדי לסנן שורות לפני הקיבוץ, ואז קבצו לפי <code>ceremony_year, has_won</code> יחד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> ceremony_year, has_won, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_nominations
+<span class="iq-kw">FROM</span> nominations
+<span class="iq-kw">WHERE</span> ceremony_year &gt;= 2020
+<span class="iq-kw">GROUP BY</span> ceremony_year, has_won
+<span class="iq-kw">ORDER BY</span> ceremony_year, has_won;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>ceremony_year</th><th>has_won</th><th>num_nominations</th></tr><tr><td>2020</td><td>0</td><td>38</td></tr><tr><td>2020</td><td>1</td><td>15</td></tr><tr><td>2021</td><td>0</td><td>47</td></tr><tr><td>2021</td><td>1</td><td>15</td></tr><tr><td>2022</td><td>0</td><td>46</td></tr><tr><td>2022</td><td>1</td><td>15</td></tr><tr><td>2023</td><td>0</td><td>48</td></tr><tr><td>2023</td><td>1</td><td>15</td></tr></table></div></div><p class="iq-p">ה-<code>WHERE ceremony_year &gt;= 2020</code> מסנן קודם רק את המועמדויות מטקסי 2020 ואילך, ורק לאחר מכן <code>GROUP BY ceremony_year, has_won</code> מקבץ אותן לפי שנת הטקס וגם לפי <code>has_won</code> — 0 למועמדות שלא זכתה ו-1 למועמדות שזכתה. כך מתקבלות שתי שורות לכל שנה: כמה מועמדויות הפסידו וכמה זכו. שימו לב שמספר הזכיות בכל שנה נמוך בהרבה ממספר ההפסדים, כי בכל קטגוריה בכל שנה יש מנצח יחיד אבל כמה מועמדים.</p><p class="iq-p">טעות נפוצה: לשים את התנאי על <code>ceremony_year</code> אחרי ה-<code>GROUP BY</code> בתור <code>HAVING</code> — כאן זה מיותר ולא נכון: הסינון הוא על שורות בודדות (איזה טקס), לא על תוצאת צבירה, ולכן מקומו ב-<code>WHERE</code> לפני הקיבוץ.</p></details></article>
+</section>
+<section class="iq-sec" id="s2"><h2 class="iq-h2">HAVING: סינון קבוצות</h2>
+<article class="iq-q ex" id="ex-11"><h3 class="iq-h3">11. אולפנים עם למעלה מ-25 סרטים</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>studio_id</code> ומספר הסרטים שלו, בעמודה בשם <code>num_movies</code> — אבל רק עבור אולפנים שהפיקו <b>יותר מ-25</b> סרטים. קבצו לפי <code>studio_id</code>, סננו את הקבוצות עם <code>HAVING</code>, ומיינו את התוצאה לפי <code>studio_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אי אפשר לכתוב <code>WHERE COUNT(*) &gt; 25</code> — <code>WHERE</code> בודק כל שורה בנפרד לפני הקיבוץ, ואילו <code>COUNT(*)</code> הוא תוצאה שקיימת רק אחרי הקיבוץ. לכן משתמשים ב-<code>HAVING COUNT(*) &gt; 25</code> אחרי ה-<code>GROUP BY</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> studio_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt; 25
+<span class="iq-kw">ORDER BY</span> studio_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (6 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>num_movies</th></tr><tr><td>2</td><td>32</td></tr><tr><td>3</td><td>28</td></tr><tr><td>4</td><td>30</td></tr><tr><td>6</td><td>27</td></tr><tr><td>9</td><td>28</td></tr><tr><td>10</td><td>38</td></tr></table></div></div><p class="iq-p">זו הפעם הראשונה שמשתמשים ב-<code>HAVING</code>: אחרי ש-<code>GROUP BY studio_id</code> יוצר קבוצה לכל אולפן ו-<code>COUNT(*)</code> סופר את הסרטים בכל קבוצה, <code>HAVING COUNT(*) &gt; 25</code> משאיר רק את הקבוצות שהמספר שלהן גדול מ-25 — ומוריד את שאר האולפנים מהתוצאה הסופית. הסדר בפועל הוא: קודם ה-<code>FROM</code>, אחר כך <code>GROUP BY</code> מקבץ, ורק בסוף <code>HAVING</code> בודק כל קבוצה מוכנה.</p><p class="iq-p">טעות נפוצה: לנסות לכתוב את התנאי בתור <code>WHERE COUNT(*) &gt; 25</code> — SQLite (וכל מסד נתונים אחר) יחזיר שגיאה, כי <code>WHERE</code> רץ על שורות בודדות עוד לפני שקיימת קבוצה כלשהי, ולכן הוא לא יכול להשתמש בתוצאה של <code>COUNT(*)</code>.</p></details></article>
+<article class="iq-q ex" id="ex-12"><h3 class="iq-h3">12. דירוגי MPAA עם מעל 50 סרטים</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>mpaa_rating</code> ומספר הסרטים בו, בעמודה בשם <code>num_movies</code> — רק עבור דירוגים עם <b>יותר מ-50</b> סרטים. קבצו לפי <code>mpaa_rating</code>, סננו עם <code>HAVING</code>, ומיינו לפי <code>mpaa_rating</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">יש ארבעה דירוגי MPAA בטבלה; <code>HAVING COUNT(*) &gt; 50</code> מוציא מהתוצאה את הדירוג הנדיר ביותר מבין הארבעה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> mpaa_rating, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> mpaa_rating
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt; 50
+<span class="iq-kw">ORDER BY</span> mpaa_rating;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>mpaa_rating</th><th>num_movies</th></tr><tr><td>PG</td><td>60</td></tr><tr><td>PG-13</td><td>134</td></tr><tr><td>R</td><td>95</td></tr></table></div></div><p class="iq-p">יש רק ארבעה דירוגי MPAA שונים בטבלת <code>movies</code>, כך ש-<code>GROUP BY mpaa_rating</code> יוצר ארבע קבוצות בלבד. <code>HAVING COUNT(*) &gt; 50</code> בודק את גודל כל אחת מהארבע ומשאיר רק את אלה שיש בהן יותר מ-50 סרטים — הדירוג <code>G</code>, עם 15 סרטים בלבד, נופל מתחת לסף ונעלם מהתוצאה, ונשארות שלוש שורות בלבד.</p><p class="iq-p">טעות נפוצה: לחשוב שסינון עם <code>HAVING</code> משנה את מספר הקבוצות שנוצרות — <code>GROUP BY</code> תמיד יוצר את כל הקבוצות האפשריות קודם; <code>HAVING</code> רק מסתיר מהפלט הסופי את אלה שלא עומדות בתנאי.</p></details></article>
+<article class="iq-q ex" id="ex-13"><h3 class="iq-h3">13. לאומים עם למעלה מ-10 שחקנים</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>actors</code> שתי עמודות: <code>nationality</code> ומספר השחקנים ממנו, בעמודה בשם <code>num_actors</code> — רק עבור לאומים עם <b>יותר מ-10</b> שחקנים. קבצו לפי <code>nationality</code>, סננו עם <code>HAVING</code>, ומיינו לפי <code>num_actors</code> בסדר יורד, ובמקרה של שוויון לפי <code>nationality</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>HAVING COUNT(*) &gt; 10</code> אחרי <code>GROUP BY nationality</code>; כדי לשבור שוויונות במיון אפשר להוסיף עמודת מיון שנייה: <code>ORDER BY num_actors DESC, nationality ASC</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> nationality, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_actors
+<span class="iq-kw">FROM</span> actors
+<span class="iq-kw">GROUP BY</span> nationality
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt; 10
+<span class="iq-kw">ORDER BY</span> num_actors <span class="iq-kw">DESC</span>, nationality <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>nationality</th><th>num_actors</th></tr><tr><td>USA</td><td>32</td></tr><tr><td>France</td><td>19</td></tr><tr><td>Italy</td><td>16</td></tr><tr><td>South Korea</td><td>16</td></tr><tr><td>Spain</td><td>16</td></tr><tr><td>Ireland</td><td>13</td></tr><tr><td>Brazil</td><td>12</td></tr><tr><td>Germany</td><td>12</td></tr></table></div></div><p class="iq-p">מתוך כל הלאומים המופיעים בטבלת <code>actors</code>, <code>HAVING COUNT(*) &gt; 10</code> משאיר רק את עשרת הלאומים עם למעלה מעשרה שחקנים כל אחד. מכיוון שיש כמה לאומים עם אותו מספר שחקנים בדיוק (למשל שלושה לאומים עם 16 שחקנים כל אחד), הוספנו עמודת מיון שנייה — <code>nationality ASC</code> — כדי לקבוע סדר קבוע וחד-משמעי גם בין הקבוצות המזלות.</p><p class="iq-p">טעות נפוצה: להסתפק במיון לפי <code>num_actors DESC</code> בלבד כשיש שוויונות — הפלט עדיין יכיל את השורות הנכונות, אבל הסדר ביניהן עלול להשתנות בין הרצות שונות, וזה בעייתי כשבודקים תרגיל לפי סדר שורות מדויק.</p></details></article>
+<article class="iq-q ex" id="ex-14"><h3 class="iq-h3">14. שחקנים שהופיעו בלפחות 16 סרטים</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>cast_members</code> שתי עמודות: <code>actor_id</code> ומספר השורות שלו בטבלה (כלומר מספר תפקידי המשחק שלו), בעמודה בשם <code>num_movies</code> — רק עבור שחקנים עם <b>לפחות 16</b> תפקידים. קבצו לפי <code>actor_id</code>, סננו עם <code>HAVING</code>, ומיינו לפי <code>actor_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">כל שורה בטבלת <code>cast_members</code> היא תפקיד אחד — <code>GROUP BY actor_id</code> עם <code>COUNT(*)</code> סופר כמה תפקידים יש לכל שחקן, ו-<code>HAVING COUNT(*) &gt;= 16</code> מסנן רק את הפעילים ביותר.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> actor_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> cast_members
+<span class="iq-kw">GROUP BY</span> actor_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 16
+<span class="iq-kw">ORDER BY</span> actor_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_id</th><th>num_movies</th></tr><tr><td>6</td><td>19</td></tr><tr><td>26</td><td>19</td></tr><tr><td>33</td><td>17</td></tr><tr><td>61</td><td>16</td></tr><tr><td>76</td><td>18</td></tr><tr><td>79</td><td>16</td></tr><tr><td>81</td><td>16</td></tr><tr><td>97</td><td>19</td></tr></table></div></div><p class="iq-p">מתוך 220 השחקנים בטבלת <code>actors</code>, לא כולם מופיעים בטבלת <code>cast_members</code> אותו מספר פעמים — חלקם קיבלו תפקיד בודד, אחרים עשרות. הקיבוץ לפי <code>actor_id</code> מאחד את כל שורות התפקידים של אותו שחקן, ו-<code>HAVING COUNT(*) &gt;= 16</code> משאיר רק את השחקנים שקיבלו 16 תפקידים או יותר לאורך כל המאגר — כוכבים פעילים במיוחד.</p><p class="iq-p">טעות נפוצה: לשכוח שהסינון כאן הוא על <b>מספר השורות בקבוצה</b>, לא על ערך כלשהו בטבלת <code>actors</code> — אי אפשר לדעת מראש אילו <code>actor_id</code> יעברו את הסף בלי לחשב את הצבירה קודם, ולכן <code>WHERE</code> פשוט לא יכול לבצע את הסינון הזה.</p></details></article>
+<article class="iq-q ex" id="ex-15"><h3 class="iq-h3">15. אולפנים עם ציון IMDb ממוצע גבוה</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code> שתי עמודות: <code>studio_id</code> וציון <code>imdb_score</code> הממוצע שלו, מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>avg_score</code> — רק עבור אולפנים עם ציון ממוצע <b>של 6.8 ומעלה</b>. קבצו לפי <code>studio_id</code>, סננו עם <code>HAVING</code>, ומיינו לפי <code>avg_score</code> בסדר יורד.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>HAVING AVG(imdb_score) &gt;= 6.8</code> — זכרו ש-<code>AVG</code> מתעלם אוטומטית מסרטים בלי ציון (<code>imdb_score IS NULL</code>) בכל קבוצה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(imdb_score), 2) <span class="iq-kw">AS</span> avg_score
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">GROUP BY</span> studio_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">AVG</span>(imdb_score) &gt;= 6.8
+<span class="iq-kw">ORDER BY</span> avg_score <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (4 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>avg_score</th></tr><tr><td>7</td><td>7.2</td></tr><tr><td>5</td><td>6.98</td></tr><tr><td>2</td><td>6.97</td></tr><tr><td>4</td><td>6.8</td></tr></table></div></div><p class="iq-p">מתוך 304 הסרטים בטבלה, ל-11 אין ציון IMDb כלל. <code>AVG(imdb_score)</code> בכל קבוצת <code>studio_id</code> מתעלם אוטומטית מהסרטים חסרי הציון של אותו אולפן ומחשב ממוצע רק על אלה שיש להם ציון. <code>HAVING AVG(imdb_score) &gt;= 6.8</code> משאיר רק את ארבעת האולפנים עם הממוצע הגבוה ביותר מבין 12 האולפנים — אלה שמייצרים באופן עקבי סרטים מדורגים גבוה.</p><p class="iq-p">טעות נפוצה: לחשוב שאולפן עם הרבה סרטים בלי ציון יקבל אוטומטית ממוצע נמוך — למעשה הסרטים חסרי הציון פשוט לא נכנסים לחישוב כלל, לא כ-0 וגם לא כמעכבים; הממוצע מחושב רק על הסרטים המדורגים בפועל.</p></details></article>
+<article class="iq-q ex" id="ex-16"><h3 class="iq-h3">16. הז'אנרים הנפוצים ביותר</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movie_genres</code> שתי עמודות: <code>genre_id</code> ומספר הסרטים שסומנו בז'אנר הזה, בעמודה בשם <code>num_movies</code> — רק עבור ז'אנרים שמופיעים ב<b>לפחות 35</b> סרטים. קבצו לפי <code>genre_id</code>, סננו עם <code>HAVING</code>, ומיינו לפי <code>num_movies</code> בסדר יורד, ובמקרה של שוויון לפי <code>genre_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">טבלת <code>movie_genres</code> היא טבלת קשר עם שורה לכל צירוף סרט-ז'אנר; <code>GROUP BY genre_id</code> עם <code>HAVING COUNT(*) &gt;= 35</code> מוצא את הז'אנרים הנפוצים ביותר.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> genre_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movie_genres
+<span class="iq-kw">GROUP BY</span> genre_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 35
+<span class="iq-kw">ORDER BY</span> num_movies <span class="iq-kw">DESC</span>, genre_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (7 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>genre_id</th><th>num_movies</th></tr><tr><td>12</td><td>49</td></tr><tr><td>16</td><td>43</td></tr><tr><td>1</td><td>41</td></tr><tr><td>13</td><td>40</td></tr><tr><td>5</td><td>36</td></tr><tr><td>17</td><td>36</td></tr><tr><td>18</td><td>36</td></tr></table></div></div><p class="iq-p">לכל סרט יש בין ז'אנר אחד לשלושה, ולכן טבלת <code>movie_genres</code> מכילה 603 שורות עבור 304 סרטים בלבד. <code>GROUP BY genre_id</code> סופר כמה פעמים כל ז'אנר (מתוך 18 האפשריים) מסומן על סרט כלשהו, ו-<code>HAVING COUNT(*) &gt;= 35</code> משאיר רק את שבעת הז'אנרים הכי נפוצים במאגר. כיוון שיש שלושה ז'אנרים בדיוק עם 36 סרטים כל אחד, הוספנו <code>genre_id ASC</code> כמפתח מיון שני כדי לקבוע סדר יציב ביניהם.</p><p class="iq-p">טעות נפוצה: לפרש <code>num_movies</code> כמספר הסרטים הכולל של הז'אנר במובן בלעדי — סרט יכול להימנות בכמה ז'אנרים בו-זמנית, כך שסכום <code>num_movies</code> על כל הז'אנרים גדול ממספר הסרטים הכולל בטבלת <code>movies</code>.</p></details></article>
+<article class="iq-q ex" id="ex-17"><h3 class="iq-h3">17. סרטים עם הכי הרבה מועמדויות</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>nominations</code> שתי עמודות: <code>movie_id</code> ומספר המועמדויות שקיבל (בכל הקטגוריות וכל השנים יחד), בעמודה בשם <code>num_nominations</code> — רק עבור סרטים עם <b>לפחות 12</b> מועמדויות. קבצו לפי <code>movie_id</code>, סננו עם <code>HAVING</code>, ומיינו לפי <code>movie_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>GROUP BY movie_id</code> עם <code>HAVING COUNT(*) &gt;= 12</code> מאתר סרטים שצברו הרבה שורות מועמדות בטבלה, בלי קשר אם זכו או לא.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_nominations
+<span class="iq-kw">FROM</span> nominations
+<span class="iq-kw">GROUP BY</span> movie_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 12
+<span class="iq-kw">ORDER BY</span> movie_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>num_nominations</th></tr><tr><td>23</td><td>12</td></tr><tr><td>29</td><td>14</td></tr><tr><td>35</td><td>13</td></tr><tr><td>49</td><td>13</td></tr><tr><td>50</td><td>12</td></tr><tr><td>65</td><td>13</td></tr><tr><td>69</td><td>13</td></tr><tr><td>108</td><td>13</td></tr></table></div></div><p class="iq-p">כל שורה בטבלת <code>nominations</code> היא מועמדות בודדת של סרט, שחקן או במאי לקטגוריה מסוימת בשנה מסוימת. <code>GROUP BY movie_id</code> מאחד את כל המועמדויות שקשורות לאותו סרט (בכל הקטגוריות והשנים), ו-<code>HAVING COUNT(*) &gt;= 12</code> משאיר רק את 18 הסרטים ש"שוטפים" הכי הרבה מועמדויות במאגר כולו — ללא קשר לכמה מהן הסתיימו בזכייה בפועל.</p><p class="iq-p">טעות נפוצה: לחשוב שהתוצאה מודדת הצלחה (זכיות) — <code>COUNT(*)</code> כאן סופר כל שורת מועמדות, כולל כאלה שהפסידו; כדי למדוד זכיות צריך לסנן או לצבור לפי עמודת <code>has_won</code> בנפרד, וזה נלמד בתרגילים הבאים.</p></details></article>
+<article class="iq-q ex" id="ex-18"><h3 class="iq-h3">18. אולפנים פעילים מ-2015 ואילך</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>movies</code>, עבור סרטים עם <code>release_date &gt;= '2015-01-01'</code> בלבד, שתי עמודות: <code>studio_id</code> ומספר הסרטים שהפיק מ-2015 ואילך, בעמודה בשם <code>num_movies</code> — רק עבור אולפנים עם <b>לפחות 10</b> סרטים כאלה. סננו שורות עם <code>WHERE</code>, קבצו לפי <code>studio_id</code>, סננו קבוצות עם <code>HAVING</code>, ומיינו לפי <code>num_movies</code> בסדר יורד, ובמקרה של שוויון לפי <code>studio_id</code> בסדר עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>WHERE release_date &gt;= '2015-01-01'</code> מסנן שורות בודדות <b>לפני</b> הקיבוץ; רק אחר כך <code>GROUP BY studio_id</code> ו-<code>HAVING COUNT(*) &gt;= 10</code> מסננים קבוצות.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">WHERE</span> release_date &gt;= '2015-01-01'
+<span class="iq-kw">GROUP BY</span> studio_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 10
+<span class="iq-kw">ORDER BY</span> num_movies <span class="iq-kw">DESC</span>, studio_id <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (6 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>num_movies</th></tr><tr><td>10</td><td>19</td></tr><tr><td>2</td><td>13</td></tr><tr><td>3</td><td>12</td></tr><tr><td>9</td><td>12</td></tr><tr><td>6</td><td>11</td></tr><tr><td>1</td><td>10</td></tr></table></div></div><p class="iq-p">השאילתה הזו ממחישה בבירור למה <code>WHERE</code> ו-<code>HAVING</code> לא ניתנים להחלפה זה בזה, למרות ששניהם "מסננים": <code>WHERE release_date &gt;= '2015-01-01'</code> בודק תאריך יציאה — תכונה שקיימת בכל שורת סרט בנפרד — ורץ <b>לפני</b> שנוצרת כל קבוצה. רק אחרי הסינון הזה <code>GROUP BY studio_id</code> מקבץ את הסרטים שנשארו לפי אולפן, ו-<code>HAVING COUNT(*) &gt;= 10</code> בודק תכונה של קבוצה שלמה — כמה סרטים היא מכילה — תכונה שלא קיימת ולא ניתנת לחישוב לפני שהקיבוץ הושלם.</p><p class="iq-p">טעות נפוצה: לכתוב <code>HAVING release_date &gt;= '2015-01-01'</code> — זה עלול לעבוד בטעות אם SQLite לוקח ערך שרירותי מהקבוצה, אבל זו שאלה על שורה בודדת ומקומה הנכון הוא <code>WHERE</code>; ולהפך, לכתוב <code>WHERE COUNT(*) &gt;= 10</code> יזרוק שגיאה, כי <code>COUNT(*)</code> לא קיים עדיין בשלב שבו <code>WHERE</code> פועל.</p></details></article>
+<article class="iq-q ex" id="ex-19"><h3 class="iq-h3">19. שחקנים פוריים עם זמן מסך גבוה</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>cast_members</code> שלוש עמודות: <code>actor_id</code>, מספר התפקידים שלו בעמודה בשם <code>num_movies</code>, וזמן המסך הממוצע שלו (<code>screen_time_min</code>) מעוגל לשתי ספרות אחרי הנקודה בעמודה בשם <code>avg_screen_time</code> — רק עבור שחקנים עם <b>לפחות 8</b> תפקידים <b>וגם</b> זמן מסך ממוצע <b>מעל 65</b> דקות. קבצו לפי <code>actor_id</code>, סננו את הקבוצות עם <code>HAVING</code> על שני התנאים יחד, ומיינו לפי <code>avg_screen_time</code> בסדר יורד.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אפשר לחבר כמה תנאים בתוך אותו <code>HAVING</code> עם <code>AND</code>, בדיוק כמו ב-<code>WHERE</code>: <code>HAVING COUNT(*) &gt;= 8 AND AVG(screen_time_min) &gt; 65</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> actor_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> num_movies, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(screen_time_min), 2) <span class="iq-kw">AS</span> avg_screen_time
+<span class="iq-kw">FROM</span> cast_members
+<span class="iq-kw">GROUP BY</span> actor_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 8 <span class="iq-kw">AND</span> <span class="iq-kw">AVG</span>(screen_time_min) &gt; 65
+<span class="iq-kw">ORDER BY</span> avg_screen_time <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_id</th><th>num_movies</th><th>avg_screen_time</th></tr><tr><td>166</td><td>8</td><td>77.88</td></tr><tr><td>136</td><td>8</td><td>77.25</td></tr><tr><td>18</td><td>11</td><td>76.18</td></tr><tr><td>200</td><td>17</td><td>74.29</td></tr><tr><td>62</td><td>8</td><td>74.13</td></tr><tr><td>208</td><td>12</td><td>74</td></tr><tr><td>81</td><td>16</td><td>72.06</td></tr><tr><td>30</td><td>14</td><td>71.57</td></tr></table></div></div><p class="iq-p">ה-<code>HAVING</code> כאן בודק שני תנאים בו-זמנית, על שתי פונקציות צבירה שונות באותה קבוצה: <code>COUNT(*) &gt;= 8</code> מוודא שהשחקן הופיע בהרבה מספיק תפקידים כדי שהממוצע יהיה משמעותי, ו-<code>AVG(screen_time_min) &gt; 65</code> מוודא שזמן המסך הממוצע שלו גבוה. רק שחקנים שעומדים <b>בשני</b> התנאים יחד (בזכות ה-<code>AND</code>) נכנסים לתוצאה — שחקן עם הרבה תפקידים אבל זמן מסך ממוצע נמוך, או להפך, יוצא מהתוצאה.</p><p class="iq-p">טעות נפוצה: לחשוב שאפשר לבדוק תנאי אחד ב-<code>HAVING</code> ותנאי שני ב-<code>WHERE</code> כדי להשיג את אותה תוצאה — כאן שני התנאים (מספר תפקידים וממוצע זמן מסך) הם שניהם תוצאות צבירה על הקבוצה, ולכן שניהם שייכים ל-<code>HAVING</code>; אין שום עמודה בשורה בודדת של <code>cast_members</code> שאפשר לסנן לפיה כדי לקבל את אותה תוצאה.</p></details></article>
+<article class="iq-q ex" id="ex-20"><h3 class="iq-h3">20. להיטי קופות עם פתיחה חזקה</h3>
+<p class="iq-p">כתבו שאילתה שמציגה מטבלת <code>box_office</code> שתי עמודות: <code>movie_id</code> וסך ההכנסה העולמית שלו (סכום <code>gross_musd</code> משתי שורות האזור), מעוגל לשתי ספרות אחרי הנקודה, בעמודה בשם <code>worldwide_gross</code> — רק עבור סרטים עם הכנסה עולמית <b>מעל 600</b> <b>וגם</b> סוף שבוע פתיחה (<code>opening_weekend_musd</code>) <b>מעל 60</b>. קבצו לפי <code>movie_id</code>, סננו את הקבוצות עם <code>HAVING</code> על שני התנאים יחד, ומיינו לפי <code>worldwide_gross</code> בסדר יורד.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>opening_weekend_musd</code> מלא רק בשורת ה-Domestic, ולכן <code>MAX(opening_weekend_musd)</code> על הקבוצה מחזיר בפועל את אותו ערך יחיד — כך אפשר לבדוק אותו ב-<code>HAVING</code> גם כשהוא NULL בשורה השנייה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(gross_musd), 2) <span class="iq-kw">AS</span> worldwide_gross
+<span class="iq-kw">FROM</span> box_office
+<span class="iq-kw">GROUP BY</span> movie_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">SUM</span>(gross_musd) &gt; 600 <span class="iq-kw">AND</span> <span class="iq-kw">MAX</span>(opening_weekend_musd) &gt; 60
+<span class="iq-kw">ORDER BY</span> worldwide_gross <span class="iq-kw">DESC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>worldwide_gross</th></tr><tr><td>232</td><td>1631.8</td></tr><tr><td>158</td><td>1517.1</td></tr><tr><td>25</td><td>1513.6</td></tr><tr><td>223</td><td>1387.8</td></tr><tr><td>6</td><td>1214.5</td></tr><tr><td>142</td><td>1149.7</td></tr><tr><td>209</td><td>1123</td></tr><tr><td>195</td><td>1098.4</td></tr></table></div></div><p class="iq-p">לכל סרט שתי שורות ב-<code>box_office</code>, אבל <code>opening_weekend_musd</code> מלא רק בשורת <code>Domestic</code> — בשורת <code>International</code> הוא <code>NULL</code>. <code>MAX(opening_weekend_musd)</code> בתוך כל קבוצת <code>movie_id</code> פשוט מתעלם מה-<code>NULL</code> ומחזיר את הערך היחיד שקיים, כך שאפשר להשתמש בו כתנאי ב-<code>HAVING</code> בלי טיפול מיוחד. השאילתה משלבת שני תנאי צבירה על אותה קבוצה: <code>SUM(gross_musd) &gt; 600</code> בודק את סך ההכנסה העולמית, ו-<code>MAX(opening_weekend_musd) &gt; 60</code> בודק שגם סוף השבוע הראשון היה חזק — כך מתקבלים סרטים שהצליחו גם לאורך זמן וגם ב"התנעה".</p><p class="iq-p">טעות נפוצה: לחשוב שצריך <code>AVG(opening_weekend_musd)</code> ולא <code>MAX</code> — <code>AVG</code> על שורה אחת עם ערך ושורה אחת עם <code>NULL</code> נותן בדיוק אותה תוצאה מבחינה מספרית (כי <code>NULL</code> לא נכנס לחישוב בשני המקרים), אבל <code>MAX</code> מבטא בבירור יותר את הכוונה: "הערך היחיד שקיים בקבוצה".</p></details></article>
+</section>
+<section class="iq-sec" id="s3"><h2 class="iq-h2">GROUP BY עם JOIN</h2>
+<article class="iq-q ex" id="ex-21"><h3 class="iq-h3">21. דוח אולפנים בסיסי: סרטים, תקציב ומשך ריצה ממוצעים</h3>
+<p class="iq-p">הכינו דוח בסיסי לכל אולפן: שם האולפן (<code>studio_name</code>), מספר הסרטים שהפיק (<code>film_count</code>), התקציב הממוצע שלהם במיליוני דולר (<code>avg_budget_musd</code>, מעוגל לשתי ספרות באמצעות <code>ROUND</code>) ומשך הריצה הממוצע בדקות (<code>avg_runtime_min</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חברו את <code>movies</code> אל <code>studios</code>, קבצו לפי אולפן, ומיינו לפי <code>film_count</code> בסדר יורד, ואז לפי <code>studio_name</code> בסדר עולה.</p><p class="iq-p">עמודות: <code>studio_name</code>, <code>film_count</code>, <code>avg_budget_musd</code>, <code>avg_runtime_min</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">חברו את שתי הטבלאות לפי <code>studio_id</code>, קבצו עם <code>GROUP BY m.studio_id</code>, והשתמשו ב-<code>AVG</code> פעמיים בתוך אותו <code>SELECT</code> - פעם על <code>budget_musd</code> ופעם על <code>runtime_min</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> s.studio_name <span class="iq-kw">AS</span> studio_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.budget_musd), 2) <span class="iq-kw">AS</span> avg_budget_musd, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.runtime_min), 2) <span class="iq-kw">AS</span> avg_runtime_min
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> s.studio_id = m.studio_id
+<span class="iq-kw">GROUP BY</span> m.studio_id
+<span class="iq-kw">ORDER BY</span> film_count <span class="iq-kw">DESC</span>, studio_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>film_count</th><th>avg_budget_musd</th><th>avg_runtime_min</th></tr><tr><td>Aurora Frame</td><td>38</td><td>50.21</td><td>111.63</td></tr><tr><td>Northgate Studios</td><td>32</td><td>51.13</td><td>112.5</td></tr><tr><td>Harbour Light Films</td><td>30</td><td>54.99</td><td>109.73</td></tr><tr><td>Pacific Crown</td><td>28</td><td>43.42</td><td>109.32</td></tr><tr><td>Vertex Entertainment</td><td>28</td><td>43.36</td><td>113.82</td></tr><tr><td>Blue Cedar Productions</td><td>27</td><td>49.67</td><td>111.63</td></tr><tr><td>Silverline Pictures</td><td>24</td><td>40.57</td><td>111.83</td></tr><tr><td>Ironwood Media</td><td>23</td><td>47.94</td><td>109.3</td></tr></table></div></div><p class="iq-p">זהו התרגיל הפותח של נושא הדוחות: הרכבה של <code>JOIN</code> פשוט ו-<code>GROUP BY</code> יחיד עם כמה עמודות צבירה זו לצד זו באותו <code>SELECT</code> - בדיוק כמו שדוח אמיתי מציג כמה מדדים על אותה שורה במקום שאילתה נפרדת לכל מדד.</p><p class="iq-p">שני קריאות ל-<code>AVG</code> באותה שאילתה עובדות על אותה קבוצת שורות (סרטי האולפן), כל אחת על עמודה אחרת - אין צורך בשתי שאילתות נפרדות או ב-<code>JOIN</code> חוזר כדי לחשב שני ממוצעים שונים על אותה קבוצה.</p><p class="iq-p">שימו לב שמפתח המיון השני (<code>studio_name ASC</code>) נחוץ כי כמה אולפנים עשויים לשתף בדיוק את אותו מספר סרטים, ובלעדיו הסדר ביניהם לא יהיה מובטח.</p><p class="iq-p">טעות נפוצה: לשכוח לעגל את שתי עמודות הממוצע ולהשאיר מספרים עם ריבוי ספרות אחרי הנקודה.</p></details></article>
+<article class="iq-q ex" id="ex-22"><h3 class="iq-h3">22. דוח במאים: סרטים, ציון IMDB ותקציב ממוצעים</h3>
+<p class="iq-p">עבור כל במאי/ת עם 3 סרטים לפחות, הכינו דוח: שמו/ה (<code>director_name</code>), מספר הסרטים (<code>film_count</code>), ציון ה-IMDB הממוצע (<code>avg_imdb_score</code>, מעוגל לשתי ספרות) והתקציב הממוצע במיליוני דולר (<code>avg_budget_musd</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חברו את <code>movies</code> אל <code>directors</code>, קבצו לפי במאי, סננו בעזרת <code>HAVING COUNT(*) &gt;= 3</code>, ומיינו לפי <code>avg_imdb_score</code> בסדר יורד, ואז לפי <code>director_name</code> בסדר עולה. הציגו את 15 השורות הראשונות.</p><p class="iq-p">עמודות: <code>director_name</code>, <code>film_count</code>, <code>avg_imdb_score</code>, <code>avg_budget_musd</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>HAVING</code> מסנן קבוצות אחרי הצבירה, בניגוד ל-<code>WHERE</code> שמסנן שורות בודדות לפני הקיבוץ - לכן הסף <code>COUNT(*) &gt;= 3</code> חייב להופיע ב-<code>HAVING</code> ולא ב-<code>WHERE</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name <span class="iq-kw">AS</span> director_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.imdb_score), 2) <span class="iq-kw">AS</span> avg_imdb_score, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.budget_musd), 2) <span class="iq-kw">AS</span> avg_budget_musd
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> directors d <span class="iq-kw">ON</span> d.director_id = m.director_id
+<span class="iq-kw">GROUP BY</span> m.director_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 3
+<span class="iq-kw">ORDER BY</span> avg_imdb_score <span class="iq-kw">DESC</span>, director_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>film_count</th><th>avg_imdb_score</th><th>avg_budget_musd</th></tr><tr><td>Finnian Oakhurst</td><td>4</td><td>7.58</td><td>27.3</td></tr><tr><td>Bruno Merriwether</td><td>3</td><td>7.47</td><td>24.17</td></tr><tr><td>Caleb Lockhart</td><td>6</td><td>7.38</td><td>20.07</td></tr><tr><td>Forrest Ormsby</td><td>7</td><td>7.27</td><td>34.8</td></tr><tr><td>Xander Oakhurst</td><td>4</td><td>7.27</td><td>36.48</td></tr><tr><td>Genevieve Hawthorne</td><td>3</td><td>7.2</td><td>67.2</td></tr><tr><td>Xenia Calloway</td><td>7</td><td>7.2</td><td>66.49</td></tr><tr><td>Lucian Underhill</td><td>4</td><td>7.1</td><td>67.4</td></tr></table></div></div><p class="iq-p">הדוח הזה מציג במאים לפי איכות ממוצעת של הסרטים שלהם, אבל רק אחרי סף מינימלי של ניסיון - <code>HAVING COUNT(*) &gt;= 3</code>. בלי הסף הזה, במאי עם סרט בודד וציון גבוה במיוחד היה עלול לעלות לראש הרשימה למרות שמדובר במדגם של סרט אחד בלבד, שאינו מייצג קריירה.</p><p class="iq-p">שימו לב שבמאים בסביבות מקום 60 בבסיס הנתונים לא כולם עומדים בסף של 3 סרטים - חלקם ביימו רק סרט אחד או שניים, ולכן ה-<code>HAVING</code> מצמצם את מספר הבמאים שנותרים לדירוג באופן משמעותי.</p><p class="iq-p">שני העמודות הממוצעות (<code>avg_imdb_score</code> ו-<code>avg_budget_musd</code>) מחושבות שתיהן מאותה קבוצת סרטים, כך שאפשר להשוות ישירות אם במאים בעלי ציון גבוה נוטים גם לתקציבים גבוהים או נמוכים.</p><p class="iq-p">טעות נפוצה: לכתוב <code>WHERE COUNT(*) &gt;= 3</code> במקום <code>HAVING</code> - זה נכשל בשגיאת תחביר, כי <code>WHERE</code> פועל לפני שהצבירה (<code>COUNT</code>) בכלל מחושבת.</p></details></article>
+<article class="iq-q ex" id="ex-23"><h3 class="iq-h3">23. דוח עשורים: סרטים, תקציב ומשך ריצה ממוצעים</h3>
+<p class="iq-p">הכינו דוח לפי עשור: מספר העשור (<code>decade</code>, לדוגמה 2000 או 2010), מספר הסרטים שיצאו בו (<code>film_count</code>), התקציב הממוצע במיליוני דולר (<code>avg_budget_musd</code>, מעוגל לשתי ספרות) ומשך הריצה הממוצע בדקות (<code>avg_runtime_min</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חשבו את העשור מתוך שנת <code>release_date</code> באמצעות <code>(CAST(SUBSTR(release_date, 1, 4) AS INTEGER) / 10) * 10</code> (חלוקה שלמה שמאפסת את הספרה האחרונה של השנה). קבצו לפי הביטוי הזה, ומיינו לפי <code>decade</code> בסדר עולה.</p><p class="iq-p">עמודות: <code>decade</code>, <code>film_count</code>, <code>avg_budget_musd</code>, <code>avg_runtime_min</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>SUBSTR(release_date, 1, 4)</code> מוציאה את ארבע התווים הראשונים של התאריך - שנת היציאה כטקסט. <code>CAST(... AS INTEGER)</code> הופכת אותה למספר שלם, וחלוקה שלמה ב-10 ואז הכפלה ב-10 מאפסת את ספרת האחדות ומשאירה את העשור בלבד (לדוגמה, 2007 הופך ל-2000).</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> (CAST(SUBSTR(m.release_date, 1, 4) <span class="iq-kw">AS</span> INTEGER) / 10) * 10 <span class="iq-kw">AS</span> decade, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.budget_musd), 2) <span class="iq-kw">AS</span> avg_budget_musd, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.runtime_min), 2) <span class="iq-kw">AS</span> avg_runtime_min
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">GROUP BY</span> decade
+<span class="iq-kw">ORDER BY</span> decade <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>decade</th><th>film_count</th><th>avg_budget_musd</th><th>avg_runtime_min</th></tr><tr><td>2000</td><td>122</td><td>41.49</td><td>112.22</td></tr><tr><td>2010</td><td>122</td><td>56.07</td><td>111.62</td></tr><tr><td>2020</td><td>60</td><td>39.93</td><td>111.45</td></tr></table></div></div><p class="iq-p">זהו התרגיל הראשון בקבוצה שמקבץ לפי ביטוי מחושב ולא לפי עמודה קיימת: <code>decade</code> אינו טור בטבלה, אלא נגזר מ-<code>release_date</code> באמצעות חשבון שלם. חילוץ השנה נעשה עם <code>SUBSTR</code> (ארבעת התווים הראשונים של תאריך בפורמט <code>YYYY-MM-DD</code>), וההמרה למספר עם <code>CAST</code> נחוצה כדי שהחלוקה תתבצע כחשבון שלם ולא כהשוואת טקסט.</p><p class="iq-p">הטריק <code>(שנה / 10) * 10</code> מנצל את זה שחלוקת מספרים שלמים ב-SQLite מעגלת כלפי מטה: <code>2007 / 10</code> נותן <code>1000</code> (לא <code>200.7</code>), וההכפלה החוזרת ב-10 נותנת <code>2000</code>. כל שנה בטווח 2000-2009 מתכנסת לאותו עשור, וכך גם עבור 2010-2019 ו-2020-2024.</p><p class="iq-p">מכיוון שבסיס הנתונים מכיל סרטים מ-2000 עד 2024 בלבד, מתקבלות רק שלוש קבוצות עשור - התוצאה קטנה בכוונה, וזה תקין: המשימה עצמה קובעת מראש שיהיו 3 שורות.</p><p class="iq-p">טעות נפוצה: לחלק ב-<code>10.0</code> במקום ב-<code>10</code> - חלוקה עשרונית הייתה מחזירה מספר עם שברים (למשל <code>200.7</code>) ומקלקלת את הקיבוץ הנקי לפי עשור.</p></details></article>
+<article class="iq-q ex" id="ex-24"><h3 class="iq-h3">24. דוח ז'אנרים: תקציב והכנסה עולמית ממוצעים</h3>
+<p class="iq-p">הכינו דוח לכל ז'אנר: שמו (<code>genre_name</code>), מספר הסרטים (<code>film_count</code>), התקציב הממוצע במיליוני דולר (<code>avg_budget_musd</code>, מעוגל לשתי ספרות) וההכנסה העולמית הממוצעת לסרט (<code>avg_worldwide_gross_musd</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חשבו קודם את ההכנסה העולמית של כל סרט בשאילתת משנה בתוך ה-<code>FROM</code>, ואז חברו אותה אל <code>movies</code>, אל <code>movie_genres</code> ואל <code>genres</code>, קבצו לפי ז'אנר. מיינו לפי <code>avg_worldwide_gross_musd</code> בסדר יורד, ואז לפי <code>genre_name</code> בסדר עולה. הציגו את 10 השורות הראשונות.</p><p class="iq-p">עמודות: <code>genre_name</code>, <code>film_count</code>, <code>avg_budget_musd</code>, <code>avg_worldwide_gross_musd</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אותו רעיון כמו בדוח האולפנים המלא - חשבו קודם את ההכנסה העולמית של כל סרט בנפרד (שאילתת משנה על <code>box_office</code> עם <code>GROUP BY movie_id</code>), ורק אז חברו אותה דרך <code>movie_genres</code> אל <code>genres</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> g.genre_name <span class="iq-kw">AS</span> genre_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.budget_musd), 2) <span class="iq-kw">AS</span> avg_budget_musd, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(wg.ww_gross), 2) <span class="iq-kw">AS</span> avg_worldwide_gross_musd
+<span class="iq-kw">FROM</span> movie_genres mg
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> g.genre_id = mg.genre_id
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.movie_id = mg.movie_id
+<span class="iq-kw">JOIN</span> (<span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">SUM</span>(gross_musd) <span class="iq-kw">AS</span> ww_gross <span class="iq-kw">FROM</span> box_office <span class="iq-kw">GROUP BY</span> movie_id) wg <span class="iq-kw">ON</span> wg.movie_id = m.movie_id
+<span class="iq-kw">GROUP BY</span> mg.genre_id
+<span class="iq-kw">ORDER BY</span> avg_worldwide_gross_musd <span class="iq-kw">DESC</span>, genre_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>genre_name</th><th>film_count</th><th>avg_budget_musd</th><th>avg_worldwide_gross_musd</th></tr><tr><td>Musical</td><td>43</td><td>59.08</td><td>320</td></tr><tr><td>Romance</td><td>32</td><td>44.84</td><td>307.7</td></tr><tr><td>Animation</td><td>24</td><td>58.45</td><td>304.6</td></tr><tr><td>Biography</td><td>36</td><td>48.83</td><td>290.24</td></tr><tr><td>Adventure</td><td>31</td><td>44.01</td><td>288.72</td></tr><tr><td>Crime</td><td>27</td><td>49.33</td><td>275.53</td></tr><tr><td>War</td><td>40</td><td>47.64</td><td>273.97</td></tr><tr><td>Horror</td><td>29</td><td>48.7</td><td>273.13</td></tr></table></div></div><p class="iq-p">הדוח הזה מרכיב יחד את שני האתגרים שכבר נתקלתם בהם בנפרד: קיבוץ דרך טבלת קישור רבים-לרבים (<code>movie_genres</code>, כמו בתרגילי ז'אנרים קודמים), וחישוב הכנסה עולמית נכון על ידי צמצום <code>box_office</code> לשורה אחת לסרט לפני ה-<code>JOIN</code> (כמו בדוח האולפנים הקודם).</p><p class="iq-p">מכיוון שסרט יכול להיות משויך לכמה ז'אנרים, ההכנסה העולמית שלו (<code>wg.ww_gross</code>) נספרת פעם אחת בחישוב הממוצע של כל ז'אנר שהוא משויך אליו - סרט שהוא גם Action וגם Adventure תורם את ההכנסה שלו לחישוב הממוצע של שני הז'אנרים בנפרד, וזה תקין ומכוון.</p><p class="iq-p">ז'אנרים שבהם ההכנסה העולמית הממוצעת גבוהה במיוחד הם לרוב ז'אנרים “בלוקבסטר” עם תקציבים גבוהים בהתאמה - שימו לב אם יש קורלציה בין <code>avg_budget_musd</code> ל-<code>avg_worldwide_gross_musd</code> בתוצאה, או שדווקא יש ז'אנרים “יעילים” עם תקציב נמוך יחסית והכנסה גבוהה.</p><p class="iq-p">טעות נפוצה: לשכוח את שאילתת המשנה על <code>box_office</code> ולחבר את <code>movie_genres</code> ישירות אליה - זה היה יוצר שילוב של שורות ז'אנר וגם שורות מקומית/בינלאומית יחד, ומעוות באופן חמור את הממוצעים.</p></details></article>
+<article class="iq-q ex" id="ex-25"><h3 class="iq-h3">25. דוח שחקנים: שיעור הופעות בתפקיד ראשי</h3>
+<p class="iq-p">עבור כל שחקן/ית עם 5 הופעות לפחות, הכינו דוח: שמו/ה (<code>actor_name</code>), מספר ההופעות הכולל (<code>film_count</code>), מספר הפעמים בתפקיד ראשי (<code>lead_count</code>) ואחוז ההופעות שהיו בתפקיד ראשי (<code>lead_rate_pct</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חברו את <code>cast_members</code> אל <code>actors</code>, קבצו לפי שחקן/ית, סננו בעזרת <code>HAVING COUNT(*) &gt;= 5</code>, ומיינו לפי <code>lead_rate_pct</code> בסדר יורד, ואז לפי <code>film_count</code> בסדר יורד, ואז לפי <code>actor_name</code> בסדר עולה. הציגו את 15 השורות הראשונות.</p><p class="iq-p">עמודות: <code>actor_name</code>, <code>film_count</code>, <code>lead_count</code>, <code>lead_rate_pct</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>SUM(c.is_lead)</code> נותנת את <code>lead_count</code>, ו-<code>COUNT(*)</code> נותנת את <code>film_count</code> - היחס ביניהן, מוכפל ב-<code>100.0</code>, הוא <code>lead_rate_pct</code>. שימו לב שהרבה שחקנים יגיעו ל-100.0% בדיוק, ולכן מפתחות המיון הנוספים חשובים.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_name <span class="iq-kw">AS</span> actor_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">SUM</span>(c.is_lead) <span class="iq-kw">AS</span> lead_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(c.is_lead) * 100.0 / NULLIF(<span class="iq-kw">COUNT</span>(*), 0), 2) <span class="iq-kw">AS</span> lead_rate_pct
+<span class="iq-kw">FROM</span> cast_members c
+<span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> a.actor_id = c.actor_id
+<span class="iq-kw">GROUP BY</span> c.actor_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 5
+<span class="iq-kw">ORDER BY</span> lead_rate_pct <span class="iq-kw">DESC</span>, film_count <span class="iq-kw">DESC</span>, actor_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th><th>film_count</th><th>lead_count</th><th>lead_rate_pct</th></tr><tr><td>Bennett Lindqvist</td><td>17</td><td>17</td><td>100</td></tr><tr><td>Zane Mortimer</td><td>15</td><td>15</td><td>100</td></tr><tr><td>Rhys Sinclair</td><td>14</td><td>14</td><td>100</td></tr><tr><td>Forrest Drummond</td><td>12</td><td>12</td><td>100</td></tr><tr><td>Xander Hawthorne</td><td>12</td><td>12</td><td>100</td></tr><tr><td>Delphine Everly</td><td>11</td><td>11</td><td>100</td></tr><tr><td>Elliot Mortimer</td><td>11</td><td>11</td><td>100</td></tr><tr><td>Hollis Ellsworth</td><td>11</td><td>11</td><td>100</td></tr></table></div></div><p class="iq-p">המדד <code>lead_rate_pct</code> מבדיל בין שחקן/ית ש“תמיד” מככב/ת לבין מי ששיחק/ה גם בתפקידי משנה - שחקן עם <code>lead_rate_pct</code> של 100% הוביל את כל הסרטים שהופיע בהם, בעוד שחקן עם 40% הוביל רק בפחות ממחצית ההופעות שלו.</p><p class="iq-p">בבסיס הנתונים הזה יש מספר לא קטן של שחקנים שמגיעים בדיוק ל-100.0% (הובילו בכל הופעה שלהם), ולכן שני מפתחות המיון הנוספים חשובים במיוחד: <code>film_count DESC</code> מעדיף, מבין השחקנים המושלמים, את מי שיש לו יותר הופעות (קריירה ארוכה יותר של הובלה), ו-<code>actor_name ASC</code> שובר כל שוויון שנותר.</p><p class="iq-p">בקצה השני של הרשימה (לא מוצג ב-15 הראשונים כאן, אך שווה לזכור) יש גם שחקנים עם <code>lead_rate_pct</code> של 0% - שחקני משנה קבועים שמעולם לא הובילו סרט, למרות הופעות רבות.</p><p class="iq-p">טעות נפוצה: לשכוח את <code>NULLIF(COUNT(*), 0)</code> - כאן זה לא באמת יגרום לחלוקה באפס כי הסף <code>HAVING COUNT(*) &gt;= 5</code> מבטיח לפחות 5 הופעות, אבל זהו הרגל בטיחות טוב שכדאי לשמור עליו גם כשהוא לא הכרחי לוגית.</p></details></article>
+<article class="iq-q ex" id="ex-26"><h3 class="iq-h3">26. דוח פרנצ'ייזים: סרטים, הכנסה עולמית וציון IMDB</h3>
+<p class="iq-p">עבור כל פרנצ'ייז עם סרט אחד לפחות, הכינו דוח: שמו (<code>franchise_name</code>), מספר הסרטים (<code>film_count</code>), סך ההכנסה העולמית של כל סרטיו (<code>total_worldwide_gross_musd</code>, מעוגל לשתי ספרות) וציון ה-IMDB הממוצע (<code>avg_imdb_score</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חשבו קודם את ההכנסה העולמית של כל סרט בשאילתת משנה בתוך ה-<code>FROM</code>, ואז חברו אותה אל <code>movies</code> ואל <code>franchises</code> (<code>JOIN</code> רגיל, כדי לכלול רק סרטים ששייכים בפועל לפרנצ'ייז). קבצו לפי פרנצ'ייז, ומיינו לפי <code>total_worldwide_gross_musd</code> בסדר יורד, ואז לפי <code>franchise_name</code> בסדר עולה.</p><p class="iq-p">עמודות: <code>franchise_name</code>, <code>film_count</code>, <code>total_worldwide_gross_musd</code>, <code>avg_imdb_score</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>movies.franchise_id</code> הוא <code>NULL</code> לסרטים עצמאיים, ולכן <code>JOIN</code> רגיל (לא <code>LEFT JOIN</code>) אל <code>franchises</code> משאיר רק סרטים ששייכים בפועל לפרנצ'ייז כלשהו. השתמשו ב-<code>SUM</code> (לא <code>AVG</code>) על ההכנסה העולמית כדי לקבל סך כולל.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> f.franchise_name <span class="iq-kw">AS</span> franchise_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(wg.ww_gross), 2) <span class="iq-kw">AS</span> total_worldwide_gross_musd, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.imdb_score), 2) <span class="iq-kw">AS</span> avg_imdb_score
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> franchises f <span class="iq-kw">ON</span> f.franchise_id = m.franchise_id
+<span class="iq-kw">JOIN</span> (<span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">SUM</span>(gross_musd) <span class="iq-kw">AS</span> ww_gross <span class="iq-kw">FROM</span> box_office <span class="iq-kw">GROUP BY</span> movie_id) wg <span class="iq-kw">ON</span> wg.movie_id = m.movie_id
+<span class="iq-kw">GROUP BY</span> m.franchise_id
+<span class="iq-kw">ORDER BY</span> total_worldwide_gross_musd <span class="iq-kw">DESC</span>, franchise_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (7 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>franchise_name</th><th>film_count</th><th>total_worldwide_gross_musd</th><th>avg_imdb_score</th></tr><tr><td>Wandering Star</td><td>5</td><td>1653.8</td><td>6.54</td></tr><tr><td>The Ember Saga</td><td>7</td><td>1301.9</td><td>7.2</td></tr><tr><td>The Vellum Files</td><td>2</td><td>646.9</td><td>6.7</td></tr><tr><td>Steel Harbour</td><td>4</td><td>636.3</td><td>6.33</td></tr><tr><td>Nightfall Protocol</td><td>3</td><td>441.2</td><td>6.33</td></tr><tr><td>Paper Kingdoms</td><td>3</td><td>288.3</td><td>6.2</td></tr><tr><td>Crown &amp; Cinder</td><td>2</td><td>159.2</td><td>6.6</td></tr></table></div></div><p class="iq-p">זהו הדוח הראשון בנושא שמשתמש ב-<code>JOIN</code> רגיל (<code>INNER JOIN</code>) כדי לסנן שורות במקום בעל <code>WHERE</code> - כיוון שרוב הסרטים (278 מתוך 304) הם סרטים עצמאיים עם <code>franchise_id IS NULL</code>, ה-<code>JOIN</code> אל <code>franchises</code> משאיר רק את הסרטים ששייכים לפרנצ'ייז כלשהו, בדיוק כמו סינון עם <code>WHERE franchise_id IS NOT NULL</code> אך בצורה טבעית יותר.</p><p class="iq-p">מתוך 8 הפרנצ'ייזים בטבלת <code>franchises</code>, רק 7 מופיעים בתוצאה - פרנצ'ייז אחד (סדרה שהוגדרה בטבלה) אין לו כרגע אף סרט בטבלת <code>movies</code>, וה-<code>JOIN</code> הרגיל מוציא אותו אוטומטית מהתוצאה, בדיוק כפי שהיה קורה עם כל שורה חסרת התאמה.</p><p class="iq-p">שימו לב ל<code>SUM</code> על ההכנסה: היא בכוונה סך כולל ולא ממוצע, כי המדד המעניין כאן הוא “כמה כסף הביא הפרנצ'ייז לאולפן לאורך כל הסרטים”, לא ההכנסה הממוצעת לפרק בודד.</p><p class="iq-p">טעות נפוצה: להשתמש ב-<code>LEFT JOIN</code> במקום <code>JOIN</code> רגיל בין <code>movies</code> ל-<code>franchises</code> - זה לא ישנה כלום כאן (כי כבר סיננו לסרטים עם <code>franchise_id</code> תואם דרך ה-<code>JOIN</code> עצמו), אבל מבלבל מבחינת כוונת הקוד וייתן שגיאה קונספטואלית אם ינסו כך במקום להסביר את הסינון.</p></details></article>
+<article class="iq-q ex" id="ex-27"><h3 class="iq-h3">27. דוח ז'אנרים: אחוז הסרטים המצוינים (ציון IMDB 7+)</h3>
+<p class="iq-p">עבור כל ז'אנר עם 10 סרטים לפחות, הכינו דוח: שמו (<code>genre_name</code>), מספר הסרטים (<code>film_count</code>), מספר הסרטים בציון IMDB של 7 ומעלה (<code>high_score_count</code>) ואחוז הסרטים המצוינים מתוך כלל סרטי הז'אנר (<code>high_score_pct</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חברו את <code>movie_genres</code> אל <code>genres</code> ואל <code>movies</code>, קבצו לפי ז'אנר, סננו בעזרת <code>HAVING COUNT(*) &gt;= 10</code>, ומיינו לפי <code>high_score_pct</code> בסדר יורד, ואז לפי <code>genre_name</code> בסדר עולה. הציגו את 10 השורות הראשונות.</p><p class="iq-p">עמודות: <code>genre_name</code>, <code>film_count</code>, <code>high_score_count</code>, <code>high_score_pct</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>CASE WHEN imdb_score &gt;= 7 THEN 1 ELSE 0 END</code> בתוך <code>SUM</code> סופרת רק סרטים מצוינים - וזה עובד נכון גם כשיש סרטים בלי ציון (<code>imdb_score IS NULL</code>), כי ההשוואה <code>NULL &gt;= 7</code> אינה אמת ונופלת ל-<code>ELSE 0</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> g.genre_name <span class="iq-kw">AS</span> genre_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">SUM</span>(<span class="iq-kw">CASE</span> <span class="iq-kw">WHEN</span> m.imdb_score &gt;= 7 <span class="iq-kw">THEN</span> 1 <span class="iq-kw">ELSE</span> 0 <span class="iq-kw">END</span>) <span class="iq-kw">AS</span> high_score_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(<span class="iq-kw">CASE</span> <span class="iq-kw">WHEN</span> m.imdb_score &gt;= 7 <span class="iq-kw">THEN</span> 1 <span class="iq-kw">ELSE</span> 0 <span class="iq-kw">END</span>) * 100.0 / NULLIF(<span class="iq-kw">COUNT</span>(*), 0), 2) <span class="iq-kw">AS</span> high_score_pct
+<span class="iq-kw">FROM</span> movie_genres mg
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> g.genre_id = mg.genre_id
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.movie_id = mg.movie_id
+<span class="iq-kw">GROUP BY</span> mg.genre_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 10
+<span class="iq-kw">ORDER BY</span> high_score_pct <span class="iq-kw">DESC</span>, genre_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>genre_name</th><th>film_count</th><th>high_score_count</th><th>high_score_pct</th></tr><tr><td>Biography</td><td>36</td><td>18</td><td>50</td></tr><tr><td>Crime</td><td>27</td><td>13</td><td>48.15</td></tr><tr><td>War</td><td>40</td><td>19</td><td>47.5</td></tr><tr><td>Family</td><td>36</td><td>17</td><td>47.22</td></tr><tr><td>Thriller</td><td>36</td><td>17</td><td>47.22</td></tr><tr><td>Fantasy</td><td>34</td><td>15</td><td>44.12</td></tr><tr><td>Action</td><td>41</td><td>16</td><td>39.02</td></tr><tr><td>Western</td><td>31</td><td>12</td><td>38.71</td></tr></table></div></div><p class="iq-p">הדוח הזה בונה על התרגיל הבסיסי בנושא ז'אנרים ומוסיף לו רף איכות: כמה מהסרטים של כל ז'אנר נחשבים “מצוינים” (ציון IMDB 7 ומעלה). הצבירה המותנית <code>SUM(CASE WHEN m.imdb_score &gt;= 7 THEN 1 ELSE 0 END)</code> חייבת להתייחס נכון לסרטים עם ציון חסר.</p><p class="iq-p">סרט עם <code>imdb_score IS NULL</code> לא ייספר לא ב-<code>high_score_count</code> וגם לא נכשל בשגיאה: ההשוואה <code>NULL &gt;= 7</code> מוערכת ללא-אמת (לא אמת ולא שקר, אלא <code>NULL</code>) בלוגיקה תלת-ערכית של SQL, ו-<code>CASE</code> נופלת אוטומטית ל-<code>ELSE 0</code> במקרה כזה - כלומר סרטים ללא ציון נספרים כ“לא מצוינים” בפועל, אך עדיין נכללים במכנה <code>film_count</code>.</p><p class="iq-p">הסף <code>HAVING COUNT(*) &gt;= 10</code> מבטיח שהאחוזים המוצגים מבוססים על מדגם סביר של סרטים לכל ז'אנר, ולא על ז'אנר נדיר עם שני-שלושה סרטים בלבד שבו כל סרט בודד משנה את האחוז בעשרות נקודות.</p><p class="iq-p">טעות נפוצה: לחשוב שצריך <code>WHERE m.imdb_score &gt;= 7</code> - זה היה מסיר לגמרי את הסרטים הלא-מצוינים משורות הבסיס, ומאפס את <code>film_count</code> ואת <code>high_score_pct</code> ל-100% תמיד, בניגוד גמור לכוונת הדוח.</p></details></article>
+<article class="iq-q ex" id="ex-28"><h3 class="iq-h3">28. דוח אולפנים: ביקורות וציון ביקורת ממוצע</h3>
+<p class="iq-p">עבור כל אולפן, הכינו דוח: שמו (<code>studio_name</code>), מספר הסרטים הייחודיים שלו (<code>film_count</code>), מספר הביקורות הכולל שנכתבו על סרטיו (<code>review_count</code>) וציון הביקורת הממוצע (<code>avg_review_score</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חברו את <code>studios</code> אל <code>movies</code> ואל <code>reviews</code>, קבצו לפי אולפן, ומיינו לפי <code>avg_review_score</code> בסדר יורד, ואז לפי <code>studio_name</code> בסדר עולה.</p><p class="iq-p">עמודות: <code>studio_name</code>, <code>film_count</code>, <code>review_count</code>, <code>avg_review_score</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">כל סרט מקבל בין 3 ל-7 ביקורות, כך שהחיבור אל <code>reviews</code> מרבה שורות לכל סרט - לכן <code>film_count</code> צריך <code>COUNT(DISTINCT m.movie_id)</code>, בעוד <code>review_count</code> יכול פשוט להיות <code>COUNT(*)</code> או <code>COUNT(r.review_id)</code>, כי כל שורה בתוצאה היא באמת ביקורת אחת.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> s.studio_name <span class="iq-kw">AS</span> studio_name, <span class="iq-kw">COUNT</span>(<span class="iq-kw">DISTINCT</span> m.movie_id) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">COUNT</span>(r.review_id) <span class="iq-kw">AS</span> review_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(r.score), 2) <span class="iq-kw">AS</span> avg_review_score
+<span class="iq-kw">FROM</span> studios s
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.studio_id = s.studio_id
+<span class="iq-kw">JOIN</span> reviews r <span class="iq-kw">ON</span> r.movie_id = m.movie_id
+<span class="iq-kw">GROUP BY</span> s.studio_id
+<span class="iq-kw">ORDER BY</span> avg_review_score <span class="iq-kw">DESC</span>, studio_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>film_count</th><th>review_count</th><th>avg_review_score</th></tr><tr><td>Ironwood Media</td><td>23</td><td>113</td><td>72.15</td></tr><tr><td>Harbour Light Films</td><td>30</td><td>137</td><td>68.99</td></tr><tr><td>Northgate Studios</td><td>32</td><td>168</td><td>68.73</td></tr><tr><td>Lantern House</td><td>21</td><td>106</td><td>68.49</td></tr><tr><td>Meridian Motion</td><td>20</td><td>92</td><td>68.2</td></tr><tr><td>Kestrel Films</td><td>15</td><td>75</td><td>67.75</td></tr><tr><td>Silverline Pictures</td><td>24</td><td>114</td><td>65.39</td></tr><tr><td>Aurora Frame</td><td>38</td><td>193</td><td>64.42</td></tr></table></div></div><p class="iq-p">הדוח הזה משלב שני מוני שורות שונים לגמרי בתוך אותה שאילתה: <code>film_count</code> חייב <code>COUNT(DISTINCT movie_id)</code> כי הצטרפות ל-<code>reviews</code> מכפילה כל סרט למספר שורות (כמה ביקורות שיש לו), בעוד <code>review_count</code> יכול להיות <code>COUNT(*)</code> רגיל כי כל שורה בתוצאה היא באמת ביקורת אחת - אין כאן ריבוי מלאכותי.</p><p class="iq-p">ה-<code>AVG(r.score)</code> מחושב על פני כל הביקורות של כל סרטי האולפן יחד, לא ממוצע של ממוצעים לסרט - סרט עם הרבה ביקורות (למשל 7) משפיע יותר על הממוצע הסופי מסרט עם מעט ביקורות (למשל 3), כי כל ביקורת בודדת נכנסת בנפרד לחישוב.</p><p class="iq-p">אולפן עם <code>avg_review_score</code> גבוה מייצג הצלחה ביקורתית עקבית על פני כל סרטיו, ולא רק סרט בודד מצליח - שילוב הדוח הזה עם דוח ה-ROI (מהתרגיל על אולפנים) מאפשר לבדוק אם הצלחה ביקורתית מתואמת עם הצלחה מסחרית.</p><p class="iq-p">טעות נפוצה: לחשב <code>AVG(r.score)</code> תוך שימוש ב-<code>DISTINCT</code> בטעות (למשל <code>AVG(DISTINCT r.score)</code>) - זה היה מתעלם מציונים חוזרים ומעוות את הממוצע האמיתי, כי <code>DISTINCT</code> שייך לספירת ישויות (סרטים), לא לחישוב ממוצע ציונים.</p></details></article>
+<article class="iq-q ex" id="ex-29"><h3 class="iq-h3">29. דוח ז'אנר-עשור: הכנסה עולמית ממוצעת לכל שילוב</h3>
+<p class="iq-p">עבור כל שילוב של ז'אנר ועשור עם 5 סרטים לפחות, הכינו דוח: שם הז'אנר (<code>genre_name</code>), העשור (<code>decade</code>), מספר הסרטים בשילוב (<code>film_count</code>) וההכנסה העולמית הממוצעת לסרט באותו שילוב (<code>avg_worldwide_gross_musd</code>, מעוגל לשתי ספרות).</p><p class="iq-p">חשבו קודם את ההכנסה העולמית של כל סרט בשאילתת משנה בתוך ה-<code>FROM</code>, ואת העשור באמצעות <code>(CAST(SUBSTR(release_date, 1, 4) AS INTEGER) / 10) * 10</code>. חברו את <code>movie_genres</code>, <code>genres</code>, <code>movies</code> ואת שאילתת המשנה על <code>box_office</code>, קבצו לפי ז'אנר <b>וגם</b> לפי עשור, סננו בעזרת <code>HAVING COUNT(*) &gt;= 5</code>, ומיינו לפי <code>avg_worldwide_gross_musd</code> בסדר יורד, ואז לפי <code>genre_name</code> בסדר עולה, ואז לפי <code>decade</code> בסדר עולה. הציגו את 15 השורות הראשונות.</p><p class="iq-p">עמודות: <code>genre_name</code>, <code>decade</code>, <code>film_count</code>, <code>avg_worldwide_gross_musd</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>GROUP BY</code> יכול לקבל שני ביטויים בפסיק - <code>GROUP BY g.genre_id, decade</code> - כך שכל קבוצה היא צירוף ייחודי של ז'אנר ועשור, לא רק ז'אנר או רק עשור בנפרד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> g.genre_name <span class="iq-kw">AS</span> genre_name, (CAST(SUBSTR(m.release_date, 1, 4) <span class="iq-kw">AS</span> INTEGER) / 10) * 10 <span class="iq-kw">AS</span> decade, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(wg.ww_gross), 2) <span class="iq-kw">AS</span> avg_worldwide_gross_musd
+<span class="iq-kw">FROM</span> movie_genres mg
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> g.genre_id = mg.genre_id
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.movie_id = mg.movie_id
+<span class="iq-kw">JOIN</span> (<span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">SUM</span>(gross_musd) <span class="iq-kw">AS</span> ww_gross <span class="iq-kw">FROM</span> box_office <span class="iq-kw">GROUP BY</span> movie_id) wg <span class="iq-kw">ON</span> wg.movie_id = m.movie_id
+<span class="iq-kw">GROUP BY</span> g.genre_id, decade
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 5
+<span class="iq-kw">ORDER BY</span> avg_worldwide_gross_musd <span class="iq-kw">DESC</span>, genre_name <span class="iq-kw">ASC</span>, decade <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>genre_name</th><th>decade</th><th>film_count</th><th>avg_worldwide_gross_musd</th></tr><tr><td>Romance</td><td>2010</td><td>8</td><td>536.44</td></tr><tr><td>Musical</td><td>2010</td><td>19</td><td>469.59</td></tr><tr><td>Fantasy</td><td>2010</td><td>12</td><td>406.42</td></tr><tr><td>Adventure</td><td>2010</td><td>14</td><td>387.84</td></tr><tr><td>Horror</td><td>2010</td><td>14</td><td>381.96</td></tr><tr><td>Western</td><td>2010</td><td>12</td><td>348.52</td></tr><tr><td>Action</td><td>2010</td><td>13</td><td>337.55</td></tr><tr><td>Drama</td><td>2010</td><td>10</td><td>331.96</td></tr></table></div></div><p class="iq-p">הדוח הזה הוא הראשון בנושא שמקבץ לפי <b>שני</b> ממדים בו-זמנית: ז'אנר ועשור. במקום 18 קבוצות (ז'אנרים בלבד) או 3 קבוצות (עשורים בלבד), מתקבלת קבוצה נפרדת לכל צירוף - עד 18 כפול 3 = 54 קבוצות אפשריות תיאורטית, אם כי בפועל פחות מזה כי לא כל ז'אנר מופיע ב-5 סרטים לפחות בכל עשור.</p><p class="iq-p">הביטוי <code>GROUP BY g.genre_id, decade</code> הוא המפתח: SQL מקבץ יחד רק שורות שזהות בשני הערכים גם יחד - שורה של Action בעשור 2010 נפרדת לגמרי משורה של Action בעשור 2000, למרות ששתיהן “Action”. זה שונה מהותית מ-<code>GROUP BY g.genre_id</code> לבד, שהיה ממזג את כל העשורים יחד לכל ז'אנר.</p><p class="iq-p">הסף <code>HAVING COUNT(*) &gt;= 5</code> חשוב במיוחד כאן, כי צירוף של ז'אנר ועשור מייצר קבוצות קטנות יותר בטבעם מקבוצה של ז'אנר לבדו - ז'אנר עם 40 סרטים בסך הכול עשוי להתפזר ל-10-15 סרטים בכל עשור, ובלי סף מינימלי כמה מהצירופים היו מבוססים על שני-שלושה סרטים בלבד.</p><p class="iq-p">שלושת מפתחות המיון (<code>avg_worldwide_gross_musd</code>, ואז <code>genre_name</code>, ואז <code>decade</code>) מבטיחים סדר קבוע גם כששני צירופים שונים מגיעים בדיוק לאותה הכנסה עולמית ממוצעת מעוגלת.</p><p class="iq-p">טעות נפוצה: לקבץ רק לפי <code>g.genre_id</code> ולשכוח את <code>decade</code> ב-<code>GROUP BY</code> - חלק ממנועי ה-SQL היו נותנים שגיאה על עמודה לא-מקובצת, אך SQLite לפעמים “סולח” ומחזיר ערך שרירותי מאחת השורות בקבוצה עבור <code>decade</code>, מה שמייצר תוצאה שגויה בלי אזהרה.</p></details></article>
+<article class="iq-q ex" id="ex-30"><h3 class="iq-h3">30. דוח במאים מלא: תקציב, הכנסה, ROI ושיעור ניצחונות</h3>
+<p class="iq-p">עבור כל במאי/ת עם 3 סרטים לפחות, הכינו דוח מלא: שמו/ה (<code>director_name</code>), מספר הסרטים (<code>film_count</code>), התקציב הממוצע (<code>avg_budget_musd</code>), ההכנסה העולמית הממוצעת לסרט (<code>avg_worldwide_gross_musd</code>), תשואת ה-ROI הממוצעת באחוזים (<code>avg_roi_pct</code>) ואחוז הניצחונות מתוך מועמדויות הבימוי שלו/ה (<code>win_rate_pct</code>, 0 אם אין לו/ה אף מועמדות בימוי) - כל העמודות המספריות מעוגלות לשתי ספרות.</p><p class="iq-p">חשבו קודם, בשאילתת משנה נפרדת בתוך ה-<code>FROM</code>, את סטטיסטיקות הסרטים לכל במאי (מספר סרטים, תקציב, הכנסה עולמית ו-ROI ממוצעים, כשהיא עצמה נשענת על שאילתת משנה נוספת שמסכמת את <code>box_office</code> לפי סרט) עם <code>HAVING COUNT(*) &gt;= 3</code>. חשבו בנפרד, בשאילתת משנה שנייה, את אחוז הניצחונות מתוך מועמדויות הבימוי לכל במאי. חברו את <code>directors</code> אל שתי שאילתות המשנה לפי <code>director_id</code> (השנייה עם <code>LEFT JOIN</code>, כדי לא לאבד במאים בלי אף מועמדות בימוי). מיינו לפי <code>avg_roi_pct</code> בסדר יורד, ואז לפי <code>director_name</code> בסדר עולה. הציגו את 15 השורות הראשונות.</p><p class="iq-p">עמודות: <code>director_name</code>, <code>film_count</code>, <code>avg_budget_musd</code>, <code>avg_worldwide_gross_musd</code>, <code>avg_roi_pct</code>, <code>win_rate_pct</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אל תנסו לחבר את <code>movies</code> ואת <code>nominations</code> ישירות לאותה שאילתה עם <code>GROUP BY director_id</code> אחד - שני החיבורים מרבים שורות בקצב שונה (מספר סרטים מול מספר מועמדויות), וצירוף שלהם יחד ייצור כפילויות שגויות. חשבו את שני חלקי הדוח בנפרד, כל אחד בשאילתת משנה משלו עם <code>GROUP BY director_id</code>, ואז חברו את שתי התוצאות זו לזו לפי <code>director_id</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_name <span class="iq-kw">AS</span> director_name, f.film_count <span class="iq-kw">AS</span> film_count, f.avg_budget_musd <span class="iq-kw">AS</span> avg_budget_musd, f.avg_worldwide_gross_musd <span class="iq-kw">AS</span> avg_worldwide_gross_musd, f.avg_roi_pct <span class="iq-kw">AS</span> avg_roi_pct, IFNULL(n.win_rate_pct, 0) <span class="iq-kw">AS</span> win_rate_pct
+<span class="iq-kw">FROM</span> directors d
+<span class="iq-kw">JOIN</span> (<span class="iq-kw">SELECT</span> m.director_id <span class="iq-kw">AS</span> director_id, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.budget_musd), 2) <span class="iq-kw">AS</span> avg_budget_musd, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(wg.ww_gross), 2) <span class="iq-kw">AS</span> avg_worldwide_gross_musd, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>((wg.ww_gross - m.budget_musd) * 100.0 / NULLIF(m.budget_musd, 0)), 2) <span class="iq-kw">AS</span> avg_roi_pct
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> (<span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">SUM</span>(gross_musd) <span class="iq-kw">AS</span> ww_gross <span class="iq-kw">FROM</span> box_office <span class="iq-kw">GROUP BY</span> movie_id) wg <span class="iq-kw">ON</span> wg.movie_id = m.movie_id <span class="iq-kw">GROUP BY</span> m.director_id) f <span class="iq-kw">ON</span> f.director_id = d.director_id
+<span class="iq-kw">LEFT</span> <span class="iq-kw">JOIN</span> (<span class="iq-kw">SELECT</span> director_id, <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(has_won) * 100.0 / NULLIF(<span class="iq-kw">COUNT</span>(*), 0), 2) <span class="iq-kw">AS</span> win_rate_pct <span class="iq-kw">FROM</span> nominations <span class="iq-kw">WHERE</span> director_id <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span> <span class="iq-kw">GROUP BY</span> director_id) n <span class="iq-kw">ON</span> n.director_id = d.director_id
+<span class="iq-kw">WHERE</span> f.film_count &gt;= 3
+<span class="iq-kw">ORDER BY</span> f.avg_roi_pct <span class="iq-kw">DESC</span>, d.director_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>film_count</th><th>avg_budget_musd</th><th>avg_worldwide_gross_musd</th><th>avg_roi_pct</th><th>win_rate_pct</th></tr><tr><td>Xander Oakhurst</td><td>4</td><td>36.48</td><td>272.68</td><td>628.99</td><td>0</td></tr><tr><td>Finnian Oakhurst</td><td>4</td><td>27.3</td><td>216.85</td><td>603.47</td><td>0</td></tr><tr><td>Killian Harrington</td><td>4</td><td>35.13</td><td>247.32</td><td>588.98</td><td>0</td></tr><tr><td>Rhys Vandermeer</td><td>5</td><td>67.26</td><td>295.14</td><td>586.47</td><td>33.33</td></tr><tr><td>Silas Castellane</td><td>6</td><td>98.97</td><td>533.68</td><td>569.92</td><td>0</td></tr><tr><td>Kiera Castellane</td><td>4</td><td>57.98</td><td>360.82</td><td>562.65</td><td>50</td></tr><tr><td>Bennett Ravensworth</td><td>5</td><td>38.28</td><td>242.24</td><td>554.7</td><td>20</td></tr><tr><td>Quinn Underhill</td><td>7</td><td>37.03</td><td>281.47</td><td>552.34</td><td>28.57</td></tr></table></div></div><p class="iq-p">זהו הדוח המורכב ביותר בנושא: הוא מרכיב שני עולמות שונים לגמרי - הצלחה קופתית (מ-<code>movies</code> ו-<code>box_office</code>) והצלחה בפרסים (מ-<code>nominations</code>) - לתוך שורה אחת לכל במאי, בלי לבלבל ביניהם.</p><p class="iq-p">הפתרון בנוי כמו הרכבת שתי תת-מערכות: שאילתת משנה ראשונה (<code>f</code>) מחשבת ארבעה מדדי סרטים לכל <code>director_id</code>, ובתוכה עצמה יש שאילתת משנה נוספת (<code>wg</code>) שמסכמת נכון את ההכנסה העולמית לכל סרט - בדיוק כמו בדוח האולפנים המלא. שאילתת משנה שנייה, נפרדת לגמרי (<code>n</code>), מחשבת את אחוז הניצחונות מתוך מועמדויות הבימוי לכל <code>director_id</code>. כל אחת מהן מחזירה שורה אחת לכל במאי, ורק אחרי שכל אחת “נקייה” בפני עצמה הן מתחברות זו לזו.</p><p class="iq-p">ה-<code>LEFT JOIN</code> אל שאילתת המשנה על מועמדויות (<code>n</code>) חיוני: לא לכל במאי יש אפילו מועמדות בימוי אחת, ו-<code>JOIN</code> רגיל היה מוציא במאים כאלה מהדוח כליל, למרות שיש להם נתוני סרטים תקינים לחלוטין. ה-<code>IFNULL(n.win_rate_pct, 0)</code> הופך את החוסר במועמדויות ל-0% במפורש, במקום להשאיר <code>NULL</code> מבלבל בדוח.</p><p class="iq-p">הפילטר <code>WHERE f.film_count &gt;= 3</code> מופיע כאן ב-<code>WHERE</code> החיצוני ולא ב-<code>HAVING</code> הפנימי (למרות שגם שם יש <code>HAVING COUNT(*) &gt;= 3</code> אקוויוולנטי) - שני המקומות תקינים; הגרסה כאן פשוט מסננת את השורה שכבר הצטרפה משאילתת המשנה <code>f</code>, לפי הערך המחושב <code>f.film_count</code>.</p><p class="iq-p">טעות נפוצה: לחבר את <code>movies</code> ואת <code>nominations</code> באותה שאילתה עם <code>director_id</code> משותף בלי שני שלבי צבירה נפרדים - לדוגמה <code>directors JOIN movies JOIN nominations ON nominations.director_id = directors.director_id GROUP BY director_id</code>. זה יוצר מכפלה קרטזית חלקית: כל סרט של הבמאי מוכפל בכל מועמדות בימוי שלו, כך ש-<code>COUNT(*)</code> על סרטים כבר לא סופר סרטים אמיתיים, וגם ה-<code>AVG</code> על תקציב ייתן תוצאה שגויה.</p></details></article>
+</section>
+<section class="iq-sec" id="next"><h2 class="iq-h2">איך ממשיכים מכאן</h2><div class="iq-cta"><a href="sql-hollywood-1000.html"><b>1,000 תרגילי SQL בדפדפן</b><span>אותו מסד, עם עורך ובדיקה אוטומטית</span></a><a href="sql-group-by.html"><b>מדריך GROUP BY ו-HAVING</b><span>הסברים ודוגמאות</span></a><a href="tirgul-kurs-3.html"><b>תרגול שיעור 3</b><span>60 שאלות על GROUP BY ו-JOIN</span></a></div></section>
+</div>
+<script>
+function toggleMenu(){
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+</script>
+<script id="mobile-safe-bottom">
+(function(){
+  if (!window.matchMedia || !matchMedia('(max-width:900px)').matches) return;
+  function pad(){
+    var best=0;
+    var els=document.body.getElementsByTagName('*');
+    for (var i=0;i<els.length;i++){
+      var e=els[i], cs;
+      try{ cs=getComputedStyle(e); }catch(err){ continue; }
+      if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') continue;
+      var b=e.getBoundingClientRect();
+      if(b.height<8||b.width<innerWidth*0.34) continue;
+      if(b.bottom > innerHeight-6 && b.top > innerHeight*0.55) best=Math.max(best,b.height);
+    }
+    document.body.style.paddingBottom = best ? (best+14)+'px' : '';
+  }
+  addEventListener('load',pad); addEventListener('resize',pad);
+  setTimeout(pad,1200); setTimeout(pad,3500);
+})();
+</script>
+<script>(function(){
+  var D=document,H=D.documentElement;
+  function cur(){return H.getAttribute('data-theme')==='light'?'light':'dark';}
+  var wrap=D.createElement('div');
+  wrap.className='egr-theme';wrap.id='egrTheme';
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label','Theme');
+  var bD=D.createElement('button'),bL=D.createElement('button');
+  bD.type='button';bL.type='button';
+  bD.id='egrThemeDark';bL.id='egrThemeLight';
+  bD.innerHTML='<span class="egr-i" aria-hidden="true">\u263E</span><span>Dark Mode</span>';
+  bL.innerHTML='<span class="egr-i" aria-hidden="true">\u2600</span><span>Light Mode</span>';
+  bD.title='Dark Mode';bL.title='Light Mode';
+  bD.setAttribute('aria-label','Dark Mode');bL.setAttribute('aria-label','Light Mode');
+  wrap.appendChild(bD);wrap.appendChild(bL);
+  function paint(){var l=cur()==='light';
+    bD.setAttribute('aria-pressed',l?'false':'true');
+    bL.setAttribute('aria-pressed',l?'true':'false');
+    var mt=D.querySelector('meta[name="theme-color"]');
+    if(mt){if(!mt.dataset.egrDark)mt.dataset.egrDark=mt.getAttribute('content')||'';
+      mt.setAttribute('content',l?'#f2f4f8':mt.dataset.egrDark);}}
+  function set(t){H.setAttribute('data-theme',t);
+    try{localStorage.setItem('egr-theme',t);}catch(e){}
+    paint();}
+  bD.addEventListener('click',function(){set('dark');});
+  bL.addEventListener('click',function(){set('light');});
+  function box(el){if(!el)return null;
+    var c=el.closest?el.closest('header,.topnav,.topbar,.header,nav'):null;
+    return c||el.parentElement||el;}
+  function float(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);
+    wrap.style.marginInlineStart='';wrap.classList.add('egr-floating');
+    D.body.appendChild(wrap);}
+  function mount(){
+    var fl=D.querySelectorAll('a[title="\u05E2\u05D1\u05E8\u05D9\u05EA"],a[title="English"],a[title="\u4E2D\u6587"]');
+    var anchor=null,mode=0;
+    if(fl.length>=2&&fl[0].parentNode){anchor=fl[0];mode=1;}
+    else{
+      anchor=D.querySelector('.lang-flags')||D.querySelector('.lang')||
+             D.querySelector('.topnav-right')||D.querySelector('.header-right')||
+             D.querySelector('.nav-right')||D.querySelector('.topbar-right')||
+             D.querySelector('header .hd')||D.querySelector('.header-inner')||
+             D.querySelector('.topbar')||D.querySelector('.topnav')||
+             D.querySelector('header');
+      mode=anchor?2:0;
+    }
+    if(!mode){float();paint();return;}
+    var frame=box(anchor);
+    var h0=frame?frame.getBoundingClientRect().height:0;
+    var restore=null;
+    if(mode===1){
+      if(anchor.style&&anchor.style.marginInlineStart==='auto'){
+        restore=anchor;wrap.style.marginInlineStart='auto';anchor.style.marginInlineStart='0';
+      }
+      anchor.parentNode.insertBefore(wrap,anchor);
+    }else{anchor.appendChild(wrap);}
+    function fits(){
+      var r=wrap.getBoundingClientRect();
+      var h1=frame?frame.getBoundingClientRect().height:0;
+      var fr=frame?frame.getBoundingClientRect():null;
+      if(r.width<40||r.height<10)return false;
+      if(frame&&h1>h0+1)return false;
+      if(fr&&(r.right>fr.right+2||r.left<fr.left-2))return false;
+      return true;
+    }
+    if(!fits()){
+      // keep the full wording, just tighten it
+      wrap.classList.add('egr-mid');
+      if(!fits()){
+        // last try inside the header: shorter words
+        wrap.classList.remove('egr-mid');wrap.classList.add('egr-compact');
+        bD.lastChild.textContent='Dark';bL.lastChild.textContent='Light';
+        if(!fits()){
+          wrap.classList.remove('egr-compact');
+          bD.lastChild.textContent='Dark Mode';bL.lastChild.textContent='Light Mode';
+          if(restore)restore.style.marginInlineStart='auto';
+          float();
+        }
+      }
+    }
+    paint();}
+  function guardCovered(){
+    if(wrap.classList.contains('egr-floating'))return;
+    var r=wrap.getBoundingClientRect();
+    if(r.width<10)return;
+    var t=D.elementFromPoint(r.left+r.width*0.75, r.top+r.height/2);
+    if(t&&!wrap.contains(t)){float();paint();}
+  }
+  function start(){mount();
+    setTimeout(guardCovered,3000);setTimeout(guardCovered,8000);}
+  if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();</script></body>
+</html>

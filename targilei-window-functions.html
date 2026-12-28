@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKNNVS2HVB');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תרגילי פונקציות חלון ב-SQL עם פתרונות — 32 תרגילים | SQL.course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080C14;--bg2:#0D1220;--bg3:#111828;--bg4:#16202E;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --text:#F1F5FF;--text2:#8896AA;--text3:#2A3450;
+  --blue:#2D6FFF;--blue2:#1a52cc;--blue3:#0a2a7a;
+  --cyan:#00E5FF;--green:#00E5A0;--green2:#00b380;
+  --orange:#FFB020;--yellow:#FFB020;--red:#FF4060;--purple:#9B5CFF;
+  --purple:#d2a8ff;
+  --font:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace;
+;--tc1:#080C14;--tc2:#F1F5FF;--tc3:rgba(6,10,15,.95);--tc4:rgba(255,255,255,.06);--tc5:#00E5FF;--tc6:#8896AA;--tc7:#2A3450;--tc8:#0D1220;--tc9:#111828;--tc10:rgba(74,158,255,.06);--tc11:rgba(74,158,255,.1);--tc12:rgba(74,158,255,.25);--tc13:#2D6FFF;--tc14:#00E5FF;--tc15:rgba(0,212,255,.05);--tc16:#FFB020;--tc17:rgba(74,158,255,.2);--tc18:#2D6FFF;--tc19:rgba(0,230,118,.05);--tc20:rgba(0,230,118,.2);--tc21:#00b380;--tc22:rgba(255,209,102,.05);--tc23:rgba(255,209,102,.2);--tc24:#FFB020;--tc25:rgba(255,255,255,.015);--tc26:#00E5A0;--tc27:#FF4060;--tc28:#0a2a7a;--tc29:rgba(74,158,255,.2);--tc30:rgba(0,230,118,.15);--tc31:rgba(255,140,66,.15);--tc32:rgba(210,168,255,.15);--tc33:#9B5CFF;--tc34:rgba(0,212,255,.15);--tc35:rgba(255,71,87,.15);--tc36:rgba(255,209,102,.15);--tc37:rgba(0,168,150,.15);--tc38:#00d4aa;--tc39:rgba(6,10,15,.98);--tc40:rgba(0,0,0,.15)}
+body{background:var(--tc1);color:var(--tc2);font-family:var(--font);line-height:1.6}
+
+/* NAV */
+.topnav{background:var(--tc3);backdrop-filter:blur(12px);border-bottom:1px solid var(--tc4);padding:.75rem 1.5rem;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.back-btn{color:var(--tc5);text-decoration:none;font-size:13px;font-weight:700;font-family:var(--mono)}
+.topnav-title{font-size:14px;font-weight:700;color:var(--tc6)}
+.topnav-links{margin-right:auto;display:flex;gap:1rem;flex-wrap:wrap}
+.topnav-link{color:var(--tc7);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s}
+.topnav-link:hover{color:var(--tc5)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--tc8),var(--tc9));border-bottom:1px solid var(--tc4);padding:2.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,var(--tc10) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--tc11);border:1px solid var(--tc12);color:var(--tc13);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:1rem;letter-spacing:.5px}
+.hero-title{font-size:2rem;font-weight:900;margin-bottom:.5rem}
+.hero-sub{color:var(--tc6);font-size:14px}
+
+/* TABS */
+.tabs{background:var(--tc8);border-bottom:1px solid var(--tc4);padding:0 1rem;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;position:sticky;top:49px;z-index:90}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{padding:.85rem 1.2rem;font-size:13px;font-weight:700;cursor:pointer;color:var(--tc7);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-right:none;border-left:none;font-family:var(--font)}
+.tab-btn:hover{color:var(--tc6)}
+.tab-btn.active{color:var(--tc5);border-bottom-color:var(--tc14)}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* SECTION HEADER */
+.sec-header{background:linear-gradient(135deg,var(--tc8),var(--tc9));border:1px solid var(--tc4);border-radius:16px;padding:1.75rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.sec-header::before{content:'';position:absolute;top:0;right:0;width:180px;height:180px;background:radial-gradient(circle,var(--tc15) 0%,transparent 70%)}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--tc5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.4rem}
+.sec-title{font-size:1.6rem;font-weight:900;margin-bottom:.5rem}
+.sec-desc{color:var(--tc6);font-size:14px;line-height:1.8}
+
+/* CONTENT SECTION */
+.content-sec{margin-bottom:2.5rem}
+.content-sec-title{font-size:.95rem;font-weight:700;color:var(--tc16);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.content-sec-title::before{content:'';display:block;width:3px;height:16px;background:#FFB020;border-radius:2px;flex-shrink:0}
+
+/* CONCEPT BOX */
+.concept{background:var(--tc8);border:1px solid var(--tc4);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.concept-lbl{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--tc7);text-transform:uppercase;margin-bottom:.4rem;font-family:var(--mono)}
+.concept-body{color:var(--tc6);font-size:14px;line-height:1.85}
+.concept-body strong{color:var(--tc2);font-weight:600}
+.concept-body code{background:var(--tc9);border:1px solid var(--tc4);color:var(--tc5);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
+
+/* HIGHLIGHT */
+.hl{border-radius:10px;padding:1rem 1.25rem;margin:.75rem 0;display:flex;gap:.75rem;align-items:flex-start}
+.hl.info{background:var(--tc10);border:1px solid var(--tc17);border-right:3px solid var(--tc18)}
+.hl.tip{background:var(--tc19);border:1px solid var(--tc20);border-right:3px solid var(--tc21)}
+.hl.warn{background:var(--tc22);border:1px solid var(--tc23);border-right:3px solid var(--tc24)}
+.hl-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.hl-text{font-size:13.5px;color:var(--tc6);line-height:1.7}
+.hl-text strong{color:var(--tc2)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:13px}
+.data-table th{background:var(--tc9);color:var(--tc6);font-weight:700;padding:.65rem 1rem;text-align:right;border:1px solid var(--tc4)}
+.data-table td{padding:.6rem 1rem;border:1px solid var(--tc4);color:var(--tc6);vertical-align:top;line-height:1.6}
+.data-table tr:nth-child(even) td{background:var(--tc25)}
+.data-table .pk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .fk{color:var(--tc16);font-family:var(--mono);font-size:11px;font-weight:700}
+.data-table .good{color:var(--tc26)}
+.data-table .bad{color:var(--tc27)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:.6rem;margin:.75rem 0}
+.step{display:flex;gap:.75rem;align-items:flex-start}
+.step-n{width:28px;height:28px;border-radius:8px;background:var(--tc28);color:var(--tc13);font-size:12px;font-weight:700;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-t{font-size:13.5px;color:var(--tc6);line-height:1.6;flex:1}
+.step-t strong{color:var(--tc2)}
+
+/* NORTHWIND DIAGRAM */
+.diagram-wrap{background:var(--tc8);border:1px solid var(--tc4);border-radius:14px;overflow:hidden;margin:.75rem 0}
+.diagram-header{background:var(--tc9);border-bottom:1px solid var(--tc4);padding:.75rem 1rem;font-size:13px;font-weight:700;color:var(--tc6)}
+.diagram-body{padding:1.25rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+.db-table{background:var(--tc9);border-radius:10px;overflow:hidden;border:1px solid var(--tc4)}
+.db-table-header{padding:.5rem .75rem;font-size:12px;font-weight:700;font-family:var(--mono);text-align:center}
+.db-table-header.blue{background:var(--tc29);color:var(--tc13)}
+.db-table-header.green{background:var(--tc30);color:var(--tc26)}
+.db-table-header.orange{background:var(--tc31);color:var(--tc16)}
+.db-table-header.purple{background:var(--tc32);color:var(--tc33)}
+.db-table-header.cyan{background:var(--tc34);color:var(--tc5)}
+.db-table-header.red{background:var(--tc35);color:var(--tc27)}
+.db-table-header.yellow{background:var(--tc36);color:var(--tc16)}
+.db-table-header.teal{background:var(--tc37);color:var(--tc38)}
+.db-col{padding:.3rem .75rem;font-size:11.5px;color:var(--tc7);font-family:var(--mono);border-top:1px solid var(--tc4)}
+.db-col.pk-col{color:var(--tc16)}
+.db-col.fk-col{color:var(--tc16)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;z-index:200}
+.hamburger span{display:block;width:24px;height:2px;background:#F1F5FF;border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;inset:0;top:49px;background:var(--tc39);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--tc2);text-decoration:none;font-size:1.3rem;font-weight:700;padding:.5rem 2rem;border-radius:10px}
+
+@media(max-width:768px){
+.hamburger{display:flex}
+.topnav-links{display:none}
+.main{padding:1rem .75rem 4rem}
+.diagram-body{grid-template-columns:repeat(2,1fr)}
+.tab-btn{font-size:11px;padding:.65rem .75rem}
+.data-table{font-size:11px}
+}
+
+@media(max-width:768px){
+  /* Better touch targets */
+  a, button{min-height:40px;display:inline-flex;align-items:center}
+  /* Prevent horizontal scroll */
+  body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+  /* Better table display on mobile */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* Code blocks */
+  pre,code{font-size:11px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;white-space:pre-wrap;word-break:break-word}
+  /* Images responsive */
+  img{max-width:100%;height:auto}
+}
+@media(max-width:480px){
+  body{font-size:14px}
+  h1{font-size:1.5rem!important}
+  h2{font-size:1.2rem!important}
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width:768px){
+  /* Topnav */
+  .topnav{padding:.5rem .75rem;flex-wrap:wrap;gap:.4rem;height:auto}
+  .topnav-links,.nav-links-desktop{display:none!important}
+  .topnav-title{font-size:12px;max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .back-btn{font-size:11px}
+  .hamburger{display:flex!important}
+  
+  /* Layout */
+  .main,.main-content,.content{padding:.75rem .6rem 3rem!important}
+  .layout{flex-direction:column!important}
+  .sidebar-left,.sidebar{display:none!important}
+  
+  /* Typography */
+  h1{font-size:1.5rem!important;line-height:1.2}
+  h2{font-size:1.25rem!important}
+  h3{font-size:1.05rem!important}
+  pre,code{font-size:11px!important;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  
+  /* Tables */
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  
+  /* Practice page */
+  .lesson-tabs{overflow-x:auto;flex-wrap:nowrap!important;gap:.25rem;padding:.25rem .5rem}
+  .lesson-tab{font-size:11px!important;padding:.5rem .6rem!important;white-space:nowrap;flex-shrink:0}
+  .lesson-badge{display:none!important}
+  .q-card{padding:.85rem!important}
+  .q-text{font-size:13.5px!important;line-height:1.6}
+  .q-hint,.q-answer{font-size:12.5px!important;padding:.6rem .75rem!important}
+  .q-actions{flex-wrap:wrap;gap:.4rem}
+  .q-meta{flex-wrap:wrap;gap:.3rem}
+  .section-divider{padding:.5rem .6rem!important;font-size:13px!important}
+  
+  /* Quiz pages */
+  .quiz-container,.quiz-wrap{padding:.75rem!important}
+  .question-card{padding:1rem!important;border-radius:10px}
+  .q-text,.question-text{font-size:14px!important;line-height:1.6}
+  .options,.answers{gap:.5rem!important}
+  .option-btn,.answer-btn{font-size:13px!important;padding:.7rem .85rem!important;text-align:right;border-radius:8px}
+  .explain-box{font-size:12.5px!important;padding:.65rem .85rem!important}
+  .hero-title,.quiz-title{font-size:1.5rem!important}
+  .hero-stats,.quiz-stats{gap:.6rem!important;flex-wrap:wrap}
+  .hero-stat-num,.stat-number{font-size:1.4rem!important}
+  .finish-card{padding:1.5rem 1rem!important}
+  .finish-score{font-size:2.2rem!important}
+  .hero,.quiz-hero{padding:2rem .75rem 1.5rem!important}
+  
+  /* Videos pages */
+  .video-grid{grid-template-columns:1fr!important}
+  .filter-row,.filter-bar{flex-wrap:wrap!important;gap:.35rem!important}
+  .filter-btn{font-size:11px!important;padding:.25rem .6rem!important}
+  .video-card,.vid-card{border-radius:8px}
+  .video-thumb,.vid-thumb{border-radius:8px 8px 0 0}
+  
+  /* Course / Study / Lessons */
+  .chapter,.section-block{padding:.85rem!important}
+  .code-block,.sql-block{margin:.5rem 0!important;border-radius:8px!important;font-size:11.5px!important}
+  .tip-box,.note-box,.info-box{padding:.75rem!important;font-size:13px}
+  .step-body p{font-size:13px!important}
+  .file-grid{grid-template-columns:1fr!important}
+  .progress-section{flex-direction:column!important;gap:.75rem!important}
+  
+  /* Reference page */
+  .cards{grid-template-columns:1fr!important}
+  .catnav,.cat-nav{padding:.3rem .5rem!important}
+  .cbtn,.cat-btn{font-size:10.5px!important;padding:.2rem .55rem!important}
+  
+  /* Setup page */
+  .steps-grid{grid-template-columns:1fr!important}
+  .step-card{padding:1rem!important}
+  
+  /* General touch improvements */
+  a,button{min-height:40px}
+  .btn,.button{padding:.65rem 1.1rem!important;font-size:13px!important}
+  img{max-width:100%;height:auto}
+  
+  /* Score badges */
+  .score-badge,.badge{font-size:11px!important;padding:3px 8px!important}
+  
+  /* Bottom padding for mobile */
+  body{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+@media(max-width:480px){
+  .topnav-title{font-size:11px}
+  .q-text,.question-text{font-size:13px!important}
+  .option-btn,.answer-btn{font-size:12.5px!important}
+  .hero-title,.quiz-title{font-size:1.3rem!important}
+  pre,code{font-size:10.5px!important}
+  .main,.main-content,.content{padding:.6rem .5rem 2.5rem!important}
+}
+
+/* trilingual flag toggle — compact on mobile (3 langs) */
+@media(max-width:560px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:11px;padding:3px 7px;gap:3px}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:16px;height:11px}
+  .lang-flags{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:380px){
+  a[title="עברית"],a[title="English"],a[title="中文"]{font-size:0;padding:3px 5px;gap:0}
+  a[title="עברית"] svg,a[title="English"] svg,a[title="中文"] svg{width:18px;height:12px}
+}
+</style>
+<style id="iq-page">
+.iq-wrap{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.iq-intro{color:var(--tc6);font-size:15px;line-height:1.8;margin-bottom:1rem}
+.iq-intro strong{color:var(--text)}
+.iq-meta{font-size:12px;color:var(--tc6);margin-bottom:1.5rem}
+.iq-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 2rem}
+.iq-toc a{font-size:13px;text-decoration:none;color:var(--tc5);border:1px solid var(--border2);border-radius:999px;padding:6px 12px;background:var(--bg2)}
+.iq-toc a:hover{border-color:var(--tc5)}
+.iq-sec{margin-bottom:2.5rem;scroll-margin-top:80px}
+.iq-h2{font-size:1.35rem;font-weight:800;color:var(--text);margin:0 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border2)}
+.iq-q{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1rem;scroll-margin-top:80px}
+.iq-h3{font-size:1.05rem;font-weight:700;color:var(--text);margin:0 0 .6rem;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.iq-n{flex:0 0 auto;min-width:28px;height:28px;border-radius:8px;background:var(--tc11);color:var(--tc5);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.iq-p{color:var(--tc6);font-size:14.5px;line-height:1.8;margin:0 0 .6rem}
+.iq-p strong{color:var(--text)}
+.iq-p code,.iq-intro code{font-family:var(--mono);font-size:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.iq-sql{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin:.75rem 0 .4rem;font-family:var(--mono);font-size:13px;line-height:1.65;overflow-x:auto;color:var(--text);white-space:pre}
+.iq-kw{color:var(--tc5);font-weight:600}
+.iq-str{color:#e3b341}
+.iq-cm{color:var(--tc6);font-style:italic}
+.iq-out{margin:0 0 .9rem}
+.iq-out-lbl{font-size:11.5px;color:var(--tc6);margin-bottom:2px}
+.iq-scroll{overflow-x:auto}
+.iq-table{direction:ltr;margin:.25rem 0;font-family:var(--mono);font-size:12.5px;width:auto;min-width:50%}
+.iq-table th,.iq-table td{text-align:left;padding:.35rem .8rem}
+.iq-null{color:var(--tc6);font-style:italic}
+.iq-empty{font-size:13px;color:var(--tc6);padding:.5rem .8rem;border:1px dashed var(--border2);border-radius:8px;display:inline-block}
+.iq-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:1rem}
+.iq-cta a{display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;color:var(--text)}
+.iq-cta a:hover{border-color:var(--tc5)}
+.iq-cta b{display:block;font-size:14px;margin-bottom:3px}
+.iq-cta span{font-size:12.5px;color:var(--tc6);line-height:1.6}
+html[data-theme="light"] .iq-sql{background:#f7f8fb}
+html[data-theme="light"] .iq-str{color:#9a6700}
+</style>
+<meta name="description" content="32 תרגילי פונקציות חלון ב-SQL בעברית עם פתרון, פלט והסבר: ROW_NUMBER, RANK ו-DENSE_RANK, סכום מצטבר, ממוצע נע, LAG ו-LEAD.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="תרגילי פונקציות חלון ב-SQL עם פתרונות">
+<meta property="og:description" content="32 תרגילי פונקציות חלון ב-SQL בעברית עם פתרון, פלט והסבר: ROW_NUMBER, RANK ו-DENSE_RANK, סכום מצטבר, ממוצע נע, LAG ו-LEAD.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://egrosman.co.il/targilei-window-functions.html">
+<link rel="alternate" hreflang="he" href="https://egrosman.co.il/targilei-window-functions.html">
+<link rel="alternate" hreflang="x-default" href="https://egrosman.co.il/targilei-window-functions.html">
+<meta property="og:url" content="https://egrosman.co.il/targilei-window-functions.html">
+<meta property="og:site_name" content="SQL.course · אלירן גרוסמן">
+<meta property="og:image" content="https://egrosman.co.il/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://egrosman.co.il/og-cover.png">
+<meta name="twitter:title" content="תרגילי פונקציות חלון ב-SQL עם פתרונות">
+<meta name="twitter:description" content="32 תרגילי פונקציות חלון ב-SQL בעברית עם פתרון, פלט והסבר: ROW_NUMBER, RANK ו-DENSE_RANK, סכום מצטבר, ממוצע נע, LAG ו-LEAD.">
+<meta name="author" content="אלירן גרוסמן">
+<!--seo-jsonld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "headline": "תרגילי פונקציות חלון ב-SQL עם פתרונות", "description": "32 תרגילי פונקציות חלון ב-SQL בעברית עם פתרון, פלט והסבר: ROW_NUMBER, RANK ו-DENSE_RANK, סכום מצטבר, ממוצע נע, LAG ו-LEAD.", "url": "https://egrosman.co.il/targilei-window-functions.html", "inLanguage": "he", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "author": {"@type": "Person", "name": "אלירן גרוסמן", "jobTitle": "מרצה SQL ומנהל אנליסטים, Partner"}, "publisher": {"@type": "Organization", "name": "SQL.course", "url": "https://egrosman.co.il/"}, "about": ["SQL", "OVER"], "isAccessibleForFree": true, "image": "https://egrosman.co.il/og-cover.png", "name": "תרגילי פונקציות חלון ב-SQL עם פתרונות", "learningResourceType": "תרגול"}</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://egrosman.co.il/"}, {"@type": "ListItem", "position": 2, "name": "כל ה-SQL", "item": "https://egrosman.co.il/sql.html"}, {"@type": "ListItem", "position": 3, "name": "תרגילי פונקציות חלון ב-SQL עם פתרונות", "item": "https://egrosman.co.il/targilei-window-functions.html"}]}</script>
+<!--seo-jsonld-->
+
+<style id="mobile-polish-v1">
+/* ===== ליטוש נייד — נוצר מתוך סריקה אמיתית של כל הדפים ===== */
+@media (max-width:900px){
+
+  /* --- 1. סרגל עליון: לא גולש מחוץ למסך --- */
+  .header-inner{ gap:8px; padding:0 10px; flex-wrap:nowrap; }
+  .header-right{ gap:8px; }
+  .lang{ flex:0 0 auto; }
+  .logo{ flex:0 1 auto; min-width:0; white-space:nowrap; }
+  .header-right{ flex:0 0 auto; margin-inline-start:auto; }
+  .topnav, .topbar{ flex-wrap:wrap; row-gap:6px; }
+  /* כותרת סימולטור ה-Case Study: הכפתורים היו רחבים מהמסך ונחתכו בקצה */
+  header{ gap:8px; padding-inline:10px; }
+  .header-actions{ flex-shrink:1; min-width:0; flex-wrap:nowrap;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; }
+  .header-actions::-webkit-scrollbar{ display:none; }
+  .header-actions .btn{ flex:0 0 auto; }
+  .header-brand, .header-title, header > :first-child{ min-width:0; }
+
+  /* --- 2. אזורי מגע: 40px מינימום לכל דבר לחיץ --- */
+  #clear-btn,
+  #drawerClose,
+  #egrThemeDark,
+  #egrThemeLight,
+  #exSearch,
+  #fb-login-btn,
+  #formulaInput,
+  #gam-hud-btn,
+  #gam-mute-btn,
+  #hamburger,
+  #hint-btn,
+  #next-btn,
+  #prev-btn,
+  #reset-btn,
+  #reset-score-btn,
+  #run-btn,
+  #runBtn,
+  #schemaBtn1,
+  #search,
+  #search-input,
+  #si,
+  #sol-btn,
+  #stats-btn,
+  #tb-clear,
+  #tb-copy,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #tglAuto,
+  #tglMirror,
+  #tlink-editor,
+  #tlink-erd,
+  a.active.active, button.active.active, summary.active.active, label.active.active,
+  a.back.back, button.back.back, summary.back.back, label.back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bar-btn.bar-btn,
+  a.chip.chip, button.chip.chip, summary.chip.chip, label.chip.chip,
+  .clear-dash.clear-dash,
+  a.copy.copy, button.copy.copy, summary.copy.copy, label.copy.copy,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-nav-btn.ex-nav-btn,
+  .fb-clear.fb-clear,
+  .fb-help.fb-help,
+  .fb-run.fb-run,
+  .filter-pill.filter-pill,
+  .footer-link.footer-link,
+  .gam-celebration-close.gam-celebration-close,
+  .h-action.h-action,
+  .hbg.hbg,
+  .home-btn.home-btn,
+  .ilink.ilink,
+  .jump-btn.jump-btn,
+  .logo.logo,
+  a.lt.lt, button.lt.lt, summary.lt.lt, label.lt.lt,
+  a.ltab.ltab, button.ltab.ltab, summary.ltab.ltab, label.ltab.ltab,
+  a.mtab.mtab, button.mtab.mtab, summary.mtab.mtab, label.mtab.mtab,
+  a.on.on, button.on.on, summary.on.on, label.on.on,
+  .page-add.page-add,
+  a.pill.pill, button.pill.pill, summary.pill.pill, label.pill.pill,
+  .reset-btn.reset-btn,
+  .run-dax.run-dax,
+  .site-back.site-back,
+  .step-btn.step-btn,
+  .tb-btn.tb-btn,
+  .tools-btn.tools-btn,
+  a.xb.xb, button.xb.xb, summary.xb.xb, label.xb.xb,
+  a.xbtn.xbtn, button.xbtn.xbtn, summary.xbtn.xbtn, label.xbtn.xbtn{
+    min-height:40px; min-width:40px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  a.logo{ justify-content:flex-start; min-width:0; flex:0 1 auto; }
+  .lang a{ min-height:36px; min-width:36px; display:inline-flex;
+    align-items:center; justify-content:center; }
+  /* מתגים מעוצבים שומרים על הצורה שלהם — אזור המגע מגיע מהתווית שסביבם */
+  .switch input, .switch input[type="checkbox"],
+  #tglAuto, #tglMirror{ min-width:0; min-height:0; }
+  .switch, label:has(> input[type="checkbox"]){
+    min-height:44px; display:inline-flex; align-items:center; }
+  input[type="checkbox"]:not(.switch input), input[type="radio"]{
+    min-width:22px; min-height:22px; }
+
+  /* --- 3. גודל טקסט קריא: 12px רצפה לכל תווית וכיתוב --- */
+  #dbst,
+  #dst,
+  #exJumpHint,
+  #fb-login-btn,
+  #globalScore,
+  #introSt,
+  #kernelStatus,
+  #max-score,
+  #moduleLabel,
+  #nextBtn,
+  #pandasCount,
+  #prevBtn,
+  #progTxt,
+  #progress-label,
+  #pyStatus,
+  #pythonCount,
+  #rSt,
+  #reset-score-btn,
+  #rowCount,
+  #runBtn,
+  #selectedVizName,
+  #sql-status,
+  #startSub,
+  #stats-btn,
+  #tab-0,
+  #tab-1,
+  #tab-2,
+  #tab-3,
+  #tb-chap,
+  #tb-clear,
+  #tb-copy,
+  #tb-count,
+  #tb-cut,
+  #tb-paste,
+  #tb-select,
+  #wbtn-0,
+  #wbtn-1,
+  #wbtn-10,
+  #wbtn-11,
+  #wbtn-12,
+  #wbtn-13,
+  #wbtn-14,
+  #wbtn-15,
+  #wbtn-16,
+  #wbtn-17,
+  #wbtn-18,
+  #wbtn-19,
+  #wbtn-2,
+  #wbtn-20,
+  #wbtn-21,
+  #wbtn-22,
+  #wbtn-23,
+  #wbtn-24,
+  #wbtn-25,
+  #wbtn-26,
+  #wbtn-27,
+  #wbtn-28,
+  #wbtn-29,
+  #wbtn-3,
+  #wbtn-30,
+  #wbtn-31,
+  #wbtn-32,
+  #wbtn-33,
+  #wbtn-34,
+  #wbtn-35,
+  #wbtn-36,
+  #wbtn-37,
+  #wbtn-38,
+  #wbtn-4,
+  #wbtn-5,
+  #wbtn-6,
+  #wbtn-7,
+  #wbtn-8,
+  #wbtn-9,
+  #xpNextLabel,
+  .about-item-desc.about-item-desc,
+  .add-calc-col.add-calc-col,
+  .add-calc-table.add-calc-table,
+  .add-measure.add-measure,
+  .back.back,
+  .back-btn.back-btn,
+  .back-link.back-link,
+  .bad.bad,
+  .badge.badge,
+  .badge-new.badge-new,
+  .card-num.card-num,
+  .card-tag.card-tag,
+  .cards-label.cards-label,
+  .case-stat-label.case-stat-label,
+  .case-subtitle.case-subtitle,
+  .case-tag.case-tag,
+  .case-technique.case-technique,
+  .cbtn.cbtn,
+  .ch-meta.ch-meta,
+  .chip.chip,
+  .clear-dash.clear-dash,
+  .concept-label.concept-label,
+  .concept-lbl.concept-lbl,
+  .copy.copy,
+  .dash-stat-lbl.dash-stat-lbl,
+  .db-badge.db-badge,
+  .desc.desc,
+  .diff-badge.diff-badge,
+  .ec-ans.ec-ans,
+  .ec-hint.ec-hint,
+  .ec-sel.ec-sel,
+  .ex-label.ex-label,
+  .ex-num.ex-num,
+  .ex-tag.ex-tag,
+  .ex-topic.ex-topic,
+  .exec-tag.exec-tag,
+  .eyebrow.eyebrow,
+  .fb-run.fb-run,
+  .filter-bar-label.filter-bar-label,
+  .filter-btn.filter-btn,
+  .footer-link.footer-link,
+  .footer-text.footer-text,
+  .good.good,
+  .hero-badge.hero-badge,
+  .hero-feature.hero-feature,
+  .hero-tag.hero-tag,
+  .home-btn.home-btn,
+  .hs-l.hs-l,
+  .ilink.ilink,
+  .label.label,
+  .lang.lang,
+  .lbl.lbl,
+  .lc-hot.lc-hot,
+  .lesson-num.lesson-num,
+  .lesson-tab.lesson-tab,
+  .lesson-tag.lesson-tag,
+  .ln-st.ln-st,
+  .lt-chap.lt-chap,
+  .ltab.ltab,
+  .meta.meta,
+  .mtab.mtab,
+  .nav-t.nav-t,
+  .on.on,
+  .opt-text.opt-text,
+  .page-add.page-add,
+  .page-tab.page-tab,
+  .panel-hdr.panel-hdr,
+  .part-badge.part-badge,
+  .pg-dir.pg-dir,
+  .pill.pill,
+  .prog.prog,
+  .prog-step.prog-step,
+  .project-tag.project-tag,
+  .q-diff.q-diff,
+  .q-num.q-num,
+  .q-sec-tag.q-sec-tag,
+  .q-section.q-section,
+  .q-section-tag.q-section-tag,
+  .q-topic.q-topic,
+  .qg-legend-item.qg-legend-item,
+  .qg-stats.qg-stats,
+  .qjump-t.qjump-t,
+  .relationships-btn.relationships-btn,
+  .required-badge.required-badge,
+  .reset-btn.reset-btn,
+  .result-tag.result-tag,
+  .rp-build.rp-build,
+  .rp-hdr.rp-hdr,
+  .rp-sub.rp-sub,
+  .sb-filter.sb-filter,
+  .sb-group.sb-group,
+  .sb-item-diff.sb-item-diff,
+  .sb-item-num.sb-item-num,
+  .sb-item-points.sb-item-points,
+  .score-pill.score-pill,
+  .sec-cnt.sec-cnt,
+  .sec-label.sec-label,
+  .sec-meta.sec-meta,
+  .sec-num.sec-num,
+  .section-eyebrow.section-eyebrow,
+  .section-label.section-label,
+  .section-title.section-title,
+  .stat-label.stat-label,
+  .stat-lbl.stat-lbl,
+  .stat-mini-label.stat-mini-label,
+  .stat-pill-label.stat-pill-label,
+  .step-n.step-n,
+  .step-status-badge.step-status-badge,
+  .sub.sub,
+  .tab-btn.tab-btn,
+  .tag.tag,
+  .tag-group-title.tag-group-title,
+  .tier-tab.tier-tab,
+  .topic-tag.topic-tag,
+  .topnav-link.topnav-link,
+  .topnav-title.topnav-title,
+  .vfp-empty.vfp-empty,
+  .video-part.video-part,
+  .xbtn.xbtn{ font-size:12px; }
+
+  /* אזור מגע לא נדחס על ידי המיכל */
+  .home-btn, .back-btn, .lang a, .lang-link, .tb-btn, .chip{ flex:0 0 auto; }
+  .home-btn{ min-width:44px; padding-inline:12px; }
+  .lang-link, footer a, .foot-inner a, .footer-link{
+    min-height:40px; display:inline-flex; align-items:center; }
+
+  /* --- 3ב. כיתובים קטנים שנשארו מתחת ל-12px --- */
+  body small, body th, body td,
+  body code:not(.CodeMirror code):not(pre code),
+  .topnav-link.topnav-link, .sub.sub, .label.label, .desc.desc,
+  .badge.badge, .m-chip.m-chip, .lesson-tab.lesson-tab, .copy.copy,
+  .fp-section-hdr.fp-section-hdr, .fp-drop.fp-drop,
+  .mobile-drag-hint.mobile-drag-hint, #exJumpHint,
+  .qjump-t.qjump-t, .ln-st.ln-st, .hs-l.hs-l{ font-size:12px; }
+
+  /* --- 4. שדות קלט: 16px מונע זום אוטומטי ב-iOS --- */
+  input[type="text"], input[type="search"], input[type="email"],
+  input[type="number"], textarea, select{ font-size:16px; }
+
+  /* --- 5. טבלאות רחבות גוללות בתוך עצמן ולא שוברות את העמוד --- */
+  table{ max-width:100%; }
+  table:not(.rgrid table):not(.CodeMirror table){
+    display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* --- 5ג. בלוקי תוכן לא חורגים מרוחב המסך --- */
+  .concept, .concept-text, .concept-label, .concept-box,
+  .card, .box, .panel, blockquote, figure{
+    max-width:100%; min-width:0; overflow-wrap:anywhere; }
+}
+
+/* --- 5ב. יוצאים מן הכלל: דפים שהכריזו !important על גודל הטקסט --- */
+@media (max-width:900px){
+  .lesson-tab, .ex-nav-btn, .concept-text code, .theory pre,
+  .lesson-tabs button, .ex-nav a, .ex-nav button, .cbtn,
+  small, .filter-btn, .score-badge, .vfp-empty,
+  .sq-hdr, .fp-drop, .mobile-drag-hint{ font-size:12px !important; }
+  .ex-nav-btn, .ex-nav a{ min-height:40px !important; display:inline-flex !important;
+    align-items:center; justify-content:center; }
+  .topnav a, .topnav-link{ min-height:40px; display:inline-flex; align-items:center; }
+}
+
+/* --- 6. טלפונים (≤430px): הסרגל העליון מצטמצם כדי להיכנס במלואו --- */
+@media (max-width:430px){
+  .lang a{ min-width:32px; padding-inline:4px; font-size:10.5px; }
+  .header-inner{ gap:7px; padding:0 9px; }
+  a.logo{ min-width:76px; font-size:12.5px; }
+  .egr-theme.egr-mid button, .egr-theme.egr-compact button{ padding-inline:7px; }
+}
+/* מתחת ל-380px אין מקום לתוויות הכפתור — נשארים האייקונים, השם נשמר ב-aria-label */
+@media (max-width:380px){
+  .lang a{ min-width:30px; padding-inline:3px; }
+  a.logo{ min-width:64px; font-size:11.5px; }
+  .header-inner{ gap:6px; padding:0 8px; }
+}
+</style>
+<script>(function(){try{var t=localStorage.getItem('egr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script><style id="theme-toggle-css">
+:root{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+.egr-theme{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  padding:2px;border-radius:999px;vertical-align:middle;box-sizing:border-box;
+  margin-inline-start:8px;line-height:1;white-space:nowrap;
+  background:rgba(128,128,128,.16);border:1px solid rgba(128,128,128,.34);
+  font-family:inherit;-webkit-tap-highlight-color:transparent}
+.egr-theme button{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:3px 9px;border-radius:999px;background:transparent;color:inherit;
+  font:600 11px/1 inherit;font-family:inherit;letter-spacing:.2px;
+  opacity:.72;transition:background .15s ease,opacity .15s ease}
+.egr-theme button:hover{opacity:1}
+.egr-theme button[aria-pressed="true"]{opacity:1;
+  background:rgba(128,128,128,.30);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.egr-theme button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.egr-theme .egr-i{font-size:11px;line-height:1}
+html[data-theme="light"] .egr-theme{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.18)}
+html[data-theme="light"] .egr-theme button[aria-pressed="true"]{background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.egr-theme.egr-mid{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-mid button{padding:2px 7px;font-size:10px;gap:3px;letter-spacing:0}
+.egr-theme.egr-mid .egr-i{font-size:9.5px}
+.egr-theme.egr-compact{margin-inline-start:6px;gap:1px;padding:1px}
+.egr-theme.egr-compact button{padding:2px 7px;font-size:10.5px;gap:3px}
+.egr-theme.egr-compact .egr-i{font-size:10px}
+.egr-theme.egr-floating{position:fixed;inset-block-end:16px;inset-inline-start:16px;
+  z-index:2147483000;margin:0;
+  background:rgba(20,22,32,.92);border-color:rgba(255,255,255,.22);color:#fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95);
+  border-color:rgba(0,0,0,.16);color:#1b1f24;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.egr-theme.egr-floating button{padding:5px 11px;font-size:12px}
+/* בנייד: הכפתור הצף יושב מעל סרגל הניווט הקבוע, ומצטמצם לאייקונים בלבד
+   כדי לא לכסות את התוכן. השם נשאר ב-title ובתווית הנגישות. */
+@media (max-width:900px){
+  .egr-theme.egr-floating{inset-block-end:calc(80px + env(safe-area-inset-bottom));
+    inset-inline-start:8px;padding:2px;gap:2px;opacity:.93}
+  .egr-theme.egr-floating button{padding:0;min-width:38px;min-height:38px;
+    justify-content:center;font-size:0}
+  .egr-theme.egr-floating .egr-i{font-size:15px}
+  .egr-theme.egr-floating button>span:not(.egr-i){display:none}
+}
+/* בנייד: אזור מגע של 40px, והמצב הפעיל מוצג כאייקון בלבד —
+   כך הכפתור נשאר ברור אבל לא דוחף את שאר הסרגל אל מחוץ למסך. */
+@media (max-width:900px){
+  .egr-theme button{min-height:40px;padding-block:0;padding-inline:9px}
+  .egr-theme button>span:not(.egr-i){display:none}
+  .egr-theme button{min-width:40px;justify-content:center;padding-inline:8px}
+  .egr-theme .egr-i{font-size:15px}
+  .egr-theme.egr-mid button,.egr-theme.egr-compact button{min-height:40px;font-size:11.5px}
+  .egr-theme.egr-floating button{min-height:40px;min-width:40px}
+}
+@media print{.egr-theme{display:none}}
+</style><style id="theme-light">html[data-theme="light"]{--bg:#eef0f4;--bg2:#e4e6ed;--bg3:#dde0e8;--bg4:#dce0e5;--border:rgba(0,0,0,0.045);--border2:rgba(0,0,0,0.075);--text:#2348a5;--text2:#4a535f;--text3:#7480a3;--tc1:#eef0f4;--tc2:#2348a5;--tc3:rgba(211,223,238,0.95);--tc4:rgba(0,0,0,0.045);--tc5:#14575f;--tc6:#4a535f;--tc7:#7480a3;--tc8:#e4e6ed;--tc9:#dde0e8;--tc10:rgba(211,223,238,0.06);--tc11:rgba(211,223,238,0.1);--tc12:rgba(174,197,224,0.25);--tc13:#3164d3;--tc14:#3c6e74;--tc15:rgba(211,234,238,0.05);--tc16:#664a16;--tc17:rgba(174,197,224,0.2);--tc18:#51699e;--tc19:rgba(211,238,225,0.05);--tc20:rgba(174,224,200,0.2);--tc21:#3a7061;--tc22:rgba(238,230,211,0.05);--tc23:rgba(224,209,174,0.2);--tc24:#78643e;--tc25:rgba(0,0,0,0.02);--tc26:#135944;--tc27:#ab243b;--tc28:#d8dde8;--tc29:rgba(211,223,238,0.2);--tc30:rgba(211,238,225,0.15);--tc31:rgba(238,221,211,0.15);--tc32:rgba(224,211,238,0.15);--tc33:#793fd6;--tc34:rgba(211,234,238,0.15);--tc35:rgba(238,211,213,0.15);--tc36:rgba(238,230,211,0.15);--tc37:rgba(211,238,235,0.15);--tc38:#13594b;--tc39:rgba(211,223,238,0.95);--tc40:rgba(0,0,0,0.09)}</style>
+<meta property="og:locale" content="he_IL">
+<style id="ex-css">.ex details,.schema{border:1px solid var(--border2);border-radius:10px;margin:.6rem 0;background:rgba(127,140,160,.05)}.ex summary,.schema summary{cursor:pointer;padding:.65rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box;color:var(--tc5)}.ex details[open]>summary{border-bottom:1px solid var(--border2)}.ex details>*:not(summary),.schema>*:not(summary){margin-inline:1rem}.ex details>.iq-p:last-child{padding-bottom:.8rem}.ex ul,.ex ol,.know{padding-inline-start:1.4rem;margin:.5rem 0;line-height:1.8;font-size:14.5px;color:var(--text2)}.ex .iq-p code,.ex li code,.know code{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:.92em}.iq-q.ex{scroll-margin-top:80px}</style>
+</head>
+<body>
+
+<div class="topnav">
+  <a href="index.html" class="back-btn">← דף הבית</a><a href="sql.html" class="back-btn">כל ה-SQL</a>
+  <div class="topnav-title">תרגילי פונקציות חלון ב-SQL עם פתרונות</div>
+  <div class="topnav-links">
+    <a href="sql.html" class="topnav-link">SQL</a>
+    <a href="powerbi.html" class="topnav-link">Power BI</a>
+    <a href="python.html" class="topnav-link">פייתון</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="תפריט">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">דף הבית</a>
+  <a href="sql.html">כל ה-SQL</a>
+  <a href="powerbi.html">כל ה-Power BI</a>
+  <a href="python.html">כל הפייתון</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge">תרגול SQL</div>
+  <h1 class="hero-title">תרגילי פונקציות חלון ב-SQL עם פתרונות</h1>
+  <p class="hero-sub">32 תרגילים עם רמז, פתרון והסבר בעברית</p>
+</div>
+<div class="iq-wrap">
+<p class="iq-intro">32 תרגילים על הנושא ששואלים עליו הרבה בראיונות לאנליסטים: דירוג, בחירת המוביל בכל קבוצה, סכום מצטבר והשוואה לשורה הקודמת.</p>
+<p class="iq-meta">מתוך מאגרי התרגול של SQL.course, האתר של אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-29 בדצמבר 2026</p>
+<nav class="iq-toc" aria-label="תוכן העניינים"><a href="#know">מה צריך לדעת</a><a href="#s1">ROW_NUMBER: מספור שורות</a><a href="#s2">RANK ו-DENSE_RANK בכל קבוצה</a><a href="#s3">סכום מצטבר וממוצע נע</a><a href="#s4">LAG ו-LEAD: השוואה לשורה אחרת</a></nav>
+<section class="iq-sec" id="know"><h2 class="iq-h2">מה צריך לדעת לפני שמתחילים</h2><ul class="know"><li>פונקציית חלון מחשבת על קבוצת שורות, אבל <strong>לא מכווצת אותן</strong> כמו GROUP BY.</li><li><strong>PARTITION BY</strong> מחלק לקבוצות, ו-ORDER BY בתוך OVER קובע את הסדר בחלון.</li><li>ROW_NUMBER ממספר ברצף, RANK משאיר חור אחרי תיקו, ו-DENSE_RANK לא משאיר.</li><li>אי אפשר לסנן פונקציית חלון ב-WHERE של אותה שאילתה. עוטפים אותה ב-CTE או בתת-שאילתה.</li></ul><p class="iq-p">כל התרגילים רצים על מסד נתונים מומצא של הוליווד: אולפנים, סרטים, שחקנים והכנסות. השמות והמספרים בדויים, והפלטים הופקו מהרצה של השאילתות ב-SQLite.</p><details class="schema"><summary>הטבלאות שבהן משתמשים בדף</summary><div class="iq-out"><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>table</th><th>columns</th><th>rows</th></tr><tr><td>movies</td><td>movie_id, title, release_date, studio_id, director_id, franchise_id, runtime_min, budget_musd, mpaa_rating, imdb_score, language</td><td>304</td></tr><tr><td>directors</td><td>director_id, director_name, gender, birth_date, nationality, debut_year</td><td>60</td></tr><tr><td>cast_members</td><td>cast_id, movie_id, actor_id, character_name, billing_order, is_lead, salary_musd, screen_time_min</td><td>2428</td></tr><tr><td>actors</td><td>actor_id, actor_name, gender, birth_date, nationality, height_cm, debut_year, star_power</td><td>220</td></tr><tr><td>box_office</td><td>box_id, movie_id, region, gross_musd, opening_weekend_musd</td><td>608</td></tr><tr><td>nominations</td><td>nomination_id, ceremony_year, award_id, movie_id, actor_id, director_id, has_won</td><td>1518</td></tr><tr><td>studios</td><td>studio_id, studio_name, founded_year, city, country</td><td>12</td></tr><tr><td>movie_genres</td><td>movie_id, genre_id</td><td>603</td></tr><tr><td>genres</td><td>genre_id, genre_name</td><td>18</td></tr><tr><td>franchises</td><td>franchise_id, franchise_name, start_year</td><td>8</td></tr><tr><td>reviews</td><td>review_id, movie_id, publication, critic_name, score, review_date</td><td>1507</td></tr></table></div></div></details></section>
+<section class="iq-sec" id="s1"><h2 class="iq-h2">ROW_NUMBER: מספור שורות</h2>
+<article class="iq-q ex" id="ex-1"><h3 class="iq-h3">1. מספור סרטים לפי ציון IMDB בעזרת ROW_NUMBER</h3>
+<p class="iq-p">הציגו לכל סרט עם ציון IMDB ידוע מספר סידורי לפי הציון: <code>movie_id</code>, <code>title</code>, <code>imdb_score</code> ומספר סידור <code>row_num</code> שמחושב באמצעות <code>ROW_NUMBER() OVER (ORDER BY imdb_score DESC)</code>.</p><p class="iq-p">קחו רק סרטים עם <code>imdb_score IS NOT NULL</code>, מיינו לפי <code>imdb_score</code> בסדר יורד ובמקרה של שוויון לפי <code>title</code> בסדר עולה, והציגו רק את 15 השורות הראשונות.</p><p class="iq-p">סדר העמודות: <code>movie_id</code>, <code>title</code>, <code>imdb_score</code>, <code>row_num</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">השתמשו ב-<code>ROW_NUMBER() OVER (ORDER BY imdb_score DESC, title ASC)</code> - הוסיפו את <code>title</code> גם בתוך ה-<code>OVER</code> כדי שהמספור יהיה חד-משמעי גם כשיש שני סרטים באותו ציון.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, title, imdb_score,
+       <span class="iq-kw">ROW_NUMBER</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>, title <span class="iq-kw">ASC</span>) <span class="iq-kw">AS</span> row_num
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">WHERE</span> imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+<span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>, title <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>title</th><th>imdb_score</th><th>row_num</th></tr><tr><td>200</td><td>Broken Testament</td><td>9.4</td><td>1</td></tr><tr><td>59</td><td>Northern Departure</td><td>9.4</td><td>2</td></tr><tr><td>101</td><td>Endless Corridor</td><td>9.2</td><td>3</td></tr><tr><td>138</td><td>Iron Chapter</td><td>8.9</td><td>4</td></tr><tr><td>14</td><td>Paper Harbour</td><td>8.8</td><td>5</td></tr><tr><td>211</td><td>Quiet Kingdom</td><td>8.7</td><td>6</td></tr><tr><td>299</td><td>Wild Corridor</td><td>8.7</td><td>7</td></tr><tr><td>63</td><td>Midnight Corridor</td><td>8.5</td><td>8</td></tr></table></div></div><p class="iq-p"><code>ROW_NUMBER()</code> היא פונקציית חלון (window function) הראשונה שלנו: היא עוברת על השורות לפי הסדר שנקבע ב-<code>OVER (ORDER BY ...)</code> ומחלקת להן מספרים עוקבים 1, 2, 3... בלי חזרות, גם אם שתי שורות שוות בערך שלפיו ממיינים.</p><p class="iq-p">בנתונים שלנו יש שני סרטים עם <code>imdb_score</code> של 9.4 בדיוק (<code>Broken Testament</code> ו-<code>Northern Departure</code>): <code>ROW_NUMBER</code> עדיין נותן להם 1 ו-2 - מספר שונה לכל אחד, כי הוספנו את <code>title ASC</code> בתוך ה-<code>OVER</code> כדי לשבור את השוויון בצורה קבועה. בלי תוספת זו, לא היה מובטח איזה סרט יקבל 1 ואיזה 2.</p><p class="iq-p">שימו לב שה-<code>ORDER BY</code> בתוך <code>OVER(...)</code> קובע את סדר המספור, וה-<code>ORDER BY</code> של השאילתה כולה קובע את סדר ההצגה של התוצאה - בתרגיל הזה השתמשנו באותו סדר בשניהם כדי שהתוצאה תהיה עקבית.</p><p class="iq-p">טעות נפוצה: לשכוח את <code>WHERE imdb_score IS NOT NULL</code> - סרטים בלי ציון היו נכנסים למספור ומשבשים את הדירוג של הסרטים עם ציון אמיתי.</p></details></article>
+<article class="iq-q ex" id="ex-2"><h3 class="iq-h3">2. דירוג במאים לפי מספר סרטים בעזרת DENSE_RANK</h3>
+<p class="iq-p">דרגו את הבמאים לפי מספר הסרטים שביימו: <code>director_id</code>, <code>director_name</code>, מספר הסרטים <code>film_count</code> (<code>COUNT(*)</code>) ודירוג <code>drk</code> באמצעות <code>DENSE_RANK() OVER (ORDER BY COUNT(*) DESC)</code>.</p><p class="iq-p">חברו את <code>movies</code> אל <code>directors</code>, קבצו לפי במאי, מיינו לפי <code>film_count</code> בסדר יורד ובמקרה של שוויון לפי <code>director_name</code> בסדר עולה, והציגו רק את 15 השורות הראשונות.</p><p class="iq-p">סדר עמודות: <code>director_id</code>, <code>director_name</code>, <code>film_count</code>, <code>drk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">פונקציית חלון יכולה לשבת על תוצאה שכבר עברה <code>GROUP BY</code> - כתבו <code>DENSE_RANK() OVER (ORDER BY COUNT(*) DESC)</code> באותו <code>SELECT</code> שבו יש את ה-<code>COUNT(*)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> d.director_id <span class="iq-kw">AS</span> director_id, d.director_name <span class="iq-kw">AS</span> director_name,
+       <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count,
+       <span class="iq-kw">DENSE_RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> drk
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> directors d <span class="iq-kw">ON</span> d.director_id = m.director_id
+<span class="iq-kw">GROUP BY</span> m.director_id
+<span class="iq-kw">ORDER BY</span> film_count <span class="iq-kw">DESC</span>, director_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_id</th><th>director_name</th><th>film_count</th><th>drk</th></tr><tr><td>46</td><td>Orson Prescott</td><td>10</td><td>1</td></tr><tr><td>16</td><td>Ottilie Devereux</td><td>10</td><td>1</td></tr><tr><td>43</td><td>Beatrix Quintrell</td><td>8</td><td>2</td></tr><tr><td>55</td><td>Bianca Inglewood</td><td>8</td><td>2</td></tr><tr><td>23</td><td>Colette Brennan</td><td>8</td><td>2</td></tr><tr><td>59</td><td>Delphine Quintrell</td><td>8</td><td>2</td></tr><tr><td>29</td><td>Hollis Pemberton</td><td>8</td><td>2</td></tr><tr><td>27</td><td>Jasper Holloway</td><td>8</td><td>2</td></tr></table></div></div><p class="iq-p">כאן ה-<code>GROUP BY</code> קורה קודם (מצמצם כל במאי לשורה אחת עם ספירת סרטים), ורק אחר כך <code>DENSE_RANK</code> מדרג את השורות המקובצות - זה בדיוק מה שמאפשר לחבר צבירה ופונקציית חלון באותה שאילתה בלי תת-שאילתה.</p><p class="iq-p"><code>DENSE_RANK()</code> דומה ל-<code>RANK()</code> בכך ששוויון מקבל אותו דירוג, אבל בלי הדילוג: בנתונים יש שני במאים עם 10 סרטים (דירוג 1), ואז שמונה(!) במאים שונים עם 8 סרטים בדיוק - כולם מקבלים <code>drk = 2</code>, והבמאי הבא בתור עם 7 סרטים מקבל <code>drk = 3</code> ולא 10.</p><p class="iq-p">טעות נפוצה: לבלבל בין <code>RANK</code> ל-<code>DENSE_RANK</code> - אם היינו משתמשים ב-<code>RANK</code> כאן, הבמאי הבא אחרי שמונת בעלי ה-8 סרטים היה מקבל דירוג 10 ולא 3.</p></details></article>
+<article class="iq-q ex" id="ex-3"><h3 class="iq-h3">3. דירוג שחקנים לפי סך השכר בקריירה בעזרת ROW_NUMBER</h3>
+<p class="iq-p">חשבו לכל שחקן את סך השכר שלו על פני כל התפקידים המתועדים שלו, ודרגו: <code>actor_id</code>, <code>actor_name</code>, סך השכר <code>total_salary_musd</code> (<code>SUM(salary_musd)</code>, מעוגל לשתי ספרות) ומספר סידור <code>row_num</code> באמצעות <code>ROW_NUMBER() OVER (ORDER BY SUM(salary_musd) DESC)</code>.</p><p class="iq-p">חברו את <code>cast_members</code> אל <code>actors</code>, קחו רק תפקידים עם <code>salary_musd IS NOT NULL</code>, קבצו לפי שחקן, מיינו לפי <code>total_salary_musd</code> בסדר יורד ובמקרה של שוויון לפי <code>actor_name</code> בסדר עולה, והציגו רק את 15 השורות הראשונות.</p><p class="iq-p">סדר עמודות: <code>actor_id</code>, <code>actor_name</code>, <code>total_salary_musd</code>, <code>row_num</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">קודם קבצו וסכמו עם <code>GROUP BY</code> ו-<code>SUM(cm.salary_musd)</code>, ורק אז הוסיפו <code>ROW_NUMBER() OVER (ORDER BY SUM(cm.salary_musd) DESC, a.actor_name ASC)</code> באותו <code>SELECT</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> a.actor_id <span class="iq-kw">AS</span> actor_id, a.actor_name <span class="iq-kw">AS</span> actor_name,
+       <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(cm.salary_musd), 2) <span class="iq-kw">AS</span> total_salary_musd,
+       <span class="iq-kw">ROW_NUMBER</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> <span class="iq-kw">SUM</span>(cm.salary_musd) <span class="iq-kw">DESC</span>, a.actor_name <span class="iq-kw">ASC</span>) <span class="iq-kw">AS</span> row_num
+<span class="iq-kw">FROM</span> cast_members cm
+<span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> a.actor_id = cm.actor_id
+<span class="iq-kw">WHERE</span> cm.salary_musd <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+<span class="iq-kw">GROUP BY</span> cm.actor_id
+<span class="iq-kw">ORDER BY</span> total_salary_musd <span class="iq-kw">DESC</span>, actor_name <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_id</th><th>actor_name</th><th>total_salary_musd</th><th>row_num</th></tr><tr><td>181</td><td>Zane Mortimer</td><td>232.35</td><td>1</td></tr><tr><td>200</td><td>Bennett Lindqvist</td><td>203.25</td><td>2</td></tr><tr><td>19</td><td>Bruno Grantham</td><td>161.88</td><td>3</td></tr><tr><td>159</td><td>Ulysses Kingsley</td><td>150.9</td><td>4</td></tr><tr><td>3</td><td>Harlow Vance</td><td>142.99</td><td>5</td></tr><tr><td>96</td><td>Colette Holloway</td><td>140.16</td><td>6</td></tr><tr><td>107</td><td>Hollis Ellsworth</td><td>136.54</td><td>7</td></tr><tr><td>81</td><td>Killian Ravensworth</td><td>135.6</td><td>8</td></tr></table></div></div><p class="iq-p">זהו שילוב של שני נושאים: קודם <code>GROUP BY</code> עם <code>SUM</code> מצמצם את כל שורות <code>cast_members</code> של אותו שחקן לסך שכר קריירה אחד, ורק אחר כך <code>ROW_NUMBER</code> מדרג את הסכומים האלה - לא את השורות המקוריות של <code>cast_members</code>.</p><p class="iq-p">ה-<code>WHERE salary_musd IS NOT NULL</code> חשוב כאן: חלק מהשכרים אינם מתועדים (NULL), ובלעדי הסינון תפקידים כאלה עדיין לא היו משנים את הסכום (כי <code>SUM</code> מתעלם מ-NULL ממילא), אבל הסינון עושה את הכוונה ברורה ומונע מצב של שחקן שכל תפקידיו ללא שכר מתועד להופיע עם סכום ריק בתוצאה.</p><p class="iq-p">טעות נפוצה: לדרג לפי <code>salary_musd</code> של תפקיד בודד במקום לפי סך הקריירה - כך שחקן עם הרבה תפקידים בשכר בינוני יכול להיראות "נמוך" למרות שסך הכנסותיו גבוה.</p></details></article>
+<article class="iq-q ex" id="ex-4"><h3 class="iq-h3">4. דירוג הסרטים לפי הכנסה עולמית בעזרת RANK</h3>
+<p class="iq-p">דרגו את הסרטים לפי ההכנסה העולמית שלהם: <code>title</code>, ההכנסה העולמית <code>worldwide_gross_musd</code> (סכום שתי השורות ב-<code>box_office</code>, מעוגל לשתי ספרות) ודירוג <code>rnk</code> באמצעות <code>RANK() OVER (ORDER BY SUM(gross_musd) DESC)</code>.</p><p class="iq-p">חברו את <code>movies</code> אל <code>box_office</code>, קבצו לפי סרט, מיינו לפי <code>worldwide_gross_musd</code> בסדר יורד ובמקרה של שוויון לפי <code>title</code> בסדר עולה, והציגו רק את 15 השורות הראשונות.</p><p class="iq-p">סדר עמודות: <code>title</code>, <code>worldwide_gross_musd</code>, <code>rnk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">ההכנסה העולמית היא לא עמודה בטבלה - חייבים לחבר את <code>movies</code> ל-<code>box_office</code> (שתי שורות לכל סרט: Domestic ו-International), לקבץ לפי <code>movie_id</code> ולסכום, ורק על התוצאה המקובצת הזאת להריץ <code>RANK() OVER (ORDER BY SUM(gross_musd) DESC)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> mv.title <span class="iq-kw">AS</span> title,
+       <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(b.gross_musd), 2) <span class="iq-kw">AS</span> worldwide_gross_musd,
+       <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> <span class="iq-kw">SUM</span>(b.gross_musd) <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rnk
+<span class="iq-kw">FROM</span> movies mv
+<span class="iq-kw">JOIN</span> box_office b <span class="iq-kw">ON</span> b.movie_id = mv.movie_id
+<span class="iq-kw">GROUP BY</span> mv.movie_id
+<span class="iq-kw">ORDER BY</span> worldwide_gross_musd <span class="iq-kw">DESC</span>, title <span class="iq-kw">ASC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>worldwide_gross_musd</th><th>rnk</th></tr><tr><td>Midnight Circuit</td><td>1631.8</td><td>1</td></tr><tr><td>Silent Archive</td><td>1517.1</td><td>2</td></tr><tr><td>Wild Verdict</td><td>1513.6</td><td>3</td></tr><tr><td>Crimson Cathedral</td><td>1387.8</td><td>4</td></tr><tr><td>Iron Anthem</td><td>1214.5</td><td>5</td></tr><tr><td>Golden Meridian</td><td>1149.7</td><td>6</td></tr><tr><td>Crimson Inheritance</td><td>1123</td><td>7</td></tr><tr><td>Final Winter</td><td>1098.4</td><td>8</td></tr></table></div></div><p class="iq-p">זהו התרגיל הראשון בנושא שבו הדירוג מבוסס על ערך מחושב ולא על עמודה קיימת: לפני שיודעים לדרג לפי הכנסה עולמית, צריך קודם ליצור אותה עם <code>JOIN</code> ו-<code>GROUP BY</code> - בדיוק כמו בכל נושא הצבירה שנלמד קודם, רק שהפעם הצבירה היא שלב ביניים לפני הדירוג.</p><p class="iq-p">טעות נפוצה וחמורה: להריץ <code>RANK() OVER (ORDER BY gross_musd DESC)</code> ישירות על הצירוף בין <code>movies</code> ל-<code>box_office</code> בלי <code>GROUP BY</code> - זה ידרג את 608 שורות ההכנסה הגולמיות (כל סרט מופיע פעמיים, פעם ל-Domestic ופעם ל-International) במקום את 304 הסכומים העולמיים, והדירוג ייצא שגוי לגמרי.</p><p class="iq-p">שימו לב שכאן ה-<code>RANK</code> פועל על תוצאת <code>SUM</code>, בדיוק כמו בתרגילי ה-<code>DENSE_RANK</code> על ספירה שראינו קודם - הכלל הכללי הוא שאפשר להריץ פונקציית חלון על כל ביטוי צבירה שמופיע באותו <code>SELECT</code>.</p></details></article>
+<article class="iq-q ex" id="ex-5"><h3 class="iq-h3">5. כמה סרטים חולקים את המקום הראשון בציון IMDB</h3>
+<p class="iq-p">ספרו כמה סרטים מדורגים במקום הראשון (<code>RANK</code> שווה ל-1) לפי <code>imdb_score</code>. הציגו עמודה אחת בשם <code>tied_for_first</code>.</p><p class="iq-p">חשבו קודם <code>RANK() OVER (ORDER BY imdb_score DESC)</code> על סרטים עם <code>imdb_score IS NOT NULL</code> בתוך תת-שאילתה, ורק אז סננו וספרו בשאילתה החיצונית.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אי-אפשר לכתוב <code>WHERE RANK() OVER (...) = 1</code> באותו <code>SELECT</code> - פונקציות חלון מחושבות אחרי <code>WHERE</code>. חשבו את <code>RANK</code> בתת-שאילתה בתוך <code>FROM</code>, וסננו אותה בשאילתה החיצונית עם <code>WHERE</code> ו-<code>COUNT(*)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> tied_for_first
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rk
+    <span class="iq-kw">FROM</span> movies
+    <span class="iq-kw">WHERE</span> imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rk = 1;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>tied_for_first</th></tr><tr><td>2</td></tr></table></div></div><p class="iq-p">זהו הכלל החשוב ביותר לזכור על פונקציות חלון: אי-אפשר לסנן לפיהן ישירות ב-<code>WHERE</code> או ב-<code>HAVING</code> של אותה שאילתה, כי סדר העיבוד הלוגי ב-SQL מחשב פונקציות חלון רק אחרי <code>WHERE</code>/<code>GROUP BY</code>/<code>HAVING</code> - ולכן <code>WHERE</code> לא יכול "לראות" עדיין את התוצאה שלהן.</p><p class="iq-p">הפתרון הוא תמיד אותו תבנית: לחשב את פונקציית החלון בתת-שאילתה (או ב-CTE, בנושא עתידי), ולסנן על התוצאה שלה בשאילתה החיצונית - בדיוק כמו שמסננים על תוצאת <code>SUM</code> עם <code>HAVING</code> אחרי <code>GROUP BY</code>.</p><p class="iq-p">בפועל, כשמריצים את השאילתה מקבלים את הערך 2 - כלומר שני סרטים (<code>Broken Testament</code> ו-<code>Northern Departure</code>) חולקים ציון IMDB זהה של 9.4, ושניהם מדורגים במקום 1.</p><p class="iq-p">טעות נפוצה: לנסות לכתוב <code>SELECT COUNT(*) ... WHERE RANK() OVER (...) = 1</code> בלי תת-שאילתה - SQLite יזרוק שגיאת תחביר, כי פונקציות חלון מותרות רק ברשימת ה-<code>SELECT</code> וב-<code>ORDER BY</code>, לא ב-<code>WHERE</code>.</p></details></article>
+<article class="iq-q ex" id="ex-6"><h3 class="iq-h3">6. שלושת המקומות הראשונים בעזרת RANK - בניגוד ל-DENSE_RANK</h3>
+<p class="iq-p">מצאו את כל הסרטים שנמצאים בשלושת <b>מקומות הדירוג</b> הראשונים (1, 2 או 3) לפי <code>imdb_score</code>, הפעם באמצעות <code>RANK</code> ולא <code>DENSE_RANK</code>. הציגו <code>title</code>, <code>imdb_score</code> ודירוג <code>rk</code>.</p><p class="iq-p">חשבו קודם <code>RANK() OVER (ORDER BY imdb_score DESC)</code> על סרטים עם <code>imdb_score IS NOT NULL</code> בתוך תת-שאילתה, בשאילתה החיצונית סננו לפי <code>rk &lt;= 3</code>, ומיינו לפי <code>imdb_score</code> בסדר יורד ובמקרה של שוויון לפי <code>title</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>title</code>, <code>imdb_score</code>, <code>rk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אותה תבנית תת-שאילתה כמו בתרגיל הקודם, רק עם <code>RANK</code> במקום <code>DENSE_RANK</code> - שימו לב היטב איזה סרטים נכנסים הפעם ואיזה לא.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> title, imdb_score, rk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> title, imdb_score,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rk
+    <span class="iq-kw">FROM</span> movies
+    <span class="iq-kw">WHERE</span> imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rk &lt;= 3
+<span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>, title <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>imdb_score</th><th>rk</th></tr><tr><td>Broken Testament</td><td>9.4</td><td>1</td></tr><tr><td>Northern Departure</td><td>9.4</td><td>1</td></tr><tr><td>Endless Corridor</td><td>9.2</td><td>3</td></tr></table></div></div><p class="iq-p">זהו תרגיל ההמשך הישיר לקודם, ומדגים בדיוק למה חשוב להבחין בין <code>RANK</code> ל-<code>DENSE_RANK</code>. כאן, שני הסרטים בציון 9.4 תופסים את מקום 1 - ולכן הסרט הבא (בציון 9.2) מדלג ישר למקום 3, כי שתי שורות כבר תפסו את המקום הראשון. מקום 2 פשוט לא קיים.</p><p class="iq-p">התוצאה: <code>rk &lt;= 3</code> מחזיר רק 3 שורות בדיוק (שני הסרטים בציון 9.4 ועוד סרט אחד בציון 9.2) - וללא הסרט בציון 8.9 שכן הופיע בתרגיל הקודם עם <code>DENSE_RANK</code>, כי הוא מדורג במקום 4 לפי <code>RANK</code>, לא במקום 3.</p><p class="iq-p">המסקנה המעשית: "שלושת המקומות הראשונים" (<code>RANK</code>) ו-"שלוש רמות הציון הגבוהות ביותר" (<code>DENSE_RANK</code>) הן שתי שאלות שונות שנשמעות דומות, ועלולות להחזיר תוצאות שונות בגודלן ובתוכנן בדיוק כשיש שוויון בראש הרשימה.</p><p class="iq-p">טעות נפוצה: להשתמש ב-<code>RANK</code> ו-<code>DENSE_RANK</code> כאילו הן אותו דבר רק בשם אחר - ההבדל ביניהן משמעותי בדיוק במצבים כאלה של שוויון בראש הדירוג.</p></details></article>
+<article class="iq-q ex" id="ex-7"><h3 class="iq-h3">7. איזה סרט מדורג בדיוק במקום החמישי לפי ציון IMDB</h3>
+<p class="iq-p">מצאו את הסרט (או הסרטים) שמדורגים בדיוק במקום 5 לפי <code>imdb_score</code>, כאשר מקום 1 הוא הציון הגבוה ביותר. הציגו <code>movie_id</code>, <code>title</code>, <code>imdb_score</code> ודירוג <code>rk</code>.</p><p class="iq-p">חשבו <code>RANK() OVER (ORDER BY imdb_score DESC)</code> על סרטים עם <code>imdb_score IS NOT NULL</code> בתוך תת-שאילתה, וסננו בשאילתה החיצונית לפי <code>rk = 5</code>.</p><p class="iq-p">סדר עמודות: <code>movie_id</code>, <code>title</code>, <code>imdb_score</code>, <code>rk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אותה תבנית תת-שאילתה שוב, אבל הפעם עם סינון על ערך ספציפי - <code>WHERE rk = 5</code> ולא טווח וגם לא <code>&lt;=</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, title, imdb_score, rk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> movie_id, title, imdb_score,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rk
+    <span class="iq-kw">FROM</span> movies
+    <span class="iq-kw">WHERE</span> imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rk = 5;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>title</th><th>imdb_score</th><th>rk</th></tr><tr><td>14</td><td>Paper Harbour</td><td>8.8</td><td>5</td></tr></table></div></div><p class="iq-p">תרגיל זה בודק הבנה עמוקה יותר של איך <code>RANK</code> מתנהג בנוכחות שוויון: כדי לדעת מי "מקום 5", צריך קודם לספור כמה שורות תפסו את המקומות שלפניו - ואי אפשר לדעת מראש אם מקום 5 יהיה שורה חמישית ברשימה או שורה אחרת, בלי לחשב בפועל.</p><p class="iq-p">בנתונים שלנו יש שוויון רק במקום הראשון (שני סרטים ב-9.4), ולכן מקום 2 לא קיים כלל, ומקום 5 בדירוג יוצא להיות בדיוק השורה החמישית ברשימה הממוינת (ציון 8.8, סרט <code>Paper Harbour</code>) - אבל זו תוצאה של הנתונים הספציפיים, לא הבטחה כללית.</p><p class="iq-p">אילו היה שוויון גם במקומות 2, 3 או 4, ייתכן שאף סרט לא היה מקבל <code>rk = 5</code> בדיוק (אם השוויון היה "מדלג" מעליו), או שכמה סרטים היו מקבלים אותו יחד (אם השוויון היה בדיוק במקום 5) - ולכן חשוב להשתמש בסינון על הדירוג המחושב ולא לנחש לפי מספר השורה.</p><p class="iq-p">טעות נפוצה: להניח ש-<code>LIMIT 1 OFFSET 4</code> על רשימה ממוינת לפי <code>imdb_score DESC</code> שקול תמיד לסינון <code>rk = 5</code> - זה נכון רק כשאין שוויון שמזיז מקומות, ואינו מבטא את מושג "הדירוג" בכלל אלא רק "מיקום בשורה".</p></details></article>
+<article class="iq-q ex" id="ex-8"><h3 class="iq-h3">8. דירוג אולפנים לפי מספר מועמדויות של סרטיהם</h3>
+<p class="iq-p">ספרו לכל אולפן כמה מועמדויות (שורות ב-<code>nominations</code>) קיבלו סרטיו בסך הכול, ודרגו. הציגו <code>studio_id</code>, <code>studio_name</code>, <code>nomination_count</code> ודירוג <code>drk</code> באמצעות <code>DENSE_RANK() OVER (ORDER BY COUNT(*) DESC)</code>.</p><p class="iq-p">חברו את <code>nominations</code> אל <code>movies</code> ואל <code>studios</code>, קבצו לפי אולפן, מיינו לפי <code>nomination_count</code> בסדר יורד ובמקרה של שוויון לפי <code>studio_name</code> בסדר עולה. הציגו את כל האולפנים שיש להם לפחות מועמדות אחת.</p><p class="iq-p">סדר עמודות: <code>studio_id</code>, <code>studio_name</code>, <code>nomination_count</code>, <code>drk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">כל שורה בטבלת <code>nominations</code> היא מועמדות אחת לסרט מסוים - חברו אותה אל <code>movies</code> כדי לדעת לאיזה אולפן שייך הסרט, קבצו לפי <code>studio_id</code>, ורק אז ספרו ודרגו עם <code>COUNT(*)</code> ו-<code>DENSE_RANK</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> s.studio_id <span class="iq-kw">AS</span> studio_id, s.studio_name <span class="iq-kw">AS</span> studio_name,
+       <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> nomination_count,
+       <span class="iq-kw">DENSE_RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> drk
+<span class="iq-kw">FROM</span> nominations n
+<span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.movie_id = n.movie_id
+<span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> s.studio_id = m.studio_id
+<span class="iq-kw">GROUP BY</span> m.studio_id
+<span class="iq-kw">ORDER BY</span> nomination_count <span class="iq-kw">DESC</span>, studio_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_id</th><th>studio_name</th><th>nomination_count</th><th>drk</th></tr><tr><td>2</td><td>Northgate Studios</td><td>192</td><td>1</td></tr><tr><td>7</td><td>Ironwood Media</td><td>181</td><td>2</td></tr><tr><td>10</td><td>Aurora Frame</td><td>179</td><td>3</td></tr><tr><td>4</td><td>Harbour Light Films</td><td>171</td><td>4</td></tr><tr><td>5</td><td>Meridian Motion</td><td>126</td><td>5</td></tr><tr><td>12</td><td>Summit Row Studios</td><td>112</td><td>6</td></tr><tr><td>6</td><td>Blue Cedar Productions</td><td>104</td><td>7</td></tr><tr><td>11</td><td>Kestrel Films</td><td>102</td><td>8</td></tr></table></div></div><p class="iq-p">כאן אין קשר ישיר בין <code>nominations</code> לבין <code>studios</code> - חייבים לעבור דרך <code>movies</code> באמצע (שרשרת חיבורים בת שלוש טבלאות), כדי לדעת לאיזה אולפן שייכת כל מועמדות. כל <code>JOIN</code> מכפיל את השורות: כל מועמדות מקבלת בדיוק שורת אולפן אחת דרך הסרט שלה.</p><p class="iq-p">שימו לב ש-<code>COUNT(*)</code> כאן סופר שורות מועמדות, לא סרטים ייחודיים - סרט שקיבל שלוש מועמדויות תורם 3 לספירה של האולפן שלו, לא 1. זה שונה מ-<code>COUNT(DISTINCT movie_id)</code> שהיה סופר כמה סרטים שונים קיבלו לפחות מועמדות אחת.</p><p class="iq-p">מבחינת הדירוג עצמו - אין כאן חדש מבחינת <code>DENSE_RANK</code>, אלא רק תרגול נוסף של חיבור שלוש טבלאות, קיבוץ וספירה, עם פונקציית חלון בסוף השרשרת - בדיוק סוג השאילתה מרובת-שלבים שדוחות אנליסט אמיתיים דורשים.</p><p class="iq-p">טעות נפוצה: לחבר את <code>nominations</code> ל-<code>studios</code> ישירות בלי <code>movies</code> באמצע - אין עמודת <code>studio_id</code> בטבלת <code>nominations</code>, כך שחיבור כזה פשוט לא אפשרי.</p></details></article>
+</section>
+<section class="iq-sec" id="s2"><h2 class="iq-h2">RANK ו-DENSE_RANK בכל קבוצה</h2>
+<article class="iq-q ex" id="ex-9"><h3 class="iq-h3">9. הסרט המדורג הראשון בכל אולפן לפי ציון IMDB</h3>
+<p class="iq-p">מצאו את הסרט (או הסרטים) המדורגים במקום הראשון <b>בתוך כל אולפן</b> לפי <code>imdb_score</code>. השתמשו ב-<code>RANK() OVER (PARTITION BY studio_id ORDER BY imdb_score DESC)</code> כדי לחשב דירוג נפרד לכל אולפן, וסננו רק את השורות שבהן הדירוג שווה 1.</p><p class="iq-p">קחו רק סרטים עם <code>imdb_score IS NOT NULL</code>. הציגו <code>studio_name</code>, <code>title</code>, <code>imdb_score</code> ודירוג <code>rnk</code>. מיינו לפי <code>imdb_score</code> בסדר יורד ובמקרה של שוויון לפי <code>studio_name</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>studio_name</code>, <code>title</code>, <code>imdb_score</code>, <code>rnk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אי-אפשר לסנן <code>WHERE rnk = 1</code> באותה שאילתה שבה מחשבים את <code>RANK</code> - חשבו אותו בתת-שאילתה בתוך <code>FROM</code>, וסננו בשאילתה החיצונית. שימו לב ש-<code>PARTITION BY</code> פותח דירוג חדש עבור כל אולפן בנפרד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> s.studio_name <span class="iq-kw">AS</span> studio_name, t.title <span class="iq-kw">AS</span> title, t.imdb_score <span class="iq-kw">AS</span> imdb_score, t.rnk <span class="iq-kw">AS</span> rnk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> m.movie_id, m.title, m.studio_id, m.imdb_score,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.studio_id <span class="iq-kw">ORDER BY</span> m.imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rnk
+    <span class="iq-kw">FROM</span> movies m
+    <span class="iq-kw">WHERE</span> m.imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> s.studio_id = t.studio_id
+<span class="iq-kw">WHERE</span> t.rnk = 1
+<span class="iq-kw">ORDER BY</span> t.imdb_score <span class="iq-kw">DESC</span>, studio_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>title</th><th>imdb_score</th><th>rnk</th></tr><tr><td>Aurora Frame</td><td>Broken Testament</td><td>9.4</td><td>1</td></tr><tr><td>Ironwood Media</td><td>Northern Departure</td><td>9.4</td><td>1</td></tr><tr><td>Meridian Motion</td><td>Endless Corridor</td><td>9.2</td><td>1</td></tr><tr><td>Northgate Studios</td><td>Iron Chapter</td><td>8.9</td><td>1</td></tr><tr><td>Pacific Crown</td><td>Quiet Kingdom</td><td>8.7</td><td>1</td></tr><tr><td>Harbour Light Films</td><td>Savage Lantern</td><td>8.5</td><td>1</td></tr><tr><td>Summit Row Studios</td><td>Midnight Corridor</td><td>8.5</td><td>1</td></tr><tr><td>Summit Row Studios</td><td>The Last Signal</td><td>8.5</td><td>1</td></tr></table></div></div><p class="iq-p">זהו התרגיל הראשון בנושא <code>PARTITION BY</code>: במקום דירוג אחד על פני כל 304 הסרטים (כמו בנושא הקודם), <code>PARTITION BY studio_id</code> "מחלק" את הטבלה ל-12 קבוצות נפרדות - אחת לכל אולפן - ומריץ דירוג עצמאי בתוך כל קבוצה. כל אולפן מתחיל שוב מ-<code>rnk = 1</code>.</p><p class="iq-p">בדיוק כמו ב-<code>RANK</code> רגיל, גם כאן שוויון בתוך אותה קבוצה מקבל אותו דירוג: ב-Summit Row Studios ובב-Silverline Pictures יש שני סרטים שכל אחד מהם מוביל בציון בתוך האולפן שלו - ולכן שניהם מקבלים <code>rnk = 1</code>, וזו הסיבה שהתוצאה מכילה 14 שורות ולא 12 (מספר האולפנים).</p><p class="iq-p">שימו לב שאי-אפשר לכתוב <code>WHERE rnk = 1</code> באותו <code>SELECT</code> שבו מחושב <code>RANK</code> - פונקציות חלון מחושבות רק אחרי <code>WHERE</code>, ולכן חייבים תת-שאילתה שמחשבת את הדירוג, ורק בשאילתה החיצונית מסננים לפיו.</p><p class="iq-p">טעות נפוצה: לשכוח את <code>PARTITION BY</code> ולהשתמש רק ב-<code>ORDER BY imdb_score DESC</code> - זה היה נותן דירוג גלובלי אחד על כל הסרטים, כך שרק סרט אחד או שניים (המובילים בכל הטבלה) היו מקבלים <code>rnk = 1</code>, במקום סרט מוביל לכל אולפן בנפרד.</p></details></article>
+<article class="iq-q ex" id="ex-10"><h3 class="iq-h3">10. הסרט המדורג הראשון בכל שנת יציאה לפי ציון IMDB</h3>
+<p class="iq-p">לכל שנת יציאה (2000 עד 2024), מצאו את הסרט (או הסרטים) בעל ציון ה-IMDB הגבוה ביותר <b>בתוך אותה שנה</b>. השתמשו ב-<code>strftime('%Y', release_date)</code> לחילוץ השנה, וב-<code>DENSE_RANK() OVER (PARTITION BY strftime('%Y', release_date) ORDER BY imdb_score DESC)</code>, וסננו רק את השורות שבהן הדירוג שווה 1.</p><p class="iq-p">קחו רק סרטים עם <code>imdb_score IS NOT NULL</code>. הציגו את שנת היציאה <code>release_year</code>, <code>title</code>, <code>imdb_score</code> ודירוג <code>drk</code>. מיינו לפי <code>release_year</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>release_year</code>, <code>title</code>, <code>imdb_score</code>, <code>drk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אפשר להשתמש בביטוי (לא רק בשם עמודה) בתוך <code>PARTITION BY</code> - כמו <code>PARTITION BY strftime('%Y', release_date)</code>. חשבו את הדירוג בתת-שאילתה, וסננו <code>WHERE drk = 1</code> בשאילתה החיצונית.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> t.release_year <span class="iq-kw">AS</span> release_year, t.title <span class="iq-kw">AS</span> title, t.imdb_score <span class="iq-kw">AS</span> imdb_score, t.drk <span class="iq-kw">AS</span> drk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> strftime('%Y', release_date) <span class="iq-kw">AS</span> release_year, title, imdb_score,
+           <span class="iq-kw">DENSE_RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> strftime('%Y', release_date) <span class="iq-kw">ORDER BY</span> imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> drk
+    <span class="iq-kw">FROM</span> movies
+    <span class="iq-kw">WHERE</span> imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> t.drk = 1
+<span class="iq-kw">ORDER BY</span> t.release_year <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>release_year</th><th>title</th><th>imdb_score</th><th>drk</th></tr><tr><td>2000</td><td>Paper Harbour</td><td>8.8</td><td>1</td></tr><tr><td>2001</td><td>Wild Inheritance</td><td>8.1</td><td>1</td></tr><tr><td>2002</td><td>Crimson Reckoning</td><td>7.6</td><td>1</td></tr><tr><td>2003</td><td>Velvet Winter</td><td>8</td><td>1</td></tr><tr><td>2004</td><td>Northern Departure</td><td>9.4</td><td>1</td></tr><tr><td>2005</td><td>Midnight Corridor</td><td>8.5</td><td>1</td></tr><tr><td>2005</td><td>Savage Lantern</td><td>8.5</td><td>1</td></tr><tr><td>2006</td><td>Hollow Winter</td><td>7.3</td><td>1</td></tr></table></div></div><p class="iq-p"><code>PARTITION BY</code> לא מוגבל לעמודה בודדת - כאן הקבוצה נקבעת לפי הביטוי <code>strftime('%Y', release_date)</code>, שמחלץ את השנה מתוך התאריך. כל אחת מ-25 השנים (2000 עד 2024) הופכת לקבוצה נפרדת עם דירוג עצמאי משלה.</p><p class="iq-p">השתמשנו כאן ב-<code>DENSE_RANK</code> ולא ב-<code>RANK</code>, כדי שהמטרה תהיה ברורה: "הציון הגבוה ביותר" בכל שנה, ללא תלות בכמות הסרטים ששווים לו - אבל כיוון שבכל שנה יש לכל היותר ערך אחד שהוא המקסימום, ההבדל בין השתיים לא משפיע כאן על התוצאה (בשתיהן <code>rnk/drk = 1</code> מציין את המקסימום בקבוצה).</p><p class="iq-p">שימו לב שהתוצאה מכילה 29 שורות ולא 25 (מספר השנים) - יש כמה שנים עם יותר מסרט אחד שחולק את הציון הגבוה ביותר שלה, למשל שנת 2004 שבה <code>Northern Departure</code> מוביל עם ציון 9.4.</p><p class="iq-p">טעות נפוצה: לשכוח את הגרשיים סביב <code>'%Y'</code> או להשתמש בפונקציה לא נתמכת כמו <code>YEAR()</code> - ב-SQLite משתמשים ב-<code>strftime</code> לחילוץ חלקי תאריך, לא בפונקציית תאריך של מסדי נתונים אחרים.</p></details></article>
+<article class="iq-q ex" id="ex-11"><h3 class="iq-h3">11. הסרט המדורג הראשון בכל ז'אנר לפי ציון IMDB</h3>
+<p class="iq-p">לכל ז'אנר, מצאו את הסרט (או הסרטים) בעל ציון ה-IMDB הגבוה ביותר <b>בתוך אותו ז'אנר</b>. סרט עם כמה ז'אנרים ייכנס לחישוב הדירוג של כל אחד מהם בנפרד. השתמשו ב-<code>DENSE_RANK() OVER (PARTITION BY genre_id ORDER BY imdb_score DESC)</code>, וסננו רק את השורות שבהן הדירוג שווה 1.</p><p class="iq-p">חברו את <code>movies</code> אל <code>movie_genres</code> ואל <code>genres</code>, קחו רק סרטים עם <code>imdb_score IS NOT NULL</code>. הציגו <code>genre_name</code>, <code>title</code>, <code>imdb_score</code> ודירוג <code>drk</code>. מיינו לפי <code>genre_name</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>genre_name</code>, <code>title</code>, <code>imdb_score</code>, <code>drk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">מכיוון של-<code>movie_genres</code> יש שורה לכל צירוף סרט-ז'אנר, אותו סרט יכול להופיע כמה פעמים בתת-השאילתה - פעם אחת לכל ז'אנר שהוא שייך אליו, עם דירוג נפרד בכל פעם.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> g.genre_name <span class="iq-kw">AS</span> genre_name, t.title <span class="iq-kw">AS</span> title, t.imdb_score <span class="iq-kw">AS</span> imdb_score, t.drk <span class="iq-kw">AS</span> drk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> mg.genre_id, m.title, m.imdb_score,
+           <span class="iq-kw">DENSE_RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> mg.genre_id <span class="iq-kw">ORDER BY</span> m.imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> drk
+    <span class="iq-kw">FROM</span> movies m
+    <span class="iq-kw">JOIN</span> movie_genres mg <span class="iq-kw">ON</span> mg.movie_id = m.movie_id
+    <span class="iq-kw">WHERE</span> m.imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">JOIN</span> genres g <span class="iq-kw">ON</span> g.genre_id = t.genre_id
+<span class="iq-kw">WHERE</span> t.drk = 1
+<span class="iq-kw">ORDER BY</span> genre_name <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>genre_name</th><th>title</th><th>imdb_score</th><th>drk</th></tr><tr><td>Action</td><td>Quiet Kingdom</td><td>8.7</td><td>1</td></tr><tr><td>Adventure</td><td>Northern Departure</td><td>9.4</td><td>1</td></tr><tr><td>Animation</td><td>Restless Cathedral</td><td>8.5</td><td>1</td></tr><tr><td>Biography</td><td>Northern Departure</td><td>9.4</td><td>1</td></tr><tr><td>Comedy</td><td>Velvet Circuit</td><td>8.2</td><td>1</td></tr><tr><td>Crime</td><td>Endless Corridor</td><td>9.2</td><td>1</td></tr><tr><td>Documentary</td><td>Northern Cathedral</td><td>8.4</td><td>1</td></tr><tr><td>Drama</td><td>Broken Testament</td><td>9.4</td><td>1</td></tr></table></div></div><p class="iq-p">זהו התרגיל הראשון בנושא שבו הקבוצה מגיעה דרך טבלת קשר: <code>movie_genres</code> מקשרת סרט לכמה ז'אנרים, כך שסרט אחד יכול להופיע כמה פעמים בתוצאת ה-<code>JOIN</code> - פעם אחת לכל ז'אנר שהוא שייך אליו - ולכל הופעה כזו מחושב דירוג בתוך הקבוצה (הז'אנר) שאליה היא שייכת באותה שורה.</p><p class="iq-p">הסרט <code>Broken Testament</code> (ציון 9.4) מוביל גם ב-Drama וגם ב-Fantasy - שני ז'אנרים שהוא שייך אליהם - ולכן הוא מופיע פעמיים בתוצאה, פעם לכל ז'אנר, עם <code>drk = 1</code> בשתיהן.</p><p class="iq-p">שימו לב שהתוצאה מכילה 20 שורות ולא 18 (מספר הז'אנרים) - בשני ז'אנרים (Musical ו-Western) יש שוויון בציון המוביל בין שני סרטים שונים, ולכן כל אחד מהם תורם שתי שורות במקום אחת.</p><p class="iq-p">טעות נפוצה: לחשוב שכל סרט "שייך" לז'אנר אחד בלבד - כמו בכל תרגיל שמערב את <code>movie_genres</code>, סרט עם שניים-שלושה ז'אנרים מככב בכמה קבוצות דירוג בו-זמנית, וזה תקין לגמרי.</p></details></article>
+<article class="iq-q ex" id="ex-12"><h3 class="iq-h3">12. שלושת הסרטים המובילים בכל אולפן לפי ציון IMDB</h3>
+<p class="iq-p">מצאו, בתוך כל אולפן, את הסרטים שנמצאים בשלושת מקומות הדירוג הראשונים (1, 2 או 3) לפי <code>imdb_score</code>. השתמשו ב-<code>RANK() OVER (PARTITION BY studio_id ORDER BY imdb_score DESC)</code> בתת-שאילתה, וסננו <code>rnk &lt;= 3</code> בשאילתה החיצונית.</p><p class="iq-p">חברו את <code>movies</code> אל <code>studios</code>, קחו רק סרטים עם <code>imdb_score IS NOT NULL</code>. הציגו <code>studio_name</code>, <code>title</code>, <code>imdb_score</code> ודירוג <code>rnk</code>. מיינו לפי <code>studio_name</code> בסדר עולה ובתוך כל אולפן לפי <code>rnk</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>studio_name</code>, <code>title</code>, <code>imdb_score</code>, <code>rnk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">זהו שילוב של <code>PARTITION BY</code> עם התבנית "Top-N בכל קבוצה" שראיתם בנושא הקודם - רק שהפעם ה-Top-N נבחר בנפרד לכל אולפן, לא באופן גלובלי. <code>RANK &lt;= 3</code> עשוי להחזיר יותר משלושה סרטים לאולפן, בגלל שוויון.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_name, title, imdb_score, rnk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> s.studio_name <span class="iq-kw">AS</span> studio_name, m.title <span class="iq-kw">AS</span> title, m.imdb_score <span class="iq-kw">AS</span> imdb_score,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.studio_id <span class="iq-kw">ORDER BY</span> m.imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rnk
+    <span class="iq-kw">FROM</span> movies m
+    <span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> s.studio_id = m.studio_id
+    <span class="iq-kw">WHERE</span> m.imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rnk &lt;= 3
+<span class="iq-kw">ORDER BY</span> studio_name <span class="iq-kw">ASC</span>, rnk <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>title</th><th>imdb_score</th><th>rnk</th></tr><tr><td>Aurora Frame</td><td>Broken Testament</td><td>9.4</td><td>1</td></tr><tr><td>Aurora Frame</td><td>Golden Chapter</td><td>7.6</td><td>2</td></tr><tr><td>Aurora Frame</td><td>Midnight Reckoning</td><td>7.6</td><td>2</td></tr><tr><td>Aurora Frame</td><td>Crimson Corridor</td><td>7.6</td><td>2</td></tr><tr><td>Blue Cedar Productions</td><td>Savage Passage</td><td>8</td><td>1</td></tr><tr><td>Blue Cedar Productions</td><td>Second Compass</td><td>7.9</td><td>2</td></tr><tr><td>Blue Cedar Productions</td><td>Hollow Anthem</td><td>7.7</td><td>3</td></tr><tr><td>Harbour Light Films</td><td>Savage Lantern</td><td>8.5</td><td>1</td></tr></table></div></div><p class="iq-p">זהו התרגיל הראשון שמשלב שני מושגים ביחד: <code>PARTITION BY</code> (דירוג נפרד לכל אולפן) ו-"Top-N בכל קבוצה" (סינון לפי דירוג &lt;= N, שראיתם קודם ברמה גלובלית). התוצאה היא שלושת הסרטים המדורגים הגבוה ביותר <b>בתוך כל אולפן</b> בנפרד, ולא שלושת הסרטים הטובים ביותר בכל הטבלה.</p><p class="iq-p">באולפן Aurora Frame יש שלושה סרטים שכולם מדורגים <code>rnk = 2</code> בציון 7.6 בדיוק - כך שהתוצאה של אותו אולפן מכילה ארבע שורות (מקום 1 ועוד שלושה במקום 2, ללא מקום 3 כלל), ולא בדיוק שלוש.</p><p class="iq-p">זו הסיבה שהתוצאה הכוללת מכילה 38 שורות ולא 36 (12 אולפנים כפול 3) - השוויונות בכמה אולפנים מוסיפים שורות מעבר לשלוש "נקיות" לכל קבוצה.</p><p class="iq-p">טעות נפוצה: לחשוב ש-<code>LIMIT 3</code> על כל אולפן יכול להחליף את הפתרון הזה - <code>LIMIT</code> פועל על השאילתה כולה, לא בתוך כל קבוצה בנפרד; רק <code>PARTITION BY</code> יחד עם סינון על עמודת הדירוג נותן "שלושה לכל קבוצה".</p></details></article>
+<article class="iq-q ex" id="ex-13"><h3 class="iq-h3">13. השחקן בעל השכר הגבוה ביותר בכל סרט</h3>
+<p class="iq-p">לכל סרט, מצאו את השחקן (או השחקנים) בעל השכר הגבוה ביותר, מבין שחקנים עם שכר ידוע. השתמשו ב-<code>RANK() OVER (PARTITION BY movie_id ORDER BY salary_musd DESC)</code>, וסננו רק את השורות שבהן הדירוג שווה 1. מתוך כל התוצאה, הציגו רק את 20 השורות עם השכר הגבוה ביותר.</p><p class="iq-p">חברו את <code>cast_members</code> אל <code>actors</code> ואל <code>movies</code>, קחו רק שורות עם <code>salary_musd IS NOT NULL</code>. הציגו <code>movie_id</code>, <code>title</code>, <code>actor_name</code>, <code>salary_musd</code> ודירוג <code>rnk</code>. מיינו לפי <code>salary_musd</code> בסדר יורד.</p><p class="iq-p">סדר עמודות: <code>movie_id</code>, <code>title</code>, <code>actor_name</code>, <code>salary_musd</code>, <code>rnk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">קודם דרגו את כל השחקנים בתוך כל סרט בתת-שאילתה, סננו <code>rnk = 1</code> בשאילתה החיצונית (השחקן המשלם הגבוה ביותר בכל סרט), ורק אז הוסיפו <code>ORDER BY salary_musd DESC LIMIT 20</code> כדי לצמצם את הרשימה ל-20 המובילים מבין כל שחקני-הראש הללו.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, title, actor_name, salary_musd, rnk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> cm.movie_id <span class="iq-kw">AS</span> movie_id, mv.title <span class="iq-kw">AS</span> title, a.actor_name <span class="iq-kw">AS</span> actor_name, cm.salary_musd <span class="iq-kw">AS</span> salary_musd,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> cm.movie_id <span class="iq-kw">ORDER BY</span> cm.salary_musd <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rnk
+    <span class="iq-kw">FROM</span> cast_members cm
+    <span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> a.actor_id = cm.actor_id
+    <span class="iq-kw">JOIN</span> movies mv <span class="iq-kw">ON</span> mv.movie_id = cm.movie_id
+    <span class="iq-kw">WHERE</span> cm.salary_musd <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rnk = 1
+<span class="iq-kw">ORDER BY</span> salary_musd <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 20;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>title</th><th>actor_name</th><th>salary_musd</th><th>rnk</th></tr><tr><td>141</td><td>Burning Cathedral</td><td>Zane Mortimer</td><td>99.07</td><td>1</td></tr><tr><td>232</td><td>Midnight Circuit</td><td>Paloma Abernathy</td><td>59.03</td><td>1</td></tr><tr><td>281</td><td>Savage Signal</td><td>Vaughn Ellsworth</td><td>58.24</td><td>1</td></tr><tr><td>209</td><td>Crimson Inheritance</td><td>Emmett Mortimer</td><td>52.31</td><td>1</td></tr><tr><td>77</td><td>Golden Rivers</td><td>Bennett Lindqvist</td><td>50.42</td><td>1</td></tr><tr><td>158</td><td>Silent Archive</td><td>Bruno Grantham</td><td>46.62</td><td>1</td></tr><tr><td>181</td><td>Silent Blueprint</td><td>Harlow Vance</td><td>45.73</td><td>1</td></tr><tr><td>135</td><td>Restless Cathedral</td><td>Jasper Jessup</td><td>44.82</td><td>1</td></tr></table></div></div><p class="iq-p">יש כאן שני שלבי סינון וגזירה נפרדים, שחשוב לא לבלבל ביניהם: קודם <code>PARTITION BY movie_id</code> בוחר את השחקן המשתכר ביותר <b>בכל סרט בנפרד</b> (<code>rnk = 1</code>) - שלב שרלוונטי לכל 304 הסרטים בו-זמנית. רק אחרי שהתוצאה הזו מוכנה, ה-<code>ORDER BY salary_musd DESC LIMIT 20</code> החיצוני בוחר מתוכה את 20 השחקנים-המשלמים-הגבוהים-ביותר בכל הסרטים יחד.</p><p class="iq-p">אילו היינו מדלגים על שלב הדירוג הפנימי ומריצים <code>ORDER BY salary_musd DESC LIMIT 20</code> ישירות על כל <code>cast_members</code>, היינו מקבלים את 20 השחקנים היחידים בעלי השכר הגבוה ביותר בכל הטבלה - כולל אולי כמה שחקנים מאותו סרט, ולא בהכרח שחקן-הראש של 20 סרטים שונים.</p><p class="iq-p">שימו לב שאם בסרט מסוים שני שחקנים חולקים בדיוק את השכר הגבוה ביותר, שניהם יקבלו <code>rnk = 1</code> ושניהם עשויים להופיע ברשימה הסופית - כך שהתוצאה לא בהכרח מייצגת 20 סרטים שונים בהכרח, אלא 20 שורות של שחקני-ראש.</p><p class="iq-p">טעות נפוצה: לבצע <code>LIMIT 20</code> על תת-השאילתה הפנימית לפני הסינון <code>rnk = 1</code> - זה היה חותך את הנתונים לפני שהדירוג בתוך כל סרט הושלם, ועלול היה להשאיר סרטים חסרים או חלקיים.</p></details></article>
+<article class="iq-q ex" id="ex-14"><h3 class="iq-h3">14. מיקום כל סרט בפרנצ'ייז לצד סך הסרטים בפרנצ'ייז</h3>
+<p class="iq-p">לכל סרט השייך לפרנצ'ייז, הציגו את מספרו הסידורי הכרונולוגי בפרנצ'ייז (<code>ROW_NUMBER() OVER (PARTITION BY franchise_id ORDER BY release_date ASC)</code>) לצד סך כל הסרטים באותו פרנצ'ייז (<code>COUNT(*) OVER (PARTITION BY franchise_id)</code>) - שתי פונקציות חלון על אותו <code>PARTITION BY</code>.</p><p class="iq-p">חברו את <code>movies</code> אל <code>franchises</code>, קחו רק סרטים עם <code>franchise_id IS NOT NULL</code>. הציגו <code>franchise_name</code>, <code>title</code>, <code>release_date</code>, מספר סידורי <code>film_num</code> וסך הסרטים <code>total_films</code>. מיינו לפי <code>franchise_name</code> בסדר עולה ובתוך כל פרנצ'ייז לפי <code>film_num</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>franchise_name</code>, <code>title</code>, <code>release_date</code>, <code>film_num</code>, <code>total_films</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אפשר להשתמש בכמה פונקציות חלון שונות באותה שאילתה, כל אחת עם ה-<code>OVER</code> שלה - כאן שתיהן עם אותו <code>PARTITION BY franchise_id</code>, אבל <code>COUNT(*)</code> בלי <code>ORDER BY</code> בתוך ה-<code>OVER</code> שלו סופר את כל הקבוצה, לא חלק ממנה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> franchise_name, title, release_date,
+       <span class="iq-kw">ROW_NUMBER</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> franchise_id <span class="iq-kw">ORDER BY</span> release_date <span class="iq-kw">ASC</span>) <span class="iq-kw">AS</span> film_num,
+       <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> franchise_id) <span class="iq-kw">AS</span> total_films
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> f.franchise_name <span class="iq-kw">AS</span> franchise_name, m.title <span class="iq-kw">AS</span> title, m.release_date <span class="iq-kw">AS</span> release_date, m.franchise_id <span class="iq-kw">AS</span> franchise_id
+    <span class="iq-kw">FROM</span> movies m
+    <span class="iq-kw">JOIN</span> franchises f <span class="iq-kw">ON</span> f.franchise_id = m.franchise_id
+) x
+<span class="iq-kw">ORDER BY</span> franchise_name <span class="iq-kw">ASC</span>, film_num <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>franchise_name</th><th>title</th><th>release_date</th><th>film_num</th><th>total_films</th></tr><tr><td>Crown &amp; Cinder</td><td>Second Meridian</td><td>2020-08-04</td><td>1</td><td>2</td></tr><tr><td>Crown &amp; Cinder</td><td>Quiet Reckoning</td><td>2022-06-09</td><td>2</td><td>2</td></tr><tr><td>Nightfall Protocol</td><td>Second Rivers</td><td>2014-03-16</td><td>1</td><td>3</td></tr><tr><td>Nightfall Protocol</td><td>Northern Frontier</td><td>2018-02-15</td><td>2</td><td>3</td></tr><tr><td>Nightfall Protocol</td><td>The Last Cathedral</td><td>2019-05-12</td><td>3</td><td>3</td></tr><tr><td>Paper Kingdoms</td><td>Final Compass</td><td>2015-01-07</td><td>1</td><td>3</td></tr><tr><td>Paper Kingdoms</td><td>Endless Inheritance</td><td>2016-06-23</td><td>2</td><td>3</td></tr><tr><td>Paper Kingdoms</td><td>Paper Departure</td><td>2018-09-17</td><td>3</td><td>3</td></tr></table></div></div><p class="iq-p">זה תרגיל מפתח שמדגיש הבדל חשוב בין שתי פונקציות חלון על אותו <code>PARTITION BY</code>: כש-<code>COUNT(*)</code> משתמשים בו <b>בלי</b> <code>ORDER BY</code> בתוך ה-<code>OVER</code>, המסגרת שלו כוללת את כל הקבוצה - כך <code>total_films</code> נשאר קבוע ואחיד לכל שורות אותו פרנצ'ייז. לעומת זאת, <code>ROW_NUMBER</code> <b>עם</b> <code>ORDER BY</code> מייצר ערך שונה לכל שורה בתוך אותה קבוצה.</p><p class="iq-p">הפרנצ'ייז <code>The Ember Saga</code> מכיל 7 סרטים - הכי הרבה מבין הפרנצ'ייזים - כך שבכל אחת משבע שורותיו <code>total_films = 7</code>, בעוד <code>film_num</code> עולה מ-1 עד 7 בהתאם לסדר היציאה.</p><p class="iq-p">שימו לב שהעמודה <code>total_films</code> חוזרת על עצמה בכל שורות אותו פרנצ'ייז - זו לא טעות, אלא בדיוק המשמעות של <code>COUNT(*) OVER (PARTITION BY ...)</code> בלי <code>ORDER BY</code>: לתת לכל שורה את גודל הקבוצה כולה, בניגוד ל-<code>COUNT(*)</code> עם <code>GROUP BY</code> שהיה מצמצם לשורה אחת בלבד לכל פרנצ'ייז.</p><p class="iq-p">טעות נפוצה: להוסיף <code>ORDER BY release_date ASC</code> גם בתוך ה-<code>OVER</code> של <code>COUNT(*)</code> - זה משנה את המסגרת המשתמעת שלו לסכום מצטבר עד השורה הנוכחית (נושא עתידי), במקום ספירת כל הקבוצה, וכל שורה הייתה מקבלת ערך שונה במקום ערך קבוע.</p></details></article>
+<article class="iq-q ex" id="ex-15"><h3 class="iq-h3">15. סרטים משני המקומות המובילים באולפן שגם עוקפים את הממוצע</h3>
+<p class="iq-p">לכל אולפן, מצאו את הסרטים שנמצאים בשני מקומות הדירוג הראשונים לפי <code>imdb_score</code> <b>וגם</b> יש להם ציון גבוה מהממוצע של האולפן שלהם. בתת-שאילתה אחת חשבו גם דירוג עם <code>RANK() OVER (PARTITION BY studio_id ORDER BY imdb_score DESC)</code> וגם ממוצע עם <code>AVG(imdb_score) OVER (PARTITION BY studio_id)</code>, ובשאילתה החיצונית סננו לפי שני התנאים ביחד.</p><p class="iq-p">קחו רק סרטים עם <code>imdb_score IS NOT NULL</code>. הציגו <code>studio_name</code>, <code>title</code>, <code>imdb_score</code>, הממוצע <code>avg_score_studio</code> (מעוגל לשתי ספרות) ודירוג <code>rnk</code>. מיינו לפי <code>studio_name</code> בסדר עולה ובתוך כל אולפן לפי <code>rnk</code> בסדר עולה.</p><p class="iq-p">סדר עמודות: <code>studio_name</code>, <code>title</code>, <code>imdb_score</code>, <code>avg_score_studio</code>, <code>rnk</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אפשר לחשב כמה פונקציות חלון שונות (<code>RANK</code> ו-<code>AVG</code>) על אותו <code>PARTITION BY</code> באותה תת-שאילתה, ולסנן בשאילתה החיצונית לפי שתיהן ביחד עם <code>AND</code> - <code>WHERE rnk &lt;= 2 AND imdb_score &gt; avg_score_studio</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> studio_name, title, imdb_score, avg_score_studio, rnk
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> s.studio_name <span class="iq-kw">AS</span> studio_name, m.title <span class="iq-kw">AS</span> title, m.imdb_score <span class="iq-kw">AS</span> imdb_score,
+           <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(m.imdb_score) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.studio_id), 2) <span class="iq-kw">AS</span> avg_score_studio,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.studio_id <span class="iq-kw">ORDER BY</span> m.imdb_score <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rnk
+    <span class="iq-kw">FROM</span> movies m
+    <span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> s.studio_id = m.studio_id
+    <span class="iq-kw">WHERE</span> m.imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rnk &lt;= 2 <span class="iq-kw">AND</span> imdb_score &gt; avg_score_studio
+<span class="iq-kw">ORDER BY</span> studio_name <span class="iq-kw">ASC</span>, rnk <span class="iq-kw">ASC</span>;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>title</th><th>imdb_score</th><th>avg_score_studio</th><th>rnk</th></tr><tr><td>Aurora Frame</td><td>Broken Testament</td><td>9.4</td><td>6.56</td><td>1</td></tr><tr><td>Aurora Frame</td><td>Golden Chapter</td><td>7.6</td><td>6.56</td><td>2</td></tr><tr><td>Aurora Frame</td><td>Midnight Reckoning</td><td>7.6</td><td>6.56</td><td>2</td></tr><tr><td>Aurora Frame</td><td>Crimson Corridor</td><td>7.6</td><td>6.56</td><td>2</td></tr><tr><td>Blue Cedar Productions</td><td>Savage Passage</td><td>8</td><td>6.53</td><td>1</td></tr><tr><td>Blue Cedar Productions</td><td>Second Compass</td><td>7.9</td><td>6.53</td><td>2</td></tr><tr><td>Harbour Light Films</td><td>Savage Lantern</td><td>8.5</td><td>6.8</td><td>1</td></tr><tr><td>Harbour Light Films</td><td>Northern Circuit</td><td>8.2</td><td>6.8</td><td>2</td></tr></table></div></div><p class="iq-p">זהו תרגיל שמשלב את שתי הטכניקות המרכזיות של הנושא באותה תת-שאילתה: <code>RANK() OVER (PARTITION BY ...)</code> למיקום היחסי בתוך הקבוצה, ו-<code>AVG(...) OVER (PARTITION BY ...)</code> להשוואה לממוצע הקבוצה - שתיהן על אותו <code>PARTITION BY studio_id</code>, כך שכל שורה מקבלת גם דירוג וגם ממוצע השייכים לאותו אולפן בדיוק.</p><p class="iq-p">הסינון החיצוני דורש את שני התנאים ביחד: <code>rnk &lt;= 2</code> (מבין שני הטובים באולפן) <b>וגם</b> <code>imdb_score &gt; avg_score_studio</code> (מעל הממוצע של אותו אולפן) - תנאי שני שמוודא שגם הטובים ביותר באולפן חלש עדיין נבחנים ביחס לרמה הכללית שלו, ולא נחשבים "מצטיינים" סתם כי הם הכי טובים מבין הגרועים.</p><p class="iq-p">באולפן Aurora Frame, למשל, שלושה סרטים חולקים <code>rnk = 2</code> בציון 7.6, וכולם עוקפים את הממוצע של האולפן (כ-6.56) - ולכן כל השלושה נכנסים לתוצאה יחד עם הסרט המוביל <code>Broken Testament</code>, מה שמסביר חלק מהסיבה שהתוצאה הכוללת (28 שורות) גדולה מ-24 (12 אולפנים כפול 2).</p><p class="iq-p">טעות נפוצה: לכתוב את שני התנאים כשני <code>WHERE</code> נפרדים או לשכוח את ה-<code>AND</code> - צריך שני התנאים יתקיימו יחד באותה שורה; ואם משתמשים ב-<code>OR</code> בטעות במקום <code>AND</code>, סרטים חלשים מתחת לממוצע שנמצאים בטעות במקום 1 או 2 (אולפן עם מעט סרטים) עדיין ייכנסו לתוצאה.</p></details></article>
+<article class="iq-q ex" id="ex-16"><h3 class="iq-h3">16. השחקן המשתכר ביותר בכל סרט, ופי כמה משתכר מהממוצע</h3>
+<p class="iq-p">לכל סרט עם לפחות 4 שחקנים בעלי שכר ידוע, מצאו את השחקן המשתכר ביותר, ואת היחס בין השכר שלו לשכר הממוצע בסרט. בתת-שאילתה חשבו יחד <code>RANK() OVER (PARTITION BY movie_id ORDER BY salary_musd DESC)</code>, <code>AVG(salary_musd) OVER (PARTITION BY movie_id)</code> ו-<code>COUNT(*) OVER (PARTITION BY movie_id)</code>, ובשאילתה החיצונית סננו את השחקן המוביל בסרטים עם מספיק שחקנים.</p><p class="iq-p">חברו את <code>cast_members</code> אל <code>actors</code> ואל <code>movies</code>, קחו רק שורות עם <code>salary_musd IS NOT NULL</code>. הציגו <code>movie_id</code>, <code>title</code>, <code>actor_name</code>, <code>salary_musd</code>, השכר הממוצע בסרט <code>avg_salary_film</code> (מעוגל לשלוש ספרות) והיחס לממוצע <code>ratio_to_avg</code> (<code>salary_musd</code> חלקי הממוצע, מעוגל לשתי ספרות). מיינו לפי <code>ratio_to_avg</code> בסדר יורד, והציגו רק את 15 השורות הראשונות.</p><p class="iq-p">סדר עמודות: <code>movie_id</code>, <code>title</code>, <code>actor_name</code>, <code>salary_musd</code>, <code>avg_salary_film</code>, <code>ratio_to_avg</code>.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בתת-שאילתה חשבו ארבע עמודות על אותו <code>PARTITION BY movie_id</code>: דירוג לפי שכר, ממוצע שכר, יחס לממוצע (מוגן ב-<code>NULLIF</code>) ומספר השחקנים הידועים בסרט (<code>COUNT(*)</code>). בשאילתה החיצונית סננו <code>rnk = 1 AND cnt_known &gt;= 4</code> יחד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> movie_id, title, actor_name, salary_musd, avg_salary_film, ratio_to_avg
+<span class="iq-kw">FROM</span> (
+    <span class="iq-kw">SELECT</span> cm.movie_id <span class="iq-kw">AS</span> movie_id, mv.title <span class="iq-kw">AS</span> title, a.actor_name <span class="iq-kw">AS</span> actor_name, cm.salary_musd <span class="iq-kw">AS</span> salary_musd,
+           <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(cm.salary_musd) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> cm.movie_id), 3) <span class="iq-kw">AS</span> avg_salary_film,
+           <span class="iq-kw">ROUND</span>(cm.salary_musd / NULLIF(<span class="iq-kw">AVG</span>(cm.salary_musd) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> cm.movie_id), 0), 2) <span class="iq-kw">AS</span> ratio_to_avg,
+           <span class="iq-kw">RANK</span>() <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> cm.movie_id <span class="iq-kw">ORDER BY</span> cm.salary_musd <span class="iq-kw">DESC</span>) <span class="iq-kw">AS</span> rnk,
+           <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> cm.movie_id) <span class="iq-kw">AS</span> cnt_known
+    <span class="iq-kw">FROM</span> cast_members cm
+    <span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> a.actor_id = cm.actor_id
+    <span class="iq-kw">JOIN</span> movies mv <span class="iq-kw">ON</span> mv.movie_id = cm.movie_id
+    <span class="iq-kw">WHERE</span> cm.salary_musd <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+) t
+<span class="iq-kw">WHERE</span> rnk = 1 <span class="iq-kw">AND</span> cnt_known &gt;= 4
+<span class="iq-kw">ORDER BY</span> ratio_to_avg <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>movie_id</th><th>title</th><th>actor_name</th><th>salary_musd</th><th>avg_salary_film</th><th>ratio_to_avg</th></tr><tr><td>201</td><td>Final Ashes</td><td>Nolan Fairbanks</td><td>10.54</td><td>2.097</td><td>5.03</td></tr><tr><td>37</td><td>Distant Testament</td><td>Ulysses Kingsley</td><td>25.47</td><td>5.129</td><td>4.97</td></tr><tr><td>141</td><td>Burning Cathedral</td><td>Zane Mortimer</td><td>99.07</td><td>20.739</td><td>4.78</td></tr><tr><td>269</td><td>Distant Departure</td><td>Delphine Everly</td><td>2.43</td><td>0.525</td><td>4.63</td></tr><tr><td>92</td><td>Iron Reckoning</td><td>Maren Jarrow</td><td>4.24</td><td>0.924</td><td>4.59</td></tr><tr><td>15</td><td>Restless Winter</td><td>Ulysses Kingsley</td><td>25.47</td><td>5.637</td><td>4.52</td></tr><tr><td>133</td><td>Wild Undertow</td><td>Tobias Oakhurst</td><td>12.71</td><td>2.826</td><td>4.5</td></tr><tr><td>261</td><td>Paper Kingdom</td><td>Elliot Mortimer</td><td>14.74</td><td>3.292</td><td>4.48</td></tr></table></div></div><p class="iq-p">זהו תרגיל הסיכום של נושא PARTITION BY: הוא משלב ארבע פונקציות חלון שונות על אותו <code>PARTITION BY movie_id</code> באותה תת-שאילתה - <code>RANK</code> למיקום, <code>AVG</code> לממוצע, חלוקה מוגנת ב-<code>NULLIF</code> ליחס, ו-<code>COUNT(*)</code> לגודל הקבוצה - ורק אחרי כל זה מסננים בשאילתה החיצונית לפי שני תנאים יחד.</p><p class="iq-p">התנאי <code>cnt_known &gt;= 4</code> חשוב לאיכות התוצאה: בסרט עם רק שני שחקני-שכר ידועים, השחקן המוביל תמיד ישתכר יותר מהממוצע (כי הוא חלק ממנו), אבל היחס לא ממש משמעותי כשמדובר בקבוצה זעירה - הדרישה לפחות 4 שחקנים הופכת את ההשוואה למהימנה יותר.</p><p class="iq-p">נולן פיירבנקס ב-<code>Final Ashes</code> משתכר כ-10.54 מיליון דולר מול ממוצע סרט של כ-2.1 מיליון - יחס של כמעט פי 5 מהממוצע, המצביע על פער שכר קיצוני בין שחקן הראש לבין שאר הצוות באותו סרט.</p><p class="iq-p">טעות נפוצה: לשים את <code>cnt_known &gt;= 4</code> בתוך תת-השאילתה הפנימית ליד <code>WHERE cm.salary_musd IS NOT NULL</code> - זה בלתי אפשרי, כי <code>cnt_known</code> הוא תוצאה של פונקציית חלון שעדיין לא חושבה באותו שלב; הוא חייב להיבדק בשאילתה החיצונית, בדיוק כמו <code>rnk</code>.</p></details></article>
+</section>
+<section class="iq-sec" id="s3"><h2 class="iq-h2">סכום מצטבר וממוצע נע</h2>
+<article class="iq-q ex" id="ex-17"><h3 class="iq-h3">17. סכום מצטבר של ההכנסה העולמית לפי סדר יציאה לאקרנים</h3>
+<p class="iq-p">לכל סרט יש הכנסה עולמית (worldwide gross) שהיא סכום שתי השורות שלו בטבלת <code>box_office</code> (Domestic ו-International). מיינו את הסרטים לפי סדר היציאה לאקרנים (<code>release_date</code>, ובמקרה של תיקו - לפי <code>movie_id</code> עולה), וחשבו לכל סרט את הסכום המצטבר (running total) של ההכנסה העולמית, מתחילת הרשימה ועד השורה הנוכחית כולל.</p><p class="iq-p">הציגו את <code>title</code>, <code>release_date</code>, את ההכנסה העולמית מעוגלת לשתי ספרות אחרי הנקודה בשם <code>worldwide_gross_musd</code>, ואת הסכום המצטבר מעוגל לשתי ספרות בשם <code>running_total_musd</code>.</p><p class="iq-p">מיינו לפי <code>release_date</code> ואז לפי <code>movie_id</code> עולה, והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">חשבו הכנסה עולמית בתת-שאילתה או ב-CTE לפי movie_id, ואז הפעילו <code>SUM() OVER (ORDER BY release_date, movie_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> על התוצאה המחוברת לטבלת movies.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> wg <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">SUM</span>(gross_musd) <span class="iq-kw">AS</span> gross
+  <span class="iq-kw">FROM</span> box_office
+  <span class="iq-kw">GROUP BY</span> movie_id
+)
+<span class="iq-kw">SELECT</span> m.title <span class="iq-kw">AS</span> title,
+       m.release_date <span class="iq-kw">AS</span> release_date,
+       <span class="iq-kw">ROUND</span>(wg.gross, 2) <span class="iq-kw">AS</span> worldwide_gross_musd,
+       <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(wg.gross) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ), 2) <span class="iq-kw">AS</span> running_total_musd
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> wg <span class="iq-kw">ON</span> wg.movie_id = m.movie_id
+<span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>release_date</th><th>worldwide_gross_musd</th><th>running_total_musd</th></tr><tr><td>Broken Ashes</td><td>2000-02-12</td><td>100</td><td>100</td></tr><tr><td>Midnight Frontier</td><td>2000-03-12</td><td>231.9</td><td>331.9</td></tr><tr><td>Paper Signal</td><td>2000-03-26</td><td>159.2</td><td>491.1</td></tr><tr><td>Second Circuit</td><td>2000-04-16</td><td>35.2</td><td>526.3</td></tr><tr><td>Quiet Chapter</td><td>2000-05-01</td><td>51.4</td><td>577.7</td></tr><tr><td>Distant Lantern</td><td>2000-05-09</td><td>134.2</td><td>711.9</td></tr><tr><td>Savage Mirror</td><td>2000-07-08</td><td>93.9</td><td>805.8</td></tr><tr><td>Restless Compass</td><td>2000-07-20</td><td>118.7</td><td>924.5</td></tr></table></div></div><p class="iq-p">ה-CTE בשם <code>wg</code> מחשב לכל סרט את סכום ההכנסות משתי האזורים בטבלת <code>box_office</code>. לאחר החיבור (JOIN) לטבלת <code>movies</code>, פונקציית החלון <code>SUM(wg.gross) OVER (...)</code> מחשבת לכל שורה את סכום ההכנסות של כל הסרטים מתחילת הרשימה ועד השורה הנוכחית - זהו הסכום המצטבר.</p><p class="iq-p">שימו לב למסגרת (frame) שנכתבה במפורש: <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. שני הסרטים "Burning Departure" ו-"Paper Harbour" יצאו באותו תאריך בדיוק (2000-10-13). בלי מסגרת מפורשת, ברירת המחדל היא <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, שמתייחסת לשתי השורות בעלות אותו ערך ORDER BY כאל "שורות עמיתים" - שתיהן היו מקבלות בדיוק את אותו סכום מצטבר (הכולל את שתיהן ביחד), במקום שני ערכים עולים נפרדים. <code>ROWS</code> סופר שורה-שורה בפועל, ולכן זקוקים גם לשובר-שוויון (<code>movie_id</code>) ב-ORDER BY כדי שהסדר יהיה חד-משמעי.</p><p class="iq-p">טעות נפוצה: לשכוח את <code>movie_id</code> כשובר שוויון ב-ORDER BY, מה שהופך את סדר השורות המדויק לבלתי-קבוע כאשר יש תיקו בתאריך.</p></details></article>
+<article class="iq-q ex" id="ex-18"><h3 class="iq-h3">18. מספר הסרטים המצטבר בקריירה של הבמאית Ottilie Devereux</h3>
+<p class="iq-p">עבור סרטיה של הבמאית Ottilie Devereux (<code>director_id</code> = 16) בלבד, חשבו לכל סרט את מספרו הסידורי בקריירה - כלומר, כמה סרטים כבר יצאו לה עד השורה הנוכחית כולל, לפי סדר היציאה לאקרנים.</p><p class="iq-p">הציגו <code>title</code>, <code>release_date</code>, ומספר סידורי זה בעמודה בשם <code>films_so_far</code>.</p><p class="iq-p">מיינו לפי <code>release_date</code> ואז <code>movie_id</code> עולה. הציגו את כל השורות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>COUNT(*) OVER (ORDER BY release_date, movie_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> סופרת כמה שורות הופיעו עד כה, כולל הנוכחית.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> m.title <span class="iq-kw">AS</span> title,
+       m.release_date <span class="iq-kw">AS</span> release_date,
+       <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ) <span class="iq-kw">AS</span> films_so_far
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">WHERE</span> m.director_id = 16
+<span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>release_date</th><th>films_so_far</th></tr><tr><td>Velvet Ashes</td><td>2002-09-24</td><td>1</td></tr><tr><td>Silent Cathedral</td><td>2005-03-05</td><td>2</td></tr><tr><td>Distant Signal</td><td>2005-10-04</td><td>3</td></tr><tr><td>Iron Mirror</td><td>2009-09-04</td><td>4</td></tr><tr><td>Cold Compass</td><td>2010-09-26</td><td>5</td></tr><tr><td>Golden Meridian</td><td>2011-05-02</td><td>6</td></tr><tr><td>Endless Rivers</td><td>2013-01-04</td><td>7</td></tr><tr><td>Second Departure</td><td>2014-11-16</td><td>8</td></tr></table></div></div><p class="iq-p"><code>COUNT(*) OVER (...)</code> עם מסגרת <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> סופרת, בכל שורה, את מספר השורות מתחילת הרשימה (הממוינת) ועד השורה הנוכחית - כלומר את הסרט הראשון היא תסמן כ-1, את השני כ-2 וכן הלאה. זהו סכום מצטבר על העמודה "1" הקבועה במקום על עמודת מספרים.</p><p class="iq-p">מכיוון שהסינון ל-<code>director_id = 16</code> נעשה לפני חלון הפונקציה (ב-WHERE), הספירה מתייחסת רק לסרטים של הבמאית הזו, כאילו זו הייתה טבלה נפרדת המכילה רק את הסרטים שלה.</p><p class="iq-p">טעות נפוצה: לחשב את הספירה על כל הטבלה ורק אז לסנן בחוץ (למשל בעזרת תת-שאילתה) - זה משנה לגמרי את המספרים הסידוריים, כי כל סרטי כל הבמאים היו נספרים בדרך.</p></details></article>
+<article class="iq-q ex" id="ex-19"><h3 class="iq-h3">19. סכום מצטבר של מספר המועמדויות לפי שנת הטקס</h3>
+<p class="iq-p">חשבו קודם, לכל שנת טקס (<code>ceremony_year</code>), כמה מועמדויות (שורות בטבלת <code>nominations</code>) היו בה. לאחר מכן חשבו את הסכום המצטבר של מספר המועמדויות לפי סדר השנים.</p><p class="iq-p">הציגו <code>ceremony_year</code>, את מספר המועמדויות באותה שנה בעמודה בשם <code>nominations_count</code>, ואת הסכום המצטבר בעמודה בשם <code>running_total_nominations</code>.</p><p class="iq-p">מיינו לפי <code>ceremony_year</code> עולה. הציגו את כל השורות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בנו CTE שמקבץ (<code>GROUP BY ceremony_year</code>) ומחשב <code>COUNT(*)</code> לכל שנה, ואז הפעילו <code>SUM() OVER (ORDER BY ceremony_year ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> על התוצאה.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> yearly <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> ceremony_year, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> n
+  <span class="iq-kw">FROM</span> nominations
+  <span class="iq-kw">GROUP BY</span> ceremony_year
+)
+<span class="iq-kw">SELECT</span> ceremony_year,
+       n <span class="iq-kw">AS</span> nominations_count,
+       <span class="iq-kw">SUM</span>(n) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> ceremony_year
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ) <span class="iq-kw">AS</span> running_total_nominations
+<span class="iq-kw">FROM</span> yearly
+<span class="iq-kw">ORDER BY</span> ceremony_year;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>ceremony_year</th><th>nominations_count</th><th>running_total_nominations</th></tr><tr><td>2001</td><td>60</td><td>60</td></tr><tr><td>2002</td><td>57</td><td>117</td></tr><tr><td>2003</td><td>62</td><td>179</td></tr><tr><td>2004</td><td>61</td><td>240</td></tr><tr><td>2005</td><td>63</td><td>303</td></tr><tr><td>2006</td><td>59</td><td>362</td></tr><tr><td>2007</td><td>61</td><td>423</td></tr><tr><td>2008</td><td>62</td><td>485</td></tr></table></div></div><p class="iq-p">ה-CTE בשם <code>yearly</code> מצמצם את הנתונים לשורה אחת לכל שנה, עם מספר המועמדויות של אותה שנה. זהו שלב הכרחי - חלון פונקציה שרץ ישירות על טבלת nominations הגולמית היה סופר לפי שורה בודדת, ולא לפי צבירה שנתית.</p><p class="iq-p">בשלב השני, <code>SUM(n) OVER (ORDER BY ceremony_year ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> מחברת את מספרי המועמדויות של כל השנים מהתחלה ועד השנה הנוכחית.</p><p class="iq-p">מכיוון שכל שנה מופיעה פעם אחת בלבד ב-CTE, אין כאן בעיית תיקו - אבל עדיין כדאי לכתוב את המסגרת במפורש, כדי שהכוונה (סכום שורה-שורה) תהיה ברורה.</p><p class="iq-p">טעות נפוצה: לנסות לחשב את הסכום המצטבר ישירות מהטבלה המקורית בלי שלב הקיבוץ, מה שמוביל למספרים גדולים ולא נכונים.</p></details></article>
+<article class="iq-q ex" id="ex-20"><h3 class="iq-h3">20. אחוז מצטבר מסך ההכנסה העולמית של ז'אנר Action</h3>
+<p class="iq-p">עבור כל הסרטים ששייכים לז'אנר Action (<code>genre_id</code> = 1 בטבלת <code>movie_genres</code>), חשבו לכל סרט את ההכנסה העולמית שלו (סכום שתי השורות שלו ב-<code>box_office</code>), ואז - לפי סדר היציאה לאקרנים - את האחוז המצטבר שהוא ומי שקדם לו לפי הסדר תורמים מתוך סך ההכנסה העולמית הכוללת של כל סרטי הז'אנר.</p><p class="iq-p">הציגו <code>title</code>, <code>release_date</code>, את ההכנסה העולמית מעוגלת לשתי ספרות בעמודה בשם <code>worldwide_gross_musd</code>, ואת האחוז המצטבר (0 עד 100) מעוגל לשתי ספרות בעמודה בשם <code>cumulative_share_pct</code>.</p><p class="iq-p">מיינו לפי <code>release_date</code> ואז <code>movie_id</code> עולה, והציגו רק את 20 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בנו CTE עם ההכנסה העולמית של כל סרט מהז'אנר, ואז חלקו סכום מצטבר (<code>SUM</code> עם <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>) בסכום הכולל (<code>SUM</code> ללא ORDER BY, כלומר <code>OVER ()</code>), כפול 100, עם <code>NULLIF</code> כדי להימנע מחלוקה באפס.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> genre_movies <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> m.movie_id, m.title, m.release_date,
+         (<span class="iq-kw">SELECT</span> <span class="iq-kw">SUM</span>(b.gross_musd) <span class="iq-kw">FROM</span> box_office b <span class="iq-kw">WHERE</span> b.movie_id = m.movie_id) <span class="iq-kw">AS</span> gross
+  <span class="iq-kw">FROM</span> movies m
+  <span class="iq-kw">JOIN</span> movie_genres mg <span class="iq-kw">ON</span> mg.movie_id = m.movie_id
+  <span class="iq-kw">WHERE</span> mg.genre_id = 1
+)
+<span class="iq-kw">SELECT</span> title,
+       release_date,
+       <span class="iq-kw">ROUND</span>(gross, 2) <span class="iq-kw">AS</span> worldwide_gross_musd,
+       <span class="iq-kw">ROUND</span>(100.0 * <span class="iq-kw">SUM</span>(gross) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> release_date, movie_id
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ) / NULLIF(<span class="iq-kw">SUM</span>(gross) <span class="iq-kw">OVER</span> (), 0), 2) <span class="iq-kw">AS</span> cumulative_share_pct
+<span class="iq-kw">FROM</span> genre_movies
+<span class="iq-kw">ORDER BY</span> release_date, movie_id
+<span class="iq-kw">LIMIT</span> 20;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>release_date</th><th>worldwide_gross_musd</th><th>cumulative_share_pct</th></tr><tr><td>Quiet Chapter</td><td>2000-05-01</td><td>51.4</td><td>0.56</td></tr><tr><td>Silent Corridor</td><td>2001-05-14</td><td>90</td><td>1.53</td></tr><tr><td>Hollow Undertow</td><td>2001-08-13</td><td>139</td><td>3.04</td></tr><tr><td>Velvet Signal</td><td>2004-01-28</td><td>789.9</td><td>11.59</td></tr><tr><td>Restless Constellation</td><td>2004-04-01</td><td>550.7</td><td>17.56</td></tr><tr><td>Final Orchard</td><td>2004-06-27</td><td>247</td><td>20.23</td></tr><tr><td>Midnight Corridor</td><td>2005-02-05</td><td>346.2</td><td>23.98</td></tr><tr><td>Midnight Horizon</td><td>2005-10-21</td><td>110.7</td><td>25.18</td></tr></table></div></div><p class="iq-p">ה-CTE <code>genre_movies</code> מחבר בין <code>movies</code> ל-<code>movie_genres</code> כדי לשמור רק סרטים מז'אנר Action, ומחשב לכל אחד את ההכנסה העולמית שלו בתת-שאילתה על <code>box_office</code>.</p><p class="iq-p">בשאילתה החיצונית משתמשים בשתי פונקציות חלון על אותה עמודה: <code>SUM(gross) OVER (ORDER BY release_date, movie_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> נותנת את הסכום המצטבר עד השורה הנוכחית, ו-<code>SUM(gross) OVER ()</code> - בלי ORDER BY ובלי מסגרת - נותנת את הסכום הכולל של כל הז'אנר בכל שורה (אותו מספר בכל השורות). היחס בין השניים, כפול 100, הוא האחוז המצטבר.</p><p class="iq-p"><code>NULLIF(SUM(gross) OVER (), 0)</code> מגן מפני חלוקה באפס אם אי-פעם הסכום הכולל יהיה 0, ו-<code>100.0*</code> מבטיח חלוקת float ולא חלוקה שלמה.</p><p class="iq-p">שימו לב שכיוון שהתוצאה מוגבלת ל-20 השורות הראשונות מתוך 41 סרטי הז'אנר, האחוז המצטבר בשורה האחרונה המוצגת אינו מגיע ל-100 - הוא ימשיך לעלות בסרטים הבאים שלא מוצגים כאן.</p><p class="iq-p">טעות נפוצה: לחשב את הסכום הכולל עם GROUP BY נפרד (מה שדורש JOIN חוזר), במקום להשתמש ב-<code>OVER ()</code> הפשוט בתוך אותה שאילתה.</p></details></article>
+<article class="iq-q ex" id="ex-21"><h3 class="iq-h3">21. מספר הזכיות בפרסים המצטבר לאולפן Aurora Frame, לפי שנה</h3>
+<p class="iq-p">עבור מועמדויות שבהן <code>has_won</code> = 1 (כלומר זכיות) של סרטי אולפן ה-Aurora Frame (<code>studio_id</code> = 10) בלבד, חשבו קודם כמה זכיות היו בכל שנת טקס (<code>ceremony_year</code>), ואז את מספר הזכיות המצטבר לאורך השנים.</p><p class="iq-p">הציגו <code>ceremony_year</code>, את מספר הזכיות של אותה שנה בעמודה בשם <code>wins</code>, ואת מספר הזכיות המצטבר בעמודה בשם <code>running_total_wins</code>.</p><p class="iq-p">מיינו לפי <code>ceremony_year</code> עולה. הציגו את כל השורות (רק שנים שבהן הייתה לפחות זכייה אחת).</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">חברו nominations ל-movies כדי לסנן לפי studio_id, סננו has_won = 1, קבצו לפי ceremony_year ב-CTE, ואז הפעילו <code>SUM() OVER (ORDER BY ceremony_year ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> yearly <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> n.ceremony_year <span class="iq-kw">AS</span> ceremony_year, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> wins
+  <span class="iq-kw">FROM</span> nominations n
+  <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.movie_id = n.movie_id
+  <span class="iq-kw">WHERE</span> m.studio_id = 10 <span class="iq-kw">AND</span> n.has_won = 1
+  <span class="iq-kw">GROUP BY</span> n.ceremony_year
+)
+<span class="iq-kw">SELECT</span> ceremony_year,
+       wins,
+       <span class="iq-kw">SUM</span>(wins) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> ceremony_year
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ) <span class="iq-kw">AS</span> running_total_wins
+<span class="iq-kw">FROM</span> yearly
+<span class="iq-kw">ORDER BY</span> ceremony_year;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>ceremony_year</th><th>wins</th><th>running_total_wins</th></tr><tr><td>2003</td><td>1</td><td>1</td></tr><tr><td>2004</td><td>2</td><td>3</td></tr><tr><td>2006</td><td>10</td><td>13</td></tr><tr><td>2007</td><td>1</td><td>14</td></tr><tr><td>2013</td><td>3</td><td>17</td></tr><tr><td>2014</td><td>2</td><td>19</td></tr><tr><td>2016</td><td>3</td><td>22</td></tr><tr><td>2017</td><td>3</td><td>25</td></tr></table></div></div><p class="iq-p">ה-CTE <code>yearly</code> מחבר בין <code>nominations</code> ל-<code>movies</code> כדי לדעת לאיזה אולפן שייך כל סרט, מסנן ל-<code>studio_id = 10</code> וגם ל-<code>has_won = 1</code>, ואז מקבץ לפי שנה וסופר.</p><p class="iq-p"><code>SUM(wins) OVER (ORDER BY ceremony_year ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> מצטברת את מספר הזכיות משנה לשנה - עד 2024 (השורה האחרונה) הצטברו לאולפן 40 זכיות בסך הכול.</p><p class="iq-p">שימו לב שרק שנים עם לפחות זכייה אחת מופיעות - שנים שבהן לא הייתה אף זכייה לאולפן הזה פשוט לא קיימות ב-CTE, אך זה לא פוגם בנכונות הסכום המצטבר, כי הוא ממשיך מהערך האחרון שחושב.</p><p class="iq-p">טעות נפוצה: לשכוח את הסינון has_won = 1 ולספור את כל המועמדויות (כולל אלה שלא זכו).</p></details></article>
+<article class="iq-q ex" id="ex-22"><h3 class="iq-h3">22. ממוצע נע של 3 ביקורות לציון הסרט Silent Anthem</h3>
+<p class="iq-p">עבור כל הביקורות על הסרט "Silent Anthem" (<code>movie_id</code> = 1), מיינו לפי תאריך הביקורת (<code>review_date</code>) וחשבו לכל ביקורת ממוצע נע (moving average) של <code>score</code> על פני הביקורת הנוכחית ושתי הביקורות שקדמו לה.</p><p class="iq-p">הציגו <code>review_id</code>, <code>review_date</code>, <code>score</code>, ואת הממוצע הנע מעוגל לשתי ספרות בעמודה בשם <code>rolling_avg_3</code>.</p><p class="iq-p">מיינו לפי <code>review_date</code> ואז <code>review_id</code> עולה (יש שתי ביקורות מאותו תאריך בדיוק). הציגו את כל השורות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p"><code>AVG(score) OVER (ORDER BY review_date, review_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code> - חובה review_id כשובר שוויון כי יש תיקו בתאריך.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> review_id,
+       review_date,
+       score,
+       <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(score) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> review_date, review_id
+             <span class="iq-kw">ROWS BETWEEN</span> 2 PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ), 2) <span class="iq-kw">AS</span> rolling_avg_3
+<span class="iq-kw">FROM</span> reviews
+<span class="iq-kw">WHERE</span> movie_id = 1
+<span class="iq-kw">ORDER BY</span> review_date, review_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (6 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>review_id</th><th>review_date</th><th>score</th><th>rolling_avg_3</th></tr><tr><td>1</td><td>2000-12-15</td><td>86</td><td>86</td></tr><tr><td>2</td><td>2000-12-20</td><td>76</td><td>81</td></tr><tr><td>5</td><td>2000-12-26</td><td>68</td><td>76.67</td></tr><tr><td>6</td><td>2000-12-26</td><td>81</td><td>75</td></tr><tr><td>3</td><td>2001-01-01</td><td>74</td><td>74.33</td></tr><tr><td>4</td><td>2001-01-11</td><td>83</td><td>79.33</td></tr></table></div></div><p class="iq-p">לסרט הזה יש שש ביקורות, ושתיים מהן פורסמו באותו תאריך בדיוק - 2000-12-26. זהו בדיוק המקרה שבו מסגרת חלון מפורשת הכרחית: אם היינו כותבים רק <code>ORDER BY review_date</code> בלי מסגרת, ברירת המחדל <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> הייתה מתייחסת לשתי הביקורות מאותו תאריך כאל קבוצת "עמיתים" אחת, ונותנת לשתיהן בדיוק אותו ממוצע נע (זה שכולל את שתיהן יחד) - במקום להתקדם ביקורת-ביקורת.</p><p class="iq-p">הוספת <code>review_id</code> כשובר שוויון ב-ORDER BY, יחד עם המסגרת המפורשת <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>, פותרת את הבעיה: כל ביקורת מקבלת מקום סידורי חד-משמעי, והחלון של 3 השורות נע ביקורת אחר ביקורת, בלי קשר לתיקו בתאריך.</p><p class="iq-p">שימו לב שבשתי הביקורות הראשונות אין עדיין 3 ביקורות זמינות, כך שהממוצע שם מחושב על מה שיש (1 או 2 ביקורות).</p><p class="iq-p">טעות נפוצה: להשמיט את <code>review_id</code> מה-ORDER BY, מה שהופך את הסדר בין שתי הביקורות מ-26 בדצמבר ללא מוגדר, ועלול לשנות את התוצאה בין הרצה להרצה.</p></details></article>
+<article class="iq-q ex" id="ex-23"><h3 class="iq-h3">23. רווח מצטבר של אולפן Harbour Light Films לפי סדר יציאה</h3>
+<p class="iq-p">עבור סרטי אולפן ה-Harbour Light Films בלבד (<code>studio_id</code> = 4), חשבו לכל סרט את הרווח שלו (הכנסה עולמית פחות תקציב: <code>worldwide gross - budget_musd</code>), ואת הרווח המצטבר של כל הסרטים לפי סדר היציאה לאקרנים.</p><p class="iq-p">הציגו <code>title</code>, <code>release_date</code>, את הרווח מעוגל לשתי ספרות בעמודה בשם <code>profit_musd</code>, ואת הרווח המצטבר מעוגל לשתי ספרות בעמודה בשם <code>running_total_profit_musd</code>.</p><p class="iq-p">מיינו לפי <code>release_date</code> ואז <code>movie_id</code> עולה. הציגו את כל השורות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">חשבו הכנסה עולמית לכל movie_id ב-CTE, חברו ל-movies עם <code>WHERE studio_id = 4</code>, חשבו <code>gross - budget_musd</code>, והפעילו <code>SUM() OVER (ORDER BY release_date, movie_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> wg <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> movie_id, <span class="iq-kw">SUM</span>(gross_musd) <span class="iq-kw">AS</span> gross
+  <span class="iq-kw">FROM</span> box_office
+  <span class="iq-kw">GROUP BY</span> movie_id
+)
+<span class="iq-kw">SELECT</span> m.title <span class="iq-kw">AS</span> title,
+       m.release_date <span class="iq-kw">AS</span> release_date,
+       <span class="iq-kw">ROUND</span>(wg.gross - m.budget_musd, 2) <span class="iq-kw">AS</span> profit_musd,
+       <span class="iq-kw">ROUND</span>(<span class="iq-kw">SUM</span>(wg.gross - m.budget_musd) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ), 2) <span class="iq-kw">AS</span> running_total_profit_musd
+<span class="iq-kw">FROM</span> movies m
+<span class="iq-kw">JOIN</span> wg <span class="iq-kw">ON</span> wg.movie_id = m.movie_id
+<span class="iq-kw">WHERE</span> m.studio_id = 4
+<span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>release_date</th><th>profit_musd</th><th>running_total_profit_musd</th></tr><tr><td>Midnight Frontier</td><td>2000-03-12</td><td>169.9</td><td>169.9</td></tr><tr><td>Paper Signal</td><td>2000-03-26</td><td>141.5</td><td>311.4</td></tr><tr><td>Quiet Chapter</td><td>2000-05-01</td><td>34.8</td><td>346.2</td></tr><tr><td>Quiet Passage</td><td>2003-10-26</td><td>102.3</td><td>448.5</td></tr><tr><td>Savage Ashes</td><td>2004-06-19</td><td>3.3</td><td>451.8</td></tr><tr><td>Final Rivers</td><td>2004-08-09</td><td>73.3</td><td>525.1</td></tr><tr><td>Second Kingdom</td><td>2005-04-22</td><td>93.9</td><td>619</td></tr><tr><td>Silent Verdict</td><td>2005-10-05</td><td>421</td><td>1040</td></tr></table></div></div><p class="iq-p">ה-CTE <code>wg</code> מחשב את ההכנסה העולמית של כל סרט. אחרי החיבור ל-<code>movies</code> וסינון <code>studio_id = 4</code>, מחשבים <code>wg.gross - m.budget_musd</code> כדי לקבל את הרווח (או ההפסד) של כל סרט בנפרד.</p><p class="iq-p"><code>SUM(wg.gross - m.budget_musd) OVER (ORDER BY release_date, movie_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> מצטברת את הרווח לאורך הזמן - כל סרט חדש מוסיף (או מחסיר, אם הרווח שלילי) מהסכום שנצבר.</p><p class="iq-p">שימו לב שרווח יכול להיות שלילי בסרט בודד, מה שעלול לגרום לסכום המצטבר לרדת משורה לשורה - זו התנהגות תקינה ומצופה, בשונה מ-SUM על עמודה שתמיד חיובית.</p><p class="iq-p">טעות נפוצה: לחשב את הרווח כ-<code>gross_musd - budget_musd</code> ישירות מטבלת box_office הגולמית בלי לסכם קודם את שני האזורים (Domestic ו-International) לכל סרט - זה נותן שתי שורות רווח שגויות לכל סרט במקום שורה אחת נכונה.</p></details></article>
+<article class="iq-q ex" id="ex-24"><h3 class="iq-h3">24. מספר המועמדויות המצטבר של הבמאי Orson Prescott, לפי שנה</h3>
+<p class="iq-p">עבור מועמדויות שבהן <code>director_id</code> = 46 (הבמאי Orson Prescott), חשבו קודם כמה מועמדויות היו לו בכל שנת טקס (<code>ceremony_year</code>), ואז את מספר המועמדויות המצטבר שלו לאורך השנים.</p><p class="iq-p">הציגו <code>ceremony_year</code>, את מספר המועמדויות של אותה שנה בעמודה בשם <code>nominations_count</code>, ואת המספר המצטבר בעמודה בשם <code>running_total_nominations</code>.</p><p class="iq-p">מיינו לפי <code>ceremony_year</code> עולה. הציגו את כל השורות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">סננו <code>WHERE director_id = 46</code> וקבצו לפי ceremony_year ב-CTE, ואז הפעילו <code>SUM() OVER (ORDER BY ceremony_year ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> yearly <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> ceremony_year, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> n
+  <span class="iq-kw">FROM</span> nominations
+  <span class="iq-kw">WHERE</span> director_id = 46
+  <span class="iq-kw">GROUP BY</span> ceremony_year
+)
+<span class="iq-kw">SELECT</span> ceremony_year,
+       n <span class="iq-kw">AS</span> nominations_count,
+       <span class="iq-kw">SUM</span>(n) <span class="iq-kw">OVER</span> (
+             <span class="iq-kw">ORDER BY</span> ceremony_year
+             <span class="iq-kw">ROWS BETWEEN</span> UNBOUNDED PRECEDING <span class="iq-kw">AND</span> CURRENT ROW
+       ) <span class="iq-kw">AS</span> running_total_nominations
+<span class="iq-kw">FROM</span> yearly
+<span class="iq-kw">ORDER BY</span> ceremony_year;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (4 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>ceremony_year</th><th>nominations_count</th><th>running_total_nominations</th></tr><tr><td>2007</td><td>3</td><td>3</td></tr><tr><td>2011</td><td>3</td><td>6</td></tr><tr><td>2013</td><td>1</td><td>7</td></tr><tr><td>2025</td><td>2</td><td>9</td></tr></table></div></div><p class="iq-p">ה-CTE <code>yearly</code> מסנן ל-<code>director_id = 46</code> ומקבץ לפי שנת טקס, כך שמתקבלת שורה אחת לכל שנה שבה הבמאי קיבל לפחות מועמדות אחת.</p><p class="iq-p"><code>SUM(n) OVER (ORDER BY ceremony_year ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> מצטברת את מספר המועמדויות משנה לשנה - בשורה האחרונה (2025) מוצג הסכום הכולל של כל מועמדויותיו, 9.</p><p class="iq-p">שימו לב שהתוצאה קטנה יחסית (4 שורות בלבד) כי לבמאי הזה היו מועמדויות רק בארבע שנות טקס שונות מתוך התקופה כולה - זה תקין ומצופה, ולא סימן לבעיה בשאילתה.</p><p class="iq-p">טעות נפוצה: לשכוח את הסינון לפי director_id ולקבל בטעות סכום מצטבר של כל המועמדויות במסד הנתונים.</p></details></article>
+</section>
+<section class="iq-sec" id="s4"><h2 class="iq-h2">LAG ו-LEAD: השוואה לשורה אחרת</h2>
+<article class="iq-q ex" id="ex-25"><h3 class="iq-h3">25. הסרט הקודם של הבמאי קוונטין וויטלוק</h3>
+<p class="iq-p">הציגו את כל הסרטים של הבמאי בעל <code>director_id = 46</code>, ממוינים לפי תאריך היציאה לאקרנים (<code>release_date</code>, ובמקרה של תיקו לפי <code>movie_id</code> עולה). לצד כל סרט הציגו גם את שם הסרט הקודם שלו של אותו במאי, לפי סדר היציאה - כלומר את הערך של <code>title</code> בשורה שקדמה לו.</p><p class="iq-p">הציגו את <code>title</code>, <code>release_date</code>, ואת שם הסרט הקודם בשם <code>prev_title</code>. מיינו לפי <code>release_date</code> ואז <code>movie_id</code> עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">השתמשו ב-<code>LAG(title) OVER (ORDER BY release_date, movie_id)</code> על תוצאה שכבר מסוננת לבמאי הזה בלבד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> title, release_date,
+       <span class="iq-kw">LAG</span>(title) <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> release_date, movie_id) <span class="iq-kw">AS</span> prev_title
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">WHERE</span> director_id = 46
+<span class="iq-kw">ORDER BY</span> release_date, movie_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>release_date</th><th>prev_title</th></tr><tr><td>Restless Blueprint</td><td>2002-02-15</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Savage Ashes</td><td>2004-06-19</td><td>Restless Blueprint</td></tr><tr><td>Restless Orchard</td><td>2006-03-09</td><td>Savage Ashes</td></tr><tr><td>Crimson Meridian</td><td>2006-12-05</td><td>Restless Orchard</td></tr><tr><td>Golden Rivers</td><td>2006-12-14</td><td>Crimson Meridian</td></tr><tr><td>Broken Corridor</td><td>2007-06-06</td><td>Golden Rivers</td></tr><tr><td>Distant Chapter</td><td>2010-02-23</td><td>Broken Corridor</td></tr><tr><td>Burning Inheritance</td><td>2010-10-23</td><td>Distant Chapter</td></tr></table></div></div><p class="iq-p">הסינון <code>WHERE director_id = 46</code> משאיר רק את סרטיו של הבמאי, ולכן פונקציית החלון <code>LAG(title) OVER (ORDER BY release_date, movie_id)</code> "מסתכלת אחורה" רק בתוך רשימת הסרטים האלה, ממוינת לפי תאריך היציאה. עבור כל שורה, <code>LAG</code> מחזיר את ערך <code>title</code> מהשורה שקדמה לה באותו סדר - כלומר, הסרט הקודם של אותו הבמאי.</p><p class="iq-p">שימו לב לשורה הראשונה: לסרט הראשון של הבמאי (הכרונולוגית) אין סרט קודם, ולכן <code>prev_title</code> מקבל שם <code>NULL</code>. זו התנהגות תקינה של <code>LAG</code> בקצה החלוקה - אין ממה "למשוך" ערך.</p><p class="iq-p">טעות נפוצה: לשכוח את <code>movie_id</code> כשובר-שוויון ב-<code>ORDER BY</code>, מה שעלול לשנות את סדר הסרטים כאשר שניים יצאו בדיוק באותו תאריך.</p></details></article>
+<article class="iq-q ex" id="ex-26"><h3 class="iq-h3">26. התפוקה השנתית של Silverline Pictures מול השנה הקודמת</h3>
+<p class="iq-p">האולפן Silverline Pictures מזוהה על ידי <code>studio_id = 1</code>. לכל שנה שבה האולפן שחרר לפחות סרט אחד, חשבו כמה סרטים שחרר האולפן באותה שנה (<code>strftime('%Y', release_date)</code>), ולצד כל שנה הציגו גם כמה סרטים שחרר האולפן בשנה הקודמת ברשימה - כלומר בשנה הקודמת שבה בכלל היה לו שחרור, לא בהכרח השנה הקלנדרית שלפניה.</p><p class="iq-p">הציגו את השנה בשם <code>yr</code>, מספר הסרטים באותה שנה בשם <code>film_count</code>, ומספר הסרטים בשנה הקודמת ברשימה בשם <code>prev_year_count</code>. מיינו לפי <code>yr</code> עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בנו קודם עם <code>WITH</code> טבלת ביניים שמקבצת (<code>GROUP BY</code>) לפי שנה וסופרת סרטים, ורק אחר כך הפעילו <code>LAG(film_count) OVER (ORDER BY yr)</code> על תוצאת הקיבוץ.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> yearly <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> strftime('%Y', release_date) <span class="iq-kw">AS</span> yr, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count
+  <span class="iq-kw">FROM</span> movies
+  <span class="iq-kw">WHERE</span> studio_id = 1
+  <span class="iq-kw">GROUP BY</span> yr
+)
+<span class="iq-kw">SELECT</span> yr, film_count,
+       <span class="iq-kw">LAG</span>(film_count) <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> yr) <span class="iq-kw">AS</span> prev_year_count
+<span class="iq-kw">FROM</span> yearly
+<span class="iq-kw">ORDER BY</span> yr;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>yr</th><th>film_count</th><th>prev_year_count</th></tr><tr><td>2000</td><td>2</td><td><span class="iq-null">NULL</span></td></tr><tr><td>2001</td><td>1</td><td>2</td></tr><tr><td>2003</td><td>1</td><td>1</td></tr><tr><td>2004</td><td>2</td><td>1</td></tr><tr><td>2005</td><td>2</td><td>2</td></tr><tr><td>2008</td><td>1</td><td>2</td></tr><tr><td>2009</td><td>1</td><td>1</td></tr><tr><td>2011</td><td>1</td><td>1</td></tr></table></div></div><p class="iq-p">ה-CTE בשם <code>yearly</code> מקבץ את סרטי Silverline Pictures לפי שנת היציאה (<code>strftime('%Y', release_date)</code>) וסופר כמה סרטים יצאו בכל שנה. שימו לב שאין כאן שורה לכל שנה קלנדרית - רק לשנים שבהן האולפן באמת שחרר סרט.</p><p class="iq-p">לאחר מכן, <code>LAG(film_count) OVER (ORDER BY yr)</code> מחזיר לכל שורה את <code>film_count</code> של השורה הקודמת ברשימה הממוינת - כלומר את התפוקה של השנה הקודמת שבה היה שחרור, גם אם עברו כמה שנים "שקטות" בין השתיים. זה ההבדל בין <code>LAG</code> על נתונים מקובצים לבין הפרש שנים קלנדרי פשוט.</p><p class="iq-p">לשורה הראשונה (השנה המוקדמת ביותר) אין שנה קודמת ברשימה, ולכן <code>prev_year_count</code> הוא <code>NULL</code>.</p><p class="iq-p">טעות נפוצה: להניח בטעות ש-<code>prev_year_count</code> תמיד מייצג את השנה הקלנדרית הקודמת (yr-1), בעוד שבפועל הוא מייצג את השנה הקודמת <b>ברשימה</b>, שיכולה להיות רחוקה יותר.</p></details></article>
+<article class="iq-q ex" id="ex-27"><h3 class="iq-h3">27. משך הריצה מול הסרט הקודם של הבמאית אוטיליה דוורו</h3>
+<p class="iq-p">הציגו את כל הסרטים של הבמאית בעלת <code>director_id = 16</code>, ממוינים לפי תאריך היציאה לאקרנים (<code>release_date</code>, ובמקרה של תיקו לפי <code>movie_id</code> עולה). לצד כל סרט הציגו את משך הריצה שלו בדקות, וכן את משך הריצה של הסרט הקודם שלה, לפי אותו סדר.</p><p class="iq-p">הציגו את <code>title</code>, <code>release_date</code>, <code>runtime_min</code>, ואת משך הריצה של הסרט הקודם בשם <code>prev_runtime_min</code>. מיינו לפי <code>release_date</code> ואז <code>movie_id</code> עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">השתמשו ב-<code>LAG(runtime_min) OVER (ORDER BY release_date, movie_id)</code> על סרטים שסוננו לפי <code>director_id = 16</code> בלבד.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> title, release_date, runtime_min,
+       <span class="iq-kw">LAG</span>(runtime_min) <span class="iq-kw">OVER</span> (<span class="iq-kw">ORDER BY</span> release_date, movie_id) <span class="iq-kw">AS</span> prev_runtime_min
+<span class="iq-kw">FROM</span> movies
+<span class="iq-kw">WHERE</span> director_id = 16
+<span class="iq-kw">ORDER BY</span> release_date, movie_id;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>title</th><th>release_date</th><th>runtime_min</th><th>prev_runtime_min</th></tr><tr><td>Velvet Ashes</td><td>2002-09-24</td><td>134</td><td><span class="iq-null">NULL</span></td></tr><tr><td>Silent Cathedral</td><td>2005-03-05</td><td>78</td><td>134</td></tr><tr><td>Distant Signal</td><td>2005-10-04</td><td>104</td><td>78</td></tr><tr><td>Iron Mirror</td><td>2009-09-04</td><td>120</td><td>104</td></tr><tr><td>Cold Compass</td><td>2010-09-26</td><td>103</td><td>120</td></tr><tr><td>Golden Meridian</td><td>2011-05-02</td><td>78</td><td>103</td></tr><tr><td>Endless Rivers</td><td>2013-01-04</td><td>128</td><td>78</td></tr><tr><td>Second Departure</td><td>2014-11-16</td><td>126</td><td>128</td></tr></table></div></div><p class="iq-p">לאחר סינון סרטי הבמאית ל-<code>director_id = 16</code> בלבד, <code>LAG(runtime_min) OVER (ORDER BY release_date, movie_id)</code> מחזיר לכל סרט את משך הריצה (בדקות) של הסרט שקדם לו כרונולוגית - כך אפשר לראות אם הסרטים שלה מתארכים או מתקצרים מסרט לסרט.</p><p class="iq-p">לסרט הראשון שלה במסד הנתונים אין סרט קודם, ולכן <code>prev_runtime_min</code> הוא <code>NULL</code> בשורה הראשונה - זו התנהגות תקינה בקצה החלוקה, ולא שגיאה בנתונים.</p><p class="iq-p">טעות נפוצה: לחשב את ההפרש (<code>runtime_min - prev_runtime_min</code>) ולשכוח שההפרש בשורה הראשונה יהיה <code>NULL</code> ולא 0, כי <code>NULL</code> "מדביק" כל חישוב אריתמטי שהוא חלק ממנו.</p></details></article>
+<article class="iq-q ex" id="ex-28"><h3 class="iq-h3">28. השינוי הגדול ביותר בציון IMDB מסרט לסרט הקודם של אותו הבמאי</h3>
+<p class="iq-p">לכל סרט (עם ציון IMDB לא-ריק) שיש לו סרט קודם (עם ציון IMDB לא-ריק) של אותו במאי, חשבו את השינוי בציון ה-IMDB לעומת הסרט הקודם של אותו במאי, לפי סדר יציאה (<code>PARTITION BY director_id ORDER BY release_date, movie_id</code>).</p><p class="iq-p">הציגו את שם הבמאי (<code>director_name</code>), <code>title</code>, <code>release_date</code>, <code>imdb_score</code>, את ציון הסרט הקודם בשם <code>prev_score</code>, ואת השינוי (הנוכחי פחות הקודם, מעוגל לשתי ספרות) בשם <code>score_change</code>. מיינו לפי הערך המוחלט של השינוי בסדר יורד, ובמקרה של תיקו לפי <code>title</code> עולה, והציגו רק את 15 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בנו CTE עם <code>LAG(imdb_score) OVER (PARTITION BY director_id ORDER BY release_date, movie_id)</code>, חברו ל-<code>directors</code>, סננו שורות שבהן <code>prev_score</code> ו-<code>imdb_score</code> אינם <code>NULL</code>, ומיינו לפי <code>ABS(imdb_score - prev_score)</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> d <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> m.director_id, m.title, m.release_date, m.movie_id, m.imdb_score,
+         <span class="iq-kw">LAG</span>(m.imdb_score) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.director_id <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id) <span class="iq-kw">AS</span> prev_score
+  <span class="iq-kw">FROM</span> movies m
+)
+<span class="iq-kw">SELECT</span> dir.director_name, d.title, d.release_date, d.imdb_score, d.prev_score,
+       <span class="iq-kw">ROUND</span>(d.imdb_score - d.prev_score, 2) <span class="iq-kw">AS</span> score_change
+<span class="iq-kw">FROM</span> d
+<span class="iq-kw">JOIN</span> directors dir <span class="iq-kw">ON</span> dir.director_id = d.director_id
+<span class="iq-kw">WHERE</span> d.prev_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span> <span class="iq-kw">AND</span> d.imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+<span class="iq-kw">ORDER BY</span> ABS(d.imdb_score - d.prev_score) <span class="iq-kw">DESC</span>, d.title
+<span class="iq-kw">LIMIT</span> 15;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>title</th><th>release_date</th><th>imdb_score</th><th>prev_score</th><th>score_change</th></tr><tr><td>Paloma Ellsworth</td><td>Second Rivers</td><td>2014-03-16</td><td>4.7</td><td>8.5</td><td>-3.8</td></tr><tr><td>Finnian Oakhurst</td><td>Broken Testament</td><td>2016-04-25</td><td>9.4</td><td>5.9</td><td>3.5</td></tr><tr><td>Rhys Vandermeer</td><td>Silent Blueprint</td><td>2014-06-15</td><td>3.8</td><td>7.2</td><td>-3.4</td></tr><tr><td>Kiera Castellane</td><td>Endless Orchard</td><td>2023-07-20</td><td>5.2</td><td>8.5</td><td>-3.3</td></tr><tr><td>Tobias Prescott</td><td>Midnight Blueprint</td><td>2014-11-25</td><td>8</td><td>4.8</td><td>3.2</td></tr><tr><td>Lucian Underhill</td><td>Crimson Compass</td><td>2020-05-22</td><td>5.8</td><td>8.9</td><td>-3.1</td></tr><tr><td>Emmett Merriwether</td><td>Burning Lantern</td><td>2011-10-16</td><td>5.4</td><td>8.5</td><td>-3.1</td></tr><tr><td>Xander Novak</td><td>Second Anthem</td><td>2015-11-10</td><td>7.6</td><td>4.5</td><td>3.1</td></tr></table></div></div><p class="iq-p">ה-CTE <code>d</code> מפעיל <code>LAG(imdb_score)</code> עם <code>PARTITION BY director_id</code> - כלומר, לכל במאי בנפרד, ולפי סדר היציאה של סרטיו, נמשך ציון ה-IMDB של הסרט הקודם שלו. פירוק לחלוקות (<code>PARTITION</code>) הוא ההבדל בין השאלה הזו לבין תרגילים דומים על במאי בודד: כאן כל הבמאים מחושבים יחד, אבל כל אחד מקבל "קו זמן" נפרד לעצמו.</p><p class="iq-p">לאחר החיבור ל-<code>directors</code> וסינון השורות שבהן גם לסרט הנוכחי וגם לסרט הקודם יש ציון (לא <code>NULL</code>), השאילתה מחשבת את <code>score_change</code> וממיינת לפי הערך המוחלט שלו כדי למצוא את הקפיצות הדרמטיות ביותר - גם עליות חדות וגם ירידות חדות, יחד באותה רשימה.</p><p class="iq-p">שימו לב שהסינון על <code>prev_score IS NOT NULL</code> מסלק אוטומטית את הסרט הראשון של כל במאי (שבו <code>LAG</code> מחזיר <code>NULL</code>), וגם מסלק זוגות שבהם אחד הסרטים לא דורג כלל.</p><p class="iq-p">טעות נפוצה: לסנן לפי <code>score_change &gt; 0</code> בלבד ולפספס בכך את הירידות החדות, במקום למיין לפי הערך המוחלט.</p></details></article>
+<article class="iq-q ex" id="ex-29"><h3 class="iq-h3">29. אולפנים שהגדילו תפוקה בשנתיים סרטים או יותר</h3>
+<p class="iq-p">לכל אולפן, בכל שנה שבה הוא שחרר לפחות סרט אחד, חשבו את מספר הסרטים שלו באותה שנה ואת מספר הסרטים שלו בשנה הקודמת ברשימה (לפי אותו אולפן). הציגו רק שורות שבהן התפוקה גדלה בלפחות 2 סרטים לעומת השנה הקודמת ברשימה (ולאולפן יש שנה קודמת לחשב לעומתה).</p><p class="iq-p">הציגו את שם האולפן (<code>studio_name</code>), את השנה בשם <code>yr</code>, מספר הסרטים באותה שנה בשם <code>film_count</code>, מספר הסרטים בשנה הקודמת בשם <code>prev_count</code>, ואת ההפרש ביניהם בשם <code>change</code>. מיינו לפי <code>change</code> יורד, ובמקרה של תיקו לפי <code>studio_name</code> עולה ואז <code>yr</code> עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">קבצו קודם סרטים לפי <code>studio_id</code> ושנה בעזרת <code>GROUP BY</code> בתוך CTE אחד, הפעילו <code>LAG(film_count) OVER (PARTITION BY studio_id ORDER BY yr)</code> בתוך CTE שני, ורק אז סננו לפי <code>change &gt;= 2</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> yearly <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> studio_id, strftime('%Y', release_date) <span class="iq-kw">AS</span> yr, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> film_count
+  <span class="iq-kw">FROM</span> movies
+  <span class="iq-kw">GROUP BY</span> studio_id, yr
+),
+diffed <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> studio_id, yr, film_count,
+         <span class="iq-kw">LAG</span>(film_count) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> studio_id <span class="iq-kw">ORDER BY</span> yr) <span class="iq-kw">AS</span> prev_count
+  <span class="iq-kw">FROM</span> yearly
+)
+<span class="iq-kw">SELECT</span> s.studio_name, d.yr, d.film_count, d.prev_count,
+       (d.film_count - d.prev_count) <span class="iq-kw">AS</span> change
+<span class="iq-kw">FROM</span> diffed d
+<span class="iq-kw">JOIN</span> studios s <span class="iq-kw">ON</span> s.studio_id = d.studio_id
+<span class="iq-kw">WHERE</span> d.prev_count <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span> <span class="iq-kw">AND</span> (d.film_count - d.prev_count) &gt;= 2
+<span class="iq-kw">ORDER BY</span> change <span class="iq-kw">DESC</span>, s.studio_name, d.yr;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>studio_name</th><th>yr</th><th>film_count</th><th>prev_count</th><th>change</th></tr><tr><td>Aurora Frame</td><td>2005</td><td>4</td><td>1</td><td>3</td></tr><tr><td>Aurora Frame</td><td>2023</td><td>4</td><td>1</td><td>3</td></tr><tr><td>Harbour Light Films</td><td>2011</td><td>5</td><td>2</td><td>3</td></tr><tr><td>Northgate Studios</td><td>2004</td><td>4</td><td>1</td><td>3</td></tr><tr><td>Northgate Studios</td><td>2010</td><td>4</td><td>1</td><td>3</td></tr><tr><td>Vertex Entertainment</td><td>2010</td><td>4</td><td>1</td><td>3</td></tr><tr><td>Aurora Frame</td><td>2021</td><td>3</td><td>1</td><td>2</td></tr><tr><td>Blue Cedar Productions</td><td>2001</td><td>3</td><td>1</td><td>2</td></tr></table></div></div><p class="iq-p">ה-CTE הראשון, <code>yearly</code>, מקבץ (<code>GROUP BY studio_id, yr</code>) את כל הסרטים לפי אולפן ושנה, ומייצר שורה אחת לכל צירוף שבו יש שחרור. ה-CTE השני, <code>diffed</code>, מפעיל <code>LAG(film_count)</code> עם <code>PARTITION BY studio_id</code>, כך שלכל אולפן מחושבת בנפרד התפוקה של השנה הקודמת ברשימה שלו - בלי "לדלוף" נתונים בין אולפנים שונים.</p><p class="iq-p">השאילתה החיצונית מחברת לשם האולפן ומסננת רק שורות שבהן יש שנה קודמת (<code>prev_count IS NOT NULL</code>) וההפרש <code>film_count - prev_count</code> הוא לפחות 2 - כלומר קפיצה משמעותית כלפי מעלה בתפוקה.</p><p class="iq-p">המיון לפי <code>change</code> יורד מציג ראשית את הקפיצות הגדולות ביותר בתפוקה השנתית.</p><p class="iq-p">טעות נפוצה: לשכוח את <code>PARTITION BY studio_id</code> בחישוב ה-<code>LAG</code>, מה שיגרום לאולפן אחד לקבל בטעות את התפוקה של אולפן אחר כ"שנה קודמת", אם השורות מסודרות רק לפי שנה.</p></details></article>
+<article class="iq-q ex" id="ex-30"><h3 class="iq-h3">30. הסרט הפותח של כל סדרה: השורה שבה LAG הוא NULL</h3>
+<p class="iq-p">לכל סדרת סרטים (<code>franchise_id</code> אינו <code>NULL</code>), מצאו את הסרט הפותח שלה - הסרט הראשון בסדרה לפי סדר יציאה (<code>PARTITION BY franchise_id ORDER BY release_date, movie_id</code>), כלומר השורה שבה <code>LAG(title)</code> מחזיר <code>NULL</code> כי אין סרט קודם באותה סדרה.</p><p class="iq-p">הציגו את שם הסדרה (<code>franchise_name</code>), <code>title</code> ו-<code>release_date</code> של הסרט הפותח. מיינו לפי <code>franchise_name</code> עולה.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">אי אפשר לכתוב <code>WHERE LAG(...) IS NULL</code> ישירות באותו <code>SELECT</code> שמגדיר את <code>LAG</code> - חשבו את <code>LAG(title)</code> בתוך CTE, ורק ב-<code>WHERE</code> של השאילתה החיצונית סננו לפי <code>prev_title IS NULL</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> f <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> fr.franchise_name, m.title, m.release_date, m.franchise_id, m.movie_id,
+         <span class="iq-kw">LAG</span>(m.title) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.franchise_id <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id) <span class="iq-kw">AS</span> prev_title
+  <span class="iq-kw">FROM</span> movies m
+  <span class="iq-kw">JOIN</span> franchises fr <span class="iq-kw">ON</span> fr.franchise_id = m.franchise_id
+  <span class="iq-kw">WHERE</span> m.franchise_id <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+)
+<span class="iq-kw">SELECT</span> franchise_name, title, release_date
+<span class="iq-kw">FROM</span> f
+<span class="iq-kw">WHERE</span> prev_title <span class="iq-kw">IS</span> <span class="iq-kw">NULL</span>
+<span class="iq-kw">ORDER BY</span> franchise_name;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (7 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>franchise_name</th><th>title</th><th>release_date</th></tr><tr><td>Crown &amp; Cinder</td><td>Second Meridian</td><td>2020-08-04</td></tr><tr><td>Nightfall Protocol</td><td>Second Rivers</td><td>2014-03-16</td></tr><tr><td>Paper Kingdoms</td><td>Final Compass</td><td>2015-01-07</td></tr><tr><td>Steel Harbour</td><td>Second Signal</td><td>2010-05-21</td></tr><tr><td>The Ember Saga</td><td>The Last Constellation</td><td>2013-05-28</td></tr><tr><td>The Vellum Files</td><td>Cold Reckoning</td><td>2015-12-03</td></tr><tr><td>Wandering Star</td><td>Midnight Undertow</td><td>2015-08-20</td></tr></table></div></div><p class="iq-p">ה-CTE <code>f</code> מחשב, לכל סרט בסדרה, את שם הסרט שקדם לו <b>באותה סדרה בלבד</b> - <code>PARTITION BY franchise_id</code> מבטיח ש-<code>LAG</code> לא "יחצה" בין סדרות שונות. הסרט הראשון של כל סדרה, לפי סדר היציאה, הוא הקצה הראשון של החלוקה שלו - ולכן אין לו סרט קודם, ו-<code>prev_title</code> יוצא <code>NULL</code> בדיוק שם.</p><p class="iq-p">השאילתה החיצונית מנצלת בדיוק את זה: <code>WHERE prev_title IS NULL</code> מסננת רק את השורות האלה - שורה אחת בדיוק לכל סדרה, שהיא הסרט הפותח שלה. זו דרך כללית וזריזה למצוא את "השורה הראשונה" של כל קבוצה, בלי להשתמש ב-<code>MIN</code> ו-<code>GROUP BY</code> נפרד.</p><p class="iq-p">מבין 8 הסדרות בטבלת <code>franchises</code>, רק 7 מופיעות בתוצאה - לסדרה השמינית אין עדיין אף סרט בטבלת <code>movies</code>, ולכן היא לא מגיעה בכלל ל-CTE.</p><p class="iq-p">טעות נפוצה: לנסות לכתוב <code>WHERE LAG(m.title) OVER (...) IS NULL</code> ישירות באותה שאילתה שמגדירה את פונקציית החלון - זה אסור בשפת SQL, כי <code>WHERE</code> מסנן <b>לפני</b> שפונקציות חלון מחושבות, ולכן חייבים שלב ביניים (CTE או תת-שאילתה).</p></details></article>
+<article class="iq-q ex" id="ex-31"><h3 class="iq-h3">31. השחקנים עם הפער השנתי הממוצע הגדול ביותר בין תפקידים</h3>
+<p class="iq-p">עבור כל שחקן/ית שיש לו/ה לפחות 11 תפקידים במסד הנתונים, חשבו את הפער בשנים (כמוגדר קודם - ימים בין תאריכי יציאה, חלקי 365.25) בין כל שני תפקידים עוקבים שלו/ה, לפי סדר יציאה (<code>PARTITION BY actor_id ORDER BY release_date, movie_id</code>), ואז חשבו את הפער הממוצע לכל שחקן/ית.</p><p class="iq-p">הציגו את שם השחקן/ית (<code>actor_name</code>), את מספר הפערים שנספרו בשם <code>gap_count</code>, ואת הפער הממוצע בשנים (מעוגל לשתי ספרות) בשם <code>avg_gap_years</code>. כללו רק שחקנים עם <code>gap_count</code> של 10 ומעלה, ומיינו לפי <code>avg_gap_years</code> יורד, והציגו רק את 10 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בנו CTE ראשון עם <code>LAG(release_date) OVER (PARTITION BY actor_id ORDER BY release_date, movie_id)</code>, CTE שני שמחשב <code>gap_years</code> לכל שורה שבה יש <code>LAG</code> תקין, ורק אז <code>GROUP BY actor_id</code> עם <code>AVG</code> ו-<code>HAVING COUNT(*) &gt;= 10</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> roles <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> c.actor_id, m.release_date, m.movie_id,
+         <span class="iq-kw">LAG</span>(m.release_date) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> c.actor_id <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id) <span class="iq-kw">AS</span> prev_release_date
+  <span class="iq-kw">FROM</span> cast_members c
+  <span class="iq-kw">JOIN</span> movies m <span class="iq-kw">ON</span> m.movie_id = c.movie_id
+),
+gaps <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> actor_id,
+         (julianday(release_date) - julianday(prev_release_date)) / 365.25 <span class="iq-kw">AS</span> gap_years
+  <span class="iq-kw">FROM</span> roles
+  <span class="iq-kw">WHERE</span> prev_release_date <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+)
+<span class="iq-kw">SELECT</span> a.actor_name, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> gap_count, <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(g.gap_years), 2) <span class="iq-kw">AS</span> avg_gap_years
+<span class="iq-kw">FROM</span> gaps g
+<span class="iq-kw">JOIN</span> actors a <span class="iq-kw">ON</span> a.actor_id = g.actor_id
+<span class="iq-kw">GROUP BY</span> g.actor_id
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 10
+<span class="iq-kw">ORDER BY</span> avg_gap_years <span class="iq-kw">DESC</span>
+<span class="iq-kw">LIMIT</span> 10;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (8 מתוך 10 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>actor_name</th><th>gap_count</th><th>avg_gap_years</th></tr><tr><td>Paloma Kavanagh</td><td>10</td><td>2.47</td></tr><tr><td>Orson Merriwether</td><td>10</td><td>2.42</td></tr><tr><td>Emmett Holloway</td><td>10</td><td>2.4</td></tr><tr><td>Caleb Prescott</td><td>10</td><td>2.4</td></tr><tr><td>Yvette Galloway</td><td>10</td><td>2.36</td></tr><tr><td>Harlow Vance</td><td>10</td><td>2.33</td></tr><tr><td>Astrid Calloway</td><td>10</td><td>2.29</td></tr><tr><td>Celeste Harrington</td><td>10</td><td>2.29</td></tr></table></div></div><p class="iq-p">השאילתה בנויה משלושה שלבים. ה-CTE <code>roles</code> מפעיל <code>LAG(release_date)</code> עם <code>PARTITION BY actor_id</code> כדי להביא, לכל תפקיד, את תאריך היציאה של התפקיד הקודם של אותו השחקן/ית בדיוק. ה-CTE <code>gaps</code> ממיר כל זוג תאריכים כאלה לפער בשנים, ומסנן החוצה את התפקיד הראשון של כל שחקן/ית (שבו אין <code>prev_release_date</code>).</p><p class="iq-p">לבסוף, השאילתה החיצונית מקבצת (<code>GROUP BY actor_id</code>) את הפערים לפי שחקן/ית ומחשבת <code>AVG(gap_years)</code> - הפער הממוצע בין תפקידים עוקבים. <code>HAVING COUNT(*) &gt;= 10</code> משאיר רק שחקנים עם מספיק תפקידים כדי שהממוצע יהיה משמעותי (כלומר לפחות 11 תפקידים בסך הכול, כי מספר הפערים תמיד קטן ב-1 ממספר התפקידים).</p><p class="iq-p">המיון לפי <code>avg_gap_years</code> יורד מוצא את השחקנים שהתפקידים שלהם היו הכי "מפוזרים" בזמן - הפסקות ארוכות בממוצע בין תפקיד לתפקיד.</p><p class="iq-p">טעות נפוצה: להשתמש ב-<code>HAVING</code> על <code>gap_count</code> לפני שהעמודה מחושבת - <code>HAVING</code> יכול להתייחס לביטוי צבירה (<code>COUNT(*)</code>) ישירות, אך לא לשם הכינוי שהוגדר ב-<code>SELECT</code> באותה שאילתה בחלק מהמנועים; כדי להיות עקביים כותבים כאן <code>HAVING COUNT(*) &gt;= 10</code> במקום <code>HAVING gap_count &gt;= 10</code>.</p></details></article>
+<article class="iq-q ex" id="ex-32"><h3 class="iq-h3">32. נקודות שיא מקומיות בציון ה-IMDB בקריירה של כל במאי</h3>
+<p class="iq-p">עבור כל הבמאים יחד, לפי סדר יציאת סרטיהם (<code>PARTITION BY director_id ORDER BY release_date, movie_id</code>), מצאו סרטים שציון ה-IMDB שלהם גבוה גם מציון הסרט הקודם של אותו הבמאי וגם מציון הסרט הבא שלו (ולשלושת הסרטים יש ציון IMDB תקין) - כלומר, סרטים שמהווים "שיא מקומי" בקריירה של הבמאי שלהם.</p><p class="iq-p">הציגו את שם הבמאי (<code>director_name</code>), <code>title</code>, <code>release_date</code>, <code>imdb_score</code>, את ציון הסרט הקודם בשם <code>prev_score</code>, ואת ציון הסרט הבא בשם <code>next_score</code>. מיינו לפי <code>director_name</code> עולה ואז <code>release_date</code> עולה, והציגו רק את 20 השורות הראשונות.</p>
+<details class="ex-hint"><summary>רמז</summary><p class="iq-p">בנו CTE עם <code>LAG(imdb_score)</code> וגם <code>LEAD(imdb_score)</code>, שני החישובים עם אותו <code>PARTITION BY director_id ORDER BY release_date, movie_id</code>, ואז דרשו <code>imdb_score &gt; prev_score AND imdb_score &gt; next_score</code>.</p></details>
+<details class="ex-sol"><summary>פתרון והסבר</summary><pre class="iq-sql" dir="ltr"><code><span class="iq-kw">WITH</span> d <span class="iq-kw">AS</span> (
+  <span class="iq-kw">SELECT</span> m.director_id, m.title, m.release_date, m.movie_id, m.imdb_score,
+         <span class="iq-kw">LAG</span>(m.imdb_score) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.director_id <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id) <span class="iq-kw">AS</span> prev_score,
+         <span class="iq-kw">LEAD</span>(m.imdb_score) <span class="iq-kw">OVER</span> (<span class="iq-kw">PARTITION BY</span> m.director_id <span class="iq-kw">ORDER BY</span> m.release_date, m.movie_id) <span class="iq-kw">AS</span> next_score
+  <span class="iq-kw">FROM</span> movies m
+)
+<span class="iq-kw">SELECT</span> dir.director_name, d.title, d.release_date, d.imdb_score, d.prev_score, d.next_score
+<span class="iq-kw">FROM</span> d
+<span class="iq-kw">JOIN</span> directors dir <span class="iq-kw">ON</span> dir.director_id = d.director_id
+<span class="iq-kw">WHERE</span> d.imdb_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span> <span class="iq-kw">AND</span> d.prev_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span> <span class="iq-kw">AND</span> d.next_score <span class="iq-kw">IS</span> <span class="iq-kw">NOT</span> <span class="iq-kw">NULL</span>
+  <span class="iq-kw">AND</span> d.imdb_score &gt; d.prev_score <span class="iq-kw">AND</span> d.imdb_score &gt; d.next_score
+<span class="iq-kw">ORDER BY</span> dir.director_name, d.release_date
+<span class="iq-kw">LIMIT</span> 20;</code></pre><div class="iq-out"><div class="iq-out-lbl">פלט (השורות הראשונות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>director_name</th><th>title</th><th>release_date</th><th>imdb_score</th><th>prev_score</th><th>next_score</th></tr><tr><td>Adrian Zephyr</td><td>Iron Corridor</td><td>2011-07-12</td><td>8.1</td><td>6.5</td><td>6.5</td></tr><tr><td>August Marchetti</td><td>Burning Kingdom</td><td>2020-05-09</td><td>6.9</td><td>4.7</td><td>5.9</td></tr><tr><td>Beatrix Quintrell</td><td>Hollow Corridor</td><td>2019-09-22</td><td>7.1</td><td>7</td><td>7</td></tr><tr><td>Bennett Ravensworth</td><td>Velvet Archive</td><td>2011-02-21</td><td>6.9</td><td>5.7</td><td>6.5</td></tr><tr><td>Bennett Ravensworth</td><td>The Last Constellation</td><td>2013-05-28</td><td>8</td><td>6.5</td><td>6.9</td></tr><tr><td>Bianca Inglewood</td><td>Burning Circuit</td><td>2009-11-02</td><td>6.9</td><td>6.8</td><td>6.3</td></tr><tr><td>Bianca Inglewood</td><td>Burning Horizon</td><td>2012-10-26</td><td>7.3</td><td>6.3</td><td>5.4</td></tr><tr><td>Bruno Inglewood</td><td>Silent Horizon</td><td>2018-07-03</td><td>7.6</td><td>6.2</td><td>7</td></tr></table></div></div><p class="iq-p">זהו שילוב של שני רעיונות שנלמדו בנפרד: השוואת סרט לסרט הקודם/הבא של אותו הבמאי (<code>PARTITION BY director_id</code>), ואיתור "נקודת שיא מקומית" בעזרת <code>LAG</code> ו-<code>LEAD</code> יחד. ה-CTE <code>d</code> מחשב את שניהם בבת אחת, על אותה חלוקה ואותו סדר, כך שלכל סרט יש גישה גם לציון קודמו וגם לציון הבא אחריו, <b>בתוך הקריירה של אותו במאי בלבד</b>.</p><p class="iq-p">השאילתה החיצונית מסננת שורות שבהן לשלושת הסרטים (קודם, נוכחי, בא) יש ציון תקין, ודורשת שהציון הנוכחי יהיה הגבוה מבין השלושה - כלומר, רגע שבו איכות הסרטים (לפי IMDB) עלתה ואז ירדה שוב, בקריירה של אותו במאי.</p><p class="iq-p">סרט שהוא הראשון או האחרון בקריירת הבמאי לעולם לא ייכלל בתוצאה, כי ל-<code>LAG</code> או ל-<code>LEAD</code> שלו אין ערך (<code>NULL</code>) - וה-<code>WHERE</code> מסנן אותו החוצה יחד עם כל סרט שאחד משכניו לא דורג.</p><p class="iq-p">טעות נפוצה: להשתמש ב-<code>OR</code> במקום <code>AND</code> בתנאי ההשוואה, מה שיחזיר גם סרטים שהם גבוהים רק מאחד משכניהם ולא משניהם יחד - ואז זו לא באמת נקודת שיא מקומית.</p></details></article>
+</section>
+<section class="iq-sec" id="next"><h2 class="iq-h2">איך ממשיכים מכאן</h2><div class="iq-cta"><a href="sql-hollywood-1000.html"><b>1,000 תרגילי SQL בדפדפן</b><span>אותו מסד, עם עורך ובדיקה אוטומטית</span></a><a href="sql-window-functions.html"><b>מדריך פונקציות חלון</b><span>OVER ו-PARTITION BY מההתחלה</span></a><a href="sql-interview-questions.html"><b>שאלות ראיון SQL</b><span>24 שאלות עם תשובות</span></a></div></section>
+</div>
+<script>
+function toggleMenu(){
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+</script>
+<script id="mobile-safe-bottom">
+(function(){
+  if (!window.matchMedia || !matchMedia('(max-width:900px)').matches) return;
+  function pad(){
+    var best=0;
+    var els=document.body.getElementsByTagName('*');
+    for (var i=0;i<els.length;i++){
+      var e=els[i], cs;
+      try{ cs=getComputedStyle(e); }catch(err){ continue; }
+      if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') continue;
+      var b=e.getBoundingClientRect();
+      if(b.height<8||b.width<innerWidth*0.34) continue;
+      if(b.bottom > innerHeight-6 && b.top > innerHeight*0.55) best=Math.max(best,b.height);
+    }
+    document.body.style.paddingBottom = best ? (best+14)+'px' : '';
+  }
+  addEventListener('load',pad); addEventListener('resize',pad);
+  setTimeout(pad,1200); setTimeout(pad,3500);
+})();
+</script>
+<script>(function(){
+  var D=document,H=D.documentElement;
+  function cur(){return H.getAttribute('data-theme')==='light'?'light':'dark';}
+  var wrap=D.createElement('div');
+  wrap.className='egr-theme';wrap.id='egrTheme';
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label','Theme');
+  var bD=D.createElement('button'),bL=D.createElement('button');
+  bD.type='button';bL.type='button';
+  bD.id='egrThemeDark';bL.id='egrThemeLight';
+  bD.innerHTML='<span class="egr-i" aria-hidden="true">\u263E</span><span>Dark Mode</span>';
+  bL.innerHTML='<span class="egr-i" aria-hidden="true">\u2600</span><span>Light Mode</span>';
+  bD.title='Dark Mode';bL.title='Light Mode';
+  bD.setAttribute('aria-label','Dark Mode');bL.setAttribute('aria-label','Light Mode');
+  wrap.appendChild(bD);wrap.appendChild(bL);
+  function paint(){var l=cur()==='light';
+    bD.setAttribute('aria-pressed',l?'false':'true');
+    bL.setAttribute('aria-pressed',l?'true':'false');
+    var mt=D.querySelector('meta[name="theme-color"]');
+    if(mt){if(!mt.dataset.egrDark)mt.dataset.egrDark=mt.getAttribute('content')||'';
+      mt.setAttribute('content',l?'#f2f4f8':mt.dataset.egrDark);}}
+  function set(t){H.setAttribute('data-theme',t);
+    try{localStorage.setItem('egr-theme',t);}catch(e){}
+    paint();}
+  bD.addEventListener('click',function(){set('dark');});
+  bL.addEventListener('click',function(){set('light');});
+  function box(el){if(!el)return null;
+    var c=el.closest?el.closest('header,.topnav,.topbar,.header,nav'):null;
+    return c||el.parentElement||el;}
+  function float(){if(wrap.parentNode)wrap.parentNode.removeChild(wrap);
+    wrap.style.marginInlineStart='';wrap.classList.add('egr-floating');
+    D.body.appendChild(wrap);}
+  function mount(){
+    var fl=D.querySelectorAll('a[title="\u05E2\u05D1\u05E8\u05D9\u05EA"],a[title="English"],a[title="\u4E2D\u6587"]');
+    var anchor=null,mode=0;
+    if(fl.length>=2&&fl[0].parentNode){anchor=fl[0];mode=1;}
+    else{
+      anchor=D.querySelector('.lang-flags')||D.querySelector('.lang')||
+             D.querySelector('.topnav-right')||D.querySelector('.header-right')||
+             D.querySelector('.nav-right')||D.querySelector('.topbar-right')||
+             D.querySelector('header .hd')||D.querySelector('.header-inner')||
+             D.querySelector('.topbar')||D.querySelector('.topnav')||
+             D.querySelector('header');
+      mode=anchor?2:0;
+    }
+    if(!mode){float();paint();return;}
+    var frame=box(anchor);
+    var h0=frame?frame.getBoundingClientRect().height:0;
+    var restore=null;
+    if(mode===1){
+      if(anchor.style&&anchor.style.marginInlineStart==='auto'){
+        restore=anchor;wrap.style.marginInlineStart='auto';anchor.style.marginInlineStart='0';
+      }
+      anchor.parentNode.insertBefore(wrap,anchor);
+    }else{anchor.appendChild(wrap);}
+    function fits(){
+      var r=wrap.getBoundingClientRect();
+      var h1=frame?frame.getBoundingClientRect().height:0;
+      var fr=frame?frame.getBoundingClientRect():null;
+      if(r.width<40||r.height<10)return false;
+      if(frame&&h1>h0+1)return false;
+      if(fr&&(r.right>fr.right+2||r.left<fr.left-2))return false;
+      return true;
+    }
+    if(!fits()){
+      // keep the full wording, just tighten it
+      wrap.classList.add('egr-mid');
+      if(!fits()){
+        // last try inside the header: shorter words
+        wrap.classList.remove('egr-mid');wrap.classList.add('egr-compact');
+        bD.lastChild.textContent='Dark';bL.lastChild.textContent='Light';
+        if(!fits()){
+          wrap.classList.remove('egr-compact');
+          bD.lastChild.textContent='Dark Mode';bL.lastChild.textContent='Light Mode';
+          if(restore)restore.style.marginInlineStart='auto';
+          float();
+        }
+      }
+    }
+    paint();}
+  function guardCovered(){
+    if(wrap.classList.contains('egr-floating'))return;
+    var r=wrap.getBoundingClientRect();
+    if(r.width<10)return;
+    var t=D.elementFromPoint(r.left+r.width*0.75, r.top+r.height/2);
+    if(t&&!wrap.contains(t)){float();paint();}
+  }
+  function start(){mount();
+    setTimeout(guardCovered,3000);setTimeout(guardCovered,8000);}
+  if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
+})();</script></body>
+</html>
