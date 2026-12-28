@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Power BI Simulator — Learn DAX and Dashboards for Free | SQL.course</title>
@@ -1359,6 +1364,7 @@ body.dragging-field .field-zone{background:rgba(76,201,240,.05);outline:2px dash
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="he_IL">
 <meta property="og:locale:alternate" content="zh_CN">
+<style id="topbar-wrap-fix">.topbar .lang-flags{align-items:center}.topbar .lang-flags{flex-direction:row}.topbar .lang-flags a{white-space:nowrap;height:auto;text-decoration:none}.topbar .lang-flags a:not(.topnav-link):not([style]){color:inherit}@media(max-width:900px){body{padding-bottom:0!important}.topbar{height:auto;min-height:52px;padding-top:6px;padding-bottom:6px;row-gap:6px}.topbar .lang-flags{height:auto}.topbar .tb-sep{display:none}}</style>
 </head>
 <body>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
@@ -2116,6 +2122,96 @@ body.dragging-field .field-zone{background:rgba(76,201,240,.05);outline:2px dash
       </div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>Power BI Simulator — Learn DAX and Dashboards for Free</h2>
+<p>An interactive Power BI simulator: learn DAX from scratch, build dashboards by dragging fields, and get hands-on practice with NBA data — all in the browser, no installation required. Free.</p>
+<h2>Unit 0: Introduction</h2>
+<h3>Displaying a whole table</h3><p>DAX (Data Analysis Expressions) is Power BI's formula language. In this course we'll learn it <b>step by step from scratch</b>.<br><br>The first thing you need to know: to "run" a query and see a result, you always start with the word <b>EVALUATE</b>. After it, you write an <b>expression that returns a table</b>.<br><br>The simplest thing: write the name of a table. Let's try it! Before computing anything, let's see what's in the data. The simplest way: display an entire table. Show the entire player_stats table. Simply write EVALUATE followed by the table name.</p><pre dir="ltr"><code>EVALUATE
+player_stats</code></pre>
+<h3>Displaying the groups table</h3><p>We have 3 tables: player_stats (players), team_stats (teams), game_info (games). Let's display the teams table. Show the entire team_stats table.</p><pre dir="ltr"><code>EVALUATE
+team_stats</code></pre>
+<h2>Unit 1: Selecting columns</h2>
+<h3>Show only name and score</h3><p>Usually you don't want <b>all</b> the columns — just a few of them. For that you use <b>SELECTCOLUMNS</b>.<br><br>The structure:<br><code>SELECTCOLUMNS(table, "display name", column, ...)</code><br><br>Note: to reference a column you write <b>table_name[column_name]</b> — the square brackets denote a column. The budget team wants a slimmed-down report — just the player's name and their score, without all the other columns. Show only the columns player and PTS from the player_stats table, with the headers "Player" and "Points".</p><pre dir="ltr"><code>EVALUATE
+SELECTCOLUMNS(player_stats, "player", player_stats[player], "points", player_stats[PTS])</code></pre>
+<h3>Choose 3 columns</h3><p>Now practice: the coach wants to see the name, team and score of every player. Show 3 columns: player, team, PTS (choose display names as you like).</p><pre dir="ltr"><code>EVALUATE
+SELECTCOLUMNS(player_stats, "Player", player_stats[player], "Team", player_stats[team], "PTS", player_stats[PTS])</code></pre>
+<h2>Unit 2: Filtering rows</h2>
+<h3>Players with more than 25 points</h3><p>Until now we've shown <b>all</b> the rows. But usually you only want some of them — for example, "only players with more than 25 points".<br><br>For that there's <b>FILTER</b>:<br><code>FILTER(table, condition)</code><br><br>The condition is a logical expression like <code>player_stats[PTS] &gt; 25</code>. Only rows that satisfy it remain. The scout is looking for "stars" — players who score more than 25 points. Show only players whose PTS is greater than 25.</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, player_stats[PTS] &gt; 25)</code></pre>
+<h3>Filter by text</h3><p>The Lakers (LAL) team manager wants to see only his own players. Show only players from the "LAL" team.</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, player_stats[team] = "LAL")</code></pre>
+<h3>Two conditions together</h3><p>The scout is looking for a specific player: a scorer (PTS&gt;25) and an assister (AST&gt;5). Show players who meet both conditions: PTS&gt;25 and AST&gt;5.</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, AND(player_stats[PTS] &gt; 25, player_stats[AST] &gt; 5))</code></pre>
+<h2>Unit 3: Sorting and Top</h2>
+<h3>The top 5 players</h3><p>Want the "5 best players"? Use <b>TOPN</b>:<br><code>TOPN(how_many, table, by_what, order)</code><br><br>For example TOPN(5, player_stats, player_stats[PTS], 0) — the 5 players with the most points. Order: 0 or DESC = descending (highest first), 1 or ASC = ascending. The marketing department is preparing a poster for the 5 top-scoring players in the league. Show the 5 players with the most points (from highest to lowest).</p><pre dir="ltr"><code>EVALUATE
+TOPN(5, player_stats, player_stats[PTS], 0)</code></pre>
+<h2>Unit 4: Calculations</h2>
+<h3>Total points</h3><p>So far we have returned tables. But what if we want <b>a single number</b> — say "total points"?<br><br>Problem: EVALUATE must return a <b>table</b>, not a single number. The solution: <b>ROW</b> wraps a number inside a one-row table:<br><code>ROW("name", SUM(table[column]))</code><br><br>Common aggregation functions: SUM (sum), AVERAGE (average), MIN, MAX, COUNTROWS (how many rows). The manager wants one number: how many points in total did all the players score this season? Calculate the sum of all PTS. Wrap the result in ROW with the title "Total Points".</p><pre dir="ltr"><code>EVALUATE
+ROW("Total Points", SUM(player_stats[PTS]))</code></pre>
+<h3>Average points</h3><p>What's a player's average in the league? The coach wants to know. Calculate the average PTS. Wrap it in ROW.</p><pre dir="ltr"><code>EVALUATE
+ROW("Average Points", AVERAGE(player_stats[PTS]))</code></pre>
+<h3>The highest and the lowest</h3><p>The manager wants to see the performance range: who scores the most and who scores the least. Show both MAX(PTS) and MIN(PTS) in one row.</p><pre dir="ltr"><code>EVALUATE
+ROW("Maximum", MAX(player_stats[PTS]), "Minimum", MIN(player_stats[PTS]))</code></pre>
+<h3>How many rows are there?</h3><p>The data manager checks the size of the data — how many players and how many games were recorded. Show: how many rows in player_stats and how many in game_info.</p><pre dir="ltr"><code>EVALUATE
+ROW("Players", COUNTROWS(player_stats), "Games", COUNTROWS(game_info))</code></pre>
+<h3>How many different groups</h3><p>There are 20 players — but from how many different teams? (players can share a team) Count how many unique teams there are in player_stats.</p><pre dir="ltr"><code>EVALUATE
+ROW("Unique Teams", DISTINCTCOUNT(player_stats[team]))</code></pre>
+<h2>Unit 5: Grouping</h2>
+<h3>Average points per team</h3><p>Until now we've computed one number for all the data. But what if we want "average points <b>per team</b>"?<br><br>That's <b>grouping</b> (GROUP BY in SQL). In DAX you use <b>SUMMARIZE</b>:<br><code>SUMMARIZE(table, group_column, "measure name", calculation)</code><br><br>This produces one row for each unique value in the grouping column, with the calculation for each group. Which team scores the most? The manager wants the average points for each team separately. Group player_stats by team, and show the average PTS for each team.</p><pre dir="ltr"><code>EVALUATE
+SUMMARIZE(player_stats, player_stats[team], "Average points", AVERAGE(player_stats[PTS]))</code></pre>
+<h3>How many measures in a group</h3><p>Full team report: for each team — how many players, average points, and total assists. Group by team and show: number of players (COUNTROWS), average PTS, total AST.</p><pre dir="ltr"><code>EVALUATE
+SUMMARIZE(player_stats, player_stats[team], "Players", COUNTROWS(player_stats), "Average PTS", AVERAGE(player_stats[PTS]), "Total AST", SUM(player_stats[AST]))</code></pre>
+<h2>Unit 6: Logic</h2>
+<h3>Efficiency = points minus losses</h3><p>Sometimes you want to add a new column <b>calculated</b> from existing columns — for example "points minus turnovers".<br><br><b>ADDCOLUMNS</b> takes a table and adds columns to it:<br><code>ADDCOLUMNS(table, "new name", calculation)</code><br><br>The calculation runs <b>separately for each row</b> — so you can use columns from that same row. Efficiency metric: points the player produced minus turnovers (TOV). Add such a column. Add an "Efficiency" column = PTS - TOV for every player.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Efficiency", player_stats[PTS] - player_stats[TOV])</code></pre>
+<h3>Tag stars</h3><p>Want to tag rows based on a condition? "If points above 25 → star, otherwise → regular".<br><br><b>IF</b> does exactly that:<br><code>IF(condition, if_true, if_false)</code> The marketing department wants to tag: who's a "star" (over 25 pts) and who's "regular". Add a "Status" column: "Star" if PTS&gt;25, otherwise "Regular".</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Status", IF(player_stats[PTS] &gt; 25, "Star", "Regular"))</code></pre>
+<h3>Classification into 3 levels</h3><p>IF is good for one condition. But for <b>several levels</b> (Elite/Star/Bench) you use <b>SWITCH(TRUE())</b> — an elegant way to write "if... else if... else":<br><code>SWITCH(TRUE(),<br>  condition1, result1,<br>  condition2, result2,<br>  default)</code><br><br>This checks condition after condition from the top, and the first one that's true wins. The coach wants to classify players: Elite (above 28), Star (above 25), otherwise Regular. Add a "Level" column: Elite if PTS&gt;28, Star if PTS&gt;25, otherwise Regular.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Level", SWITCH(TRUE(), player_stats[PTS] &gt; 28, "Elite", player_stats[PTS] &gt; 25, "Star", "Regular"))</code></pre>
+<h3>Full display name</h3><p>Want to build a string like "LeBron (LAL)"? Concatenate text with the <b>&amp;</b> sign:<br><code>column1 &amp; " fixed text " &amp; column2</code><br><br>It is like + for numbers, but for text. Fixed text is written in quotes. The graphics team wants a name in the format "name (team)" — for example "LeBron James (LAL)". Add a "Display" column in the format: Name &amp; " (" &amp; Group &amp; ")".</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Display", player_stats[player] &amp; " (" &amp; player_stats[team] &amp; ")")</code></pre>
+<h3>Points-to-assists ratio</h3><p>Regular division (a/b) crashes if b=0. <b>DIVIDE</b> is safe:<br><code>DIVIDE(numerator, denominator, [default])</code><br><br>If the denominator is 0, it returns blank (or the default). Always prefer DIVIDE over /. The coach wants a "playing style" measure for the league: how many points per assist? (high ratio = a scoring league, low = a playmaking league) Calculate the ratio: total points (PTS) divided by total assists (AST). Use DIVIDE.</p><pre dir="ltr"><code>EVALUATE
+ROW("Points/Assist Ratio", DIVIDE(SUM(player_stats[PTS]), SUM(player_stats[AST])))</code></pre>
+<h2>Unit 7: CALCULATE</h2>
+<h3>Counting wins and losses</h3><p><b>CALCULATE</b> is the heart of DAX. It evaluates an expression <b>under a specific filter</b>:<br><code>CALCULATE(calculation, filter1, filter2, ...)</code><br><br>For example, "count games, but only ones won at home":<br><code>CALCULATE(COUNTROWS(game_info), game_info[result]=1)</code><br><br>It's like placing a temporary filter just for this calculation. Practice it repeatedly — it's critical! The CEO wants: how many games ended in a home win (result=1) and how many in a loss (result=0)? Show: home wins and losses, each with its own CALCULATE.</p><pre dir="ltr"><code>EVALUATE
+ROW("Wins", CALCULATE(COUNTROWS(game_info), game_info[result] = 1), "Losses", CALCULATE(COUNTROWS(game_info), game_info[result] = 0))</code></pre>
+<h3>The overall league average</h3><p>Sometimes you want to ignore filters — for example "the overall league average" that doesn't change even if you selected a team.<br><br><b>ALL</b> removes filters from a table:<br><code>CALCULATE(calculation, ALL(table))</code><br><br>This is especially useful for computing "percent of total" (in the next exercise). You want an anchor number: the overall league average, unaffected by any filter. Calculate average PTS while ignoring all filters (ALL).</p><pre dir="ltr"><code>EVALUATE
+ROW("League Average", CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats)))</code></pre>
+<h3>Percent of the league average</h3><p>"What percent does each group contribute?" is the most common pattern in management reports.<br><br>The idea: <b>group value ÷ total value × 100</b>. You get the total value with CALCULATE+ALL.<br><br>Let's combine it all: SUMMARIZE to group, ADDCOLUMNS to add the percentage, and CALCULATE+ALL for the total. Management report: for each team — its own average, and what percent that is of the league average. For each team: average PTS, and percent of the overall league average.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(
+  SUMMARIZE(player_stats, player_stats[team], "Average", AVERAGE(player_stats[PTS])),
+  "% of league", DIVIDE(AVERAGE(player_stats[PTS]), CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats))) * 100
+)</code></pre>
+<h2>Unit 8: Variables</h2>
+<h3>Percent per player with VAR</h3><p>When a formula gets complex, <b>VAR</b> lets you store an intermediate calculation under a name and reuse it — more readable and faster code:<br><code>VAR name = calculation<br>RETURN final_expression</code><br><br>You can chain several VARs in a row. The RETURN at the end returns the result. We'll calculate for each player what percentage of the total points they contributed. We'll use VAR to store the total. Calculate the total points in a VAR, then add a percent column for each player.</p><pre dir="ltr"><code>EVALUATE
+VAR total = SUM(player_stats[PTS])
+RETURN ADDCOLUMNS(player_stats, "Percent", DIVIDE(player_stats[PTS], total) * 100)</code></pre>
+<h3>How many variables together</h3><p>We compute the points-to-assist ratio for the entire league and classify it. VAR for total PTS, VAR for total AST, VAR for the ratio, then classify: "&gt;5 Scorer, &gt;3 Balanced, else Playmaker".</p><pre dir="ltr"><code>EVALUATE
+VAR p = SUM(player_stats[PTS])
+VAR a = SUM(player_stats[AST])
+VAR ratio = DIVIDE(p, a)
+RETURN ROW("Ratio", ratio, "Type", SWITCH(TRUE(), ratio &gt; 5, "Scorer", ratio &gt; 3, "Balanced", "Playmaker"))</code></pre>
+<h2>Unit 9: Advanced</h2>
+<h3>Rank the players</h3><p>Want to rank players (1, 2, 3...) by points? <b>RANKX</b>:<br><code>RANKX(ALL(Table), Column)</code><br><br>The ALL is important — it means "rank against all the players", not just against the current row. The stats team wants a ranking: place 1 for the player with the most points. Add a "Rank" column for each player by PTS.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "rank", RANKX(ALL(player_stats), player_stats[PTS]))</code></pre>
+<h3>The top 3 groups</h3><p>Weekly report: the 3 teams with the highest average points. Show the 3 teams with the highest average PTS.</p><pre dir="ltr"><code>EVALUATE
+TOPN(3, SUMMARIZE(player_stats, player_stats[team], "Average", AVERAGE(player_stats[PTS])), [Average], 0)</code></pre>
+<h3>List of LAL players</h3><p>Want a comma-separated list of all the players on a team? <b>CONCATENATEX</b> combines values from multiple rows into one piece of text:<br><code>CONCATENATEX(table, expression, delimiter)</code> The graphics team wants a single list of all LAL players separated by commas. Create a string with all LAL players separated by ", ".</p><pre dir="ltr"><code>EVALUATE
+ROW("LAL players", CONCATENATEX(FILTER(player_stats, player_stats[team] = "LAL"), player_stats[player], ", "))</code></pre>
+<h2>⭐ Unit 10: Business Cases</h2>
+<h3>Top 25% of players</h3><p>You've learned all the fundamentals. Now let's combine everything in real business scenarios — exactly what you'll do on the job as a data analyst.<br><br>These are challenging exercises that require combining several concepts. Take your time, use the hints, and feel the mastery! The league manager wants to identify the top quarter of players — for bonuses. What's their average points? Calculate average PTS only for players above the 75th percentile (PERCENTILE.INC with 0.75).</p><pre dir="ltr"><code>EVALUATE
+VAR p75 = PERCENTILE.INC(player_stats[PTS], 0.75)
+RETURN ROW("Top 25% average", CALCULATE(AVERAGE(player_stats[PTS]), FILTER(player_stats, player_stats[PTS] &gt; p75)))</code></pre>
+<h3>Full executive report</h3><p>The CEO wants one report that summarizes every team: average, percentage of the league, and ranking. A real executive dashboard. For each group: average PTS, percentage of the league, and ranking (RANKX).</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(
+  SUMMARIZE(player_stats, player_stats[team], "Average", AVERAGE(player_stats[PTS])),
+  "Pct of League", DIVIDE(AVERAGE(player_stats[PTS]), CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats))) * 100,
+  "Rank", RANKX(ALL(player_stats), AVERAGE(player_stats[PTS]))
+)</code></pre>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 // Global state — declared early to avoid ReferenceError in strict-ish browsers
 let vizCount = 0;

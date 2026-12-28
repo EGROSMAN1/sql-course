@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Guided Data Analysis Projects — End to End | SQL.course</title>
@@ -864,6 +869,237 @@
 
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>Guided Data Analysis Projects — End to End</h2>
+<p>5 guided end-to-end data projects: telecom analysis, real estate, COVID, sales and football. Step by step with real practice, ready for your data analyst portfolio.</p>
+<h2>Customer Churn Analysis - Telecom Company</h2>
+<h3>You are a new analyst at Partner. The CEO asked for a report: Who is churning, and why? Analyze the data step by step and provide recommendations. 15 customers with age, monthly_bill, tenure_months, churn (0/1), plan</h3>
+<h3>Step 1: Get to Know the Data</h3><p>Before analyzing, get familiar with the data. Load the dataset and print the first 5 rows. Load <code>telecom-churn</code>, print the first 5 rows and shape.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df.head())
+print("Shape:", df.shape)</code></pre><p>Hint: df.head() shows top 5, df.shape returns (rows, cols)</p>
+<h3>Step 2: Basic Statistics</h3><p>Now get a numerical picture: means, mins and maxes of numeric columns. Use <code>describe()</code> to display statistics of all numeric columns.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df.describe())</code></pre><p>Hint: df.describe() returns dict with count, mean, min, max</p>
+<h3>Step 3: How Many Customers Churned?</h3><p>First step before any model - check the size of the problem. How many customers actually churned? Calculate <b>churn rate</b> - percentage of customers with churn=1. Print: "X customers churned out of 15 (Y%)"</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df.filter("churn", "==", 1)
+total_churners = churners.shape[0]
+pct = round(total_churners / 15 * 100, 1)
+print(f"{total_churners} customers churned out of 15 ({pct}%)")</code></pre><p>Hint: pct = total_churners / 15 * 100, round(x, 1)</p>
+<h3>Step 4: Plans Comparison</h3><p>Is plan type related to churn? Group by plan and check churn rate per group. Group by plan, calculate mean churn for each group.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+result = df.groupby("plan").mean()
+print(result)</code></pre><p>Hint: groupby("plan").mean() gives mean per group</p>
+<h3>Step 5: Bill Analysis</h3><p>Do higher-paying customers churn more or less? Compare avg monthly bill between groups. Separate customers into 2 groups: churned (churn=1) and stayed (churn=0). Calculate mean <code>monthly_bill</code> for each.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+
+churners = df.filter("churn", "==", 1)
+stayed = df.filter("churn", "==", 0)
+
+churn_bill = churners["monthly_bill"].mean()
+stayed_bill = stayed["monthly_bill"].mean()
+
+print(f"Avg bill - churned: ${round(churn_bill, 1)}")
+print(f"Avg bill - stayed: ${round(stayed_bill, 1)}")</code></pre><p>Hint: stayed["monthly_bill"].mean()</p>
+<h3>Step 6: Recommendation to CEO</h3><p>You finished analyzing! Now generate a business insight: find the customer with highest risk - high age, high bill, low tenure. Print the customer with shortest tenure_months among those who churned. Use sort_values.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+
+churners = df.filter("churn", "==", 1)
+risky = churners.sort_values("tenure_months", ascending=True).head(1)
+
+print("⚠️ Customer who churned fastest:")
+print(risky)</code></pre><p>Hint: sort_values("tenure_months", ascending=True).head(1)</p>
+<h2>Tel Aviv Real Estate Market Analysis</h2>
+<h3>You are a real estate consultant. A client wants to know: Where is it most profitable to buy? Which neighborhood has the cheapest price/sqm? What is your recommendation? 8 apartments in 8 different TLV neighborhoods</h3>
+<h3>Step 1: Display the Data</h3><p>First check: how many neighborhoods? What columns? Load <code>real-estate</code> and print the full table + columns.</p><pre dir="ltr"><code>df = data.load("real-estate")
+print(df)
+print("Columns:", df.columns)</code></pre><p>Hint: pd.columns for column list</p>
+<h3>Step 2: Price per Square Meter</h3><p>price_m is total price in millions. We need to calculate price per sqm to know what is really cheap. Add a new column <code>price_per_sqm</code> = price_m * 1000000 / sqm.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price = df["price_m"][i] * 1000000
+    sqm = df["sqm"][i]
+    price_list.append(round(price / sqm))
+
+df["price_per_sqm"] = price_list
+print(df)</code></pre><p>Hint: loop through i in range(df.shape[0]) and price/sqm</p>
+<h3>Step 3: Cheapest Neighborhoods</h3><p>Sort cheap to expensive by price_per_sqm - the first ones are the recommendation for your client! Sort by <code>price_per_sqm</code> ascending and print the whole table.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price_list.append(round(df["price_m"][i] * 1000000 / df["sqm"][i]))
+df["price_per_sqm"] = price_list
+
+result = df.sort_values("price_per_sqm", ascending=True)
+print(result)</code></pre><p>Hint: sort_values("price_per_sqm", ascending=True)</p>
+<h3>Step 4: Large Apartments Only</h3><p>Your client wants at least 4 rooms. Filter. Filter apartments with <code>rooms &gt;= 4</code> and sort cheap to expensive.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price_list.append(round(df["price_m"][i] * 1000000 / df["sqm"][i]))
+df["price_per_sqm"] = price_list
+
+big = df.filter("rooms", "&gt;=", 4)
+result = big.sort_values("price_per_sqm", ascending=True)
+print(result)</code></pre><p>Hint: df.filter("rooms", "&gt;=", 4)</p>
+<h3>Step 5: Overall Statistics</h3><p>What does the market look like overall? Mean, min, max. Print mean, min and max of <code>price_per_sqm</code>.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price_list.append(round(df["price_m"][i] * 1000000 / df["sqm"][i]))
+df["price_per_sqm"] = price_list
+
+avg = df["price_per_sqm"].mean()
+min_p = df["price_per_sqm"].min()
+max_p = df["price_per_sqm"].max()
+
+print(f"Average: ${round(avg):,}/sqm")
+print(f"Cheapest: ${min_p:,}/sqm")
+print(f"Most expensive: ${max_p:,}/sqm")</code></pre><p>Hint: .mean(), .min(), .max() on Series</p>
+<h2>COVID Wave Analysis - Ministry of Health</h2>
+<h3>You are an analyst at the Ministry of Health. The CEO wants a weekly report: When did the wave peak? Total cases? Positivity rate? 8 weeks of data: date, positive, tested, hospitalized</h3>
+<h3>Step 1: Initial Overview</h3><p>What do we have? How many weeks? What data was collected? Load <code>covid-israel</code> and display the table + shape.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+print(df)
+print("Shape:", df.shape)</code></pre><p>Hint: data.load + df.shape</p>
+<h3>Step 2: Wave Peak</h3><p>On which date did positive cases peak? Find max <code>positive</code> value and its date.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+peak = df.sort_values("positive", ascending=False).head(1)
+print("Wave peak:")
+print(peak)</code></pre><p>Hint: sort_values descending + head(1)</p>
+<h3>Step 3: Total Cases</h3><p>Calculate total cases and tests over the period. Sum <code>positive</code> and <code>tested</code> columns.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+total_pos = df["positive"].sum()
+total_tested = df["tested"].sum()
+
+print(f"Total positive: {total_pos:,}")
+print(f"Total tested: {total_tested:,}")</code></pre><p>Hint: df["col"].sum()</p>
+<h3>Step 4: Positivity Rate</h3><p>Critical metric: percentage of tests that come back positive. High rate = wave at full force. Add column <code>positive_rate</code> = positive/tested * 100 (rounded to 2 decimals).</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+rates = []
+for i in range(df.shape[0]):
+    rate = round(df["positive"][i] / df["tested"][i] * 100, 2)
+    rates.append(rate)
+
+df["positive_rate"] = rates
+print(df)</code></pre><p>Hint: positive / tested * 100</p>
+<h3>Step 5: Hospital Load</h3><p>What percentage of positive cases get hospitalized? High = system overload. Calculate hospitalization rate per week: <code>hospitalized / positive * 100</code>.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+hosp_rates = []
+for i in range(df.shape[0]):
+    rate = round(df["hospitalized"][i] / df["positive"][i] * 100, 2)
+    hosp_rates.append(rate)
+
+df["hosp_rate"] = hosp_rates
+print(df[["date", "positive", "hospitalized", "hosp_rate"]])</code></pre><p>Hint: hospitalized / positive * 100</p>
+<h3>Step 6: Summary to CEO</h3><p>Final insight: when did the trend start declining? Compare first 4 weeks vs last 4 weeks. Print mean positive for each.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+first_4 = df.head(4)
+last_4 = df.tail(4)
+
+avg_first = first_4["positive"].mean()
+avg_last = last_4["positive"].mean()
+
+print(f"First 4 weeks avg: {round(avg_first):,}")
+print(f"Last 4 weeks avg: {round(avg_last):,}")
+
+if avg_last &lt; avg_first:
+    print("✅ Trend declining - wave receding")
+else:
+    print("⚠️ Trend rising - intervention needed")</code></pre><p>Hint: df.head(4) and df.tail(4)</p>
+<h2>Monthly Sales Dashboard</h2>
+<h3>You are an analyst at a store. Management wants an annual report: Which month was best? What is the growth? What is the average? 12 months sales: month, revenue, units</h3>
+<h3>Step 1: Overview</h3><p>First - what do we have? 12 rows, one per month. Load <code>sales</code>, print the table.</p><pre dir="ltr"><code>df = data.load("sales")
+print(df)</code></pre><p>Hint: data.load("sales") + print</p>
+<h3>Step 2: Best Month</h3><p>Which month was the winner? Find the month with highest <code>revenue</code>. Use sort_values descending + head.</p><pre dir="ltr"><code>df = data.load("sales")
+
+top = df.sort_values("revenue", ascending=False).head(1)
+print("🏆 Best month:")
+print(top)</code></pre><p>Hint: sort_values("revenue", ascending=False).head(1)</p>
+<h3>Step 3: Worst Month</h3><p>And who was weakest? Worth understanding why. Find the month with lowest <code>revenue</code>.</p><pre dir="ltr"><code>df = data.load("sales")
+
+worst = df.sort_values("revenue", ascending=True).head(1)
+print("📉 Weakest month:")
+print(worst)</code></pre><p>Hint: sort_values ascending=True</p>
+<h3>Step 4: Annual Totals</h3><p>First metric for summary report - revenue + units. Sum revenue and units for the year.</p><pre dir="ltr"><code>df = data.load("sales")
+
+total_rev = df["revenue"].sum()
+total_units = df["units"].sum()
+
+print(f"💰 Total annual revenue: ${total_rev:,}")
+print(f"📦 Total units: {total_units:,}")</code></pre><p>Hint: df["col"].sum()</p>
+<h3>Step 5: Average Price per Unit</h3><p>Business insight: what is the average price we get per unit? Calculate <code>revenue / units</code> for each month and print the annual average.</p><pre dir="ltr"><code>df = data.load("sales")
+
+prices = []
+for i in range(df.shape[0]):
+    p = df["revenue"][i] / df["units"][i]
+    prices.append(round(p, 2))
+
+df["avg_price"] = prices
+
+overall_avg = sum(prices) / len(prices)
+print(f"Average price per unit: ${round(overall_avg, 2)}")
+print(df[["month", "avg_price"]])</code></pre><p>Hint: revenue/units per row</p>
+<h3>Step 6: Seasonality</h3><p>Is there a strong season? Compare H1 (Q1+Q2) to H2 (Q3+Q4). Print mean revenue in first 6 months vs last 6 months.</p><pre dir="ltr"><code>df = data.load("sales")
+
+h1 = df.head(6)
+h2 = df.tail(6)
+
+avg_h1 = h1["revenue"].mean()
+avg_h2 = h2["revenue"].mean()
+
+print(f"First half (Jan-Jun): ${round(avg_h1):,}")
+print(f"Second half (Jul-Dec): ${round(avg_h2):,}")
+
+growth = round((avg_h2 - avg_h1) / avg_h1 * 100, 1)
+print(f"📈 Growth: {growth}%")</code></pre><p>Hint: head(6) and tail(6)</p>
+<h2>Israeli Premier League Analysis</h2>
+<h3>You are a sports journalist writing a season summary. Who is first place? Who is the best defensive team? What is the win rate? 5 teams with points, wins, draws, losses, goals</h3>
+<h3>Step 1: League Table</h3><p>Let's get to know the teams. How many are there? What metrics? Load <code>football</code> and display the table.</p><pre dir="ltr"><code>df = data.load("football")
+print(df)</code></pre><p>Hint: data.load("football")</p>
+<h3>Step 2: The Champion</h3><p>The team with most points is the champion. Sort by <code>points</code> descending and show only team name and points.</p><pre dir="ltr"><code>df = data.load("football")
+
+result = df.sort_values("points", ascending=False)
+print(result[["team", "points"]])</code></pre><p>Hint: sort_values + selecting columns with list</p>
+<h3>Step 3: Defensive Team</h3><p>Lowest goals_against = best defense. Find the team with lowest <code>goals_against</code>.</p><pre dir="ltr"><code>df = data.load("football")
+
+best_defense = df.sort_values("goals_against", ascending=True).head(1)
+print("🛡️ Strongest defense:")
+print(best_defense[["team", "goals_against"]])</code></pre><p>Hint: sort_values ascending on goals_against</p>
+<h3>Step 4: Goal Difference</h3><p>Goal difference = goals_for - goals_against. Higher = more dominant team. Add column <code>goal_diff</code> and sort descending.</p><pre dir="ltr"><code>df = data.load("football")
+
+diffs = []
+for i in range(df.shape[0]):
+    diff = df["goals_for"][i] - df["goals_against"][i]
+    diffs.append(diff)
+
+df["goal_diff"] = diffs
+result = df.sort_values("goal_diff", ascending=False)
+print(result[["team", "goals_for", "goals_against", "goal_diff"]])</code></pre><p>Hint: goals_for - goals_against per row</p>
+<h3>Step 5: Win Rate</h3><p>True test: percentage of games won. Total games = wins + draws + losses. Add column <code>win_rate</code> = wins / (wins+draws+losses) * 100, rounded to 1 decimal.</p><pre dir="ltr"><code>df = data.load("football")
+
+rates = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    rate = round(df["wins"][i] / total * 100, 1)
+    rates.append(rate)
+
+df["win_rate"] = rates
+result = df.sort_values("win_rate", ascending=False)
+print(result[["team", "wins", "win_rate"]])</code></pre><p>Hint: wins / total_games * 100</p>
+<h3>Step 6: Write the Headline</h3><p>You finished analyzing! Now write one headline summarizing everything using the fields you created. Print 3-line summary: champion, best defense, best goal difference.</p><pre dir="ltr"><code>df = data.load("football")
+
+champion = df.sort_values("points", ascending=False).head(1)["team"][0]
+best_def = df.sort_values("goals_against", ascending=True).head(1)["team"][0]
+
+diffs = []
+for i in range(df.shape[0]):
+    diffs.append(df["goals_for"][i] - df["goals_against"][i])
+df["goal_diff"] = diffs
+best_diff = df.sort_values("goal_diff", ascending=False).head(1)["team"][0]
+
+print(f"🏆 Champion: {champion}")
+print(f"🛡️ Defense: {best_def}")
+print(f"⚽ Goal diff: {best_diff}")</code></pre><p>Hint: ["team"][0] to get single value</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 (function() {
   'use strict';

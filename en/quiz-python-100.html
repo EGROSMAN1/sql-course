@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>100 Python exercises - from hard to easy | Python Basics</title>
@@ -1250,6 +1255,442 @@ button:not(.cell-icon-btn):not(.jump-btn):not(.ex-nav-btn):not(.reset-btn):not(.
 
 <main class="ex-wrap" id="exercises"></main>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>100 Python exercises - from hard to easy</h2>
+<p>100 Python exercises with live execution in the browser. Ordered from hard to easy - from functions and files to your first print statement. Real practice in the Skulpt simulator.</p>
+<h2>Files + try/except</h2>
+<p>Write a function <code>load_data()</code> that simulates loading from a file: given <code>raw = "Eliran,32
+Tomer,28"</code>, split it into lines, split each line by comma, and build a dictionary where the key is the name and the value is the age as an integer (<code>int</code>). Return the dictionary from the function, save it in a variable, and print it.</p><pre dir="ltr"><code>raw = "Eliran,32\nTomer,28"
+
+def load_data():
+    result = {}
+    for line in raw.split("\n"):
+        name, age = line.split(",")
+        result[name] = int(age)
+    return result
+
+data = load_data()
+print(data)</code></pre><p>Breaking text into lines and then into fields is the first step in loading any file: split('
+') splits lines, split(',') splits columns. Note that split always returns strings — the age '32' is text until you convert it with int(), and without the conversion any calculation on it will fail or behave like concatenation. The form name, age = line.split(',') is more readable than parts[0]/parts[1], but it blows up if a line has a different number of fields — so in real code you check the list's length before unpacking.</p>
+<h2>while + menu loop</h2>
+<p>Build a <code>while True</code> loop that simulates a menu: it goes one by one through <code>actions = ["work", "rest", "exit"]</code>, printing the current action on each iteration, and when it reaches <code>"exit"</code> it adds <code>"Finished"</code> to the <code>log</code> list and breaks. At the end, print <code>log</code>.</p><pre dir="ltr"><code>actions = ["work", "rest", "exit"]
+log = []
+i = 0
+while True:
+    action = actions[i]
+    print(action)
+    if action == "exit":
+        log.append("Finished")
+        break
+    i += 1
+
+print(log)</code></pre><p>while True creates an infinite loop, and exiting it is your responsibility — break is the exit. This pattern is right when you don't know in advance how many iterations there will be (a menu waiting for user input), but it's dangerous: if index i keeps growing without bound and the break condition never holds, you'll get an IndexError or a stuck loop. When iterating over a list of known length — for is the right tool.</p>
+<h2>List of dictionaries</h2>
+<p>Given: <code>products = [{"name": "PC", "price": 1000}, {"name": "Mouse", "price": 50}, {"name": "Keyboard", "price": 300}]</code>. Write a function <code>get_expensive(items)</code> that receives a list of products and returns a list of the <b>names</b> of the products whose price is above 100 (not the dictionaries themselves). Run it on <code>products</code> and print the result.</p><pre dir="ltr"><code>products = [{"name": "PC", "price": 1000}, {"name": "Mouse", "price": 50}, {"name": "Keyboard", "price": 300}]
+
+def get_expensive(items):
+    result = []
+    for p in items:
+        if p["price"] &gt; 100:
+            result.append(p["name"])
+    return result
+
+print(get_expensive(products))</code></pre><p>A list of dicts is the most common structure for representing a table in pure Python — each dict is a row and each key is a column. The loop goes row by row, the condition filters, and append collects only what was asked for — here p['name'] and not the whole p, otherwise entire rows would be returned instead of names. Same logic in one line: [p['name'] for p in items if p['price'] &gt; 100].</p>
+<h2>Multiple try/except</h2>
+<p>Catch two different errors in two <b>separate</b> <code>try</code> blocks: in the first block compute <code>10 / 0</code> and catch <code>ZeroDivisionError</code>, in the second block compute <code>int("abc")</code> and catch <code>ValueError</code>. Print a unique message for each error type.</p><pre dir="ltr"><code>try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+
+try:
+    print(int("abc"))
+except ValueError:
+    print("Please enter numbers only")</code></pre><p>Every try block stops at the first error — everything after it within that same try simply doesn't run. So to test two different errors you need two separate try blocks, not one try with two excepts. Catching a specific error type (ZeroDivisionError, ValueError) is preferable to a bare except, because it only handles what you expected and leaves real bugs visible.</p>
+<h2>Sets - intersection</h2>
+<h3>Given: set_a = {1, 2, 3, 7} and set_b = {3, 4, 5, 7} . Produce a sorted list of only the common elements.</h3><pre dir="ltr"><code>set_a = {1, 2, 3, 7}
+set_b = {3, 4, 5, 7}
+common = list(set_a.intersection(set_b))
+common.sort()
+print(common)</code></pre><p>Set intersection answers 'what's common to both sets' in one operation, instead of a double loop with in. The notation set_a &amp; set_b means exactly the same as set_a.intersection(set_b). Since a set doesn't preserve order, you wrap it in sorted() to get consistent, comparable output — sorted returns a new list, whereas .sort() exists only on lists and modifies them in place.</p>
+<h2>Dynamic dictionary</h2>
+<h3>Build update_inventory(inventory, item) : if the item exists, add 1 to the quantity. If not, add it with quantity 1. Add "apple" three times and "banana" once, print the dictionary.</h3><pre dir="ltr"><code>def update_inventory(inv, item):
+    if item in inv:
+        inv[item] += 1
+    else:
+        inv[item] = 1
+
+inventory = {}
+update_inventory(inventory, "apple")
+update_inventory(inventory, "apple")
+update_inventory(inventory, "apple")
+update_inventory(inventory, "banana")
+print(inventory)</code></pre><p>A dict passed to a function is passed by reference: the function modifies the original dict even without a return — so inventory gets updated after the calls. The if item in inv / else pattern is the explicit form; the professional shortcut is inv[item] = inv.get(item, 0) + 1, which returns 0 when the key is missing. If you write inv[item] += 1 without checking, you'll get a KeyError the first time.</p>
+<h2>Dictionary + f-string</h2>
+<h3>Given: students = {"Gal": 95, "Tomer": 78, "Yael": 92, "Dan": 90, "Noa": 65} . In a loop, print only the students whose grade is above 90 (exactly 90 is not included) in the format: {name} got {grade} .</h3><pre dir="ltr"><code>students = {"Gal": 95, "Tomer": 78, "Yael": 92, "Dan": 90, "Noa": 65}
+for name, grade in students.items():
+    if grade &gt; 90:
+        print(f"{name} got {grade}")</code></pre><p>for name, grade in students.items() unpacks each key-value pair into two variables; without .items(), the loop would return only the keys and grade wouldn't exist. Note the boundary: 'above 90' means &gt; 90, so a student with exactly 90 isn't included — swapping to &gt;= is the most common filtering mistake, and here it changes the result.</p>
+<h2>Function + default</h2>
+<h3>Build calculate_discount(price, discount=0.10) that returns the price after a discount. Call it twice: (100) and (200, 0.25) . Print the results.</h3><pre dir="ltr"><code>def calculate_discount(price, discount=0.10):
+    return price - (price * discount)
+
+print(calculate_discount(100))
+print(calculate_discount(200, 0.25))</code></pre><p>A default value makes a parameter optional: calling with one argument uses 0.10, and calling with two overrides it. The notation 0.1 and 0.10 are completely identical to the computer. Two rules to remember: a parameter with a default must come after parameters without one, and a default of type list or dict is a trap — it's created once and shared across all calls.</p>
+<h2>set to remove duplicates</h2>
+<p>Given: <code>words = ["apple", "banana", "apple", "cherry", "banana", "date"]</code>. Produce a list without duplicates, sorted alphabetically (the sort is necessary — a set doesn't preserve order). Print the list and the number of unique elements.</p><pre dir="ltr"><code>words = ["apple", "banana", "apple", "cherry", "banana", "date"]
+unique = sorted(list(set(words)))
+print(unique)
+print(len(unique))</code></pre><p>set(words) removes duplicates in one line, but it pays for that in order: a set is an unordered collection, so you need sorted() to get stable output. sorted() already returns a list — wrapping it in list() is redundant. If preserving the original appearance order matters, use list(dict.fromkeys(words)).</p>
+<h2>FizzBuzz - Complex Conditions</h2>
+<h3>Print "Bingo" for every number in the range 1-30 that's divisible by both 3 and 5. Use continue to skip every number that doesn't meet the condition (guard clause) — so continue has a real role.</h3><pre dir="ltr"><code>for i in range(1, 31):
+    if i % 3 != 0 or i % 5 != 0:
+        continue
+    print("Bingo")</code></pre><p>continue jumps to the next iteration, so it only has value when it appears before additional code — else: continue at the end of the loop is dead code. The professional pattern is a guard clause: reject early what you don't care about (if i % 3 != 0 or i % 5 != 0: continue) and keep the main code flat and unnested. Note that inverting the condition turned and into or — that's De Morgan's rule, and divisible by 3 and by 5 is equivalent to divisible by 15.</p>
+<h2>Dictionary - Create/Add/Delete</h2>
+<h3>Create an empty dictionary config . Add the key "theme" with the value "dark" . Add another key "font" = 14 . Delete "theme" . Print the dictionary.</h3><pre dir="ltr"><code>config = {}
+config["theme"] = "dark"
+config["font"] = 14
+del config["theme"]
+print(config)</code></pre><p>A dict is built dynamically: assigning to a new key creates it, assigning to an existing key overwrites it. There are two ways to delete — del config['theme'] is a statement that returns nothing, while config.pop('theme') deletes and returns the value. Both throw a KeyError on a nonexistent key; only pop has a safety net in the form of a default value: config.pop('theme', None).</p>
+<h2>dict.get()</h2>
+<h3>Given: data = {"name": "Eliran", "age": 32} . Safely retrieve "status" with .get() and a default value of "Offline" . Print it.</h3><pre dir="ltr"><code>data = {"name": "Eliran", "age": 32}
+print(data.get("status", "Offline"))</code></pre><p>data['status'] would crash the program with a KeyError, because the key doesn't exist. .get instead returns a default value — here 'Offline', and without a second argument it returns None. This is the right tool for partial data from an API or a file, but note the flip side: .get will also swallow a typo in the key and return the default instead of alerting you.</p>
+<h2>Scope - local variable</h2>
+<h3>Build a function my_func() that defines x = 10 inside it. Catch the NameError you get when trying to print x outside the function. Print: "x is local" .</h3><pre dir="ltr"><code>def my_func():
+    x = 10
+
+my_func()
+try:
+    print(x)
+except NameError:
+    print("x is local")</code></pre><p>A variable created inside a function lives only while it runs and is deleted on exit — this is local scope, so accessing x from outside produces a NameError. The correct way to get a value out is return, not global. The variation you'll meet on the job is UnboundLocalError: a function that reads a global variable and then assigns to it — Python decides it's local for the entire function.</p>
+<h2>strip + int</h2>
+<h3>Given: user_input = " 123 " (with spaces). Clean the spaces with .strip() and convert to int. Print the result times 2.</h3><pre dir="ltr"><code>user_input = "   123   "
+num = int(user_input.strip())
+print(num * 2)</code></pre><p>Text input almost always arrives dirty with spaces: strip() cleans spaces from the start and end of the string only — not the middle. int() converts a clean string to a number, and from there you can calculate; without the conversion '123' * 2 would produce '123123'. If the string isn't a number, int throws a ValueError — in real code you wrap it in try/except.</p>
+<h2>append + pop</h2>
+<h3>Given: names = ["Alice", "Bob", "Carol"] . Add "David" to the end and then remove the first one (index 0). Print the list.</h3><pre dir="ltr"><code>names = ["Alice", "Bob", "Carol"]
+names.append("David")
+names.pop(0)
+print(names)</code></pre><p>A list has three ways to delete that are easy to mix up: pop(0) deletes by index and returns the value, del names[0] deletes by index without returning anything, and remove('Alice') deletes by value. pop() with no argument removes the last element. Note: deleting from a list while looping over it skips elements — work on a copy instead.</p>
+<h2>tuple immutability</h2>
+<h3>Given: my_tuple = (10, 20, 30) . Try updating my_tuple[1] = 5 and catch the TypeError. Print: "Tuples cannot be modified" .</h3><pre dir="ltr"><code>my_tuple = (10, 20, 30)
+try:
+    my_tuple[1] = 5
+except TypeError:
+    print("Tuples cannot be modified")</code></pre><p>A tuple is immutable: once created, you can't replace an element, so assignment throws a TypeError. You can create a new tuple (my_tuple = my_tuple + (4,)) but that's a different object, not an in-place change. Note the subtlety: if a list sits inside the tuple, the list itself is still mutable — the fixedness is about the references, not their contents.</p>
+<h2>from import</h2>
+<h3>Import the random module and set random.seed(7) so the result is reproducible. Also import the choice function directly with from random import choice , use it to pick a value from ["Heads", "Tails"] , and print it.</h3><pre dir="ltr"><code>import random
+random.seed(7)
+from random import choice
+print(choice(["Heads", "Tails"]))</code></pre><p>import random imports the whole module, and then you access things through it (random.seed, random.choice), whereas from random import choice brings the function itself into your namespace — after which random.seed isn't available unless you also import the module. seed sets the starting point of the random generator so that runs are reproducible — but that guarantee holds within the same engine and the same version, not between Skulpt and CPython.</p>
+<h2>pip - concepts</h2>
+<h3>You can't run pip install from Python code — it's a terminal command. Print the command that installs the requests library as a string.</h3><pre dir="ltr"><code>print("pip install requests")</code></pre><p>pip is a command-line tool that installs packages into a Python environment — it's not part of the Python language itself, so pip install inside a .py file is a syntax error. In a notebook (Jupyter/Colab) you prefix it with an exclamation mark: !pip install requests. In an environment with multiple Python versions, the safe form is python -m pip install requests, and in a real project everything is centralized in requirements.txt.</p>
+<h2>string.replace</h2>
+<h3>Given: email = "admin@site.com" . Replace "site" with "company" . Print the result.</h3><pre dir="ltr"><code>email = "admin@site.com"
+email = email.replace("site", "company")
+print(email)</code></pre><p>Strings in Python are immutable: replace doesn't change the original but returns a new string — so you must save the result back into the variable, otherwise the code 'runs' and nothing happens. If the substring isn't found, replace silently returns the original with no error, and you can limit the number of replacements with a third parameter: replace('a', 'b', 1).</p>
+<h2>while + counter</h2>
+<h3>Start with count = 0 . While count &lt; 5 — print the value and then increment by 1. Print a final line: "Done" .</h3><pre dir="ltr"><code>count = 0
+while count &lt; 5:
+    print(count)
+    count += 1
+print("Done")</code></pre><p>while checks the condition before every iteration, so the responsibility for advancing the counter is yours — forgetting count += 1 creates an infinite loop. Note that after the loop count equals 5, not 4: the condition is checked and fails precisely at that value. The Done print is outside the loop only thanks to the indentation — indentation in Python is syntax, not styling.</p>
+<h2>negative index</h2>
+<h3>Given: txt = "Python" . print only the last letter (use the negative index -1 ).</h3><pre dir="ltr"><code>txt = "Python"
+print(txt[-1])</code></pre><p>A negative index counts from the end: -1 is the last element, -2 the one before it — a convenient shortcut for txt[len(txt)-1]. Note that -0 doesn't exist (0 and -0 are the same), and that on an empty string every index including -1 raises IndexError. The exact same rule applies to lists.</p>
+<h2>slicing</h2>
+<h3>Given: nums = [1, 2, 3, 4, 5] . slice it to [2, 3, 4] using slicing. slicing. Print.</h3><pre dir="ltr"><code>nums = [1, 2, 3, 4, 5]
+print(nums[1:4])</code></pre><p>Slicing [start:stop] includes start and excludes stop — so [1:4] returns three elements, from index 1 to 3. You can omit a side ([:3] from the start, [2:] to the end), use negative indices ([1:-1]), and add a step ([::2] every other, [::-1] reversed). A slice always returns a new object — a shallow copy — whereas nums[1] returns the element itself.</p>
+<h2>or operator</h2>
+<h3>Given: x = 12 and y = 5 . Check whether x &gt; 10 or y == 5 . If so, print "Match" .</h3><pre dir="ltr"><code>x = 12
+y = 5
+if x &gt; 10 or y == 5:
+    print("Match")</code></pre><p>or returns true if at least one condition holds, and Python stops as soon as the answer is known (short-circuit): if x &gt; 10 is true, the expression y == 5 isn't checked at all. This isn't just an optimization — it's a way to guard a risky condition, for example if not data or data[0] == 5. Note the precedence: and binds tighter than or, and when in doubt, prefer parentheses.</p>
+<h2>file write (simulated)</h2>
+<h3>Simulate writing to a file: save the string "Done" in the variable file_content , then print it.</h3><pre dir="ltr"><code>file_content = "Done"
+print(file_content)</code></pre><p>The simulator runs in the browser and has no access to a file system, so 'writing' here is just saving text to a variable. In real Python the standard form is with open('data.txt', 'w', encoding='utf-8') as f: f.write(file_content) — the with closes the file automatically even if an error was thrown. Note that 'w' overwrites an existing file, while 'a' appends to its end.</p>
+<h2>function + return + if/else</h2>
+<h3>Build get_max(a, b) that returns the larger of the two. Call it with (7, 12) and (20, 5) . Print the results.</h3><pre dir="ltr"><code>def get_max(a, b):
+    if a &gt; b:
+        return a
+    else:
+        return b
+
+print(get_max(7, 12))
+print(get_max(20, 5))</code></pre><p>A function that returns a value is more useful than one that prints: you can use the result later in the computation. return also ends the function immediately — so the else here isn't required. Note the case a == b: the condition a &gt; b fails and the function returns b, and that's correct behavior. In practice you'd simply write max(a, b), or return a if a &gt; b else b.</p>
+<h2>mini-pandas equivalent</h2>
+<p>Build a "manual" DataFrame — a dict of lists: <code>{"name": ["A", "B", "C"], "score": [80, 90, 70]}</code>. Print the <code>score</code> column, then compute and print its average (the sum of values divided by the <b>number of rows in the column</b> — note that <code>len(df)</code> returns the number of columns).</p><pre dir="ltr"><code>df = {"name": ["A", "B", "C"], "score": [80, 90, 70]}
+scores = df["score"]
+print(scores)
+print(sum(scores) / len(scores))</code></pre><p>A dictionary of lists is a minimal 'table': the keys are the column names and the lists are the values. Notice the difference that trips people up: len(df) returns the number of columns (the keys), while len(df['score']) is the number of rows — an average must be divided by the number of rows. In real pandas all of this is shortened to df['score'].mean(), with one important difference: mean ignores missing values (NaN) while sum/len count them.</p>
+<h2>return vs print</h2>
+<h3>Build add(a, b) that returns the sum (doesn't print). Save the result in the variable result and print it.</h3><pre dir="ltr"><code>def add(a, b):
+    return a + b
+
+result = add(5, 7)
+print(result)</code></pre><p>return produces a value out of the function so you can keep working with it; print just displays text on the screen and returns None. The difference shows up the moment you try to use the result: result = add(5, 7) stores 12, but if add had printed instead, result would be None. A function without a return always returns None — and that's the common source of a TypeError later in the code.</p>
+<h2>f-string with variables</h2>
+<h3>Define user = "Eliran" and score = 95 . Use an f-string to print: User Eliran scored 95 points .</h3><pre dir="ltr"><code>user = "Eliran"
+score = 95
+print(f"User {user} scored {score} points")</code></pre><p>An f-string embeds variable values inside a string: everything inside {} is evaluated and substituted. Forgetting the f is the common mistake — the result will be the literal 'User {user}'. The real power is in formatting: f'{price:.2f}' for two digits after the decimal point, f'{n:,}' with a thousands separator — exactly what reports need.</p>
+<h2>"in" operator</h2>
+<h3>Given: users = {"admin": "Eliran", "guest": "Anonymous"} . Check if "admin" is in the dictionary. If so print "User exists" .</h3><pre dir="ltr"><code>users = {"admin": "Eliran", "guest": "Anonymous"}
+if "admin" in users:
+    print("User exists")</code></pre><p>The in operator on a dictionary checks keys only — 'admin' in users is True, but 'Eliran' in users is False even though it's a value in the dictionary; for values use in users.values(). This is also why a dictionary is fast: the lookup is constant-time via a hash table, while a list lookup goes item by item.</p>
+<h2>list.sort()</h2>
+<h3>Given: scores = [85, 72, 95, 60, 88] . Sort from smallest to largest with .sort() . Print the list and the lowest score.</h3><pre dir="ltr"><code>scores = [85, 72, 95, 60, 88]
+scores.sort()
+print(scores)
+print(scores[0])</code></pre><p>.sort() sorts the list in place and returns None — so scores = scores.sort() is a classic bug that wipes out your data. If you need a sorted copy without touching the original, use sorted(scores). After sorting ascending, scores[0] is the minimum, but min(scores) is more readable and doesn’t require sorting.</p>
+<h2>range with a step</h2>
+<h3>Print all the even numbers from 0 to 10 (inclusive) using range(0, 11, 2) .</h3><pre dir="ltr"><code>for i in range(0, 11, 2):
+    print(i)</code></pre><p>range(start, stop, step) includes the start and excludes the stop — so to reach 10 you have to write 11. The third argument sets the step, and it can be negative to count down: range(10, -1, -2). Note that range isn't a list but an object that generates values on the fly; to see them you need to loop over it or wrap it in list().</p>
+<h2>len()</h2>
+<h3>Given: list_a = [10, 20, 30, 40, 50] . Print the length of the list.</h3><pre dir="ltr"><code>list_a = [10, 20, 30, 40, 50]
+print(len(list_a))</code></pre><p>len() returns the number of elements and works on any collection: list, string, tuple, set, and dictionary (where it counts keys). On a number it raises TypeError, because a number has no length. Remember that the last index is len(x) - 1 — this confusion is the most common source of IndexError.</p>
+<h2>type()</h2>
+<h3>Print the data type of 3.14 . It should print &lt;class 'float'&gt; .</h3><pre dir="ltr"><code>print(type(3.14))</code></pre><p>type() reveals the data's type at runtime — useful for diagnosing when something doesn't behave as expected. For checks within the code itself, isinstance(x, float) is preferable, since it also recognizes subclasses. Note that 3.0 is a float even without a fraction, and that float calculations aren't perfectly precise: 0.1 + 0.2 doesn't exactly equal 0.3 — for money, use Decimal or explicit rounding.</p>
+<h2>str to int</h2>
+<h3>Set: x = "50" . Convert to int and multiply by 2. Print.</h3><pre dir="ltr"><code>x = "50"
+print(int(x) * 2)</code></pre><p>Explicit conversion between types is the step that separates text from a number: '50' * 2 returns '5050' (concatenation), while int('50') * 2 returns 100 — the first one doesn't throw an error, so it's easy to miss. int fails with a ValueError on non-numeric text, and also on '50.0' — there you need int(float('50.0')). This is exactly why a column read from a file needs explicit conversion before a calculation.</p>
+<h2>if/else</h2>
+<h3>Given: age = 16 . If less than 18 print "Minor" , otherwise "Adult" .</h3><pre dir="ltr"><code>age = 16
+if age &lt; 18:
+    print("Minor")
+else:
+    print("Adult")</code></pre><p>if/else splits the flow into two mutually exclusive paths — exactly one of them runs. Note the boundary: age &lt; 18 doesn't include 18 itself, so an 18-year-old gets 'Adult'. When it comes to assigning a value, you can shorten it to one line: status = 'Minor' if age &lt; 18 else 'Adult'.</p>
+<h2>random.randint</h2>
+<h3>Import random . Set random.seed(10) . Generate a random number between 1 and 10 and print it. (Use the seed so it’s predictable)</h3><pre dir="ltr"><code>import random
+random.seed(10)
+print(random.randint(1, 10))</code></pre><p>seed sets the starting point of the random generator: the same seed produces the same sequence, and that's what lets you reproduce an experiment or a test. This guarantee holds within the same engine and version — Skulpt in the browser and CPython on your computer will return different values for the same seed. Note that randint(1, 10) includes both 1 and 10, unlike range, which doesn't include the upper bound.</p>
+<h2>dict access</h2>
+<h3>Given: address = {"city": "Tel Aviv", "street": "Rothschild"} . Retrieve the value of the key "city" and print it.</h3><pre dir="ltr"><code>address = {"city": "Tel Aviv", "street": "Rothschild"}
+print(address["city"])</code></pre><p>Accessing a dictionary with square brackets returns the value of the key — and single and double quotes are completely equivalent in Python. If the key doesn't exist you'll get a KeyError; for uncertain data use .get('city', 'Unknown'). Keys are case-sensitive: 'City' and 'city' are two different keys.</p>
+<h2>string.upper</h2>
+<h3>Given: title = "welcome to python" . Convert to uppercase and print it.</h3><pre dir="ltr"><code>title = "welcome to python"
+print(title.upper())</code></pre><p>upper() returns a new string in uppercase — the original stays as it was, since strings are immutable. The everyday use isn’t about looks but normalization: before comparing values from different sources you compare with lower() on both sides, otherwise 'Tel Aviv' and 'TEL AVIV' would be considered two different values.</p>
+<h2>modulo for even check</h2>
+<h3>Given: num = 14 . Check with % whether it's even. Print "Even" or "Odd" .</h3><pre dir="ltr"><code>num = 14
+if num % 2 == 0:
+    print("Even")
+else:
+    print("Odd")</code></pre><p>The % operator returns the remainder of the division, so num % 2 == 0 is the standard test for evenness. Note the behavior in Python with negatives: -3 % 2 returns 1 (the sign is set by the divisor), unlike some other languages. The same tool is also used for cyclic distribution — for example i % 3 to spread items into three groups.</p>
+<h2>for range simple</h2>
+<h3>Print the word "Hi" five times using a for loop.</h3><pre dir="ltr"><code>for i in range(5):
+    print("Hi")</code></pre><p>for + range is the tool for repeating a known number of times: range(5) produces 0,1,2,3,4 — five values, hence five prints. When the variable itself isn’t used, it’s conventional to call it _ (for _ in range(5)) to signal to the reader that the value isn’t relevant. If you know in advance how many iterations — use for; if the condition is dynamic — use while.</p>
+<h2>compound assignment</h2>
+<h3>Given: x = 10 . Add 5 to it using += . Print it.</h3><pre dir="ltr"><code>x = 10
+x += 5
+print(x)</code></pre><p>x += 5 is shorthand for x = x + 5, and it exists for all arithmetic operators (-=, *=, /=). For numbers the behavior is identical, but for lists there's a real difference: += extends the existing list in place, so anyone holding a reference to that same list will see the change. Note that the variable must be defined beforehand — otherwise NameError.</p>
+<h2>bool conversion</h2>
+<h3>Print bool(0) and bool(1) . Should print False and then True.</h3><pre dir="ltr"><code>print(bool(0))
+print(bool(1))</code></pre><p>bool converts any value to true or false, and that's exactly what happens behind the scenes in every if. The rule: 0, 0.0, an empty string, an empty list, an empty dict, and None are False — everything else is True. Watch out for the classic trap: the string 'False' is a non-empty string, and therefore True.</p>
+<h2>fake input (assignment)</h2>
+<h3>The simulator doesn't fully support input(), so we'll simulate it: define name = "Eliran" directly. Print Hello {name}! .</h3><pre dir="ltr"><code>name = "Eliran"
+print(f"Hello {name}!")</code></pre><p>In real code you would write name = input('Name: '), and execution would pause until the user pressed Enter — the in-browser simulator has no such input, so the value is set directly. The point worth remembering when you move to a real environment: input always returns a string, even when a number was typed, so age = int(input(...)) before any calculation.</p>
+<h2>with open simulation</h2>
+<h3>Simulate opening a file by working with a string. Given: file_text = "line1\nline2\nline3" . Split it into lines and print each line.</h3><pre dir="ltr"><code>file_text = "line1\nline2\nline3"
+for line in file_text.split("\n"):
+    print(line)</code></pre><p>A file's text is one string with '\n' between the lines, so split('\n') splits it into a list of lines you can iterate over in a loop. When working with a real file, splitlines() is preferable, since it also correctly handles Windows line endings ('\r\n'), or simply iterate over the file object itself — for line in f — which reads line by line without loading the whole file into memory.</p>
+<h2>list.remove</h2>
+<h3>Given: fruits = ["apple", "banana", "cherry"] . Remove "apple" and print.</h3><pre dir="ltr"><code>fruits = ["apple", "banana", "cherry"]
+fruits.remove("apple")
+print(fruits)</code></pre><p>remove deletes by value, not by position, and removes only the first occurrence — if 'apple' appears twice, the second one stays. If the value does not exist at all a ValueError is raised, which is why real code checks if 'apple' in fruits first. To remove by position use pop(i) or del.</p>
+<h2>mixed list</h2>
+<h3>Create a list data containing three different types: the number 1 , the text "A" , and the value True . Print the list itself (not as a string) and its length using len .</h3><pre dir="ltr"><code>data = [1, "A", True]
+print(data)
+print(len(data))</code></pre><p>A Python list can hold mixed types — a flexibility that a real data column doesn't have. Notice a surprising detail: bool is a subtype of int, so True == 1 returns true and set([1, True]) collapses to one element. In data work, mixing types within a column is a warning sign: in pandas the column will become object, and any numeric computation on it will fail or slow down.</p>
+<h2>syntax error - colon</h2>
+<h3>Fix the code: add the missing colon at the end of the if line. Print "Big" if x &gt; 5.</h3><pre dir="ltr"><code>x = 10
+if x &gt; 5:
+    print("Big")</code></pre><p>In Python, every line that opens a block — if, for, while, def, else — ends with a colon, and the lines after it are indented inward. SyntaxError is raised before the code even runs, so there's no partial output at all. Tip for reading the error: the number it points to is usually where Python discovered the problem, and the fix is on the line before it.</p>
+<h2>string concat</h2>
+<h3>Join the words "Good" , a space, and "Morning" . Print: Good Morning .</h3><pre dir="ltr"><code>print("Good" + " " + "Morning")</code></pre><p>The + operator joins strings exactly as it adds numbers — but you must not mix them: 'Good' + 5 raises TypeError, and you need str(5) or an f-string. To join many parts, don't concatenate in a loop (a new string is created on every iteration) — use ' '.join([...]) instead, which is more readable and faster.</p>
+<h2>mini-pandas shape</h2>
+<p>Build a manual DataFrame (a dict of lists) with 4 rows and 2 columns. Compute the number of rows using <code>len</code> on one of the columns, and the number of columns using <code>len</code> on the dict itself, and print them as a tuple in the form <code>(4, 2)</code> — exactly like <code>df.shape</code> in pandas (this is a tuple, not a multiplication).</p><pre dir="ltr"><code>df = {"a": [1,2,3,4], "b": [5,6,7,8]}
+rows = len(df["a"])
+cols = len(df)
+print((rows, cols))</code></pre><p>shape is a tuple of (number of rows, number of columns) — not a product. In a dict of lists, the number of columns is len(df) (number of keys), and the number of rows is the len of one of the lists: len(df['a']). This is also the weakness of the manual structure — nothing guarantees all the columns are the same length, whereas a real DataFrame enforces this and exposes df.shape as a property, without parentheses.</p>
+<h2>break</h2>
+<h3>A for loop over range(20). When you reach 7 — break with break . Print all the numbers up to 6 (inclusive).</h3><pre dir="ltr"><code>for i in range(20):
+    if i == 7:
+        break
+    print(i)</code></pre><p>break stops the entire loop the moment the condition is met — so 7 isn't printed and the loop doesn't continue to 19. Don't confuse it with continue, which only skips to the next iteration. Two subtleties worth knowing: break only exits the innermost loop in nested loops, and Python has a for...else construct where the else block runs only if the loop finished without a break.</p>
+<h2>continue</h2>
+<h3>Loop over range(10). Skip even numbers with continue . Print only the odd ones.</h3><pre dir="ltr"><code>for i in range(10):
+    if i % 2 == 0:
+        continue
+    print(i)</code></pre><p>continue skips to the next iteration and acts as a 'threshold guard' at the start of the loop: you disqualify early what doesn’t interest you, and the main code stays unnested. Just as well you could write if i % 2 != 0: print(i), and for this particular case even range(1, 10, 2) — the choice among the three is a matter of readability, not correctness.</p>
+<h2>tuple creation</h2>
+<h3>Create a tuple named my_tuple containing the values 1 and 2. Print it and its data type.</h3><pre dir="ltr"><code>my_tuple = (1, 2)
+print(my_tuple)
+print(type(my_tuple))</code></pre><p>A tuple is a list that can't be changed — convenient for fixed data, for returning several values from a function, and for use as a dictionary key (a list can't). Watch out for the trap: (1) is just the number 1 in parentheses; a single-element tuple is written (1,) with a comma. The parentheses aren't even required — x = 1, 2 creates a tuple.</p>
+<h2>and operator</h2>
+<h3>Given: num = 8 . Check if num is less than 10 and also different from 5. If so print "Valid" .</h3><pre dir="ltr"><code>num = 8
+if num &lt; 10 and num != 5:
+    print("Valid")</code></pre><p>and requires both conditions to hold, and Python stops as soon as the answer is known: if num &lt; 10 is false, num != 5 isn't checked at all. Python also allows natural chaining of comparisons — 0 &lt; num &lt; 10 — which is more readable than num &gt; 0 and num &lt; 10. Note that != compares values, while is not compares object identity and isn't suitable for comparing numbers.</p>
+<h2>list head/first 5</h2>
+<h3>Given: data = list(range(1, 21)) . Print only the first 5 elements (simulating df.head() ).</h3><pre dir="ltr"><code>data = list(range(1, 21))
+print(data[:5])</code></pre><p>The slice [:5] returns the first five items and starts at index 0 by default. An important advantage: slicing never raises an IndexError — if the list has only three items you get three back, whereas data[4] would blow up. This is exactly the behavior of df.head() in pandas, designed for a quick peek before working on the full data.</p>
+<h2>elif</h2>
+<h3>Given: score = 75 . If above 90 print "A", elif above 70 print "B", else "C".</h3><pre dir="ltr"><code>score = 75
+if score &gt; 90:
+    print("A")
+elif score &gt; 70:
+    print("B")
+else:
+    print("C")</code></pre><p>An if/elif/else chain is checked from top to bottom and stops at the first branch that holds — so the order is part of the logic: if you had put score &gt; 70 first, a score of 95 would also get a B. Note the boundaries: score &gt; 70 doesn't include 70 itself, and a score of exactly 70 falls into C.</p>
+<h2>list.clear</h2>
+<h3>Given: my_list = [1, 2, 3, 4, 5] . clear it completely with .clear() . Print it.</h3><pre dir="ltr"><code>my_list = [1, 2, 3, 4, 5]
+my_list.clear()
+print(my_list)</code></pre><p>clear() empties the existing list in place. The difference from my_list = [] is not stylistic: assignment creates a new list, and any other variable that pointed at the original list will keep seeing the old values — clear changes the object itself, and every pointer to it sees an empty list.</p>
+<h2>IndexError catch</h2>
+<h3>Given: nums = [1, 2, 3] . Try to access nums[10] . Catch the IndexError and print "Out of range" .</h3><pre dir="ltr"><code>nums = [1, 2, 3]
+try:
+    print(nums[10])
+except IndexError:
+    print("Out of range")</code></pre><p>An out-of-range index raises IndexError, and catching it lets you continue in an orderly flow instead of crashing. Note the difference: nums[10] blows up but nums[10:] quietly returns an empty list — slicing is more forgiving than indexing. In a dictionary the equivalent is KeyError, and there the clean alternative is .get.</p>
+<h2>dict.keys</h2>
+<h3>Given: my_dict = {"a": 1, "b": 2, "c": 3} . Print a list of just the keys (without the values) using .keys() .</h3><pre dir="ltr"><code>my_dict = {"a": 1, "b": 2, "c": 3}
+print(list(my_dict.keys()))</code></pre><p>.keys() returns a live view of the dictionary’s keys — not a list: if you add a key after creating it, the view reflects that. Wrapping it in list() locks it into a regular list that can be sliced and sorted. Note that for k in my_dict already iterates over the keys, and since Python 3.7 the order is preserved as insertion order.</p>
+<h2>dict.values</h2>
+<h3>Given: my_dict = {"a": 1, "b": 2, "c": 3} . Print only the list of values.</h3><pre dir="ltr"><code>my_dict = {"a": 1, "b": 2, "c": 3}
+print(list(my_dict.values()))</code></pre><p>.values() returns a live view of the values; you can loop over it and pass it to sum, but not index into it — for that you need list(). Values, unlike keys, can repeat. When you need both a key and a value in the same loop, .items() is the right tool.</p>
+<h2>import datetime</h2>
+<h3>Import datetime . Print datetime.date(2025, 1, 1) .</h3><pre dir="ltr"><code>import datetime
+print(datetime.date(2025, 1, 1))</code></pre><p>The datetime module contains a date class for a date only, time for a time, and datetime for the combination — hence the common confusion of datetime.datetime. Printing a date object always displays it in ISO format (YYYY-MM-DD), which is also the safe format for storage and sorting. For a different format, use strftime, and to parse a date from a string, use strptime; the difference between two dates returns a timedelta with the number of days.</p>
+<h2>print</h2>
+<h3>Print the text "Hello World" .</h3><pre dir="ltr"><code>print("Hello World")</code></pre><p>print is the program’s display window — it shows text on the screen and adds a line break at the end. You can control this: print('a', end='') doesn’t move to a new line, and print(a, b, sep=', ') sets the separator between values. Single and double quotes are equivalent in Python; you choose based on what’s inside the text.</p>
+<h2>variable assignment</h2>
+<h3>Define a variable age with value 25. Print it.</h3><pre dir="ltr"><code>age = 25
+print(age)</code></pre><p>Assignment creates the variable and attaches a value to it — there's no need to declare a type, Python infers it from the value. A good variable name is documentation: age, not a, in snake_case. Referring to a variable before it's been assigned a value produces a NameError — an almost certain sign of a typo in the name.</p>
+<h2>division float</h2>
+<h3>Print the result of 10 / 2 . Note that the result is a Float.</h3><pre dir="ltr"><code>print(10 / 2)</code></pre><p>In Python 3 the / operator always returns a float — even when the division ‘comes out even’, so 10 / 2 is 5.0 and not 5. For an integer result you use // . Note two things: division by zero raises a ZeroDivisionError, and float results aren’t perfectly precise — don’t compare them with == but with a small difference.</p>
+<h2>integer division</h2>
+<h3>Print the result of 10 // 3 (integer division).</h3><pre dir="ltr"><code>print(10 // 3)</code></pre><p>// performs integer division and rounds down — not 'truncates'. The difference shows up with negatives: -10 // 3 returns -4, while int(-10 / 3) returns -3. If you need both quotient and remainder, divmod(10, 3) returns both in a tuple. Note that // on a float returns a float.</p>
+<h2>boolean True</h2>
+<h3>Set is_open = True and print it.</h3><pre dir="ltr"><code>is_open = True
+print(is_open)</code></pre><p>A boolean holds only two values, True and False, and is always written with a capital first letter. In conditions you write if is_open, not if is_open == True — shorter and more readable. A useful trick for data analysis: True is numerically equal to 1, so sum([True, False, True]) returns 2 — that's how you count how many rows meet a condition.</p>
+<h2>equality ==</h2>
+<h3>Check whether 5 == 5 and print the result.</h3><pre dir="ltr"><code>print(5 == 5)</code></pre><p>== compares values and returns a boolean, while = performs an assignment — confusing the two is error source number one for beginners. Note two subtleties: '5' == 5 returns False because the types differ, and is is not a substitute for == — it checks whether it’s the same object in memory and is mainly used against None.</p>
+<h2>not equal !=</h2>
+<h3>Check whether 5 != 3 and print the result.</h3><pre dir="ltr"><code>print(5 != 3)</code></pre><p>!= returns true when the values are different — the exact inverse of ==. You can also write not (5 == 3), but != is more readable. Note: for comparison against None you always use is None / is not None and not ==, because there it's about object identity, not value.</p>
+<h2>int to float</h2>
+<h3>Convert the integer 7 to float and print it.</h3><pre dir="ltr"><code>print(float(7))</code></pre><p>float() converts an integer to a decimal number — 7 becomes 7.0. In practice Python performs the conversion automatically the moment you mix types: 7 + 0.5 already returns a float. The reverse conversion is more dangerous: int(7.9) returns 7 (truncation, not rounding) — for proper rounding use round.</p>
+<h2>empty function</h2>
+<h3>Define a function start() that does nothing (use pass ). Call it and print "Called" .</h3><pre dir="ltr"><code>def start():
+    pass
+
+start()
+print("Called")</code></pre><p>In Python a block cannot be empty — pass is the placeholder that lets you define the skeleton of a function, class, or except clause and fill it in later. Such a function runs successfully and returns None. A common alternative is a docstring as the function body, which also documents what is yet to be written.</p>
+<h2>string length</h2>
+<h3>Given: word = "Python" . Print its length.</h3><pre dir="ltr"><code>word = "Python"
+print(len(word))</code></pre><p>len on a string returns the number of characters — including spaces and punctuation, so len('Hi there') is 8. Remember that the last index is len(word) - 1, or simply word[-1]. In Unicode strings (Hebrew, emoji) the character count does not always match what the eye sees as a single letter.</p>
+<h2>comments</h2>
+<h3>Write a comment line ( # ) and then print "Comments work" .</h3><pre dir="ltr"><code># This is a comment
+print("Comments work")</code></pre><p>Everything that appears after # is ignored by the interpreter — used to explain and to temporarily disable code while debugging. A comment can also appear at the end of a line of code. The professional rule: don't describe what the code already says, describe the reason — why this threshold was chosen, why this workaround is needed.</p>
+<h2>list with one item</h2>
+<h3>Create a list nums with a single element: the number 100. Print it.</h3><pre dir="ltr"><code>nums = [100]
+print(nums)</code></pre><p>A list with a single element is still a list — [100] differs from 100 and from '[100]'. The difference is immediately apparent: nums[0] returns the number, len(nums) returns 1, while on the number 100 both operations would fail. Note that [100] * 3 is not mathematical multiplication but list duplication to [100, 100, 100].</p>
+<h2>string with numbers</h2>
+<h3>Print type("45") (a string containing digits) — should show that it's a string.</h3><pre dir="ltr"><code>print(type("45"))</code></pre><p>Quotes turn anything into a string — '45' is text that looks like a number, and Python treats it as text in every respect. The practical consequence shows up in data analysis: a column read from a CSV as a string will sort lexicographically ('100' will appear before '9') and any calculation on it will fail or concatenate. The solution is an explicit conversion with int or float.</p>
+<h2>exponent</h2>
+<h3>Print 5 ** 2 (5 to the power of 2).</h3><pre dir="ltr"><code>print(5 ** 2)</code></pre><p><b> is the exponentiation operator: 5 </b> 2 is 25. It also works with non-integer exponents — 9 <b> 0.5 is the square root, and 2 </b> -1 is 0.5. Note that the ^ symbol isn't exponentiation in Python but bitwise XOR, and that exponentiation is right-associative: 2 <b> 3 </b> 2 equals 512, not 64.</p>
+<h2>True case sensitive</h2>
+<h3>Try defining x = true (lowercase) — you’ll get NameError. Catch the error and print "Use True with capital T" .</h3><pre dir="ltr"><code>try:
+    x = true
+except NameError:
+    print("Use True with capital T")</code></pre><p>Python is case-sensitive: True is a built-in boolean value, while true is simply a variable name that hasn't been defined — hence NameError. The same error will occur from any typo in a variable name or from referencing a variable before it's defined. Equivalents from other languages that don't exist here: null and nil — in Python, the empty value is None.</p>
+<h2>string multiplication</h2>
+<h3>Print the result of "A" * 3 .</h3><pre dir="ltr"><code>print("A" * 3)</code></pre><p>Multiplying a string by a number duplicates it: 'A' * 3 is 'AAA'. Useful for formatting output, e.g. '-' * 40 as a separator line. Note that 'A' * 0 returns an empty string, and on lists the same operator duplicates references — [[0]] * 3 creates three references to the same inner list, which is a well-known trap.</p>
+<h2>*= operator</h2>
+<h3>Given: x = 10 . Multiply it by 2 using *= and print.</h3><pre dir="ltr"><code>x = 10
+x *= 2
+print(x)</code></pre><p>*= multiplies the variable by the value and stores it back — shorthand for x = x * 2. The operator also works on strings and lists, where multiplication is repetition, not arithmetic. Note that /= always returns a float, even when the result is a whole number.</p>
+<h2>string.lower</h2>
+<h3>Given: title = "DATA SCIENCE" . Convert to lowercase and print.</h3><pre dir="ltr"><code>title = "DATA SCIENCE"
+print(title.lower())</code></pre><p>lower() returns a new lowercase string; the original does not change. The real value is not aesthetic but data cleaning: before grouping or comparing, normalize both sides with lower() and strip(), otherwise ' Tel Aviv' and 'TEL AVIV' would be counted as two separate categories.</p>
+<h2>invalid variable name</h2>
+<h3>Define a variable named name1 (not 1st_name !) that holds the text "Eliran" and print it. (A variable name can't start with a number.)</h3><pre dir="ltr"><code>name1 = "Eliran"
+print(name1)</code></pre><p>A variable name must start with a letter or an underscore — 1st_name is a SyntaxError. Spaces, hyphens, and the language's reserved words are also forbidden. A more dangerous trap: Python will let you name a variable list or str, which overwrites a built-in function and breaks your code later on.</p>
+<h2>type of variable</h2>
+<h3>Given: z = 42 . Print its type.</h3><pre dir="ltr"><code>z = 42
+print(type(z))</code></pre><p>type() returns the class of the value, which is why the printout looks like &lt;class 'int'&gt; and not just 'int'. An important diagnostic tool when a variable is "misbehaving" — usually because it's a string that looks like a number. In checks inside code, isinstance(z, int) is preferable. Note that in Python, int has no size limit, and there's no overflow like in other languages.</p>
+<h2>empty dict</h2>
+<h3>Create an empty dict my_dict . Print it and its length.</h3><pre dir="ltr"><code>my_dict = {}
+print(my_dict)
+print(len(my_dict))</code></pre><p>{} creates an empty dictionary — not a set. An empty set is only created with set(), because the curly braces are taken by the dictionary. An empty dictionary is falsy, so if my_dict is the Pythonic way to check whether it contains anything, and len(my_dict) returns the number of keys.</p>
+<h2>empty list</h2>
+<h3>Create an empty list my_list . Add one item to it ("apple"). Print it.</h3><pre dir="ltr"><code>my_list = []
+my_list.append("apple")
+print(my_list)</code></pre><p>An empty list is the starting point for accumulating in a loop, and append adds one element to its end. Two traps: append returns None, so my_list = my_list.append('apple') will wipe out your list; and to add several elements at once there's extend — append([1, 2]) will insert a list inside the list.</p>
+<h2>index 0</h2>
+<h3>Given: fruits = ["apple", "banana", "cherry"] . Print the first item (index 0).</h3><pre dir="ltr"><code>fruits = ["apple", "banana", "cherry"]
+print(fruits[0])</code></pre><p>Indexing in Python starts at 0: the first item is fruits[0] and the last is fruits[len(fruits)-1] or simply fruits[-1]. Accessing an index that doesn't exist throws IndexError. The reverse operation — finding the position of a value — is fruits.index('banana').</p>
+<h2>not operator</h2>
+<h3>Print not True .</h3><pre dir="ltr"><code>print(not True)</code></pre><p>not flips a truthy value to falsy and vice versa, and works on any value — not just booleans: not [] returns True, so if not data is the accepted idiom for checking an empty collection. Note precedence: not binds tighter than and and or, and not x == y is parsed as not (x == y).</p>
+<h2>def keyword</h2>
+<h3>Define a function greet() that prints "Hi from function" . Call it.</h3><pre dir="ltr"><code>def greet():
+    print("Hi from function")
+
+greet()</code></pre><p>def defines a function but doesn't run it — the code in the function body waits until greet() is called. Writing greet without parentheses won't run anything, it will just refer to the function object. Note that the function must be defined before the call line at runtime, and that a function that prints doesn't return a value you can use.</p>
+<h2>bool of 1</h2>
+<h3>Print bool(1) .</h3><pre dir="ltr"><code>print(bool(1))</code></pre><p>Any nonzero number is considered true — bool(1), bool(-3) and bool(0.5) are all True, and only 0 is False. Together with the empty string, the empty list, the empty dict, and None, these are all the 'falsy' values in Python; everything else is truthy. This is exactly the logic triggered when you write if x without an explicit comparison.</p>
+<h2>and in conditions</h2>
+<h3>Given: a, b = 5, 10 . If a &lt; b and b &gt; 0 , print "Both true" .</h3><pre dir="ltr"><code>a, b = 5, 10
+if a &lt; b and b &gt; 0:
+    print("Both true")</code></pre><p>The line a, b = 5, 10 is tuple unpacking — a short way to assign two values at once, and for the same reason you can swap variables with a, b = b, a. The compound condition with and requires both parts to hold, and Python stops checking as soon as the answer is known. There’s a Python shorthand for a range condition: a &lt; b &lt; 100.</p>
+<h2>or in conditions</h2>
+<h3>Given: x = 0 . If x == 0 or x &gt; 100 print "Special" .</h3><pre dir="ltr"><code>x = 0
+if x == 0 or x &gt; 100:
+    print("Special")</code></pre><p>or is satisfied as soon as one of the conditions holds. Notice the subtlety this exercise exposes: x equals 0, which is a falsy value — writing if x would fail, and only the explicit comparison x == 0 works. That is exactly why checking "does the value exist" uses is not None rather than a plain truthiness check.</p>
+<h2>int truncates float</h2>
+<h3>Print int(4.8) — it should print 4 (truncation downward).</h3><pre dir="ltr"><code>print(int(4.8))</code></pre><p>int() on a decimal number truncates the fractional part and doesn't round — int(4.8) is 4. Watch out for negatives: the truncation is toward zero, so int(-4.8) is -4 while math.floor(-4.8) is -5. If real rounding is needed use round, and know that round(0.5) returns 0 due to banker's rounding.</p>
+<h2>except keyword</h2>
+<h3>Try to perform 1 / 0 inside try . Catch the error with except Exception (and not a bare except , which also catches system events and hides bugs) and print "Error caught" .</h3><pre dir="ltr"><code>try:
+    print(1 / 0)
+except Exception:
+    print("Error caught")</code></pre><p>try/except lets a program keep going even when an operation fails. It's better to catch the expected type (ZeroDivisionError) or, at most, except Exception — a bare except catches even system events like a keyboard interrupt and swallows real bugs, so the program 'works' while actually being wrong. Add as e and print e to know what really happened.</p>
+<h2>function call</h2>
+<h3>Define a function run_program() that prints "Running" . Call it.</h3><pre dir="ltr"><code>def run_program():
+    print("Running")
+
+run_program()</code></pre><p>def only defines; the parentheses are what runs it. run_program without parentheses returns the function object and doesn't print anything — a silent mistake that's hard to spot. In a real file you separate definitions from execution with if __name__ == '__main__':, so the file can be imported without running itself.</p>
+<h2>string index</h2>
+<h3>Given: s = "hello" . Print the first character ( s[0] ).</h3><pre dir="ltr"><code>s = "hello"
+print(s[0])</code></pre><p>Indexing on a string works like on a list, and returns a character — which is itself a string of length 1, since Python has no separate char type. Strings are immutable: s[0] = 'H' raises a TypeError, and to replace a letter you build a new string. On an empty string s[0] blows up, while s[0:1] quietly returns ''.</p>
+<h2>f-string basic</h2>
+<h3>Given: color = "red" . Print using an f-string: The color is red .</h3><pre dir="ltr"><code>color = "red"
+print(f"The color is {color}")</code></pre><p>An f-string replaces every expression inside {} with its value at print time — and you can put not just a variable inside but a whole computation, e.g. f'{price * 1.17:.2f}'. Forgetting the f will print the braces as text. For debugging there is a handy shortcut: f'{color=}' prints both the variable's name and its value.</p>
+<h2>newline \n</h2>
+<h3>Print two pieces of text on separate lines using \n inside a single string.</h3><pre dir="ltr"><code>print("Line 1\nLine 2")</code></pre><p>\n is an escape character representing a newline within a single string. In the same family: \t for tab, \\ for a real backslash. For Windows file paths use a raw string r'C:\new\table' — otherwise \n and \t will be interpreted as escape characters. For long multi-line text a triple-quoted string is more convenient.</p>
+<h2>&lt;= operator</h2>
+<h3>Given: x = 10 . Check whether x &lt;= 10 and print the result.</h3><pre dir="ltr"><code>x = 10
+print(x &lt;= 10)</code></pre><p>&lt;= returns true on equality too — and that's exactly the difference being tested here: 10 &lt;= 10 is true while 10 &lt; 10 is false. The result of a comparison is a full-fledged boolean value that you can print or store in a variable. Python also allows natural chaining: 1 &lt;= x &lt;= 10.</p>
+<h2>str(10)</h2>
+<h3>Convert the number 10 to a string and print its type.</h3><pre dir="ltr"><code>s = str(10)
+print(s)
+print(type(s))</code></pre><p>str() converts any value to a textual representation — exactly what print does behind the scenes. The conversion is necessary when concatenating: 'Total: ' + str(10), otherwise TypeError (or simply an f-string, which converts on its own). Worth knowing: repr() shows a more 'technical' representation with quotes, and that's where the difference comes from between printing a list and a string inside it.</p>
+<h2>function 2 params</h2>
+<h3>Define a function add(a, b) that prints the sum. Call it with (3, 4) .</h3><pre dir="ltr"><code>def add(a, b):
+    print(a + b)
+
+add(3, 4)</code></pre><p>Parameters get their values according to the order of the arguments in the call: add(3, 4) puts 3 in a and 4 in b; you can also do it by name, add(b=4, a=3), which is more readable when there are many parameters. A call with the wrong number of arguments throws TypeError. Note that the function here prints rather than returns — so you can't use the result afterward.</p>
+<h2>string concat with +</h2>
+<h3>Given: a = "Py" , b = "thon" . Concatenate them and print.</h3><pre dir="ltr"><code>a = "Py"
+b = "thon"
+print(a + b)</code></pre><p>+ between two strings glues them together without adding a space — 'Py' + 'thon' is 'Python'. Note the difference from print(a, b), which adds a space between the values thanks to sep. Concatenating a string with a number raises TypeError; there you use an f-string or str().</p>
+<h2>input simulation</h2>
+<h3>Since input() isn't shown in the simulator, simulate it: user_input = "Eliran" . Print type(user_input) — it should be str.</h3><pre dir="ltr"><code>user_input = "Eliran"
+print(type(user_input))</code></pre><p>In a real environment user_input would come from input(), and the important point is the same: input always returns a string — even if the user typed 42. So every calculation requires an explicit conversion (int or float), and it is best to wrap it in try/except ValueError since the user might type text.</p>
+<h2>simple assignment</h2>
+<h3>Define a variable greeting whose value is "Hello" . Print it.</h3><pre dir="ltr"><code>greeting = "Hello"
+print(greeting)</code></pre><p>Assigning a string to a variable is the basic building block: the quotes tell Python this is text, and they aren't part of the value — so print(greeting) prints Hello without quotes. Single and double quotes are equivalent; you choose based on what's inside the text, so you don't have to escape with a backslash.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 // ===== EXERCISES DATA (100 questions) =====
 // =============================================================

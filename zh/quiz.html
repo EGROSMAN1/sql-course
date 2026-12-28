@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
 <script>
@@ -445,6 +450,79 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:
 
 <div class="main" id="mainContent"></div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>SQL面试题 —— 在线选择题测验（含讲解）| SQL.course</h2>
+<p>一个用于求职面试准备的 SQL 测验：各个级别的多选题并配有讲解，从基础 SELECT 到 JOIN、GROUP BY 和窗口函数。免费。</p>
+<h2>CASE WHEN + JOIN</h2>
+<h3>哪个查询能显示影片标题、完整的语言名称，以及一个时长分类（Long/Medium/Short）？</h3><p><strong>答案:</strong> SELECT f.title, l.name, CASE WHEN f.length &gt; 120 THEN 'Long' WHEN f.length &gt; 60 THEN 'Medium' ELSE 'Short' END FROM film f JOIN language l ON f.language_id = l.language_id</p><p>正确地使用 <strong>CASE WHEN</strong> 处理区间（&gt; 120、&gt; 60），并通过 language_id 连接到 language 表。</p>
+<h2>CASE WHEN</h2>
+<h3>我们如何显示客户姓名和门店名称（门店 1 为 'Downtown'，门店 2 为 'Uptown'）？</h3><p><strong>答案:</strong> SELECT first_name, store_id, CASE WHEN store_id = 1 THEN 'Downtown' ELSE 'Uptown' END FROM customer</p><p>一个在 MySQL 中有效的 <strong>CASE WHEN</strong> 结构。DECODE 属于 Oracle，而 IF/SWITCH 在这种形式下不是有效语法。</p>
+<h2>IS NULL</h2>
+<h3>我们如何找出尚未归还的影片（return_date 为空）？</h3><p><strong>答案:</strong> SELECT rental_id, CASE WHEN return_date IS NULL THEN 'Still Out' ELSE 'Returned' END FROM rental</p><p>正确地检查 <strong>NULL</strong> 值始终用 <strong>IS NULL</strong>，绝不用 = 0 或 = 空格。</p>
+<h2>CASE WHEN</h2>
+<h3>哪个查询把低于 2 的价格分类为 'Budget'，高于 4 的分类为 'Premium'？</h3><p><strong>答案:</strong> SELECT title, CASE WHEN rental_rate &lt; 2 THEN 'Budget' WHEN rental_rate &gt; 4 THEN 'Premium' ELSE 'Standard' END FROM film</p><p>正确地使用了比较运算符（&lt; &gt;）和 CASE 内部带引号的字符串。在选项 3 中，Budget/Premium 两边缺少引号。</p>
+<h2>三表 JOIN</h2>
+<h3>哪个查询把客户连接到其城市，并在 active 的值为 1 时显示 'Active'？</h3><p><strong>答案:</strong> SELECT c.first_name, ci.city, CASE WHEN c.active = 1 THEN 'Active' ELSE 'Inactive' END FROM customer c JOIN address a ON c.address_id = a.address_id JOIN city ci ON a.city_id = ci.city_id</p><p>需要一个<strong>三表 JOIN</strong>：customer → address → city。customer 和 city 之间没有直接关联。</p>
+<h2>GROUP BY + CASE</h2>
+<h3>哪个查询能显示员工姓名、总营收，以及高于 35,000 时的 'Top Performer' 分类？</h3><p><strong>答案:</strong> SELECT s.first_name, SUM(p.amount), CASE WHEN SUM(p.amount) &gt; 35000 THEN 'Top Performer' ELSE 'Standard' END FROM staff s JOIN payment p ON s.staff_id = p.staff_id GROUP BY s.staff_id</p><p>你必须使用 <strong>GROUP BY</strong>，这样 SUM 才会按员工计算。在选项 4 中，你不能在 WHERE 中使用别名。</p>
+<h2>COUNT + CASE</h2>
+<h3>我们如何把影片数超过 70 的类别分类为 'Popular'？</h3><p><strong>答案:</strong> SELECT c.name, COUNT(fc.film_id), CASE WHEN COUNT(fc.film_id) &gt; 70 THEN 'Popular' ELSE 'Niche' END FROM category c JOIN film_category fc ON c.category_id = fc.category_id GROUP BY c.name</p><p>在 GROUP BY 中<strong>把 COUNT 用在 CASE 内部</strong>。在选项 2 中，你不能在 WHERE 中使用 COUNT。</p>
+<h2>LEFT JOIN</h2>
+<h3>哪个查询在某门店没有某影片的任何拷贝时显示 'Out of Stock'？</h3><p><strong>答案:</strong> SELECT f.title, i.store_id, CASE WHEN COUNT(i.inventory_id) = 0 THEN 'Out of Stock' ELSE 'In Stock' END FROM film f LEFT JOIN inventory i ON f.film_id = i.film_id GROUP BY f.title, i.store_id</p><p><strong>LEFT JOIN</strong> 对于看到拷贝数为 0 的影片至关重要。用 INNER JOIN 时，没有库存的影片根本不会出现。</p>
+<h2>CASE —— 固定值</h2>
+<h3>我们如何把代码 'R' 转换成单词 'Restricted'？</h3><p><strong>答案:</strong> SELECT title, CASE rating WHEN 'R' THEN 'Restricted' WHEN 'G' THEN 'General' ELSE 'Other' END FROM film</p><p>这是用于替换固定值的 <strong>CASE</strong> 简单形式——CASE 列 WHEN 值 THEN 结果。</p>
+<h2>四表 JOIN</h2>
+<h3>哪个查询把来自美国和加拿大的客户分类为 'North America'？</h3><p><strong>答案:</strong> SELECT c.first_name, co.country, CASE WHEN co.country IN ('United States', 'Canada') THEN 'North America' ELSE 'Other' END FROM customer c JOIN address a ON c.address_id = a.address_id JOIN city ci ON a.city_id = ci.city_id JOIN country co ON ci.country_id = co.country_id</p><p>需要完整的 JOIN 链：customer → address → city → country。<strong>IN</strong> 用于测试多个值。</p>
+<h2>DATEDIFF + JOIN</h2>
+<h3>哪个查询检查实际租期（DATEDIFF）是否大于影片所定义的租期（rental_duration）？</h3><p><strong>答案:</strong> SELECT f.title, CASE WHEN DATEDIFF(r.return_date, r.rental_date) &gt; f.rental_duration THEN 'Late' ELSE 'On Time' END FROM rental r JOIN inventory i ON r.inventory_id = i.inventory_id JOIN film f ON i.film_id = f.film_id</p><p>正确地使用 <strong>DATEDIFF(return_date, rental_date)</strong>，并通过两步 JOIN 与 film 表中的 rental_duration 进行比较。</p>
+<h2>CASE 内部的子查询</h2>
+<h3>哪个查询在客户的总付款高于所有客户的平均值时，把他分类为 'High Spender'？</h3><p><strong>答案:</strong> SELECT first_name, SUM(amount), CASE WHEN SUM(amount) &gt; (SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM payment GROUP BY customer_id) AS sub) THEN 'High Spender' ELSE 'Regular' END FROM customer JOIN payment USING (customer_id) GROUP BY customer_id</p><p>一个 <strong>CASE 内部子查询</strong>的组合——总体平均值在括号内单独计算，然后与每位客户的总额比较。</p>
+<h2>COUNT + GROUP BY</h2>
+<h3>我们如何把出演超过 30 部影片的演员分类为 'Superstar'？</h3><p><strong>答案:</strong> SELECT a.first_name, COUNT(fa.film_id), CASE WHEN COUNT(fa.film_id) &gt; 30 THEN 'Superstar' ELSE 'Veteran' END FROM actor a JOIN film_actor fa ON a.actor_id = fa.actor_id GROUP BY a.actor_id</p><p>在聚合查询内部进行计数和分类。<strong>GROUP BY a.actor_id</strong> 让你能按演员统计影片数。</p>
+<h2>窗口函数 LAG</h2>
+<h3>哪个查询比较每月营收，并在当月高于上月时记录 'Growth'（LAG）？</h3><p><strong>答案:</strong> SELECT month, current_rev, CASE WHEN current_rev &gt; LAG(current_rev) OVER (ORDER BY month) THEN 'Growth' ELSE 'Decline' END FROM (SELECT DATE_FORMAT(payment_date, '%Y-%m') AS month, SUM(amount) AS current_rev FROM payment GROUP BY month) AS t</p><p>使用<strong>窗口函数 LAG()</strong> 来访问上一行，位于一个计算每月营收的 CTE/子查询内部。</p>
+<h2>CASE 内部的计算</h2>
+<h3>哪个查询把被租超过 30 次的影片价格上调 20%？</h3><p><strong>答案:</strong> SELECT f.title, COUNT(r.rental_id), CASE WHEN COUNT(r.rental_id) &gt; 30 THEN f.rental_rate * 1.2 ELSE f.rental_rate END AS New_Price FROM film f JOIN inventory i ON f.film_id = i.film_id JOIN rental r ON i.inventory_id = r.inventory_id GROUP BY f.film_id</p><p>在 CASE 内部进行数学计算（<strong>rental_rate * 1.2</strong>），基于通过 inventory 的三表 JOIN 得到的聚合数据。</p>
+<h2>子查询 · Sakila</h2>
+<h3>哪个查询能显示时长大于平均值的影片名称？</h3><p><strong>答案:</strong> SELECT title FROM film WHERE length &gt; (SELECT AVG(length) FROM film);</p><p>你不能在 WHERE 中直接使用 <strong>AVG()</strong>。你需要一个子查询：WHERE length &gt; (SELECT AVG(length) FROM film)。</p>
+<h2>IN + 子查询 · Sakila</h2>
+<h3>我们如何用子查询检索出现在付款表中的客户姓名？</h3><p><strong>答案:</strong> SELECT first_name FROM customer WHERE customer_id IN (SELECT customer_id FROM payment);</p><p>带子查询的 <strong>IN</strong>——返回 ID 出现在 payment 表中的客户。选项 B 是错的，因为没有相关条件的 EXISTS 始终返回 TRUE。</p>
+<h2>单值子查询 · Sakila</h2>
+<h3>我们如何在不使用 JOIN 的情况下检索语言为英语的影片？</h3><p><strong>答案:</strong> SELECT title FROM film WHERE language_id = (SELECT language_id FROM language WHERE name = 'English');</p><p>一个返回<strong>单个值</strong>（language_id）的子查询——非常适合与 = 搭配使用。选项 A 是错的，因为 language_id 是数字，不是文本。</p>
+<h2>NOT IN + 子查询 · Sakila</h2>
+<h3>哪个查询能找出没有出现在 inventory 表中的影片？</h3><p><strong>答案:</strong> SELECT title FROM film WHERE film_id NOT IN (SELECT film_id FROM inventory);</p><p>带子查询的 <strong>NOT IN</strong> 能找出 ID 没有出现在结果中的行。选项 D 是错的，因为 = 搭配返回多行的子查询会失败。</p>
+<h2>IN + 子查询 · Sakila</h2>
+<h3>我们如何显示出演了 film_id = 1 那部影片的演员姓名？</h3><p><strong>答案:</strong> SELECT first_name FROM actor WHERE actor_id IN (SELECT actor_id FROM film_actor WHERE film_id = 1);</p><p>这里需要 <strong>IN</strong>，因为子查询返回<strong>多个演员</strong>。当行数多于一行时，= 会失败。</p>
+<h2>子查询 · SQL Server</h2>
+<h3>哪个查询在产品价格高于总体平均值时显示产品名称及其价格？</h3><p><strong>答案:</strong> SELECT StockItemName, UnitPrice FROM Warehouse.StockItems WHERE UnitPrice &gt; (SELECT AVG(UnitPrice) FROM Warehouse.StockItems);</p><p><strong>AVG() 不能直接在 WHERE 中使用</strong>——你需要一个子查询。选项 D 在技术上也正确，但可读性较差。</p>
+<h2>相关子查询 · SQL Server</h2>
+<h3>我们如何用相关子查询显示客户姓名及其最近的订单日期？</h3><p><strong>答案:</strong> SELECT c.CustomerName, (SELECT MAX(OrderDate) FROM Sales.Orders o WHERE o.CustomerID = c.CustomerID) AS LastOrderDate FROM Sales.Customers c;</p><p><strong>相关子查询</strong>——子查询引用了外层查询的 c.CustomerID。它会对每位客户重新计算。</p>
+<h2>派生表 · SQL Server</h2>
+<h3>我们如何计算订单总额的平均值（在子查询中预先计算）？</h3><p><strong>答案:</strong> SELECT AVG(Total) FROM (SELECT OrderID, SUM(Quantity * UnitPrice) AS Total FROM Sales.OrderLines GROUP BY OrderID) AS Sub;</p><p><strong>派生表</strong>——FROM 中的一个子查询，先按订单计算总额，然后对结果求 AVG。</p>
+<h2>TOP + 子查询 · SQL Server</h2>
+<h3>哪个查询能找出订单数量最多的员工姓名？</h3><p><strong>答案:</strong> SELECT FullName FROM Application.People WHERE PersonID = (SELECT TOP 1 SalespersonPersonID FROM Sales.Orders GROUP BY SalespersonPersonID ORDER BY COUNT(*) DESC);</p><p><strong>TOP 1</strong> 配合 ORDER BY COUNT(*) DESC 返回订单最多的员工。在 SQL Server 中，用 TOP 代替 LIMIT。</p>
+<h2>NOT IN + JOIN · SQL Server</h2>
+<h3>我们如何找出在 2016 年没有被订购的产品？</h3><p><strong>答案:</strong> SELECT StockItemName FROM Warehouse.StockItems WHERE StockItemID NOT IN (SELECT StockItemID FROM Sales.OrderLines ol JOIN Sales.Orders o ON ol.OrderID = o.OrderID WHERE YEAR(o.OrderDate) = 2016);</p><p>带子查询的 <strong>NOT IN</strong>，只筛选 2016 年的订单。选项 C 找出的是从未被订购过的产品，而不仅仅是 2016 年。</p>
+<h2>INNER JOIN · SQL Server</h2>
+<h3>哪个查询能正确地把产品连接到其供应商？</h3><p><strong>答案:</strong> SELECT si.StockItemName, s.SupplierName FROM Warehouse.StockItems si JOIN Purchasing.Suppliers s ON si.SupplierID = s.SupplierID;</p><p><strong>在 SupplierID 上 JOIN</strong>——连接的正确键。选项 B 产生笛卡尔积，选项 C 连接了错误的字段。</p>
+<h2>LEFT JOIN · SQL Server</h2>
+<h3>我们如何显示所有客户，包括那些从未下过订单的？</h3><p><strong>答案:</strong> SELECT c.CustomerName, o.OrderID FROM Sales.Customers c LEFT JOIN Sales.Orders o ON c.CustomerID = o.CustomerID;</p><p>从 Customers 表做 <strong>LEFT JOIN</strong>——保留所有客户。没有订单的客户在 Orders 列中得到 NULL。</p>
+<h2>五表 JOIN · SQL Server</h2>
+<h3>要显示订单、客户、员工、产品和数量——正确的连接顺序是什么？</h3><p><strong>答案:</strong> Orders → Customers → People (Salesperson) → OrderLines → StockItems</p><p>逻辑顺序：<strong>Orders</strong>（中心）→ Customers（谁下单）→ People（谁销售）→ OrderLines（行明细）→ StockItems（产品名称）。</p>
+<h2>自连接 · SQL Server</h2>
+<h3>customers 表有一个 BillToCustomerID 列。我们如何在显示客户姓名的同时，显示为其付款的客户的姓名？</h3><p><strong>答案:</strong> SELECT c.CustomerName, b.CustomerName FROM Sales.Customers c JOIN Sales.Customers b ON c.BillToCustomerID = b.CustomerID;</p><p><strong>Self JOIN</strong>——用两个不同的别名（c 和 b）把一张表连接到它自己。c 是客户，b 是为其付款的人。</p>
+<h2>LEFT JOIN + IS NULL · SQL Server</h2>
+<h3>我们如何找出没有出现在订单明细表（OrderLines）中的产品？</h3><p><strong>答案:</strong> SELECT si.StockItemName FROM Warehouse.StockItems si LEFT JOIN Sales.OrderLines ol ON si.StockItemID = ol.StockItemID WHERE ol.OrderLineID IS NULL;</p><p><strong>LEFT JOIN + WHERE IS NULL</strong>——经典技巧：先连接，然后只保留没有找到匹配的行（NULL）。</p>
+<h2>CASE + DATEDIFF · Sakila</h2>
+<h3>我们如何检查一部影片是否逾期归还？</h3><p><strong>答案:</strong> CASE WHEN DATEDIFF(return_date, rental_date) &gt; rental_duration THEN 'Late' ELSE 'On Time' END</p><p><strong>DATEDIFF(return_date, rental_date)</strong> 计算实际天数并与 rental_duration 比较。选项 B 把一个日期与一个天数比较——错误。</p>
+<h2>CASE + 子查询 · Sakila</h2>
+<h3>我们如何在客户高于总体平均值时把他分类为 'High Spender'？</h3><p><strong>答案:</strong> CASE WHEN SUM(amount) &gt; (SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM payment GROUP BY customer_id) AS sub) THEN 'High Spender' ELSE 'Regular' END</p><p><strong>CASE 内部子查询</strong>——总额的平均值单独计算（是各订单总额的平均，而不是各笔付款的平均）。</p>
+<h2>CASE —— 动态计算 · Sakila</h2>
+<h3>我们如何只把被租超过 30 次的影片价格上调 20%？</h3><p><strong>答案:</strong> CASE WHEN COUNT(rental_id) &gt; 30 THEN rental_rate * 1.2 ELSE rental_rate END</p><p><strong>CASE 内部的数学计算</strong>——rental_rate * 1.2 把它上调 20%。选项 B 是错的，因为 + 20% 不是有效语法。</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 const questions = [
   {

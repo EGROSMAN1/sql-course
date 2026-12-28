@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>סימולטור Power BI בעברית — DAX ודשבורדים חינם | SQL.course</title>
@@ -1398,6 +1403,7 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 <meta property="og:locale" content="he_IL">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
+<style id="topbar-wrap-fix">.topbar .lang-flags{align-items:center}.topbar .lang-flags{flex-direction:row}.topbar .lang-flags a{white-space:nowrap;height:auto;text-decoration:none}.topbar .lang-flags a:not(.topnav-link):not([style]){color:inherit}@media(max-width:900px){body{padding-bottom:0!important}.topbar{height:auto;min-height:52px;padding-top:6px;padding-bottom:6px;row-gap:6px}.topbar .lang-flags{height:auto}.topbar .tb-sep{display:none}}</style>
 </head>
 <body>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
@@ -2155,6 +2161,96 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
       </div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>סימולטור Power BI בעברית — DAX ודשבורדים חינם</h2>
+<p>סימולטור Power BI אינטראקטיבי בעברית: לימוד DAX מאפס, בניית דשבורדים בגרירת שדות ותרגול מעשי על נתוני NBA — הכל בדפדפן וללא התקנה. חינם.</p>
+<h2>יחידה 0: היכרות</h2>
+<h3>הצגת טבלה שלמה</h3><p>DAX (Data Analysis Expressions) היא שפת הנוסחאות של Power BI. בקורס הזה נלמד אותה <b>צעד אחר צעד מאפס</b>.<br><br>הדבר הראשון שצריך לדעת: כדי "להריץ" שאילתה ולראות תוצאה, מתחילים תמיד במילה <b>EVALUATE</b>. אחריה כותבים <b>ביטוי שמחזיר טבלה</b>.<br><br>הכי פשוט: לכתוב שם של טבלה. ננסה! לפני שמחשבים משהו, בוא נראה מה יש בנתונים. הדרך הכי פשוטה: להציג טבלה שלמה. הצג את כל הטבלה player_stats. פשוט כתוב EVALUATE ואחריו את שם הטבלה.</p><pre dir="ltr"><code>EVALUATE
+player_stats</code></pre>
+<h3>הצגת טבלת הקבוצות</h3><p>יש לנו 3 טבלאות: player_stats (שחקנים), team_stats (קבוצות), game_info (משחקים). בוא נציג את טבלת הקבוצות. הצג את כל הטבלה team_stats.</p><pre dir="ltr"><code>EVALUATE
+team_stats</code></pre>
+<h2>יחידה 1: בחירת עמודות</h2>
+<h3>הצג רק שם וניקוד</h3><p>לרוב לא רוצים את <b>כל</b> העמודות — רק כמה מהן. לזה משתמשים ב-<b>SELECTCOLUMNS</b>.<br><br>המבנה:<br><code>SELECTCOLUMNS(טבלה, "שם תצוגה", עמודה, ...)</code><br><br>שים לב: כדי להפנות לעמודה כותבים <b>שם_טבלה[שם_עמודה]</b> — הסוגריים המרובעים מציינים עמודה. הצוות התקציבי רוצה דוח מצומצם — רק שם השחקן והניקוד שלו, בלי כל שאר העמודות. הצג רק את העמודות player ו-PTS מטבלת player_stats, עם הכותרות "שחקן" ו-"נקודות".</p><pre dir="ltr"><code>EVALUATE
+SELECTCOLUMNS(player_stats, "שחקן", player_stats[player], "נקודות", player_stats[PTS])</code></pre>
+<h3>בחר 3 עמודות</h3><p>עכשיו תרגול: המאמן רוצה לראות שם, קבוצה וניקוד של כל שחקן. הצג 3 עמודות: player, team, PTS (בחר שמות תצוגה כרצונך).</p><pre dir="ltr"><code>EVALUATE
+SELECTCOLUMNS(player_stats, "Player", player_stats[player], "Team", player_stats[team], "PTS", player_stats[PTS])</code></pre>
+<h2>יחידה 2: סינון שורות</h2>
+<h3>שחקנים עם יותר מ-25 נקודות</h3><p>עד עכשיו הצגנו את <b>כל</b> השורות. אבל לרוב רוצים רק חלק — למשל "רק שחקנים עם יותר מ-25 נקודות".<br><br>לזה יש את <b>FILTER</b>:<br><code>FILTER(טבלה, תנאי)</code><br><br>התנאי הוא ביטוי לוגי כמו <code>player_stats[PTS] &gt; 25</code>. רק שורות שמקיימות אותו יישארו. הסקאוט מחפש "כוכבים" — שחקנים שמבקיעים יותר מ-25 נקודות. הצג רק שחקנים שה-PTS שלהם גדול מ-25.</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, player_stats[PTS] &gt; 25)</code></pre>
+<h3>סינון לפי טקסט</h3><p>מנהל קבוצת הלייקרס (LAL) רוצה לראות רק את השחקנים שלו. הצג רק שחקנים מקבוצת "LAL".</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, player_stats[team] = "LAL")</code></pre>
+<h3>שני תנאים יחד</h3><p>הסקאוט מחפש שחקן ספציפי: מבקיע (PTS&gt;25) וגם מאסיסט (AST&gt;5). הצג שחקנים שמקיימים את שני התנאים: PTS&gt;25 וגם AST&gt;5.</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, AND(player_stats[PTS] &gt; 25, player_stats[AST] &gt; 5))</code></pre>
+<h2>יחידה 3: מיון וטופ</h2>
+<h3>5 השחקנים המובילים</h3><p>רוצים את "5 השחקנים הכי טובים"? משתמשים ב-<b>TOPN</b>:<br><code>TOPN(כמה, טבלה, לפי_מה, סדר)</code><br><br>למשל TOPN(5, player_stats, player_stats[PTS], 0) — 5 השחקנים עם הכי הרבה נקודות. הסדר: 0 או DESC = יורד (הכי גבוה ראשון), 1 או ASC = עולה. מחלקת השיווק מכינה כרזה ל-5 השחקנים הכי מבקיעים בליגה. הצג את 5 השחקנים עם הכי הרבה נקודות (מהגבוה לנמוך).</p><pre dir="ltr"><code>EVALUATE
+TOPN(5, player_stats, player_stats[PTS], 0)</code></pre>
+<h2>יחידה 4: חישובים</h2>
+<h3>סך כל הנקודות</h3><p>עד עכשיו החזרנו טבלאות. אבל מה אם רוצים <b>מספר אחד</b> — למשל "סך כל הנקודות"?<br><br>בעיה: EVALUATE חייב להחזיר <b>טבלה</b>, לא מספר בודד. הפתרון: <b>ROW</b> עוטף מספר בתוך טבלה של שורה אחת:<br><code>ROW("שם", SUM(טבלה[עמודה]))</code><br><br>פונקציות צבירה נפוצות: SUM (סכום), AVERAGE (ממוצע), MIN, MAX, COUNTROWS (כמה שורות). המנהל רוצה מספר אחד: כמה נקודות סך הכל הבקיעו כל השחקנים העונה? חשב את סכום כל ה-PTS. עטוף את התוצאה ב-ROW עם הכותרת "סך נקודות".</p><pre dir="ltr"><code>EVALUATE
+ROW("סך נקודות", SUM(player_stats[PTS]))</code></pre>
+<h3>ממוצע נקודות</h3><p>מה הממוצע של שחקן בליגה? המאמן רוצה לדעת. חשב את ממוצע ה-PTS. עטוף ב-ROW.</p><pre dir="ltr"><code>EVALUATE
+ROW("ממוצע נקודות", AVERAGE(player_stats[PTS]))</code></pre>
+<h3>הכי גבוה והכי נמוך</h3><p>המנהל רוצה לראות את טווח הביצועים: מי הכי מבקיע ומי הכי פחות. הצג בשורה אחת גם את MAX(PTS) וגם את MIN(PTS).</p><pre dir="ltr"><code>EVALUATE
+ROW("מקסימום", MAX(player_stats[PTS]), "מינימום", MIN(player_stats[PTS]))</code></pre>
+<h3>כמה שורות יש?</h3><p>מנהל הנתונים בודק את גודל הדאטה — כמה שחקנים וכמה משחקים נרשמו. הצג: כמה שורות ב-player_stats וכמה ב-game_info.</p><pre dir="ltr"><code>EVALUATE
+ROW("שחקנים", COUNTROWS(player_stats), "משחקים", COUNTROWS(game_info))</code></pre>
+<h3>כמה קבוצות שונות</h3><p>יש 20 שחקנים — אבל מכמה קבוצות שונות? (שחקנים יכולים לחלוק קבוצה) ספור כמה קבוצות ייחודיות (team) יש ב-player_stats.</p><pre dir="ltr"><code>EVALUATE
+ROW("קבוצות ייחודיות", DISTINCTCOUNT(player_stats[team]))</code></pre>
+<h2>יחידה 5: קיבוץ</h2>
+<h3>ממוצע נקודות לכל קבוצה</h3><p>עד עכשיו חישבנו מספר אחד לכל הנתונים. אבל מה אם רוצים "ממוצע נקודות <b>לכל קבוצה</b>"?<br><br>זה <b>קיבוץ</b> (GROUP BY ב-SQL). ב-DAX משתמשים ב-<b>SUMMARIZE</b>:<br><code>SUMMARIZE(טבלה, עמודת_קיבוץ, "שם מדד", חישוב)</code><br><br>זה ייצר שורה אחת לכל ערך ייחודי בעמודת הקיבוץ, עם החישוב לכל קבוצה. איזו קבוצה הכי "מבקיעה"? המנהל רוצה ממוצע נקודות לכל קבוצה בנפרד. קבץ את player_stats לפי team, והצג ממוצע PTS לכל קבוצה.</p><pre dir="ltr"><code>EVALUATE
+SUMMARIZE(player_stats, player_stats[team], "ממוצע נקודות", AVERAGE(player_stats[PTS]))</code></pre>
+<h3>כמה מדדים בקיבוץ</h3><p>דוח קבוצות מלא: לכל קבוצה — כמה שחקנים, ממוצע נקודות, וסך אסיסטים. קבץ לפי team והצג: מספר שחקנים (COUNTROWS), ממוצע PTS, סך AST.</p><pre dir="ltr"><code>EVALUATE
+SUMMARIZE(player_stats, player_stats[team], "שחקנים", COUNTROWS(player_stats), "ממוצע PTS", AVERAGE(player_stats[PTS]), "סך AST", SUM(player_stats[AST]))</code></pre>
+<h2>יחידה 6: לוגיקה</h2>
+<h3>יעילות = נקודות פחות איבודים</h3><p>לפעמים רוצים להוסיף עמודה חדשה <b>שמחושבת</b> מעמודות קיימות — למשל "נקודות פחות איבודי כדור".<br><br><b>ADDCOLUMNS</b> לוקח טבלה ומוסיף לה עמודות:<br><code>ADDCOLUMNS(טבלה, "שם חדש", חישוב)</code><br><br>החישוב רץ <b>לכל שורה בנפרד</b> — לכן אפשר להשתמש בעמודות של אותה שורה. מדד היעילות: נקודות שהשחקן הביא פחות איבודי כדור (TOV). הוסף עמודה כזו. הוסף עמודה "Efficiency" = PTS - TOV לכל שחקן.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Efficiency", player_stats[PTS] - player_stats[TOV])</code></pre>
+<h3>תייג כוכבים</h3><p>רוצים לתייג שורות לפי תנאי? "אם נקודות מעל 25 → כוכב, אחרת → רגיל".<br><br><b>IF</b> עושה בדיוק את זה:<br><code>IF(תנאי, אם_נכון, אם_לא)</code> מחלקת השיווק רוצה לתייג: מי "כוכב" (מעל 25 נק׳) ומי "רגיל". הוסף עמודה "סטטוס": "כוכב" אם PTS&gt;25, אחרת "רגיל".</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "סטטוס", IF(player_stats[PTS] &gt; 25, "כוכב", "רגיל"))</code></pre>
+<h3>סיווג ל-3 רמות</h3><p>IF טוב לתנאי אחד. אבל ל-<b>כמה רמות</b> (Elite/Star/Bench) משתמשים ב-<b>SWITCH(TRUE())</b> — דרך אלגנטית לכתוב "אם... אחרת אם... אחרת":<br><code>SWITCH(TRUE(),<br>  תנאי1, תוצאה1,<br>  תנאי2, תוצאה2,<br>  ברירת_מחדל)</code><br><br>זה בודק תנאי-תנאי מלמעלה, והראשון שמתקיים מנצח. המאמן רוצה לסווג שחקנים: Elite (מעל 28), Star (מעל 25), אחרת Regular. הוסף עמודה "רמה": Elite אם PTS&gt;28, Star אם PTS&gt;25, אחרת Regular.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "רמה", SWITCH(TRUE(), player_stats[PTS] &gt; 28, "Elite", player_stats[PTS] &gt; 25, "Star", "Regular"))</code></pre>
+<h3>שם תצוגה מלא</h3><p>רוצים לבנות מחרוזת כמו "LeBron (LAL)"? מחברים טקסטים עם הסימן <b>&amp;</b>:<br><code>עמודה1 &amp; " טקסט קבוע " &amp; עמודה2</code><br><br>זה כמו + למספרים, אבל לטקסט. טקסט קבוע נכתב בגרשיים. הצוות הגרפי רוצה שם בפורמט "שם (קבוצה)" — למשל "LeBron James (LAL)". הוסף עמודה "תצוגה" בפורמט: שם &amp; " (" &amp; קבוצה &amp; ")".</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "תצוגה", player_stats[player] &amp; " (" &amp; player_stats[team] &amp; ")")</code></pre>
+<h3>יחס נקודות לאסיסטים</h3><p>חלוקה רגילה (a/b) מתרסקת אם b=0. <b>DIVIDE</b> בטוחה:<br><code>DIVIDE(מונה, מכנה, [ברירת_מחדל])</code><br><br>אם המכנה 0, מחזיר ריק (או את ברירת המחדל). תמיד עדיף DIVIDE על פני /. המאמן רוצה מדד "סגנון משחק" של הליגה: כמה נקודות יש על כל אסיסט? (יחס גבוה = ליגה מבקיעה, נמוך = ליגה יוצרת) חשב את היחס: סך הנקודות (PTS) חלקי סך האסיסטים (AST). השתמש ב-DIVIDE.</p><pre dir="ltr"><code>EVALUATE
+ROW("יחס נק׳/אסיסט", DIVIDE(SUM(player_stats[PTS]), SUM(player_stats[AST])))</code></pre>
+<h2>יחידה 7: CALCULATE</h2>
+<h3>ספירת ניצחונות והפסדים</h3><p><b>CALCULATE</b> היא הלב של DAX. היא מחשבת ביטוי <b>תחת פילטר מסוים</b>:<br><code>CALCULATE(חישוב, פילטר1, פילטר2, ...)</code><br><br>למשל "ספור משחקים, אבל רק כאלה שניצחו בבית":<br><code>CALCULATE(COUNTROWS(game_info), game_info[result]=1)</code><br><br>זה כמו לשים פילטר זמני רק לחישוב הזה. תרגול חוזר עליה — היא קריטית! המנכ"ל רוצה: כמה משחקים הסתיימו בניצחון ביתי (result=1) וכמה בהפסד (result=0)? הצג: ניצחונות ביתיים והפסדים, כל אחד עם CALCULATE.</p><pre dir="ltr"><code>EVALUATE
+ROW("ניצחונות", CALCULATE(COUNTROWS(game_info), game_info[result] = 1), "הפסדים", CALCULATE(COUNTROWS(game_info), game_info[result] = 0))</code></pre>
+<h3>ממוצע הליגה הכולל</h3><p>לפעמים רוצים להתעלם מפילטרים — למשל "ממוצע הליגה הכולל" שלא משתנה גם אם בחרת קבוצה.<br><br><b>ALL</b> מסיר פילטרים מטבלה:<br><code>CALCULATE(חישוב, ALL(טבלה))</code><br><br>זה שימושי במיוחד לחישוב "אחוז מהסה"כ" (בתרגיל הבא). רוצים מספר עוגן: ממוצע הליגה הכולל, שלא יושפע משום פילטר. חשב ממוצע PTS תוך התעלמות מכל פילטר (ALL).</p><pre dir="ltr"><code>EVALUATE
+ROW("ממוצע ליגה", CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats)))</code></pre>
+<h3>אחוז מממוצע הליגה</h3><p>"כמה אחוז תורמת כל קבוצה?" זה הפטרן הכי נפוץ בדוחות מנהלים.<br><br>הרעיון: <b>ערך הקבוצה ÷ ערך הכולל × 100</b>. את הערך הכולל מקבלים עם CALCULATE+ALL.<br><br>נשלב הכל: SUMMARIZE לקיבוץ, ADDCOLUMNS להוספת אחוז, ו-CALCULATE+ALL לסה"כ. דוח מנהלים: לכל קבוצה — ממוצע שלה, וכמה אחוז זה מממוצע הליגה. לכל קבוצה: ממוצע PTS, ואחוז מממוצע הליגה הכולל.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(
+  SUMMARIZE(player_stats, player_stats[team], "ממוצע", AVERAGE(player_stats[PTS])),
+  "אחוז מהליגה", DIVIDE(AVERAGE(player_stats[PTS]), CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats))) * 100
+)</code></pre>
+<h2>יחידה 8: משתנים</h2>
+<h3>אחוז לכל שחקן עם VAR</h3><p>כשנוסחה נהיית מורכבת, <b>VAR</b> מאפשר לאחסן חישוב ביניים בשם, ולהשתמש בו שוב — קוד קריא ומהיר יותר:<br><code>VAR שם = חישוב<br>RETURN ביטוי_סופי</code><br><br>אפשר כמה VAR בזה אחר זה. ה-RETURN בסוף מחזיר את התוצאה. נחשב לכל שחקן כמה אחוז מסך הנקודות הוא תרם. נשתמש ב-VAR לאחסן את הסה"כ. חשב את סך הנקודות ב-VAR, ואז הוסף לכל שחקן עמודת אחוז.</p><pre dir="ltr"><code>EVALUATE
+VAR total = SUM(player_stats[PTS])
+RETURN ADDCOLUMNS(player_stats, "אחוז", DIVIDE(player_stats[PTS], total) * 100)</code></pre>
+<h3>כמה משתנים יחד</h3><p>נחשב את היחס נקודות-לאסיסט של הליגה כולה ונסווג אותו. VAR לסך PTS, VAR לסך AST, VAR ליחס, ואז סווג: "&gt;5 Scorer, &gt;3 Balanced, אחרת Playmaker".</p><pre dir="ltr"><code>EVALUATE
+VAR p = SUM(player_stats[PTS])
+VAR a = SUM(player_stats[AST])
+VAR ratio = DIVIDE(p, a)
+RETURN ROW("יחס", ratio, "סוג", SWITCH(TRUE(), ratio &gt; 5, "Scorer", ratio &gt; 3, "Balanced", "Playmaker"))</code></pre>
+<h2>יחידה 9: מתקדם</h2>
+<h3>דרג את השחקנים</h3><p>רוצים לדרג שחקנים (1, 2, 3...) לפי נקודות? <b>RANKX</b>:<br><code>RANKX(ALL(טבלה), עמודה)</code><br><br>ה-ALL חשוב — הוא אומר "דרג מול כל השחקנים", לא רק מול השורה הנוכחית. הצוות הסטטיסטי רוצה דירוג: מקום 1 לשחקן עם הכי הרבה נקודות. הוסף עמודה "דירוג" לכל שחקן לפי PTS.</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "דירוג", RANKX(ALL(player_stats), player_stats[PTS]))</code></pre>
+<h3>3 הקבוצות המובילות</h3><p>דוח שבועי: 3 הקבוצות עם ממוצע הנקודות הגבוה ביותר. הצג 3 קבוצות עם ממוצע PTS הגבוה ביותר.</p><pre dir="ltr"><code>EVALUATE
+TOPN(3, SUMMARIZE(player_stats, player_stats[team], "ממוצע", AVERAGE(player_stats[PTS])), [ממוצע], 0)</code></pre>
+<h3>רשימת שחקני LAL</h3><p>רוצים רשימה מופרדת בפסיקים של כל שחקני קבוצה? <b>CONCATENATEX</b> מאחד ערכים מכל שורות לטקסט אחד:<br><code>CONCATENATEX(טבלה, ביטוי, מפריד)</code> הצוות הגרפי רוצה רשימה אחת של כל שחקני LAL מופרדים בפסיקים. צור מחרוזת עם כל שחקני LAL מופרדים ב-", ".</p><pre dir="ltr"><code>EVALUATE
+ROW("שחקני LAL", CONCATENATEX(FILTER(player_stats, player_stats[team] = "LAL"), player_stats[player], ", "))</code></pre>
+<h2>⭐ יחידה 10: קייסים עסקיים</h2>
+<h3>Top 25% של שחקנים</h3><p>למדת את כל היסודות. עכשיו נשלב הכל בתרחישים עסקיים אמיתיים — בדיוק מה שתעשה בעבודה כדאטה אנליסט.<br><br>אלה תרגילים מאתגרים שדורשים שילוב של כמה מושגים. קח את הזמן, השתמש ברמזים, ותרגיש את השליטה! מנהל הקבוצות רוצה לזהות את רבע השחקנים הטובים ביותר — לבונוסים. מה ממוצע הנקודות שלהם? חשב ממוצע PTS רק לשחקנים מעל אחוזון 75 (PERCENTILE.INC עם 0.75).</p><pre dir="ltr"><code>EVALUATE
+VAR p75 = PERCENTILE.INC(player_stats[PTS], 0.75)
+RETURN ROW("ממוצע טופ 25%", CALCULATE(AVERAGE(player_stats[PTS]), FILTER(player_stats, player_stats[PTS] &gt; p75)))</code></pre>
+<h3>דוח מנהלים מלא</h3><p>המנכ"ל רוצה דוח אחד שמסכם כל קבוצה: ממוצע, אחוז מהליגה, ודירוג. דשבורד executive אמיתי. לכל קבוצה: ממוצע PTS, אחוז מהליגה, ודירוג (RANKX).</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(
+  SUMMARIZE(player_stats, player_stats[team], "ממוצע", AVERAGE(player_stats[PTS])),
+  "אחוז מהליגה", DIVIDE(AVERAGE(player_stats[PTS]), CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats))) * 100,
+  "דירוג", RANKX(ALL(player_stats), AVERAGE(player_stats[PTS]))
+)</code></pre>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 // Global state — declared early to avoid ReferenceError in strict-ish browsers
 let vizCount = 0;

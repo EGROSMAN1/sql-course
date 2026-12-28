@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>100 Pandas Coding Exercises — Live Code with Scoring | SQL.course</title>
@@ -904,6 +909,500 @@
   <div id="content">loading...</div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>100 Pandas Coding Exercises — Live Code with Scoring</h2>
+<p>100 Pandas exercises with automatic code checking and cumulative scoring, LeetCode style. Write real Pandas code in the browser and get instant feedback. Free.</p>
+<h2>Creating a DataFrame</h2>
+<h3>Create a DataFrame with 2 columns: name with "Avi" and "Bni", and age with 30 and 25. Print the table.</h3><pre dir="ltr"><code>df = DataFrame({"name": ["Avi", "Bni"], "age": [30, 25]})
+print(df)</code></pre><p>A DataFrame is built from a dictionary where each key is a column name and each value is the list of cells for that column. All the lists must be the same length, otherwise an error is thrown. Note that the order of the keys in the dictionary determines the order of the columns in the table.</p>
+<h3>Create a DataFrame of 3 cities: a city column with "TLV", "JLM", "HFA", and a pop column with 460000, 920000, 280000. Print it.</h3><pre dir="ltr"><code>df = DataFrame({"city": ["TLV", "JLM", "HFA"], "pop": [460000, 920000, 280000]})
+print(df)</code></pre><p>When building a DataFrame from a dictionary, each key becomes a column name and each list becomes the column's content. The three cities and the three numbers must be the same length — if one list is shorter, pandas will throw an error rather than fill in missing values on its own.</p>
+<h3>From a list of dictionaries : [{"x":1,"y":2}, {"x":3,"y":4}] - create a DataFrame and print it.</h3><pre dir="ltr"><code>df = DataFrame([{"x":1,"y":2}, {"x":3,"y":4}])
+print(df)</code></pre><p>There are two main ways to build a DataFrame: a dictionary of lists (column by column) or a list of dictionaries (row by row). In a list of dictionaries each dictionary is a row, and the keys become the column names. If one dictionary is missing a key that exists in another, pandas fills that cell with None instead of raising an error.</p>
+<h2>shape and columns</h2>
+<h3>Load the dataset cities-weather . Print the table's shape .</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+print(df.shape)</code></pre><p>shape returns a tuple of (number of rows, number of columns). Note that this is an attribute, not a method — you write df.shape without parentheses. To get only the number of rows, use df.shape[0], and this is the standard way to count records.</p>
+<h3>Load students and print the column names ( columns ).</h3><pre dir="ltr"><code>df = data.load("students")
+print(df.columns)</code></pre><p>df.columns returns the column names. Like shape, it's an attribute, not a method. Before any analysis it's worth running shape and columns to know what you're working with — how many rows there are and exactly what the columns are called, including case.</p>
+<h2>head and tail</h2>
+<h3>Load students and print the first 3 rows .</h3><pre dir="ltr"><code>df = data.load("students")
+print(df.head(3))</code></pre><p>head(n) returns the first n rows; without an argument the default is 5. This is the first operation you do on any new table to peek at the data without flooding the screen. Note that head returns a new table and doesn't change the original.</p>
+<h3>Load sales and print the last 2 rows .</h3><pre dir="ltr"><code>df = data.load("sales")
+print(df.tail(2))</code></pre><p>tail(n) returns the last n rows. The combination of head+tail gives a quick picture of the start and end of the data, and in time series this immediately reveals whether the table is sorted chronologically. It's important to remember that tail doesn't renumber the rows.</p>
+<h2>Access to the column</h2>
+<h3>From students : print only the math column.</h3><pre dir="ltr"><code>df = data.load("students")
+print(df["math"])</code></pre><p>Square brackets with a single column name return a Series — a one-dimensional vector. Double brackets with a list, like df[["math"]], return a DataFrame with one column. The difference matters: you can call mean or sum directly on a Series, while on a DataFrame you get a result per column.</p>
+<h3>From real-estate : print the columns neighborhood and price_m only.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+print(df[["neighborhood", "price_m"]])</code></pre><p>To select several columns you pass a list inside the square brackets, hence the double brackets: df[["a", "b"]]. The list also determines the order of the columns in the result, so you can reorder without an extra step. Writing it without the inner brackets will throw an error.</p>
+<h2>Built-in datasets</h2>
+<h3>Use data.list() to print all the available datasets.</h3><pre dir="ltr"><code>data.list()</code></pre><p>data.list() prints all the built-in datasets with a short description. This is the starting point for every exercise: first you see what's available, then you load with data.load using the exact name. Note that the function prints on its own, so there's no need to wrap it in print.</p>
+<h2>sorting</h2>
+<h3>Load salaries and sort from highest salary to lowest. Print.</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.sort_values("salary", ascending=False)
+print(result)</code></pre><p>sort_values sorts by a column, and the default is from smallest to largest; so for a descending sort you need ascending=False. The method returns a new table and doesn't change the original, so you must save the result in a variable. The original index is kept and isn't renumbered.</p>
+<h3>Load real-estate and sort from cheapest to most expensive apartment by price_m . Print it.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df.sort_values("price_m", ascending=True)
+print(result)</code></pre><p>ascending=True is the default, but writing it explicitly clarifies the intent to whoever reads the code. You can also sort by several columns at once by passing a list, e.g. sort_values(["rooms", "price_m"]) — first by rooms and within each group by price.</p>
+<h2>Sort + head</h2>
+<h3>From football : find the team with the most points ( points ). Print one row.</h3><pre dir="ltr"><code>df = data.load("football")
+result = df.sort_values("points", ascending=False).head(1)
+print(result)</code></pre><p>The combination of a descending sort followed by head(1) is the classic pattern for pulling the leading record, and it also works when you want Top N. Note that you can chain the two methods in one line because each one returns a new table. A shorter alternative is nlargest(1, "points").</p>
+<h3>From sales : find the month with the lowest sales. Print.</h3><pre dir="ltr"><code>df = data.load("sales")
+result = df.sort_values("revenue", ascending=True).head(1)
+print(result)</code></pre><p>To find the minimum, sort in ascending order and take the first row. Note that if two months shared the same revenue, head(1) would arbitrarily return only one of them — when that matters, it's better to filter by the minimum value itself and get all the equal rows.</p>
+<h2>filtering</h2>
+<h3>From students : filter only students with math &gt; 85 . Print.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df[df["math"].gt(85)]
+print(result)</code></pre><p>Filtering in pandas is done in two steps: first you build a boolean mask — a series of True/False the length of the table — then you pass it in square brackets, df[mask]. In this environment the &gt; operator isn't available on a column, so you use pandas' comparison methods: gt greater than, lt less than, ge greater than or equal, le less than or equal, eq equal, and ne not equal.</p>
+<h3>From real-estate : filter apartments with rooms &gt;= 4 . Print.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df[df["rooms"].ge(4)]
+print(result)</code></pre><p>ge is greater-or-equal, meaning greater than or equal to, while gt is greater-than, strictly greater. Here we want four rooms or more, so apartments with exactly 4 rooms must be included and ge is the right choice. Note that the result keeps the original index, so the row numbers aren’t consecutive.</p>
+<h3>From salaries : filter employees whose department is "R&amp;D".</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df[df["department"].eq("R&amp;D")]
+print(result)</code></pre><p>eq compares equality and returns a boolean mask, exactly like gt and lt. String comparison is case- and whitespace-sensitive: "R&amp;D" is not equal to "r&amp;d" nor to "R&amp;D " with a trailing space. When filtering by several possible values, isin is far more readable than a chain of eq with the or operator.</p>
+<h3>From telecom-churn : filter only customers who churned ( churn == 1 ). Print.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+print(churners)</code></pre><p>eq(1) creates a boolean mask flagging the customers who churned, and passing it in square brackets returns only those rows. A useful tip for 0/1 flag columns: their mean is exactly the percentage rate, so df["churn"].mean() gives the churn rate without any filtering at all.</p>
+<h2>len</h2>
+<h3>From telecom-churn : how many customers are there in total? Use shape .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df.shape[0])</code></pre><p>df.shape[0] is the number of rows and df.shape[1] is the number of columns. len(df) also returns the number of rows and is completely equivalent. Note that len on a Series returns the number of values including missing ones, while count skips them — a difference that shows up immediately when there is missing data.</p>
+<h3>From football : how many teams are in the league?</h3><pre dir="ltr"><code>df = data.load("football")
+print(df.shape[0])</code></pre><p>shape[0] counts physical rows in the table. If several rows for the same group appeared, the question of how many groups there are would require nunique on the name column rather than a row count. It's always worth asking whether the row is the unit you want to count, or whether there are duplicates.</p>
+<h2>mean</h2>
+<h3>From students : calculate the average of the math scores.</h3><pre dir="ltr"><code>df = data.load("students")
+print(df["math"].mean())</code></pre><p>mean automatically skips missing values and calculates the average only over what exists, so an average isn't always the sum divided by the number of rows. Note that the output appears as 83.40000000000001: that's what floating-point arithmetic looks like in practice, and for a clean display you round with round.</p>
+<h2>sum</h2>
+<h3>From sales : calculate total annual revenue ( revenue ).</h3><pre dir="ltr"><code>df = data.load("sales")
+print(df["revenue"].sum())</code></pre><p>sum totals all the column's values and skips missing values. The total annual revenue here is 720000. Note that sum on a completely empty series returns 0, not an error, so in a real report it's worth also checking how many rows actually went into the calculation before drawing a conclusion from the sum.</p>
+<h2>max</h2>
+<h3>From cities-weather : what's the highest temperature?</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+print(df["temp"].max())</code></pre><p>max returns the maximum value in a column, but doesn't reveal which row it belongs to. To get the row label of the maximum you use idxmax, and to get the full row you sort descending and take head(1). The distinction between the value and the row carrying it comes up in almost every analysis.</p>
+<h2>min</h2>
+<h3>From salaries : what is the lowest salary?</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["salary"].min())</code></pre><p>min returns the lowest value and skips missing values. If all the values in a column are missing, the result will be empty rather than an error — so in a real report you always check count alongside min and max, to know how many values the calculation was actually based on.</p>
+<h2>count</h2>
+<h3>From real-estate : how many neighborhoods are there ( nunique (nunique of neighborhood )?</h3><pre dir="ltr"><code>df = data.load("real-estate")
+print(df["neighborhood"].nunique())</code></pre><p>nunique counts how many distinct values a column has and ignores missing values. Note that in this dataset every neighborhood appears once, so nunique happens to equal the number of rows. In a table with duplicates the two numbers would diverge, which is exactly why you check them together when cleaning data.</p>
+<h2>describe</h2>
+<h3>From students : print the table's describe() (full statistics).</h3><pre dir="ltr"><code>df = data.load("students")
+print(df.describe())</code></pre><p>describe centers count, mean, std, min, the three quartiles, and max for every numeric column into one table. Text columns like name are not included. This is the first operation you run on new data: it immediately exposes unusual ranges, missing values, and asymmetric distributions.</p>
+<h2>value_counts</h2>
+<h3>From salaries : count how many employees are in each department .</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["department"].value_counts())</code></pre><p>value_counts counts how many times each value appears in a column and returns a Series sorted from most to least common. It's the fastest way to get to know a categorical column. Note that it skips missing values by default, so the sum of the counts may be smaller than the number of rows.</p>
+<h3>From telecom-churn : count how many customers are in each plan type.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df["plan"].value_counts())</code></pre><p>value_counts returns the values sorted from most to least common, so the first row is always the largest category. Here premium leads with 7 customers. If you want percentages instead of counts, pass normalize=True, which is more convenient for comparing groups of different sizes.</p>
+<h2>unique</h2>
+<h3>From salaries : find the list of unique departments ( unique() ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["department"].unique())</code></pre><p>unique returns the distinct values in a column in their first order of appearance, without sorting. This differs from value_counts, which returns both a count and sorts. When you only want the number of distinct values, use nunique, which avoids building the whole list.</p>
+<h2>Access to the value</h2>
+<h3>From cities-weather : print the temperature of Tel Aviv . Filter with .eq() and take the first value with .iloc[0] .</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+tlv = df[df["city"].eq("Tel Aviv")]
+print(tlv["temp"].iloc[0])</code></pre><p>After filtering, the original index is preserved: if the row that remained was originally row number 4, its label stays 4. So [0] on the result may raise a KeyError or return a completely different row. iloc[0] always returns the first value by physical position, so it’s the right choice after filtering or sorting.</p>
+<h2>GroupBy</h2>
+<h3>From salaries : group by department and calculate the average salary for each department.</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department")["salary"].mean()
+print(result)</code></pre><p>After groupby, it’s best to immediately select the column you’re interested in, here ["salary"], and only then apply the aggregation function. That way the result is clean and contains exactly what was asked. If you apply mean to the whole table, text columns like name produce missing values or an error, since a mean of names has no meaning.</p>
+<h3>From salaries : group by department and count employees in each department ( count ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department").count()
+print(result)</code></pre><p>count after groupby counts, within each group, how many non-missing values there are in each column, so you get one column per field. Here there are no missing values, so all the columns are identical. When there is missing data the numbers diverge, and that's exactly the difference from size, which just counts rows.</p>
+<h3>From telecom-churn : group by plan and compute the average monthly_bill .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+result = df.groupby("plan")["monthly_bill"].mean()
+print(result)</code></pre><p>Selecting the column right after groupby avoids unnecessary computation and produces focused output. Note that without the selection, an average of customer_id would also be computed — a number that is arithmetically valid and completely meaningless from a business standpoint. Always ask whether aggregating a column has a real interpretation.</p>
+<h3>From salaries : group by department and calculate the total salary per department ( sum ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department")["salary"].sum()
+print(result)</code></pre><p>Selecting the column before aggregating gives exactly what was asked: total salary in each department. Note that summing the tenure column would have been a meaningless number, and summing a names column in real pandas would have concatenated the strings together without warning. Explicitly selecting the column prevents both mishaps.</p>
+<h2>GroupBy + Max</h2>
+<h3>From salaries : group by department and print the highest salary in each department ( max ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department")["salary"].max()
+print(result)</code></pre><p>max after groupby returns the highest value in each group, but not the row it came from. If you apply max to the whole table, each column gets its own maximum separately, and the resulting row doesn't describe any real employee. To get the employee itself you need idxmax or sorting within each group.</p>
+<h2>GroupBy + Size</h2>
+<h3>From salaries : group by department and print the size of each group using size() .</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department").size()
+print(result)</code></pre><p>size returns how many rows are in each group and returns a single Series. The difference from count is fundamental: size counts rows including ones with missing values, while count counts, per column separately, only the values that are present. When there is missing data the two numbers diverge, and then the distinction is critical.</p>
+<h2>Multiple condition</h2>
+<h3>From students : filter students with math &gt; 80 and also english &gt; 80 . Use .gt() and the &amp; operator.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df[df["math"].gt(80) &amp; df["english"].gt(80)]
+print(result)</code></pre><p>To combine two conditions use logical &amp; for and, | for or, and ~ for negation. These are not Python's and, or, and not: Python's connective words try to convert the entire mask to a single truth value and therefore fail. Golden rule: wrap every condition in parentheses, because &amp; has higher precedence than comparison.</p>
+<h3>From telecom-churn : filter customers with monthly_bill &gt; 100 and tenure_months &gt; 40 .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+result = df[df["monthly_bill"].gt(100) &amp; df["tenure_months"].gt(40)]
+print(result)</code></pre><p>Each condition produces a separate boolean mask, and &amp; combines them element-by-element so a row stays only if both conditions hold for it. The more conditions you add, the faster the result shrinks, so after multiple filters it is always worth printing shape[0] to make sure you have not ended up with an empty table.</p>
+<h2>condition or</h2>
+<h3>From cities-weather : filter cities with temp &gt; 25 or humidity &gt; 65 . Use .gt() and the | operator.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+result = df[df["temp"].gt(25) | df["humidity"].gt(65)]
+print(result)</code></pre><p>The | operator is logical or: a row is included if at least one of the conditions holds, so the result is always greater than or equal to that of &amp;. Here Tel Aviv gets in thanks to the high humidity even though its temperature is below 25, and Eilat gets in thanks to the heat. Jerusalem fails both conditions and so doesn't appear.</p>
+<h2>in operator</h2>
+<h3>From real-estate : filter apartments in the "Florentin" or "Rothschild" neighborhoods (use isin ).</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df[df["neighborhood"].isin(["Florentin", "Rothschild"])]
+print(result)</code></pre><p>isin takes a list of values and returns a boolean mask flagging which rows contain one of them. It's the readable alternative to a long chain of eq joined with |, and it's also faster. To get the opposite, i.e. everything not in the list, prefix the mask with ~: df[~df["col"].isin([...])].</p>
+<h2>New column</h2>
+<h3>From students : add a column total that is the sum of math + english + history. Build it manually in a loop.</h3><pre dir="ltr"><code>df = data.load("students")
+totals = []
+for i in range(df.shape[0]):
+    t = df["math"][i] + df["english"][i] + df["history"][i]
+    totals.append(t)
+df["total"] = totals
+print(df)</code></pre><p>Adding a column is done with a simple assignment: df["total"] = values, where the list length equals the number of rows. The loop here teaches the mechanism, but in pandas it's standard to write this vectorized: df["math"] + df["english"] + df["history"] directly returns a summed Series, with no loop and no risk of a length mistake.</p>
+<h3>From real-estate : add a column price_per_sqm = price_m * 1000000 / sqm.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+prices = []
+for i in range(df.shape[0]):
+    p = df["price_m"][i] * 1000000 / df["sqm"][i]
+    prices.append(round(p))
+df["price_per_sqm"] = prices
+print(df)</code></pre><p>Price per meter is a ratio between two columns, so the calculation happens row by row. round without a second argument returns a whole number, which suits price per meter. With real data you must make sure the denominator is neither zero nor missing, otherwise the calculation will fail or give infinity instead of a number.</p>
+<h2>New column - condition</h2>
+<h3>From students : add a grade column that is "A" if math &gt; 90, otherwise "B".</h3><pre dir="ltr"><code>df = data.load("students")
+grades = []
+for i in range(df.shape[0]):
+    g = "A" if df["math"][i] &gt; 90 else "B"
+    grades.append(g)
+df["grade"] = grades
+print(df)</code></pre><p>A one-line conditional expression, value_if_true if condition else value_if_false, is very convenient for building a categorical column. Notice the boundary: the condition is strictly greater than 90, so a score of exactly 90 gets a B. Here the comparison with &gt; is valid because it operates on a single value pulled from the column, not on the whole column.</p>
+<h2>New column - calculation</h2>
+<h3>from football : Add a column goal_diff = goals_for - goals_against.</h3><pre dir="ltr"><code>df = data.load("football")
+diffs = []
+for i in range(df.shape[0]):
+    diffs.append(df["goals_for"][i] - df["goals_against"][i])
+df["goal_diff"] = diffs
+print(df)</code></pre><p>Arithmetic operations between two columns are done element-by-element and return a new Series, so you can simply write df["goals_for"] - df["goals_against"] with no loop at all. Note that the goal difference can be negative, like for Beitar, and that is real information, not an error.</p>
+<h2>apply</h2>
+<h3>From students : use apply on the math column — add a column math_pct that is math/100.</h3><pre dir="ltr"><code>df = data.load("students")
+series = df["math"]
+pcts = series.apply(lambda x: x/100)
+df["math_pct"] = list(pcts)
+print(df)</code></pre><p>apply runs a function on every value in a Series and returns a new Series; the original stays unchanged. This is the general way to apply logic that has no built-in equivalent. For simple arithmetic calculations like dividing by 100, df["math"] / 100 is still preferable — it's shorter and faster than apply.</p>
+<h2>apply + map</h2>
+<h3>From cities-weather : add a column temp_f = temp * 9/5 + 32 (Fahrenheit). Use a loop.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+f_temps = []
+for i in range(df.shape[0]):
+    f_temps.append(round(df["temp"][i] * 9/5 + 32, 1))
+df["temp_f"] = f_temps
+print(df)</code></pre><p>The formula for converting to Fahrenheit is multiplying by 9/5 and adding 32. Note that some results print as 73.40000000000001 rather than 73.4 despite round: this is how decimal numbers are stored in memory in binary, and even the constant 73.4 itself will look this way. round did in fact round — only the display isn't exact, and for tidy output you use a string format.</p>
+<h2>mean conditional</h2>
+<h3>From telecom-churn : calculate the average monthly_bill only for customers who churned (churn=1). Print.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+print(churners["monthly_bill"].mean())</code></pre><p>A conditional average is built in two steps: first filter to the desired mask, then apply mean on the column. The same result is also obtained from groupby("churn")["monthly_bill"].mean(), which gives the average for churners and non-churners at once. When comparing two groups, the groupby version is usually more readable.</p>
+<h2>percent</h2>
+<h3>From telecom-churn : calculate the percentage of customers who churned out of the total. Print a number.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+pct = churners.shape[0] / df.shape[0] * 100
+print(round(pct, 1))</code></pre><p>A percentage is calculated as the ratio between the number of rows that passed the filter and the total number of rows, times 100. A shortcut worth knowing: when a column contains only 0 and 1, its average is exactly that ratio, so df["churn"].mean() * 100 gives the same answer without filtering and without computing shape twice.</p>
+<h2>rate</h2>
+<h3>From football : for each team — compute win_rate = wins / (wins+draws+losses). Add it as a column.</h3><pre dir="ltr"><code>df = data.load("football")
+rates = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    rates.append(round(df["wins"][i] / total, 2))
+df["win_rate"] = rates
+print(df)</code></pre><p>Win rate is wins divided by total games, so you must first compute the denominator from the sum of three columns. Computing a ratio always requires making sure the denominator isn't zero: a team with no games would crash the loop with a division-by-zero error. Rounding to two decimal places makes the result readable.</p>
+<h2>progress</h2>
+<h3>From covid-israel : add a column positive_rate = positive / tested * 100 (rounded to 2 digits).</h3><pre dir="ltr"><code>df = data.load("covid-israel")
+rates = []
+for i in range(df.shape[0]):
+    rates.append(round(df["positive"][i] / df["tested"][i] * 100, 2))
+df["positive_rate"] = rates
+print(df)</code></pre><p>The positive rate is the number of positives divided by the number tested, times 100. It is important to understand that this is a ratio, not a count: if the number of tests drops sharply, the rate can rise even without an increase in actual cases. That is why a real report always shows the numerator, the denominator, and the ratio together, not just the percentage.</p>
+<h2>Top N</h2>
+<h3>From salaries : find the 3 highest earners . Print names and salaries.</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.sort_values("salary", ascending=False).head(3)
+print(result[["name", "salary"]])</code></pre><p>The pattern of descending sort followed by head(n) is the standard way to get a Top N, and selecting columns with double brackets leaves only what’s relevant to the report. An equivalent shortcut is nlargest(3, "salary"). Note that if two employees share third place, cutting at 3 will arbitrarily take only one of them.</p>
+<h3>From real-estate : 2 cheapest neighborhoods by price per"sqm. Calculate price_per_sqm and sort.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+pps = []
+for i in range(df.shape[0]):
+    pps.append(df["price_m"][i] * 1000000 / df["sqm"][i])
+df["price_per_sqm"] = pps
+result = df.sort_values("price_per_sqm").head(2)
+print(result[["neighborhood", "price_per_sqm"]])</code></pre><p>Notice that the cheapest apartment by total price is not necessarily the cheapest per square meter: Ramat Aviv costs 4.5 million and still ranks among the two cheapest per meter, because it is especially large. Normalizing by size is at the heart of analytical work — it turns incomparable numbers into a uniform metric.</p>
+<h2>Bottom N</h2>
+<h3>From students : the 3 weakest students in math. Print name + math.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df.sort_values("math", ascending=True).head(3)
+print(result[["name", "math"]])</code></pre><p>To find the lowest values you sort ascending and take the first ones; the equivalent shortcut is nsmallest(3, "math"). Important point: missing values in the sort column are pushed to the end of the table by default, so they won't accidentally end up in the list of weakest — behavior you can change with na_position.</p>
+<h2>Sort by name</h2>
+<h3>From real-estate : sort neighborhoods by alphabetical name. Print neighborhood.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df.sort_values("neighborhood", ascending=True)
+print(result["neighborhood"])</code></pre><p>sort_values also works on text columns, and the sort is done by character value, not by language rules. So in Hebrew and other languages the order can look surprising, and in English all uppercase letters come before lowercase ones. When the order matters to the end user, sort by a normalized key rather than by the raw string.</p>
+<h2>pct_change</h2>
+<h3>From sales : calculate the pct_change of revenue (percent change between months). Print the Series.</h3><pre dir="ltr"><code>df = data.load("sales")
+changes = df["revenue"].pct_change()
+print(changes)</code></pre><p>pct_change calculates the relative change between each value and the one before it. The first value is always empty since it has no comparison point, so average calculations on the result must ignore it. Note that the values are fractions, not percentages: 0.3684 means a 36.84 percent increase, and to get percentages you multiply by 100.</p>
+<h2>cumsum</h2>
+<h3>From sales : calculate the cumsum of revenue (cumulative sum). Print.</h3><pre dir="ltr"><code>df = data.load("sales")
+cum = df["revenue"].cumsum()
+print(cum)</code></pre><p>cumsum returns a running sum: each value is the sum of everything before it including itself. So the last value, 720000, equals exactly the sum of the entire column — a convenient sanity check. It's important to remember that cumsum depends entirely on row order, so it's meaningful only when the table is sorted chronologically.</p>
+<h2>A complex formula</h2>
+<h3>From football : for each team - calculate efficiency = goals_for / (wins+draws+losses). Add as a column.</h3><pre dir="ltr"><code>df = data.load("football")
+effs = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    effs.append(round(df["goals_for"][i] / total, 2))
+df["efficiency"] = effs
+print(df[["team", "efficiency"]])</code></pre><p>Normalizing by number of games played lets you compare teams that played a different number of games. Notice the column name: efficiency is vague, while goals_per_game would accurately describe what's actually computed. Precise column names are part of the analysis, because they prevent the report from being misread later.</p>
+<h3>From covid-israel : calculate the average positive_rate for the first week vs. the last week. Use head(4).tail(4).</h3><pre dir="ltr"><code>df = data.load("covid-israel")
+rates = []
+for i in range(df.shape[0]):
+    rates.append(df["positive"][i] / df["tested"][i] * 100)
+df["rate"] = rates
+first = df.head(4)
+last = df.tail(4)
+print("First 4 avg:", first["rate"].mean())
+print("Last 4 avg:", last["rate"].mean())</code></pre><p>head and tail cut off the start and end of the period and let you compare two time windows. Look at the result itself: 9.54 vs 9.74 are almost the same, meaning the positive rate barely changed — even though the absolute number of cases dropped from 3200 to 2400. This is exactly why you look at ratios and not just counts.</p>
+<h2>groupby + sort</h2>
+<h3>From salaries : group by department, calculate the average, and sort from the highest department to lowest.</h3><pre dir="ltr"><code>df = data.load("salaries")
+grouped = df.drop(columns=["name"]).groupby("department").mean()
+result = grouped.sort_values("salary", ascending=False)
+print(result)</code></pre><p>When you group and then average, it's worth first removing text columns that have no meaning in the aggregation, otherwise you get empty columns or an error. After grouping, the result is a regular table in every respect, so you can go on and sort it like any other DataFrame. Chaining a group-by and a sort is the most common pattern in management reports.</p>
+<h2>groupby + filter</h2>
+<h3>From telecom-churn : group churners (churn=1) by plan and count. Print.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+result = churners.groupby("plan").count()
+print(result)</code></pre><p>Filtering and then grouping is a common sequence, but note the result: the standard category disappeared entirely from the table, because no customer on that plan churned. groupby shows only groups that have rows after filtering, so a report like this can hide exactly the most interesting group — the one with zero cases.</p>
+<h2>drop</h2>
+<h3>From students : remove the history column. Print it.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df.drop(columns=["history"])
+print(result)</code></pre><p>drop with columns removes columns and returns a new table — the original table stays intact, so you must save the result in a variable. The same method also removes rows if you pass index instead of columns. Note that passing a column name that doesn’t exist will raise an error, unless you add errors="ignore".</p>
+<h2>rename</h2>
+<h3>From students : rename the column math to math_score . Print.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df.rename(columns={"math": "math_score"})
+print(result)</code></pre><p>rename takes a dictionary shaped old-name to new-name and changes only what's in it. The important point: if you accidentally write "Math" instead of "math", pandas won't warn you — it simply won't change anything, and it'll look as if the code didn't work. So after rename it's always worth printing columns to check.</p>
+<h2>fillna</h2>
+<h3>Create a DataFrame with None values: {"a": [1, None, 3], "b": [4, 5, None]} . Fill None with 0 and print.</h3><pre dir="ltr"><code>df = DataFrame({"a": [1, None, 3], "b": [4, 5, None]})
+result = df.fillna(0)
+print(result)</code></pre><p>fillna replaces missing values with a value you give and returns a new table. But filling with zero isn’t a technical decision, it’s an analytical one: "no data" and "the value is zero" are completely different things, and zero drags down averages and distorts the distribution. Sometimes it’s more correct to fill with the mean or median, and sometimes to leave it missing.</p>
+<h2>dropna</h2>
+<h3>Create a DataFrame: {"a": [1, None, 3], "b": [4, 5, 6]} . Remove rows with None.</h3><pre dir="ltr"><code>df = DataFrame({"a": [1, None, 3], "b": [4, 5, 6]})
+result = df.dropna()
+print(result)</code></pre><p>dropna removes every row that has at least one missing value — notice that here it also deletes the valid value 5 in column b, just because its neighbor in column a is missing. In wide tables this can wipe out most of the data. You can limit the check to specific columns with subset, or require a minimum number of present values with thresh.</p>
+<h2>drop_duplicates</h2>
+<h3>Create a DataFrame: {"a": [1, 2, 1, 3], "b": [4, 5, 4, 6]} . Remove duplicates.</h3><pre dir="ltr"><code>df = DataFrame({"a": [1, 2, 1, 3], "b": [4, 5, 4, 6]})
+result = df.drop_duplicates()
+print(result)</code></pre><p>drop_duplicates compares all columns together by default, so a row is considered a duplicate only if it's completely identical. In practice you usually want to identify duplicates by a business key, like customer number, and then pass subset. The keep parameter determines which copy is kept — the first, the last, or none.</p>
+<h2>astype</h2>
+<h3>From football : convert the points column to float . Use astype .</h3><pre dir="ltr"><code>df = data.load("football")
+df["points"] = df["points"].astype(float)
+print(df["points"])</code></pre><p>astype takes only the target type, and you apply it to the column: df["points"].astype(float). To convert several columns at once, you can pass a dict to the whole table, df.astype({"points": float}). Note that the conversion fails with an error if there's a value that can't be converted, and for more forgiving handling you use to_numeric with errors.</p>
+<h2>clip</h2>
+<h3>From salaries : clip the salary column between 15000 and 25000.</h3><pre dir="ltr"><code>df = data.load("salaries")
+df["salary"] = df["salary"].clip(lower=15000, upper=25000)
+print(df)</code></pre><p>clip trims extreme values into a range: everything below lower becomes lower and everything above upper becomes upper. Note that Hani's salary dropped from 28000 to 25000 and Carmel's rose from 12000 to 15000 — the original data was lost. clip is useful for stabilizing charts and models, but after it you can no longer identify who the outlier was.</p>
+<h2>nunique</h2>
+<h3>From salaries : how many different departments are there?</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["department"].nunique())</code></pre><p>nunique counts distinct values, not rows: there are 12 employees here but only 3 departments. That's exactly the difference from count, which would return 12, and from shape[0], which is also 12. When analyzing a categorical column, nunique tells you how many categories there are, and value_counts tells you how large each one is.</p>
+<h2>set_index</h2>
+<h3>From football : turn the team column into an index ( set_index ).</h3><pre dir="ltr"><code>df = data.load("football")
+result = df.set_index("team")
+print(result)
+print("Index:", list(result.index))</code></pre><p>set_index turns a column into the row label. The benefit is access by name instead of by number: after the operation you can retrieve a row with loc["Maccabi Haifa"] instead of remembering its position. The index is also used for joining tables and for label-aligned calculations. reset_index returns the column to its regular place.</p>
+<h2>isna</h2>
+<h3>Create a DataFrame with None: {"x": [1, None, 3]} . Check with isna() and print.</h3><pre dir="ltr"><code>df = DataFrame({"x": [1, None, 3]})
+print(df.isna())</code></pre><p>isna returns a table of the same size where True marks a missing value. In practice you almost never look at this table in full, but rather at df.isna().sum(), which gives how many values are missing in each column — the first step in any data cleaning. Note that the opposite method is notna.</p>
+<h2>Merge</h2>
+<h3>Create 2 tables and join them with merge : employees={name:["Avi","Bni"], dept_id:[1,2]} and departments={dept_id:[1,2], dept_name:["Sales","R&amp;D"]}.</h3><pre dir="ltr"><code>employees = DataFrame({"name": ["Avi", "Bni"], "dept_id": [1, 2]})
+departments = DataFrame({"dept_id": [1, 2], "dept_name": ["Sales", "R&amp;D"]})
+result = employees.merge(departments, on="dept_id")
+print(result)</code></pre><p>merge joins two tables by a shared key column, exactly like JOIN in SQL. The default is inner: only rows that have a match in both tables are kept, and everything else disappears with no warning. So after every merge it's worth comparing shape before and after, to make sure you haven't accidentally lost rows.</p>
+<h2>Merge left</h2>
+<h3>The same 2 tables — use how="left" . Add a row to employees: dept_id=99 (doesn't exist). Print it.</h3><pre dir="ltr"><code>employees = DataFrame({"name": ["Avi", "Bni", "Carmel"], "dept_id": [1, 2, 99]})
+departments = DataFrame({"dept_id": [1, 2], "dept_name": ["Sales", "R&amp;D"]})
+result = employees.merge(departments, on="dept_id", how="left")
+print(result)</code></pre><p>how="left" keeps all rows of the left table even when they have no match, and fills the columns from the right with a missing value. Here Carmel stays in the result with dept_name empty — and that’s exactly the point: to see who isn’t found in the mapping instead of silently losing them. Counting the missing values after a left join is an excellent quality check.</p>
+<h2>concat</h2>
+<h3>Create 2 DataFrames identical in columns and concatenate them vertically ( concat ): df1={a:[1,2]} and df2={a:[3,4]}.</h3><pre dir="ltr"><code>df1 = DataFrame({"a": [1, 2]})
+df2 = DataFrame({"a": [3, 4]})
+result = DataFrame.concat([df1, df2])
+print(result)</code></pre><p>concat stacks tables on top of each other by rows, so it’s suited to combining monthly files into an annual table. Don’t confuse it with merge: concat adds rows, merge adds columns based on a key. After concat, the original indexes are concatenated and may repeat, so it’s common to renumber them.</p>
+<h2>dates</h2>
+<h3>From sales : compare revenue in summer months (June, July, August) to winter (December, January, February). Print the totals.</h3><pre dir="ltr"><code>df = data.load("sales")
+summer = df[df["month"].isin(["June","July","August"])]
+winter = df[df["month"].isin(["December","January","February"])]
+print("Summer:", summer["revenue"].sum())
+print("Winter:", winter["revenue"].sum())</code></pre><p>isin is the right tool for filtering by a list of categories, and it's much more readable than a chain of eq combined with |. Note the interpretation: summer leads with 211000 vs 172000, but winter includes December, which is an unusual month with 89000. A sum of three months is very sensitive to a single outlier month, so it's worth looking at the median too.</p>
+<h2>Visual representation</h2>
+<h3>From cities-weather : find the city with the highest ratio between humidity and temp. Compute the ratio, sort, print the city name.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+ratios = []
+for i in range(df.shape[0]):
+    ratios.append(df["humidity"][i] / df["temp"][i])
+df["ratio"] = ratios
+result = df.sort_values("ratio", ascending=False).head(1)
+print(result["city"].iloc[0])</code></pre><p>After sorting and slicing, the index labels remain those of the original rows — they aren’t renumbered. So [0] may raise a KeyError or return the wrong row, and iloc[0] is the safe way to take the first value by position. The rule: [] works by label, iloc[] works by position.</p>
+<h2>apply on series</h2>
+<h3>From students : for the math column, create a new Series that shows "Pass" if &gt; 80, otherwise "Fail". Use apply .</h3><pre dir="ltr"><code>df = data.load("students")
+result = df["math"].apply(lambda x: "Pass" if x &gt; 80 else "Fail")
+print(result)</code></pre><p>apply runs the function on each value individually, so inside the lambda x is a single number and you can use the &gt; operator as usual. Note the boundary: the condition is strictly greater than, so a score of exactly 80 gets Fail. The result is a new Series — the original column hasn't changed.</p>
+<h2>map</h2>
+<h3>From salaries : use map on the department column - return a Series of icons: Sales→, R&amp;D→, Marketing→.</h3><pre dir="ltr"><code>df = data.load("salaries")
+icons = {"Sales": "💼", "R&amp;D": "🔬", "Marketing": "📢"}
+result = df["department"].map(icons)
+print(result)</code></pre><p>map maps each value in a Series according to a dictionary, and it is the clean way to replace codes with readable labels. The critical point: a value that does not appear in the dictionary becomes a missing value with no warning at all. So after map it is always worth checking isna().sum() and making sure the mapping covered every category.</p>
+<h2>rounding</h2>
+<h3>From real-estate : round the price_m column into a new column price_rounded (to 1 digit).</h3><pre dir="ltr"><code>df = data.load("real-estate")
+rounded = []
+for i in range(df.shape[0]):
+    rounded.append(round(df["price_m"][i], 1))
+df["price_rounded"] = rounded
+print(df)</code></pre><p>Notice that the new column came out identical to the original: all the prices were already at one decimal place, so rounding did not change anything. That is a good reminder to check the data before applying an operation. Instead of a loop you can write df["price_m"].round(1) and round the whole column at once.</p>
+<h2>min/max combine</h2>
+<h3>From students : find the highest total score among math/english/history for each student. Print their name.</h3><pre dir="ltr"><code>df = data.load("students")
+totals = []
+for i in range(df.shape[0]):
+    t = df["math"][i] + df["english"][i] + df["history"][i]
+    totals.append(t)
+df["total"] = totals
+result = df.sort_values("total", ascending=False).head(1)
+print(result["name"].iloc[0])</code></pre><p>After sorting and slicing, always access the value with iloc[0] and not with [0], because the labels remain those of the original rows. A shorter alternative: df["total"].idxmax() directly returns the row label with the highest value, and then df.loc[label, "name"] gives the name without any sorting at all.</p>
+<h2>reset_index</h2>
+<h3>From football : use reset_index to add a numbering column.</h3><pre dir="ltr"><code>df = data.load("football")
+result = df.reset_index()
+print(result)</code></pre><p>reset_index moves the index back to a regular column and renumbers the rows from zero. Its real use is after filtering or sorting, when the labels are no longer sequential and become confusing. If the old index does not matter to you, reset_index(drop=True) renumbers without adding a column.</p>
+<h2>Complex journey</h2>
+<h3>From telecom-churn : find the plan with the highest churn rate . Print the plan name.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+rates = df.groupby("plan")["churn"].mean()
+print(rates.idxmax())</code></pre><p>Since churn is a column of 0s and 1s, its mean within each group is exactly the churn rate. idxmax returns the label of the group with the highest value, i.e. the track name itself, without sorting and without positional access. Analytical warning: basic leads with 0.75, but that’s based on only four customers.</p>
+<h2>Double analysis</h2>
+<h3>From students : for each student calculate the range (max minus min) of their 3 grades. Find the student with the largest range.</h3><pre dir="ltr"><code>df = data.load("students")
+spreads = []
+for i in range(df.shape[0]):
+    scores = [df["math"][i], df["english"][i], df["history"][i]]
+    spreads.append(max(scores) - min(scores))
+df["spread"] = spreads
+result = df.sort_values("spread", ascending=False).head(1)
+print(result[["name", "spread"]])</code></pre><p>The range is the difference between the highest and lowest value, and it’s a simple spread measure but very sensitive to a single outlier. Don’t confuse it with variance or standard deviation, which measure spread around the mean and take all values into account. Here max and min are Python functions on a list, not pandas methods.</p>
+<h2>A complex formula</h2>
+<h3>From football : calculate points_per_game = points / (wins+draws+losses) and sort. Print the Top 3.</h3><pre dir="ltr"><code>df = data.load("football")
+ppgs = []
+for i in range(df.shape[0]):
+    games = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    ppgs.append(round(df["points"][i] / games, 2))
+df["ppg"] = ppgs
+result = df.sort_values("ppg", ascending=False).head(3)
+print(result[["team", "ppg"]])</code></pre><p>Points per game normalize the score by the number of games and let you compare teams that played a different number of games. Note that here the ranking comes out identical to the ranking by points, because all the teams played 24 games — normalizing only changes the picture when the denominators differ, for example mid-season.</p>
+<h2>multi-aggregation</h2>
+<h3>From salaries : for each department - print: number of employees, average salary, standard deviation. Build it manually.</h3><pre dir="ltr"><code>df = data.load("salaries")
+depts = df["department"].unique()
+for d in depts:
+    sub = df[df["department"].eq(d)]
+    print(d, "count:", sub.shape[0], "avg:", round(sub["salary"].mean(), 1), "std:", round(sub["salary"].std(), 1))</code></pre><p>Looping over unique values is the manual way of doing what groupby does automatically, and it's useful for understanding what happens under the hood. Note the standard deviation: for Marketing it's calculated on only three employees, and a dispersion measure on such a small sample isn't stable and no conclusions should be drawn from it.</p>
+<h2>merge + groupby</h2>
+<p>Create 2 tables, merge them, then groupby. employees={name:["Avi","Bni","Galit"], dept_id:[1,2,1], salary:[15000,22000,18000]} and departments={dept_id:[1,2], dept_name:["Sales","R&amp;D"]}. After merging - compute average salary by dept_name.</p><pre dir="ltr"><code>employees = DataFrame({"name": ["Avi","Bni","Galit"], "dept_id": [1,2,1], "salary": [15000,22000,18000]})
+departments = DataFrame({"dept_id": [1,2], "dept_name": ["Sales","R&amp;D"]})
+merged = employees.merge(departments, on="dept_id")
+result = merged.groupby("dept_name")["salary"].mean()
+print(result)</code></pre><p>The sequence join-then-group is the heart of working with several tables: first you bring in the readable name from the dimension table, then you group by it. It's important to explicitly choose the aggregation column — without that, an average of dept_id would also get computed, a number that's mathematically valid but has no business meaning whatsoever.</p>
+<h2>pct change</h2>
+<h3>From sales : which month had the biggest jump in revenue compared to the previous month? Print the month name.</h3><pre dir="ltr"><code>df = data.load("sales")
+changes = df["revenue"].pct_change()
+df["change"] = list(changes)
+result = df.sort_values("change", ascending=False).head(1)
+print(result["month"].iloc[0])</code></pre><p>pct_change measures relative, not absolute, change, so a month that jumped from 10 to 20 beats a month that rose from 1000 to 1500. Note that January can never win here, since it has no previous month and its value is missing. After sorting, access the value with iloc[0], since the labels are not renumbered.</p>
+<h2>multi-filter + agg</h2>
+<h3>From telecom-churn : for customers with tenure_months &gt; 30 - what's the churn rate? Print a percentage.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+veterans = df[df["tenure_months"].gt(30)]
+churn_rate = veterans["churn"].mean() * 100
+print(round(churn_rate, 1))</code></pre><p>The combination of filtering then averaging a flag column is a recurring pattern: mean on a column of 0s and 1s returns exactly the rate, and multiplying by 100 turns it into a percentage. The result here is surprising — it's actually the veteran customers who churn more, which turns the common assumption on its head and warrants further investigation.</p>
+<h2>segmentation</h2>
+<h3>From salaries : segment employees into categories: Junior (years &lt; 3), Mid (3-5), Senior (&gt;5). Add as a column.</h3><pre dir="ltr"><code>df = data.load("salaries")
+segments = []
+for i in range(df.shape[0]):
+    y = df["years"][i]
+    if y &lt; 3: segments.append("Junior")
+    elif y &lt;= 5: segments.append("Mid")
+    else: segments.append("Senior")
+df["segment"] = segments
+print(df)</code></pre><p>In segmentation, the boundaries are the important decision: they must cover every value and not overlap each other. The order of if/elif is what guarantees this — once a condition is met, the rest aren’t checked at all. pandas has a dedicated tool for this called cut, which takes a list of boundaries and a list of labels and does the same thing in one line.</p>
+<h2>top by group</h2>
+<h3>From salaries : in each department - find the employee with the highest salary. Print name, department, salary.</h3><pre dir="ltr"><code>df = data.load("salaries")
+depts = df["department"].unique()
+for d in depts:
+    sub = df[df["department"].eq(d)]
+    top = sub.sort_values("salary", ascending=False).head(1)
+    print(top["name"].iloc[0], "-", d, "-", top["salary"].iloc[0])</code></pre><p>This is the top-per-group pattern: iterate over each category, filter to it, sort, and take the first one. Note the use of iloc[0] — after filtering and sorting the labels don't start from zero. If two employees share the highest salary in the same department, head(1) will take only one of them without warning.</p>
+<h2>distance analysis</h2>
+<h3>From cities-weather : find the two cities whose difference in temp is the largest. Print their names.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+sorted_df = df.sort_values("temp", ascending=True)
+coldest = sorted_df["city"].iloc[0]
+hottest = sorted_df["city"].iloc[-1]
+gap = sorted_df["temp"].iloc[-1] - sorted_df["temp"].iloc[0]
+print("Coldest:", coldest, "Hottest:", hottest, "Gap:", gap)</code></pre><p>The maximum gap between two values is always obtained between the minimum and the maximum, so it's enough to sort and take the edges — no need to check every pair. The critical point: after sort_values the labels stay those of the original rows, so [0] would return the first row of the original table, not the smallest one. iloc[0] and iloc[-1] work by position, so they're the correct choice here.</p>
+<h2>correlation</h2>
+<h3>From football : check whether there's a relationship between wins and goals_for. Calculate whether the teams with the most wins also have the most goals. Compare the Top 3.</h3><pre dir="ltr"><code>df = data.load("football")
+top_wins = df.sort_values("wins", ascending=False).head(3)
+top_goals = df.sort_values("goals_for", ascending=False).head(3)
+print("Top by wins:", list(top_wins["team"]))
+print("Top by goals:", list(top_goals["team"]))</code></pre><p>The two lists came out identical, which hints at a relationship between wins and goals — but a hint is not proof. Overlap between two lists is not a correlation measure, and with only five teams it could be entirely coincidental. For a real measurement you use corr, which returns a number between minus one and one, and it too does not indicate causation.</p>
+<h2>final analysis</h2>
+<h3>From real-estate : calculate price_per_sqm for each neighborhood, then print overall statistics : average, minimum, and maximum.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+pps = []
+for i in range(df.shape[0]):
+    pps.append(df["price_m"][i] * 1000000 / df["sqm"][i])
+df["pps"] = pps
+print("Mean:", round(df["pps"].mean()))
+print("Min:", round(df["pps"].min()))
+print("Max:", round(df["pps"].max()))</code></pre><p>The three metrics together tell a story that none of them tells alone: the maximum is more than double the minimum, meaning the market isn't homogeneous and the average alone is misleading. This is why a real report never shows an average without a dispersion measure alongside it, and sometimes a median, which is less sensitive to outliers, is preferable.</p>
+<h2>aggregation 2-step</h2>
+<h3>From telecom-churn : for each plan, compute the average tenure_months only for customers who churned. Print.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+result = churners.groupby("plan")["tenure_months"].mean()
+print(result)</code></pre><p>Two-stage aggregation: first filter to the relevant population, and only then group. The result reveals two completely different profiles — premium churners were long-time customers, while basic churners left almost immediately. Notice that standard disappears from the table because no such customer churned; a group with zero cases simply doesn’t appear.</p>
+<h2>multi-criteria</h2>
+<h3>From students : find students who are good at everything - math &gt; 80 and english &gt; 80 and history &gt; 80. Count how many.</h3><pre dir="ltr"><code>df = data.load("students")
+good = df[df["math"].gt(80) &amp; df["english"].gt(80) &amp; df["history"].gt(80)]
+print("Count:", good.shape[0])</code></pre><p>You can chain as many conditions as you want with &amp;, and each condition narrows down the result. When you only want to count, there's a nice shortcut: the boolean mask is also a vector of zeros and ones, so mask.sum() returns the number of rows that passed directly — without building a filtered table at all.</p>
+<h2>data quality</h2>
+<h3>From covid-israel : check — are there weeks where positive_rate &gt; 12%? If so — which ones?</h3><pre dir="ltr"><code>df = data.load("covid-israel")
+rates = []
+for i in range(df.shape[0]):
+    rates.append(df["positive"][i] / df["tested"][i] * 100)
+df["positive_rate"] = rates
+high = df[df["positive_rate"].gt(12)]
+print("Found:", high.shape[0])
+print(high[["date", "positive_rate"]])</code></pre><p>After every filter it’s worth printing the number of rows found too, otherwise an empty table looks exactly like a bug in the code. Look at the result: only one week crossed the threshold, and at just 12.24 — very close to 12. A threshold that separates such close values is an arbitrary decision that should be stated, not an objective truth.</p>
+<h2>Sensitive case</h2>
+<h3>From real-estate : find an apartment cheaper than 3M NIS with 5+ rooms . Print the neighborhood name (if none exists - print "None").</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df[df["price_m"].lt(3) &amp; df["rooms"].ge(5)]
+if result.shape[0] &gt; 0:
+    print(result["neighborhood"].iloc[0])
+else:
+    print("none")</code></pre><p>The empty result is the correct answer: there is no apartment that is both cheaper than 3 million and has 5+ rooms, because size and price move together. The professional lesson is that code must handle the empty case explicitly — without checking shape[0], accessing the first value would crash, and in a real report a crash like that only surfaces for the user.</p>
+<h2>time series</h2>
+<h3>From sales : find the 3 months that contributed the highest percentage to the annual total (sort descending).</h3><pre dir="ltr"><code>df = data.load("sales")
+total = df["revenue"].sum()
+pcts = []
+for i in range(df.shape[0]):
+    pcts.append(round(df["revenue"][i] / total * 100, 1))
+df["pct_of_year"] = pcts
+result = df.sort_values("pct_of_year", ascending=False).head(3)
+print(result[["month", "pct_of_year"]])</code></pre><p>Computing a share of the total requires first the overall sum and then dividing each value by it. A simple sanity check: the sum of all percentages must come out to 100. The insight here is that three months out of twelve, i.e. a quarter of the time, generate about a third of annual revenue — a concentration that warrants operational attention.</p>
+<h2>cross-table</h2>
+<h3>From football : calculate win percentage + average goals per game for each team. Which team has the best balance (sum of both)?</h3><pre dir="ltr"><code>df = data.load("football")
+scores = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    win_pct = df["wins"][i] / total
+    avg_goals = df["goals_for"][i] / total
+    scores.append(round(win_pct + avg_goals, 2))
+df["score"] = scores
+result = df.sort_values("score", ascending=False).head(1)
+print(result[["team", "score"]])
+print("Best:", result["team"].iloc[0])</code></pre><p>Notice the problem with adding them: the win rate ranges between 0 and 1, while the average goals ranges around 2, so the second component almost completely dominates the weighted score. Adding metrics on different scales without normalizing is a common mistake — the correct way is to standardize each metric before adding, or to declare weights explicitly.</p>
+<h2>complete analysis</h2>
+<h3>From telecom-churn : "Executive report: total customers, % churn, average bill, average tenure. Print.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+print("Total customers:", df.shape[0])
+print("Churn rate:", round(churners.shape[0] / df.shape[0] * 100, 1), "%")
+print("Avg bill:", round(df["monthly_bill"].mean(), 1))
+print("Avg tenure:", round(df["tenure_months"].mean(), 1))</code></pre><p>A good executive report always shows both the absolute size and the rate: 46.7 percent churn sounds dramatic, but that's 7 customers out of 15, and you can't draw conclusions from it about a large population. Note that the average bill prints with a long decimal tail despite round — that's what floating-point arithmetic looks like, and in a real report you'd format the number as a string.</p>
+<h2>Final challenge</h2>
+<h3>Final challenge : from salaries : 1) add a column annual_bonus = salary * (years/10) 2) group by department and compute total bonus 3) find the department with the highest total bonus. Print its name.</h3><pre dir="ltr"><code>df = data.load("salaries")
+bonuses = []
+for i in range(df.shape[0]):
+    b = df["salary"][i] * (df["years"][i] / 10)
+    bonuses.append(round(b))
+df["annual_bonus"] = bonuses
+grouped = df.drop(columns=["name"]).groupby("department").sum()
+result = grouped.sort_values("annual_bonus", ascending=False).head(1)
+print(result["department"].iloc[0])</code></pre><p>The final challenge combines everything we've learned: a calculated column, grouping, aggregation, sorting, and value access. Note that dropping the names column before grouping avoids a junk column, and iloc[0] is the safe way to take the first row after sorting. And finally, an analytical question: the formula multiplies by tenure, so it biases the result in favor of a long-tenured department — the metric is a decision, not a fact.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 // ============== DATA ==============
 window.PANDAS_QUIZ = [{"num": 1, "difficulty": "easy", "topic": "Creating a DataFrame", "q": "Create a <code>DataFrame</code> with 2 columns: <code>name</code> with \"Avi\" and \"Bni\", and <code>age</code> with 30 and 25. Print the table.",

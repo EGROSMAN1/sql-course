@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
 <script>
@@ -829,15 +834,109 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 
 
 
+
+
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>שאלות SQL לראיון עבודה — חידון אונליין בעברית</h2>
+<p>חידון SQL בעברית להכנה לראיונות עבודה: שאלות אמריקאיות בכל הרמות עם הסברים, מ-SELECT בסיסי ועד JOIN, GROUP BY ו-Window Functions. חינם.</p>
+<h2>CASE WHEN + JOIN</h2>
+<h3>איזו שאילתה תציג את שם הסרט, שמו המלא של השפה וסיווג אורך (Long/Medium/Short)?</h3><p><strong>תשובה:</strong> SELECT f.title, l.name, CASE WHEN f.length &gt; 120 THEN 'Long' WHEN f.length &gt; 60 THEN 'Medium' ELSE 'Short' END FROM film f JOIN language l ON f.language_id = l.language_id</p><p>שימוש נכון ב-<strong>CASE WHEN</strong> לטווחים (&gt; 120, &gt; 60) וחיבור לטבלת השפות דרך language_id.</p>
+<h2>CASE WHEN</h2>
+<h3>כיצד נציג את שם הלקוח ואת שם הסניף ('Downtown' לסניף 1, 'Uptown' לסניף 2)?</h3><p><strong>תשובה:</strong> SELECT first_name, store_id, CASE WHEN store_id = 1 THEN 'Downtown' ELSE 'Uptown' END FROM customer</p><p>מבנה <strong>CASE WHEN</strong> תקני ב-MySQL. DECODE שייך ל-Oracle, ו-IF/SWITCH אינם תחביר חוקי בצורה זו.</p>
+<h2>IS NULL</h2>
+<h3>איך נזהה סרטים שטרם הוחזרו (שבהם return_date הוא ריק)?</h3><p><strong>תשובה:</strong> SELECT rental_id, CASE WHEN return_date IS NULL THEN 'Still Out' ELSE 'Returned' END FROM rental</p><p>בדיקה נכונה של ערכי <strong>NULL</strong> מתבצעת תמיד עם <strong>IS NULL</strong> ולא עם = 0 או = רווח.</p>
+<h2>CASE WHEN</h2>
+<h3>איזו שאילתה תסווג מחיר מתחת ל-2 כ-'Budget' ומעל 4 כ-'Premium'?</h3><p><strong>תשובה:</strong> SELECT title, CASE WHEN rental_rate &lt; 2 THEN 'Budget' WHEN rental_rate &gt; 4 THEN 'Premium' ELSE 'Standard' END FROM film</p><p>שימוש נכון בסימני השוואה (&lt; &gt;) ומחרוזות בגרשיים בתוך ה-CASE. ב-תשובה 3 חסרים גרשיים סביב Budget/Premium.</p>
+<h2>JOIN משולש</h2>
+<h3>איזו שאילתה מחברת בין לקוח לעיר שלו ומציגה 'Active' אם הערך ב-active הוא 1?</h3><p><strong>תשובה:</strong> SELECT c.first_name, ci.city, CASE WHEN c.active = 1 THEN 'Active' ELSE 'Inactive' END FROM customer c JOIN address a ON c.address_id = a.address_id JOIN city ci ON a.city_id = ci.city_id</p><p>דורש <strong>JOIN משולש</strong>: לקוח → כתובת → עיר. אין קשר ישיר בין customer לבין city.</p>
+<h2>GROUP BY + CASE</h2>
+<h3>איזו שאילתה תציג שם עובד, סך הכנסות וסיווג 'Top Performer' מעל 35,000?</h3><p><strong>תשובה:</strong> SELECT s.first_name, SUM(p.amount), CASE WHEN SUM(p.amount) &gt; 35000 THEN 'Top Performer' ELSE 'Standard' END FROM staff s JOIN payment p ON s.staff_id = p.staff_id GROUP BY s.staff_id</p><p>חובה להשתמש ב-<strong>GROUP BY</strong> כדי שה-SUM יחושב לכל עובד בנפרד. ב-תשובה 4 לא ניתן להשתמש ב-Alias בתוך WHERE.</p>
+<h2>COUNT + CASE</h2>
+<h3>איך נסווג קטגוריות עם יותר מ-70 סרטים כ-'Popular'?</h3><p><strong>תשובה:</strong> SELECT c.name, COUNT(fc.film_id), CASE WHEN COUNT(fc.film_id) &gt; 70 THEN 'Popular' ELSE 'Niche' END FROM category c JOIN film_category fc ON c.category_id = fc.category_id GROUP BY c.name</p><p>שימוש ב-<strong>COUNT בתוך CASE</strong> עם GROUP BY. ב-תשובה 2 לא ניתן להשתמש ב-COUNT בתוך WHERE.</p>
+<h2>LEFT JOIN</h2>
+<h3>איזו שאילתה תציג 'Out of Stock' אם אין עותקים לסרט בסניף מסוים?</h3><p><strong>תשובה:</strong> SELECT f.title, i.store_id, CASE WHEN COUNT(i.inventory_id) = 0 THEN 'Out of Stock' ELSE 'In Stock' END FROM film f LEFT JOIN inventory i ON f.film_id = i.film_id GROUP BY f.title, i.store_id</p><p><strong>LEFT JOIN</strong> קריטי כדי לראות סרטים עם 0 עותקים. עם INNER JOIN, סרטים ללא מלאי לא יופיעו בכלל.</p>
+<h2>CASE ערכים קבועים</h2>
+<h3>איך נמיר את הקוד 'R' למילים 'Restricted'?</h3><p><strong>תשובה:</strong> SELECT title, CASE rating WHEN 'R' THEN 'Restricted' WHEN 'G' THEN 'General' ELSE 'Other' END FROM film</p><p>זו הצורה הפשוטה של <strong>CASE</strong> להחלפת ערכים קבועים — CASE עמודה WHEN ערך THEN תוצאה.</p>
+<h2>JOIN ארבע טבלאות</h2>
+<h3>איזו שאילתה תסווג לקוחות מארה"ב וקנדה כ-'North America'?</h3><p><strong>תשובה:</strong> SELECT c.first_name, co.country, CASE WHEN co.country IN ('United States', 'Canada') THEN 'North America' ELSE 'Other' END FROM customer c JOIN address a ON c.address_id = a.address_id JOIN city ci ON a.city_id = ci.city_id JOIN country co ON ci.country_id = co.country_id</p><p>דורש את כל שרשרת ה-JOINs: לקוח → כתובת → עיר → מדינה. <strong>IN</strong> משמש לבדיקת מספר ערכים.</p>
+<h2>DATEDIFF + JOIN</h2>
+<h3>איזו שאילתה בודקת אם משך ההשכרה בפועל (DATEDIFF) גדול ממה שהוגדר לסרט (rental_duration)?</h3><p><strong>תשובה:</strong> SELECT f.title, CASE WHEN DATEDIFF(r.return_date, r.rental_date) &gt; f.rental_duration THEN 'Late' ELSE 'On Time' END FROM rental r JOIN inventory i ON r.inventory_id = i.inventory_id JOIN film f ON i.film_id = f.film_id</p><p>שימוש נכון ב-<strong>DATEDIFF(return_date, rental_date)</strong> והשוואה ל-rental_duration מטבלת film דרך JOIN דו-שלבי.</p>
+<h2>Subquery בתוך CASE</h2>
+<h3>איזו שאילתה תסווג לקוח כ-'High Spender' אם סך תשלומיו גבוה מהממוצע של כל הלקוחות?</h3><p><strong>תשובה:</strong> SELECT first_name, SUM(amount), CASE WHEN SUM(amount) &gt; (SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM payment GROUP BY customer_id) AS sub) THEN 'High Spender' ELSE 'Regular' END FROM customer JOIN payment USING (customer_id) GROUP BY customer_id</p><p>שילוב של <strong>תת-שאילתה בתוך CASE</strong> — הממוצע הכללי מחושב בנפרד בתוך הסוגריים, ואז מושווה לסכום של כל לקוח.</p>
+<h2>COUNT + GROUP BY</h2>
+<h3>איך נסווג שחקן עם מעל 30 סרטים כ-'Superstar'?</h3><p><strong>תשובה:</strong> SELECT a.first_name, COUNT(fa.film_id), CASE WHEN COUNT(fa.film_id) &gt; 30 THEN 'Superstar' ELSE 'Veteran' END FROM actor a JOIN film_actor fa ON a.actor_id = fa.actor_id GROUP BY a.actor_id</p><p>ספירה וסיווג בתוך שאילתת אגרגציה. <strong>GROUP BY a.actor_id</strong> מאפשר לספור סרטים לכל שחקן.</p>
+<h2>Window Function LAG</h2>
+<h3>איזו שאילתה משווה הכנסות חודשיות ורושמת 'Growth' אם החודש הנוכחי גבוה מהקודם (LAG)?</h3><p><strong>תשובה:</strong> SELECT month, current_rev, CASE WHEN current_rev &gt; LAG(current_rev) OVER (ORDER BY month) THEN 'Growth' ELSE 'Decline' END FROM (SELECT DATE_FORMAT(payment_date, '%Y-%m') AS month, SUM(amount) AS current_rev FROM payment GROUP BY month) AS t</p><p>שימוש ב-<strong>Window Function LAG()</strong> כדי לגשת לשורה הקודמת, בתוך CTE/תת-שאילתה שמחשבת הכנסות חודשיות.</p>
+<h2>חישוב בתוך CASE</h2>
+<h3>איזו שאילתה תעלה את מחיר ההשכרה ב-20% לסרטים שהושכרו מעל 30 פעמים?</h3><p><strong>תשובה:</strong> SELECT f.title, COUNT(r.rental_id), CASE WHEN COUNT(r.rental_id) &gt; 30 THEN f.rental_rate * 1.2 ELSE f.rental_rate END AS New_Price FROM film f JOIN inventory i ON f.film_id = i.film_id JOIN rental r ON i.inventory_id = r.inventory_id GROUP BY f.film_id</p><p>חישוב מתמטי (<strong>rental_rate * 1.2</strong>) בתוך ה-CASE על בסיס נתוני אגרגציה מ-JOIN משולש דרך inventory.</p>
+<h2>Subquery · Sakila</h2>
+<h3>איזו שאילתה תציג את שמות הסרטים שאורכם גדול מהממוצע?</h3><p><strong>תשובה:</strong> SELECT title FROM film WHERE length &gt; (SELECT AVG(length) FROM film);</p><p>לא ניתן להשתמש ב-<strong>AVG()</strong> ישירות ב-WHERE. חייבים תת-שאילתה: WHERE length &gt; (SELECT AVG(length) FROM film).</p>
+<h2>IN + Subquery · Sakila</h2>
+<h3>איך נשלוף את שמות הלקוחות שמופיעים בטבלת התשלומים בעזרת תת-שאילתה?</h3><p><strong>תשובה:</strong> SELECT first_name FROM customer WHERE customer_id IN (SELECT customer_id FROM payment);</p><p><strong>IN</strong> עם תת-שאילתה — מחזיר לקוחות שה-ID שלהם מופיע בטבלת payment. תשובה ב שגויה כי EXISTS ללא תנאי קורלציה יחזיר תמיד TRUE.</p>
+<h2>Subquery ערך בודד · Sakila</h2>
+<h3>איך נשלוף סרטים שהשפה שלהם היא English מבלי להשתמש ב-JOIN?</h3><p><strong>תשובה:</strong> SELECT title FROM film WHERE language_id = (SELECT language_id FROM language WHERE name = 'English');</p><p>תת-שאילתה שמחזירה <strong>ערך בודד</strong> (language_id) — מושלמת לשימוש עם =. תשובה א שגויה כי language_id הוא מספר, לא טקסט.</p>
+<h2>NOT IN + Subquery · Sakila</h2>
+<h3>איזו שאילתה תמצא סרטים שלא מופיעים בטבלת ה-inventory?</h3><p><strong>תשובה:</strong> SELECT title FROM film WHERE film_id NOT IN (SELECT film_id FROM inventory);</p><p><strong>NOT IN</strong> עם תת-שאילתה מוצא שורות שה-ID שלהן לא מופיע בתוצאה. תשובה ד שגויה כי = עם תת-שאילתה שמחזירה מספר שורות תיכשל.</p>
+<h2>IN + Subquery · Sakila</h2>
+<h3>איך נציג את שמות השחקנים ששיחקו בסרט שבו film_id = 1?</h3><p><strong>תשובה:</strong> SELECT first_name FROM actor WHERE actor_id IN (SELECT actor_id FROM film_actor WHERE film_id = 1);</p><p><strong>IN</strong> הכרחי כאן כי תת-השאילתה מחזירה <strong>מספר שחקנים</strong>. = יכשל כשיש יותר משורה אחת.</p>
+<h2>Subquery · SQL Server</h2>
+<h3>איזו שאילתה תציג את שם המוצר ומחירו, אם מחירו גבוה מהממוצע הכללי?</h3><p><strong>תשובה:</strong> SELECT StockItemName, UnitPrice FROM Warehouse.StockItems WHERE UnitPrice &gt; (SELECT AVG(UnitPrice) FROM Warehouse.StockItems);</p><p><strong>AVG() לא עובד ב-WHERE ישירות</strong> — חייבים תת-שאילתה. תשובה ד גם נכונה טכנית אבל פחות קריאה.</p>
+<h2>Correlated Subquery · SQL Server</h2>
+<h3>איך נציג את שם הלקוח ואת תאריך ההזמנה האחרונה שלו בעזרת תת-שאילתה בקורלציה?</h3><p><strong>תשובה:</strong> SELECT c.CustomerName, (SELECT MAX(OrderDate) FROM Sales.Orders o WHERE o.CustomerID = c.CustomerID) AS LastOrderDate FROM Sales.Customers c;</p><p><strong>Correlated Subquery</strong> — התת-שאילתה מתייחסת ל-c.CustomerID מהשאילתה החיצונית. מחושבת מחדש לכל לקוח.</p>
+<h2>Derived Table · SQL Server</h2>
+<h3>איך נחשב ממוצע של סכומי הזמנות (שחושבו מראש בתת-שאילתה)?</h3><p><strong>תשובה:</strong> SELECT AVG(Total) FROM (SELECT OrderID, SUM(Quantity * UnitPrice) AS Total FROM Sales.OrderLines GROUP BY OrderID) AS Sub;</p><p><strong>Derived Table</strong> (טבלה נגזרת) — תת-שאילתה ב-FROM שמחשבת סכום לכל הזמנה, ואז AVG על התוצאות.</p>
+<h2>TOP + Subquery · SQL Server</h2>
+<h3>איזו שאילתה תמצא את שם העובד עם כמות ההזמנות הגבוהה ביותר?</h3><p><strong>תשובה:</strong> SELECT FullName FROM Application.People WHERE PersonID = (SELECT TOP 1 SalespersonPersonID FROM Sales.Orders GROUP BY SalespersonPersonID ORDER BY COUNT(*) DESC);</p><p><strong>TOP 1</strong> עם ORDER BY COUNT(*) DESC מחזיר את העובד עם הכי הרבה הזמנות. ב-SQL Server TOP משמש במקום LIMIT.</p>
+<h2>NOT IN + JOIN · SQL Server</h2>
+<h3>איך נמצא מוצרים שלא הוזמנו בשנת 2016?</h3><p><strong>תשובה:</strong> SELECT StockItemName FROM Warehouse.StockItems WHERE StockItemID NOT IN (SELECT StockItemID FROM Sales.OrderLines ol JOIN Sales.Orders o ON ol.OrderID = o.OrderID WHERE YEAR(o.OrderDate) = 2016);</p><p><strong>NOT IN</strong> עם תת-שאילתה שמסננת הזמנות מ-2016 בלבד. תשובה ג מוצאת מוצרים שלא הוזמנו בכלל, לא רק ב-2016.</p>
+<h2>INNER JOIN · SQL Server</h2>
+<h3>איזו שאילתה מחברת נכון בין מוצר לספק שלו?</h3><p><strong>תשובה:</strong> SELECT si.StockItemName, s.SupplierName FROM Warehouse.StockItems si JOIN Purchasing.Suppliers s ON si.SupplierID = s.SupplierID;</p><p><strong>JOIN על SupplierID</strong> — המפתח הנכון לחיבור. תשובה ב יוצרת Cartesian Product, תשובה ג מחברת שדות שגויים.</p>
+<h2>LEFT JOIN · SQL Server</h2>
+<h3>איך נציג את כל הלקוחות, גם כאלו שמעולם לא ביצעו הזמנה?</h3><p><strong>תשובה:</strong> SELECT c.CustomerName, o.OrderID FROM Sales.Customers c LEFT JOIN Sales.Orders o ON c.CustomerID = o.CustomerID;</p><p><strong>LEFT JOIN</strong> מטבלת Customers — שומר את כל הלקוחות. לקוחות ללא הזמנות יקבלו NULL בעמודות ה-Orders.</p>
+<h2>JOIN חמש טבלאות · SQL Server</h2>
+<h3>בשביל להציג הזמנה, לקוח, עובד, מוצר וכמות — מהו סדר החיבורים הנכון?</h3><p><strong>תשובה:</strong> Orders → Customers → People (Salesperson) → OrderLines → StockItems</p><p>הסדר הלוגי: <strong>Orders</strong> (מרכז) → Customers (מי הזמין) → People (מי מכר) → OrderLines (פרטי שורות) → StockItems (שם המוצר).</p>
+<h2>Self JOIN · SQL Server</h2>
+<h3>בטבלת הלקוחות יש עמודה BillToCustomerID. איך נראה את שם הלקוח לצד שם הלקוח שמשלם עליו?</h3><p><strong>תשובה:</strong> SELECT c.CustomerName, b.CustomerName FROM Sales.Customers c JOIN Sales.Customers b ON c.BillToCustomerID = b.CustomerID;</p><p><strong>Self JOIN</strong> — מחברים טבלה לעצמה עם שני aliases שונים (c ו-b). c הוא הלקוח, b הוא מי שמשלם עליו.</p>
+<h2>LEFT JOIN + IS NULL · SQL Server</h2>
+<h3>איך נמצא מוצר שלא מופיע בטבלת שורות ההזמנה (OrderLines)?</h3><p><strong>תשובה:</strong> SELECT si.StockItemName FROM Warehouse.StockItems si LEFT JOIN Sales.OrderLines ol ON si.StockItemID = ol.StockItemID WHERE ol.OrderLineID IS NULL;</p><p><strong>LEFT JOIN + WHERE IS NULL</strong> — הטריק הקלאסי: מחברים, ואז מסננים רק שורות שלא נמצאה להן התאמה (NULL).</p>
+<h2>CASE + DATEDIFF · Sakila</h2>
+<h3>איך נבדוק אם סרט הוחזר באיחור?</h3><p><strong>תשובה:</strong> CASE WHEN DATEDIFF(return_date, rental_date) &gt; rental_duration THEN 'Late' ELSE 'On Time' END</p><p><strong>DATEDIFF(return_date, rental_date)</strong> מחשב מספר ימים בפועל ומשווה ל-rental_duration. תשובה ב משווה תאריך למספר ימים — שגוי.</p>
+<h2>CASE + Subquery · Sakila</h2>
+<h3>איך נסווג לקוח כ-'High Spender' אם הוא מעל הממוצע הכללי?</h3><p><strong>תשובה:</strong> CASE WHEN SUM(amount) &gt; (SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM payment GROUP BY customer_id) AS sub) THEN 'High Spender' ELSE 'Regular' END</p><p><strong>תת-שאילתה בתוך CASE</strong> — ממוצע הסכומים מחושב בנפרד (ממוצע של סכומים, לא של תשלומים בודדים).</p>
+<h2>CASE חישוב דינמי · Sakila</h2>
+<h3>איך נעלה מחיר ב-20% רק לסרטים שהושכרו מעל 30 פעם?</h3><p><strong>תשובה:</strong> CASE WHEN COUNT(rental_id) &gt; 30 THEN rental_rate * 1.2 ELSE rental_rate END</p><p><strong>חישוב מתמטי בתוך CASE</strong> — rental_rate * 1.2 מעלה ב-20%. תשובה ב שגויה כי + 20% אינו תחביר תקני.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <!-- about:start -->
-<style id="about-css">.about-page{max-width:900px;margin:2.5rem auto 0;padding:1.75rem 1.25rem 5rem;border-top:1px solid rgba(127,127,127,.35);line-height:1.8;font-size:15px;text-align:right;overflow-wrap:anywhere;box-sizing:border-box;width:100%}.about-page h2{font-size:1.35rem;margin:0 0 .6rem;line-height:1.4}.about-page h3{font-size:1.08rem;margin:1.5rem 0 .4rem}.about-page h4{font-size:1rem;margin:1.2rem 0 .3rem}.about-page p{margin:.4rem 0}.about-page ul,.about-page ol{margin:.4rem 0;padding-inline-start:1.4rem}.about-page li{margin:.3rem 0}.about-page a{color:inherit;text-decoration:underline}.about-page pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:.8rem 1rem;margin:.5rem 0;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:13px;line-height:1.6;background:rgba(127,127,127,.1);white-space:pre}.about-page pre code{white-space:pre-wrap;overflow-wrap:break-word;display:block;font-size:inherit;padding:0;border:0}.about-page code{font-family:"IBM Plex Mono",Consolas,monospace;color:inherit;background:none}.about-page .about-meta{font-size:13px;opacity:.8}</style>
+<style id="about-css">
+.about-page{max-width:900px;width:calc(100% - 2rem);margin:3rem auto 5.5rem;padding:1.75rem;box-sizing:border-box;border:1px solid rgba(127,140,160,.28);border-radius:18px;background:linear-gradient(135deg,rgba(45,111,255,.09),rgba(0,200,180,.05) 60%,transparent);line-height:1.75;font-size:15px;text-align:right}
+.about-page h2{font-size:1.3rem;font-weight:800;margin:0 0 .5rem;line-height:1.35}
+.about-page p{margin:.35rem 0}
+.about-page .ab-meta{font-size:12.5px;opacity:.72;margin-top:.6rem}
+.about-page .ab-h{font-size:13px;font-weight:700;opacity:.8;margin:1.25rem 0 .55rem}
+.about-page .ab-chips{display:flex;flex-wrap:wrap;gap:7px}
+.about-page .ab-chips span{font-size:12.5px;line-height:1.5;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.1)}
+.about-page details{border:1px solid rgba(127,140,160,.28);border-radius:12px;margin:.55rem 0;background:rgba(127,140,160,.06)}
+.about-page summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box}
+.about-page details>div{padding:0 1rem 1rem}
+.about-page details ol,.about-page details ul{margin:0;padding-inline-start:1.3rem}
+.about-page li{margin:.35rem 0}
+.about-page li a{color:inherit}
+.about-page .ab-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.about-page .ab-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:12px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.08);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;transition:border-color .2s,background .2s}
+.about-page .ab-links a::after{content:"\2190";opacity:.6}
+.about-page .ab-links a:hover,.about-page .ab-links a:focus-visible{border-color:currentColor;background:rgba(127,140,160,.16)}
+@media(max-width:520px){.about-page{padding:1.25rem 1.1rem}}
+</style>
 <section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
 <h2 id="about-h">אילו שאלות SQL שואלים בראיון עבודה?</h2>
 <p>בחידון הזה 33 שאלות SQL אמריקאיות בעברית ברמות שונות, על CASE WHEN, JOIN, תתי שאילתות ופונקציות חלון. לכל שאלה יש הסבר. חינם ובלי הרשמה.</p>
-<p class="about-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
-<h3>נושאים</h3><p><bdi>CASE WHEN + JOIN</bdi>, <bdi>CASE WHEN</bdi>, <bdi>IS NULL</bdi>, <bdi dir="rtl">JOIN משולש</bdi>, <bdi>GROUP BY + CASE</bdi>, <bdi>COUNT + CASE</bdi>, <bdi>LEFT JOIN</bdi>, <bdi dir="rtl">CASE ערכים קבועים</bdi>, <bdi dir="rtl">JOIN ארבע טבלאות</bdi>, <bdi>DATEDIFF + JOIN</bdi>, <bdi dir="rtl">Subquery בתוך CASE</bdi>, <bdi>COUNT + GROUP BY</bdi>, <bdi>Window Function LAG</bdi>, <bdi dir="rtl">חישוב בתוך CASE</bdi>, <bdi>Subquery</bdi>, <bdi>IN + Subquery</bdi>, <bdi dir="rtl">Subquery ערך בודד</bdi>, <bdi>NOT IN + Subquery</bdi>, <bdi>Correlated Subquery</bdi>, <bdi>Derived Table</bdi>, <bdi>TOP + Subquery</bdi>, <bdi>NOT IN + JOIN</bdi>, <bdi>INNER JOIN</bdi>, <bdi dir="rtl">JOIN חמש טבלאות</bdi>, <bdi>Self JOIN</bdi>, <bdi>LEFT JOIN + IS NULL</bdi>, <bdi>CASE + DATEDIFF</bdi>, <bdi>CASE + Subquery</bdi>, <bdi dir="rtl">CASE חישוב דינמי</bdi>.</p><h3>שאלות לדוגמה עם תשובות</h3><h4>איזו שאילתה תציג את שם הסרט, שמו המלא של השפה וסיווג אורך (Long/Medium/Short)?</h4><pre dir="ltr"><code>SELECT f.title, l.name, CASE WHEN f.length &gt; 120 THEN 'Long' WHEN f.length &gt; 60 THEN 'Medium' ELSE 'Short' END FROM film f JOIN language l ON f.language_id = l.language_id</code></pre><p>שימוש נכון ב-CASE WHEN לטווחים (&gt; 120, &gt; 60) וחיבור לטבלת השפות דרך language_id.</p><h4>איך נמיר את הקוד 'R' למילים 'Restricted'?</h4><pre dir="ltr"><code>SELECT title, CASE rating WHEN 'R' THEN 'Restricted' WHEN 'G' THEN 'General' ELSE 'Other' END FROM film</code></pre><p>זו הצורה הפשוטה של CASE להחלפת ערכים קבועים — CASE עמודה WHEN ערך THEN תוצאה.</p><h4>איך נסווג שחקן עם מעל 30 סרטים כ-'Superstar'?</h4><pre dir="ltr"><code>SELECT a.first_name, COUNT(fa.film_id), CASE WHEN COUNT(fa.film_id) &gt; 30 THEN 'Superstar' ELSE 'Veteran' END FROM actor a JOIN film_actor fa ON a.actor_id = fa.actor_id GROUP BY a.actor_id</code></pre><p>ספירה וסיווג בתוך שאילתת אגרגציה. GROUP BY a.actor_id מאפשר לספור סרטים לכל שחקן.</p><h4>איך נציג את שמות השחקנים ששיחקו בסרט שבו film_id = 1?</h4><pre dir="ltr"><code>SELECT first_name FROM actor WHERE actor_id IN (SELECT actor_id FROM film_actor WHERE film_id = 1);</code></pre><p>IN הכרחי כאן כי תת-השאילתה מחזירה מספר שחקנים. = יכשל כשיש יותר משורה אחת.</p><h4>איך נציג את כל הלקוחות, גם כאלו שמעולם לא ביצעו הזמנה?</h4><pre dir="ltr"><code>SELECT c.CustomerName, o.OrderID FROM Sales.Customers c LEFT JOIN Sales.Orders o ON c.CustomerID = o.CustomerID;</code></pre><p>LEFT JOIN מטבלת Customers — שומר את כל הלקוחות. לקוחות ללא הזמנות יקבלו NULL בעמודות ה-Orders.</p>
-<h3>להמשך לימוד</h3>
-<ul><li><a href="sql-interview-questions.html">שאלות ראיון SQL עם תשובות</a></li><li><a href="kurs-sql.html">קורס SQL בעברית</a></li><li><a href="practice.html">תרגול SQL אונליין</a></li></ul>
+<div class="ab-h">נושאים</div><div class="ab-chips"><span dir="ltr">CASE WHEN + JOIN</span><span dir="ltr">CASE WHEN</span><span dir="ltr">IS NULL</span><span dir="rtl">JOIN משולש</span><span dir="ltr">GROUP BY + CASE</span><span dir="ltr">COUNT + CASE</span><span dir="ltr">LEFT JOIN</span><span dir="rtl">CASE ערכים קבועים</span><span dir="rtl">JOIN ארבע טבלאות</span><span dir="ltr">DATEDIFF + JOIN</span><span dir="rtl">Subquery בתוך CASE</span><span dir="ltr">COUNT + GROUP BY</span></div><details><summary>עוד 17 נושאים</summary><div><div class="ab-chips"><span dir="ltr">Window Function LAG</span><span dir="rtl">חישוב בתוך CASE</span><span dir="ltr">Subquery</span><span dir="ltr">IN + Subquery</span><span dir="rtl">Subquery ערך בודד</span><span dir="ltr">NOT IN + Subquery</span><span dir="ltr">Correlated Subquery</span><span dir="ltr">Derived Table</span><span dir="ltr">TOP + Subquery</span><span dir="ltr">NOT IN + JOIN</span><span dir="ltr">INNER JOIN</span><span dir="rtl">JOIN חמש טבלאות</span><span dir="ltr">Self JOIN</span><span dir="ltr">LEFT JOIN + IS NULL</span><span dir="ltr">CASE + DATEDIFF</span><span dir="ltr">CASE + Subquery</span><span dir="rtl">CASE חישוב דינמי</span></div></div></details>
+<div class="ab-h">להמשך לימוד</div>
+<div class="ab-links"><a href="sql-interview-questions.html">שאלות ראיון SQL עם תשובות</a><a href="kurs-sql.html">קורס SQL בעברית</a><a href="practice.html">תרגול SQL אונליין</a></div>
+<p class="ab-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
 </section>
 <!-- about:end -->
 

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
 <script>
@@ -238,17 +243,282 @@ code.long{white-space:normal;overflow-wrap:anywhere}
 
 
 
+
+
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>תרגול SQL שיעור 2 — מיון, תאריכים ו-WHERE</h2>
+<p>תרגול שיעור 2 בקורס SQL: 40 שאלות תיאוריה ו-34 שאלות קוד על מיון עם ORDER BY, LIMIT ו-OFFSET, פונקציות תאריך, DATE_FORMAT, DATEDIFF, DATE_ADD ו-WHERE, כולל 20 שאלות על מסד הכדורגל football_db. הסבר מלא לכל תשובה, בעברית ובחינם.</p>
+<h2>ORDER BY</h2>
+<h3>מריצים שאילתה בלי ORDER BY. באיזה סדר יחזרו השורות?</h3><p><strong>תשובה:</strong> אין סדר מובטח</p><p>רוצים סדר? כותבים ORDER BY. בלי כיוון, המיון הוא מהקטן לגדול.</p>
+<h3>שמות העובדים הם Nancy, Andrew, Jan, Mariya, Steven, Michael, Robert, Laura ו-Anne. מה יחזור?</h3><pre dir="ltr"><code>SELECT first_name
+FROM employees
+ORDER BY first_name
+LIMIT 3;</code></pre><p><strong>תשובה:</strong> Andrew
+Anne
+Jan</p><p>ORDER BY ממיין בסדר עולה כברירת מחדל (ASC). טקסט ממוין לפי א-ב, אות אחר אות.</p>
+<h2>DESC ו-LIMIT</h2>
+<h3>באותה רשימת שמות, מה יחזור הפעם?</h3><pre dir="ltr"><code>SELECT first_name
+FROM employees
+ORDER BY first_name DESC
+LIMIT 2;</code></pre><p><strong>תשובה:</strong> Steven
+Robert</p><p>קודם ממיינים, ורק אחר כך LIMIT חותך. לכן ORDER BY ו-LIMIT יחד נותנים "הכי גבוהים" או "הכי נמוכים".</p>
+<h2>מיון לפי שתי עמודות</h2>
+<h3>ב-Bellevue עובד רק Andrew, ב-Kirkland רק Mariya, וב-Redmond עובדים Jan, Michael ו-Laura. מה יהיו 3 השורות הראשונות?</h3><pre dir="ltr"><code>SELECT city, first_name
+FROM employees
+ORDER BY city, first_name
+LIMIT 3;</code></pre><p><strong>תשובה:</strong> Bellevue | Andrew
+Kirkland | Mariya
+Redmond  | Jan</p><p>ORDER BY עם כמה עמודות: העמודה הראשונה קובעת, והשנייה מכריעה רק כשיש תיקו בראשונה.</p>
+<h2>מיון לפי כינוי</h2>
+<h3>מה יקרה כשמריצים את השאילתה?</h3><pre dir="ltr"><code>SELECT product_name,
+  list_price * 1.18 AS price_vat
+FROM products
+ORDER BY price_vat DESC
+LIMIT 1;</code></pre><p><strong>תשובה:</strong> תחזור שורה אחת: המוצר שהמחיר שלו כולל מע"מ הוא הגבוה ביותר</p><p>ORDER BY יכול להשתמש בכינוי מ-SELECT, כי הוא רץ אחרי שהעמודות כבר חושבו.</p>
+<h2>LIMIT בלי ORDER BY</h2>
+<h3>מה מובטח לגבי התוצאה של השאילתה?</h3><pre dir="ltr"><code>SELECT first_name
+FROM employees
+LIMIT 3;</code></pre><p><strong>תשובה:</strong> שיחזרו 3 שורות, אבל לא מובטח אילו</p><p>כשחשוב לדעת אילו שורות יחזרו, כותבים ORDER BY לפני LIMIT.</p>
+<h2>LIMIT ו-OFFSET</h2>
+<h3>העובדים לפי id: 1 Nancy, 2 Andrew, 3 Jan, 4 Mariya, 5 Steven, 6 Michael. מה יחזור?</h3><pre dir="ltr"><code>SELECT id, first_name
+FROM employees
+ORDER BY id
+LIMIT 2 OFFSET 3;</code></pre><p><strong>תשובה:</strong> 4 | Mariya
+5 | Steven</p><p>OFFSET = על כמה שורות לדלג. LIMIT = כמה שורות לקחת אחרי הדילוג.</p>
+<h2>DISTINCT, מיון ו-LIMIT</h2>
+<h3>הערים של העובדים הן Seattle, Redmond, Bellevue ו-Kirkland. מה יחזור?</h3><pre dir="ltr"><code>SELECT DISTINCT city
+FROM employees
+ORDER BY city DESC
+LIMIT 1;</code></pre><p><strong>תשובה:</strong> Seattle</p><p>הסדר: מסירים כפילויות, ממיינים, ואז חותכים עם LIMIT.</p>
+<h2>סדר הכתיבה</h2>
+<h3>מה יקרה כשמריצים את השאילתה?</h3><pre dir="ltr"><code>SELECT first_name
+FROM employees
+LIMIT 3
+ORDER BY first_name;</code></pre><p><strong>תשובה:</strong> שגיאת תחביר, כי LIMIT חייב לבוא אחרי ORDER BY</p><p>הסדר קבוע: SELECT, FROM, ORDER BY, LIMIT. אם מחליפים אותו, מקבלים שגיאה.</p>
+<h2>DATE ו-DATETIME</h2>
+<h3>מה ההבדל בין עמודה מסוג DATE לעמודה מסוג DATETIME?</h3><p><strong>תשובה:</strong> DATE שומרת רק תאריך, DATETIME שומרת תאריך וגם שעה</p><p>DATE = יום. DATETIME = יום + שעה. ב-orders כמעט בכל ההזמנות השעה היא 00:00:00.</p>
+<h2>פורמט תאריך</h2>
+<h3>באיזו צורה כותבים תאריך בתוך שאילתה ב-MySQL?</h3><p><strong>תשובה:</strong> '2006-03-24'</p><p>תאריך בשאילתה: <code>'YYYY-MM-DD'</code>. כך הוא גם נשמר, וכך הוא ממוין נכון.</p>
+<h2>חילוץ חלקי תאריך</h2>
+<h3>מה ההבדל בין MONTH(order_date) לבין MONTHNAME(order_date)?</h3><p><strong>תשובה:</strong> MONTH מחזירה את מספר החודש (3), ו-MONTHNAME את שם החודש באנגלית (March)</p><p>YEAR, MONTH, DAY מחזירות מספרים. MONTHNAME ו-DAYNAME מחזירות שמות.</p>
+<h2>QUARTER</h2>
+<h3>הזמנה בוצעה ב-9 במאי 2006. מה יחזיר QUARTER על התאריך שלה?</h3><p><strong>תשובה:</strong> 2</p><p>QUARTER מחזירה 1 עד 4: רבעון בשנה.</p>
+<h2>NOW, CURDATE, CURTIME</h2>
+<h3>מה ההבדל בין NOW, CURDATE ו-CURTIME?</h3><p><strong>תשובה:</strong> NOW מחזירה תאריך ושעה של עכשיו, CURDATE רק את התאריך של היום, CURTIME רק את השעה</p><p>NOW = עכשיו (תאריך + שעה). CURDATE = היום. CURTIME = השעה.</p>
+<h2>DATE_FORMAT</h2>
+<h3>איזה סוג ערך מחזירה הפונקציה DATE_FORMAT?</h3><p><strong>תשובה:</strong> טקסט שנראה כמו תאריך, אבל הוא כבר לא תאריך</p><p>DATE_FORMAT היא לתצוגה. למיין ולחשב עדיף לפי התאריך המקורי.</p>
+<h2>קודי פורמט</h2>
+<h3>ב-DATE_FORMAT, מה ההבדל בין %m לבין %M ?</h3><p><strong>תשובה:</strong> <code>%m</code> נותן את מספר החודש (03), <code>%M</code> את שם החודש (March)</p><p><code>%m</code> = 03, <code>%M</code> = March, <code>%b</code> = Mar.</p>
+<h3>תאריך ההזמנה הוא 24 במרץ 2006. מה ייתן %y ומה ייתן %Y ?</h3><p><strong>תשובה:</strong> <code>%y</code> ייתן 06, ו-<code>%Y</code> ייתן 2006</p><p><code>%Y</code> = 2006, <code>%y</code> = 06. לדוחות עדיף ארבע ספרות.</p>
+<h2>DATEDIFF</h2>
+<h3>הזמנה בוצעה ב-15/01/2006 ונשלחה ב-22/01/2006. מה יחזיר DATEDIFF(order_date, shipped_date) ?</h3><p><strong>תשובה:</strong> <code>-7</code></p><p>DATEDIFF(מאוחר, מוקדם) = מספר ימים חיובי.</p>
+<h2>DATEDIFF ו-NULL</h2>
+<h3>ל-9 הזמנות אין shipped_date. מה יקרה כשמחשבים להן DATEDIFF(shipped_date, order_date)?</h3><p><strong>תשובה:</strong> התוצאה תהיה NULL</p><p>NULL בחישוב = NULL בתוצאה.</p>
+<h2>INTERVAL</h2>
+<h3>מה ההבדל בין INTERVAL 30 DAY לבין INTERVAL 1 MONTH?</h3><p><strong>תשובה:</strong> 30 DAY מוסיף תמיד 30 ימים, 1 MONTH עובר לאותו יום בחודש הבא, ולכן התוצאה יכולה להיות שונה</p><p>"עוד 30 יום" ו"עוד חודש" הם לא אותו דבר. בוחרים את היחידה לפי השאלה העסקית.</p>
+<h2>ORDER BY לפי שם חליפי</h2>
+<h3>נתנו לעמודה מחושבת שם עם AS. האם אפשר למיין לפי השם הזה ב-ORDER BY?</h3><p><strong>תשובה:</strong> כן, כי ORDER BY רץ אחרי SELECT ולכן כבר מכיר את השם</p><p>שם חליפי עובד ב-ORDER BY, כי המיון קורה בסוף.</p>
+<h2>WHERE</h2>
+<h3>מה התפקיד של WHERE בשאילתה?</h3><p><strong>תשובה:</strong> לסנן שורות: רק שורות שעומדות בתנאי נשארות בתוצאה</p><p>SELECT בוחר עמודות, WHERE בוחר שורות.</p>
+<h2>טקסט בגרשיים</h2>
+<h3>למה כותבים city = 'Seattle' עם גרשיים?</h3><p><strong>תשובה:</strong> כי Seattle הוא טקסט. בלי גרשיים SQL מחפשת עמודה בשם Seattle ונותנת שגיאה</p><p>טקסט ותאריך בגרשיים בודדים. מספר בלי גרשיים.</p>
+<h2>AND ו-OR</h2>
+<h3>בתנאי שיש בו גם AND וגם OR בלי סוגריים, מה מחושב קודם?</h3><p><strong>תשובה:</strong> AND מחושב לפני OR, ולכן כדאי לשים סוגריים שיקבעו את הכוונה</p><p>משלבים AND ו-OR? שמים סוגריים.</p>
+<h2>BETWEEN</h2>
+<h3>האם list_price BETWEEN 10 AND 20 כולל מוצר שמחירו בדיוק 10?</h3><p><strong>תשובה:</strong> כן, BETWEEN כולל את שני הקצוות</p><p>BETWEEN a AND b = <code>&gt;= a AND &lt;= b</code>. קודם הקטן, אחר כך הגדול.</p>
+<h2>IN</h2>
+<h3>למה משתמשים ב-IN?</h3><p><strong>תשובה:</strong> כדי לבדוק אם ערך שווה לאחד מתוך רשימה, במקום לכתוב הרבה OR</p><p>IN = "אחד מאלה". NOT IN = "אף אחד מאלה".</p>
+<h2>LIKE</h2>
+<h3>ב-LIKE, מה ההבדל בין % לבין _ ?</h3><p><strong>תשובה:</strong> <code>%</code> מחליף כל מספר של תווים (גם אפס), <code>_</code> מחליף תו אחד בדיוק</p><p><code>%</code> = כל רצף. <code>_</code> = תו אחד.</p>
+<h2>IS NULL</h2>
+<h3>למה shipped_date = NULL לא מחזיר אף שורה, למרות שיש 9 הזמנות בלי תאריך משלוח?</h3><p><strong>תשובה:</strong> כי NULL הוא "לא ידוע", והשוואה אליו עם = אף פעם לא יוצאת אמת. צריך IS NULL</p><p>בודקים NULL רק עם IS NULL או IS NOT NULL.</p>
+<h2>סדר הכתיבה</h2>
+<h3>מה הסדר הנכון של הפקודות בשאילתה?</h3><p><strong>תשובה:</strong> SELECT → FROM → WHERE → ORDER BY → LIMIT</p><p>פקודה במקום הלא נכון = שגיאה. סדר הכתיבה: <code>SELECT → FROM → WHERE → ORDER BY → LIMIT</code></p>
+<h2>סדר הריצה</h2>
+<h3>כתבנו SELECT DATEDIFF(shipped_date, order_date) AS ship_days ... WHERE ship_days &gt; 5 וקיבלנו שגיאה. למה?</h3><p><strong>תשובה:</strong> כי WHERE רץ לפני SELECT, ובשלב הזה השם ship_days עוד לא קיים</p><p>סדר הריצה: FROM, WHERE, SELECT, ORDER BY. לכן שם חליפי עובד ב-ORDER BY ולא ב-WHERE.</p>
+<h2>כדורגל · ORDER BY ו-LIMIT</h2>
+<h3>בטבלת players שבמסד football_db יש 572 שחקנים, ולכל אחד שווי שוק במיליוני אירו (market_value_meur). מה תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT known_as, market_value_meur
+FROM players
+ORDER BY market_value_meur DESC
+LIMIT 3;</code></pre><p><strong>תשובה:</strong> שלושת השחקנים היקרים ביותר: Jamal Musiala, Vinicius Junior ו-Jude Bellingham, מהיקר לזול</p><p>Top N: <code>ORDER BY ... DESC</code> ואז LIMIT. קודם ממיינים, ורק אחר כך חותכים.</p>
+<h2>כדורגל · מיון לפי שתי עמודות</h2>
+<h3>בטבלת players יש 6 שחקנים בגובה 197 ס"מ, הגובה הגבוה ביותר במסד: Andre Onana, Ivo Grbic, Jens Grahl, Kevin Trapp, Marko Dmitrovic ו-Rui Patricio. מה יחזור?</h3><pre dir="ltr"><code>SELECT known_as, height_cm
+FROM players
+ORDER BY height_cm DESC, known_as
+LIMIT 2;</code></pre><p><strong>תשובה:</strong> known_as    | height_cm
+Andre Onana | 197
+Ivo Grbic   | 197</p><p>כל ASC או DESC שייך רק לעמודה שלפניו. העמודה השנייה מכריעה רק כשיש תיקו בראשונה.</p>
+<h2>כדורגל · LIMIT ו-OFFSET</h2>
+<h3>בטבלת matches, ארבעת המשחקים עם הקהל הגדול ביותר הם: משחק 66 (83,186 צופים), משחק 170 (81,424), משחק 65 (81,365) ומשחק 81 (81,318). מה יחזור?</h3><pre dir="ltr"><code>SELECT match_id, attendance
+FROM matches
+ORDER BY attendance DESC
+LIMIT 2 OFFSET 2;</code></pre><p><strong>תשובה:</strong> match_id | attendance
+65       | 81365
+81       | 81318</p><p>OFFSET = על כמה שורות לדלג אחרי המיון. LIMIT = כמה שורות לקחת.</p>
+<h2>כדורגל · QUARTER</h2>
+<h3>העונה במסד football_db נמשכת מאוגוסט 2023 ועד הגמר ב-1 ביוני 2024. בטבלת matches יש 24 משחקים מאפריל 2024, 18 ממאי, ומיוני משחק אחד, הגמר. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT match_id, match_date
+FROM matches
+WHERE QUARTER(match_date) = 2;</code></pre><p><strong>תשובה:</strong> 43</p><p>QUARTER מחזירה 1 עד 4. רבעון 2 = אפריל, מאי ויוני, בכל שנה שיש בטבלה.</p>
+<h2>כדורגל · TIMESTAMPDIFF</h2>
+<h3>השוער Ederson מטבלת players נולד ב-11 ביולי 1993. מה יחזיר הביטוי, שבודק בן כמה היה בפתיחת העונה?</h3><pre dir="ltr"><code>SELECT TIMESTAMPDIFF(YEAR, '1993-07-11',
+  '2023-08-01');</code></pre><p><strong>תשובה:</strong> 30</p><p>TIMESTAMPDIFF(יחידה, מוקדם, מאוחר). עם YEAR מתקבל גיל בשנים שלמות.</p>
+<h2>כדורגל · DATE_FORMAT</h2>
+<h3>משחק 1 בטבלת matches שוחק ב-19 באוגוסט 2023, יום שבת. מה תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT DATE_FORMAT(match_date, '%W %d/%m/%Y')
+FROM matches
+WHERE match_id = 1;</code></pre><p><strong>תשובה:</strong> Saturday 19/08/2023</p><p><code>%W</code> שם היום, <code>%d</code> יום בחודש, <code>%m</code> חודש כמספר, <code>%Y</code> שנה מלאה.</p>
+<h2>כדורגל · AND ו-OR</h2>
+<h3>בטבלת matches יש 4 משחקי חצי גמר (Semi-final) ו-8 משחקי רבע גמר (Quarter-final). קבוצת הבית ניצחה ב-2 ממשחקי חצי הגמר וב-4 ממשחקי רבע הגמר. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT match_id, stage
+FROM matches
+WHERE stage = 'Semi-final'
+   OR stage = 'Quarter-final'
+  AND home_goals &gt; away_goals;</code></pre><p><strong>תשובה:</strong> 8</p><p>AND מחושב לפני OR. משלבים ביניהם? שמים סוגריים סביב ה-OR.</p>
+<h2>כדורגל · LIKE</h2>
+<h3>בשלב הבתים יש בטבלת matches ארבעה בתים: Group A, Group B, Group C ו-Group D, ובכל בית 12 משחקים. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT match_id, stage
+FROM matches
+WHERE stage LIKE 'Group%';</code></pre><p><strong>תשובה:</strong> 48</p><p><code>'Group%'</code> = מתחיל ב-Group. בלי <code>%</code> זו השוואה לטקסט המדויק.</p>
+<h2>כדורגל · BETWEEN ותאריכים</h2>
+<h3>בטבלת matches יש 24 משחקים מאפריל 2024, ואחד מהם שוחק ב-30 באפריל. העמודה match_date היא מסוג DATE, בלי שעה. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT match_id, match_date
+FROM matches
+WHERE match_date
+  BETWEEN '2024-04-01' AND '2024-04-30';</code></pre><p><strong>תשובה:</strong> 24</p><p>BETWEEN על תאריכים כולל את היום הראשון ואת היום האחרון. בעמודת DATETIME צריך להיזהר עם השעה של היום האחרון.</p>
+<h2>כדורגל · שם חליפי ב-WHERE</h2>
+<h3>רוצים את השחקנים מטבלת players שהגובה שלהם מעל 1.95 מטר. מה יקרה כשמריצים את השאילתה?</h3><pre dir="ltr"><code>SELECT known_as,
+  height_cm / 100 AS height_m
+FROM players
+WHERE height_m &gt; 1.95;</code></pre><p><strong>תשובה:</strong> שגיאה, כי בתוך WHERE עוד לא מכירים את השם height_m</p><p>שם חליפי עובד ב-ORDER BY, אבל לא ב-WHERE. ב-WHERE חוזרים על החישוב.</p>
+<h2>ORDER BY</h2>
+<h3>איזו שאילתה מציגה את המוצרים מהיקר ביותר לזול ביותר?</h3><pre dir="ltr"><code>SELECT product_name, list_price
+FROM products
+ORDER BY list_price DESC;</code></pre><p>ORDER BY עמודה DESC. אם המיון יצא הפוך, בודקים קודם ASC מול DESC.</p>
+<h3>רוצים למיין לפי קטגוריה בסדר א-ב, ובתוך כל קטגוריה לפי מחיר מהיקר לזול. מה נכון?</h3><p><strong>תשובה:</strong> ORDER BY category ASC,
+         list_price DESC</p><p>העמודה הראשונה היא המיון הראשי. לכל עמודה אפשר ASC או DESC משלה.</p>
+<h2>LIMIT</h2>
+<h3>איזו שאילתה מציגה את 3 המוצרים היקרים ביותר?</h3><pre dir="ltr"><code>SELECT product_name, list_price
+FROM products
+ORDER BY list_price DESC
+LIMIT 3;</code></pre><p>Top N: <code>ORDER BY ... DESC</code> ואז LIMIT. תמיד ממיינים קודם ורק אז מגבילים.</p>
+<h2>OFFSET</h2>
+<h3>באתר מציגים 10 לקוחות בעמוד. מה כותבים כדי לקבל את העמוד השני (לקוחות 11 עד 20)?</h3><p><strong>תשובה:</strong> LIMIT 10 OFFSET 10</p><p>עמוד 1 = <code>OFFSET 0</code>, עמוד 2 = <code>OFFSET 10</code>, עמוד 3 = <code>OFFSET 20</code></p>
+<h2>DATE_FORMAT</h2>
+<h3>הזמנה 41 בוצעה ב-2006-03-24. איזה ביטוי יציג את התאריך שלה כ-24/03/2006?</h3><p><strong>תשובה:</strong> DATE_FORMAT(order_date, '%d/%m/%Y')</p><p>הפורמט הישראלי: <code>'%d/%m/%Y'</code></p>
+<h3>מה מחזיר הביטוי הבא?</h3><pre dir="ltr"><code>SELECT DATE_FORMAT('2006-03-24',
+  '%W, %d %b %Y');</code></pre><p><strong>תשובה:</strong> Friday, 24 Mar 2006</p><p><code>%W</code> יום מלא, <code>%M</code> חודש מלא, <code>%b</code> חודש מקוצר, <code>%Y</code> שנה מלאה.</p>
+<h2>פורמט שעה</h2>
+<h3>הזמנה 80 בוצעה ב-2006-04-25 בשעה 17:03:55. איזה ביטוי יציג 17:03?</h3><p><strong>תשובה:</strong> DATE_FORMAT(order_date, '%H:%i')</p><p>דקות = <code>%i</code>, לא <code>%m</code>. זו הטעות הנפוצה ביותר בפורמט שעה.</p>
+<h2>DATEDIFF</h2>
+<h3>איזה ביטוי מחזיר כמה ימים עברו מההזמנה עד המשלוח, כמספר חיובי?</h3><p><strong>תשובה:</strong> DATEDIFF(shipped_date, order_date)</p><p>DATEDIFF(מאוחר, מוקדם), ותמיד בימים.</p>
+<h2>ORDER BY לפי שם חליפי</h2>
+<h3>איזו שאילתה מציגה את 3 ההזמנות שהמשלוח שלהן לקח הכי הרבה ימים?</h3><pre dir="ltr"><code>SELECT id,
+  DATEDIFF(shipped_date, order_date)
+    AS ship_days
+FROM orders
+ORDER BY ship_days DESC
+LIMIT 3;</code></pre><p>שם חליפי ב-ORDER BY כותבים בלי גרשיים.</p>
+<h2>DATE_ADD</h2>
+<h3>רוצים תאריך יעד לתשלום: 30 ימים אחרי תאריך ההזמנה. איזה ביטוי נכון?</h3><p><strong>תשובה:</strong> DATE_ADD(order_date, INTERVAL 30 DAY)</p><p>DATE_ADD(תאריך, INTERVAL מספר יחידה).</p>
+<h2>INTERVAL</h2>
+<h3>מה מחזיר הביטוי הבא?</h3><pre dir="ltr"><code>SELECT DATE_ADD('2006-01-31',
+  INTERVAL 1 MONTH);</code></pre><p><strong>תשובה:</strong> 2006-02-28</p><p>1 MONTH ו-30 DAY לא תמיד מגיעים לאותו תאריך.</p>
+<h2>DATE_SUB</h2>
+<h3>מה מחזיר הביטוי הבא?</h3><pre dir="ltr"><code>SELECT DATE_SUB('2006-03-24',
+  INTERVAL 1 WEEK);</code></pre><p><strong>תשובה:</strong> 2006-03-17</p><p>DATE_ADD קדימה, DATE_SUB אחורה. היחידות: DAY, WEEK, MONTH, YEAR.</p>
+<h2>השוואה לטקסט</h2>
+<h3>איזה תנאי מחזיר את הלקוחות מ-Seattle?</h3><p><strong>תשובה:</strong> WHERE city = 'Seattle'</p><p>שם עמודה בלי גרשיים, ערך טקסט בגרשיים.</p>
+<h2>AND ו-OR</h2>
+<h3>רוצים מוצרים מהקטגוריה Beverages או Condiments, שהמחיר שלהם מעל 20. איזה תנאי נכון?</h3><p><strong>תשובה:</strong> WHERE (category = 'Beverages'
+    OR category = 'Condiments')
+  AND list_price &gt; 20</p><p>"זה או זה, וגם תנאי נוסף" = סוגריים סביב ה-OR.</p>
+<h2>BETWEEN</h2>
+<h3>איזה תנאי מחזיר מוצרים שהמחיר שלהם בין 10 ל-20, כולל 10 ו-20?</h3><p><strong>תשובה:</strong> WHERE list_price BETWEEN 10 AND 20</p><p>BETWEEN קטן AND גדול, ושני הקצוות בפנים.</p>
+<h2>IN</h2>
+<h3>איזה תנאי מחזיר לקוחות מ-Boston, מ-Chicago או מ-Denver?</h3><p><strong>תשובה:</strong> WHERE city IN ('Boston',
+  'Chicago', 'Denver')</p><p>IN (ערך, ערך, ערך). הרשימה תמיד בסוגריים.</p>
+<h2>NOT IN</h2>
+<h3>איזה תנאי מחזיר את כל המוצרים שאינם בקטגוריות Beverages ו-Condiments?</h3><p><strong>תשובה:</strong> WHERE category NOT IN
+  ('Beverages', 'Condiments')</p><p>"אף אחד מאלה" = NOT IN (...).</p>
+<h2>LIKE</h2>
+<h3>איזה תנאי מחזיר לקוחות שהאות השנייה בשם העיר שלהם היא a (כמו Las Vegas)?</h3><p><strong>תשובה:</strong> WHERE city LIKE '_a%'</p><p><code>_</code> = תו אחד בדיוק, <code>%</code> = כל רצף. אפשר לשלב ביניהם.</p>
+<h2>IS NULL</h2>
+<h3>איזה תנאי מחזיר את ההזמנות שעוד לא נשלחו?</h3><p><strong>תשובה:</strong> WHERE shipped_date IS NULL</p><p>IS NULL = חסר. IS NOT NULL = קיים. 9 + 39 = 48.</p>
+<h2>סינון לפי חלקי תאריך</h2>
+<h3>איזה תנאי מחזיר רק את ההזמנות ממרץ 2006?</h3><p><strong>תשובה:</strong> WHERE YEAR(order_date) = 2006
+  AND MONTH(order_date) = 3</p><p>MONTH משווים למספר, MONTHNAME משווים לשם באנגלית.</p>
+<h2>QUARTER</h2>
+<h3>כמה שורות תחזיר השאילתה הבאה?</h3><pre dir="ltr"><code>SELECT id, order_date
+FROM orders
+WHERE QUARTER(order_date) = 2;</code></pre><p><strong>תשובה:</strong> 33</p><p>QUARTER = 2 פירושו אפריל, מאי ויוני.</p>
+<h2>DATETIME ושעות</h2>
+<h3>ב-2006-04-25 בוצעו 3 הזמנות: אחת בשעה 00:00:00, ושתיים אחר הצהריים (17:03:55 ו-17:26:53). כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT id, order_date
+FROM orders
+WHERE order_date = '2006-04-25';</code></pre><p><strong>תשובה:</strong> 1</p><p>בעמודת DATETIME, השוואה לתאריך בלבד = השוואה לחצות.</p>
+<h2>סינון לפי חישוב</h2>
+<h3>איזו שאילתה מחזירה את ההזמנות שהמשלוח שלהן לקח יותר מ-5 ימים?</h3><pre dir="ltr"><code>SELECT id
+FROM orders
+WHERE DATEDIFF(shipped_date,
+  order_date) &gt; 5;</code></pre><p>שם חליפי לא עובד ב-WHERE. חוזרים על החישוב.</p>
+<h2>DATEDIFF ו-NULL</h2>
+<h3>הזמנה 41 עוד לא נשלחה (shipped_date ריק). מה מחזירה השאילתה?</h3><pre dir="ltr"><code>SELECT DATEDIFF(shipped_date, order_date)
+FROM orders
+WHERE id = 41;</code></pre><p><strong>תשובה:</strong> NULL</p><p>9 הזמנות בלי shipped_date יקבלו NULL בכל חישוב ימי משלוח.</p>
+<h2>כדורגל · ORDER BY</h2>
+<h3>רוצים את השחקנים מטבלת players מהיקר לזול לפי market_value_meur, ובשווי זהה לפי השם (known_as) בסדר א-ב. איזו שאילתה נכונה?</h3><pre dir="ltr"><code>SELECT known_as, market_value_meur
+FROM players
+ORDER BY market_value_meur DESC,
+  known_as;</code></pre><p>כל ASC או DESC חל רק על העמודה שלפניו. העמודה הראשונה היא המיון הראשי.</p>
+<h2>כדורגל · LIMIT ו-OFFSET</h2>
+<h3>מדרגים את השחקנים בטבלת players לפי שווי שוק מהגבוה לנמוך. איזה סוף לשאילתה מחזיר את מקומות 11 עד 20?</h3><p><strong>תשובה:</strong> ORDER BY market_value_meur DESC
+LIMIT 10 OFFSET 10</p><p>מקומות 11 עד 20 = <code>LIMIT 10 OFFSET 10</code>. OFFSET אומר כמה לדלג, LIMIT כמה לקחת.</p>
+<h2>כדורגל · DAYNAME</h2>
+<h3>איזה תנאי מחזיר מטבלת matches רק את המשחקים ששוחקו בשבת או בראשון?</h3><p><strong>תשובה:</strong> WHERE DAYNAME(match_date)
+  IN ('Saturday', 'Sunday')</p><p>שם היום = DAYNAME. היום בחודש = DAY. כמה ערכים אפשריים = IN.</p>
+<h2>כדורגל · LAST_DAY</h2>
+<h3>רוצים להציג ליד כל משחק בטבלת matches את התאריך של היום האחרון בחודש שבו הוא שוחק, למשל לסגירת דוח חודשי. איזה ביטוי נכון?</h3><p><strong>תשובה:</strong> LAST_DAY(match_date)</p><p>LAST_DAY(תאריך) = היום האחרון באותו חודש. היא יודעת כמה ימים יש בכל חודש, כולל פברואר.</p>
+<h2>כדורגל · DATEDIFF</h2>
+<h3>הגמר שוחק ב-1 ביוני 2024. איזה ביטוי מחזיר, לכל משחק בטבלת matches, כמה ימים נשארו ממנו עד הגמר, כמספר חיובי?</h3><p><strong>תשובה:</strong> DATEDIFF('2024-06-01', match_date)</p><p>DATEDIFF(מאוחר, מוקדם) = מספר ימים חיובי.</p>
+<h2>כדורגל · TIMESTAMPDIFF</h2>
+<h3>איזה ביטוי מחזיר את הגיל של כל שחקן בטבלת players בשנים שלמות, נכון ל-1 באוגוסט 2023?</h3><p><strong>תשובה:</strong> TIMESTAMPDIFF(YEAR, birth_date,
+  '2023-08-01')</p><p>גיל בשנים שלמות = <code>TIMESTAMPDIFF(YEAR, תאריך לידה, תאריך הבדיקה)</code>.</p>
+<h2>כדורגל · NOT IN</h2>
+<h3>רוצים מטבלת matches את כל המשחקים שאינם בשלב League ואינם בשלב Final. איזה תנאי נכון?</h3><p><strong>תשובה:</strong> WHERE stage NOT IN ('League', 'Final')</p><p>"אף אחד מאלה" = NOT IN (...). עם &lt;&gt; כותבים AND, לא OR.</p>
+<h2>כדורגל · LIKE</h2>
+<h3>איזה תנאי מחזיר מטבלת players את השחקנים שהשם המוכר שלהם (known_as) מסתיים ב-son, כמו Andrew Robertson?</h3><p><strong>תשובה:</strong> WHERE known_as LIKE '%son'</p><p><code>'%son'</code> = מסתיים ב-son. <code>'son%'</code> = מתחיל. <code>'%son%'</code> = מכיל. התווים המיוחדים עובדים רק עם LIKE.</p>
+<h2>כדורגל · IS NULL</h2>
+<h3>לחלק מהשחקנים בטבלת players אין שם פרטי (first_name הוא NULL), למשל Ederson. איזה תנאי מחזיר רק אותם?</h3><p><strong>תשובה:</strong> WHERE first_name IS NULL</p><p>IS NULL = חסר, IS NOT NULL = קיים. 22 ועוד 550 זה כל 572 השחקנים.</p>
+<h2>כדורגל · BETWEEN</h2>
+<h3>איזה תנאי מחזיר מטבלת matches את המשחקים שהיו בהם 60,000 עד 70,000 צופים, כולל שני הקצוות?</h3><p><strong>תשובה:</strong> WHERE attendance
+  BETWEEN 60000 AND 70000</p><p>BETWEEN קטן AND גדול, ושני הקצוות בפנים. מספרים כותבים בלי פסיקים.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <!-- about:start -->
-<style id="about-css">.about-page{max-width:900px;margin:2.5rem auto 0;padding:1.75rem 1.25rem 5rem;border-top:1px solid rgba(127,127,127,.35);line-height:1.8;font-size:15px;text-align:right;overflow-wrap:anywhere;box-sizing:border-box;width:100%}.about-page h2{font-size:1.35rem;margin:0 0 .6rem;line-height:1.4}.about-page h3{font-size:1.08rem;margin:1.5rem 0 .4rem}.about-page h4{font-size:1rem;margin:1.2rem 0 .3rem}.about-page p{margin:.4rem 0}.about-page ul,.about-page ol{margin:.4rem 0;padding-inline-start:1.4rem}.about-page li{margin:.3rem 0}.about-page a{color:inherit;text-decoration:underline}.about-page pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:.8rem 1rem;margin:.5rem 0;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:13px;line-height:1.6;background:rgba(127,127,127,.1);white-space:pre}.about-page pre code{white-space:pre-wrap;overflow-wrap:break-word;display:block;font-size:inherit;padding:0;border:0}.about-page code{font-family:"IBM Plex Mono",Consolas,monospace;color:inherit;background:none}.about-page .about-meta{font-size:13px;opacity:.8}</style>
+<style id="about-css">
+.about-page{max-width:900px;width:calc(100% - 2rem);margin:3rem auto 5.5rem;padding:1.75rem;box-sizing:border-box;border:1px solid rgba(127,140,160,.28);border-radius:18px;background:linear-gradient(135deg,rgba(45,111,255,.09),rgba(0,200,180,.05) 60%,transparent);line-height:1.75;font-size:15px;text-align:right}
+.about-page h2{font-size:1.3rem;font-weight:800;margin:0 0 .5rem;line-height:1.35}
+.about-page p{margin:.35rem 0}
+.about-page .ab-meta{font-size:12.5px;opacity:.72;margin-top:.6rem}
+.about-page .ab-h{font-size:13px;font-weight:700;opacity:.8;margin:1.25rem 0 .55rem}
+.about-page .ab-chips{display:flex;flex-wrap:wrap;gap:7px}
+.about-page .ab-chips span{font-size:12.5px;line-height:1.5;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.1)}
+.about-page details{border:1px solid rgba(127,140,160,.28);border-radius:12px;margin:.55rem 0;background:rgba(127,140,160,.06)}
+.about-page summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box}
+.about-page details>div{padding:0 1rem 1rem}
+.about-page details ol,.about-page details ul{margin:0;padding-inline-start:1.3rem}
+.about-page li{margin:.35rem 0}
+.about-page li a{color:inherit}
+.about-page .ab-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.about-page .ab-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:12px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.08);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;transition:border-color .2s,background .2s}
+.about-page .ab-links a::after{content:"\2190";opacity:.6}
+.about-page .ab-links a:hover,.about-page .ab-links a:focus-visible{border-color:currentColor;background:rgba(127,140,160,.16)}
+@media(max-width:520px){.about-page{padding:1.25rem 1.1rem}}
+</style>
 <section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
 <h2 id="about-h">תרגול SQL על מיון, תאריכים ו-WHERE: מה יש בדף?</h2>
 <p>74 שאלות תרגול בעברית לשיעור 2 בקורס ה-SQL, בנושאי מיון, תאריכים ו-WHERE. לכל תשובה יש הסבר. חינם ובלי הרשמה.</p>
-<p class="about-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
-<h3>נושאים</h3><p><bdi>ORDER BY</bdi>, <bdi dir="rtl">DESC ו-LIMIT</bdi>, <bdi dir="rtl">מיון לפי שתי עמודות</bdi>, <bdi dir="rtl">מיון לפי כינוי</bdi>, <bdi dir="rtl">LIMIT בלי ORDER BY</bdi>, <bdi dir="rtl">LIMIT ו-OFFSET</bdi>, <bdi dir="rtl">DISTINCT, מיון ו-LIMIT</bdi>, <bdi dir="rtl">סדר הכתיבה</bdi>, <bdi dir="rtl">DATE ו-DATETIME</bdi>, <bdi dir="rtl">פורמט תאריך</bdi>, <bdi dir="rtl">חילוץ חלקי תאריך</bdi>, <bdi>QUARTER</bdi>, <bdi>NOW, CURDATE, CURTIME</bdi>, <bdi>DATE_FORMAT</bdi>, <bdi dir="rtl">קודי פורמט</bdi>, <bdi>DATEDIFF</bdi>, <bdi dir="rtl">DATEDIFF ו-NULL</bdi>, <bdi>INTERVAL</bdi>, <bdi dir="rtl">ORDER BY לפי שם חליפי</bdi>, <bdi>WHERE</bdi>, <bdi dir="rtl">טקסט בגרשיים</bdi>, <bdi dir="rtl">AND ו-OR</bdi>, <bdi>BETWEEN</bdi>, <bdi>IN</bdi>, <bdi>LIKE</bdi>, <bdi>IS NULL</bdi>, <bdi dir="rtl">סדר הריצה</bdi>, <bdi dir="rtl">ORDER BY ו-LIMIT</bdi>, <bdi>TIMESTAMPDIFF</bdi>, <bdi dir="rtl">BETWEEN ותאריכים</bdi>, <bdi dir="rtl">שם חליפי ב-WHERE</bdi>, <bdi>LIMIT</bdi>, <bdi>OFFSET</bdi>, <bdi dir="rtl">פורמט שעה</bdi>, <bdi>DATE_ADD</bdi>, <bdi>DATE_SUB</bdi>, <bdi dir="rtl">השוואה לטקסט</bdi>, <bdi>NOT IN</bdi>, <bdi dir="rtl">סינון לפי חלקי תאריך</bdi>, <bdi dir="rtl">DATETIME ושעות</bdi>, <bdi dir="rtl">סינון לפי חישוב</bdi>, <bdi>DAYNAME</bdi>, <bdi>LAST_DAY</bdi>.</p><h3>שאלות לדוגמה עם תשובות</h3><h4>מריצים שאילתה בלי ORDER BY. באיזה סדר יחזרו השורות?</h4><p><strong>תשובה:</strong> אין סדר מובטח</p><p>רוצים סדר? כותבים ORDER BY. בלי כיוון, המיון הוא מהקטן לגדול.</p><h4>מה ההבדל בין עמודה מסוג DATE לעמודה מסוג DATETIME?</h4><p><strong>תשובה:</strong> DATE שומרת רק תאריך, DATETIME שומרת תאריך וגם שעה</p><p>DATE = יום. DATETIME = יום + שעה. ב-orders כמעט בכל ההזמנות השעה היא 00:00:00.</p><h4>הזמנה בוצעה ב-15/01/2006 ונשלחה ב-22/01/2006. מה יחזיר <code dir="ltr">DATEDIFF(order_date, shipped_date)</code>?</h4><p><strong>תשובה:</strong> <code dir="ltr">-7</code></p><p>DATEDIFF(מאוחר, מוקדם) = מספר ימים חיובי.</p><h4>האם <code dir="ltr">list_price BETWEEN 10 AND 20</code> כולל מוצר שמחירו בדיוק 10?</h4><p><strong>תשובה:</strong> כן, BETWEEN כולל את שני הקצוות</p><p>BETWEEN a AND b = <code dir="ltr">&gt;= a AND &lt;= b</code>. קודם הקטן, אחר כך הגדול.</p><h4>איזו שאילתה מציגה את המוצרים מהיקר ביותר לזול ביותר?</h4><pre dir="ltr"><code>SELECT product_name, list_price
-FROM products
-ORDER BY list_price DESC;</code></pre><p>ORDER BY עמודה DESC. אם המיון יצא הפוך, בודקים קודם ASC מול DESC.</p><h4>איזה תנאי מחזיר לקוחות שהאות השנייה בשם העיר שלהם היא a (כמו Las Vegas)?</h4><p><strong>תשובה:</strong> WHERE city LIKE '_a%'</p><p><code dir="ltr">_</code> = תו אחד בדיוק, <code dir="ltr">%</code> = כל רצף. אפשר לשלב ביניהם.</p>
-<h3>להמשך לימוד</h3>
-<ul><li><a href="tirgul-kurs-3.html">תרגול שיעור 3: GROUP BY, HAVING ו-JOIN</a></li><li><a href="kurs-sql.html">כל שיעורי קורס ה-SQL</a></li><li><a href="sql.html">כל ה-SQL באתר</a></li></ul>
+<div class="ab-h">נושאים</div><div class="ab-chips"><span dir="ltr">ORDER BY</span><span dir="rtl">DESC ו-LIMIT</span><span dir="rtl">מיון לפי שתי עמודות</span><span dir="rtl">מיון לפי כינוי</span><span dir="rtl">LIMIT בלי ORDER BY</span><span dir="rtl">LIMIT ו-OFFSET</span><span dir="rtl">DISTINCT, מיון ו-LIMIT</span><span dir="rtl">סדר הכתיבה</span><span dir="rtl">DATE ו-DATETIME</span><span dir="rtl">פורמט תאריך</span><span dir="rtl">חילוץ חלקי תאריך</span><span dir="ltr">QUARTER</span></div><details><summary>עוד 31 נושאים</summary><div><div class="ab-chips"><span dir="ltr">NOW, CURDATE, CURTIME</span><span dir="ltr">DATE_FORMAT</span><span dir="rtl">קודי פורמט</span><span dir="ltr">DATEDIFF</span><span dir="rtl">DATEDIFF ו-NULL</span><span dir="ltr">INTERVAL</span><span dir="rtl">ORDER BY לפי שם חליפי</span><span dir="ltr">WHERE</span><span dir="rtl">טקסט בגרשיים</span><span dir="rtl">AND ו-OR</span><span dir="ltr">BETWEEN</span><span dir="ltr">IN</span><span dir="ltr">LIKE</span><span dir="ltr">IS NULL</span><span dir="rtl">סדר הריצה</span><span dir="rtl">ORDER BY ו-LIMIT</span><span dir="ltr">TIMESTAMPDIFF</span><span dir="rtl">BETWEEN ותאריכים</span><span dir="rtl">שם חליפי ב-WHERE</span><span dir="ltr">LIMIT</span><span dir="ltr">OFFSET</span><span dir="rtl">פורמט שעה</span><span dir="ltr">DATE_ADD</span><span dir="ltr">DATE_SUB</span><span dir="rtl">השוואה לטקסט</span><span dir="ltr">NOT IN</span><span dir="rtl">סינון לפי חלקי תאריך</span><span dir="rtl">DATETIME ושעות</span><span dir="rtl">סינון לפי חישוב</span><span dir="ltr">DAYNAME</span><span dir="ltr">LAST_DAY</span></div></div></details>
+<div class="ab-h">להמשך לימוד</div>
+<div class="ab-links"><a href="tirgul-kurs-3.html">תרגול שיעור 3: GROUP BY, HAVING ו-JOIN</a><a href="kurs-sql.html">כל שיעורי קורס ה-SQL</a><a href="sql.html">כל ה-SQL באתר</a></div>
+<p class="ab-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
 </section>
 <!-- about:end -->
 

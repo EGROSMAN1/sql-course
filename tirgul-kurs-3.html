@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
 <script>
@@ -238,20 +243,272 @@ code.long{white-space:normal;overflow-wrap:anywhere}
 
 
 
+
+
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>תרגול SQL שיעור 3 — GROUP BY, HAVING ו-JOIN</h2>
+<p>תרגול שיעור 3 בקורס SQL: 30 שאלות תיאוריה ו-30 שאלות קוד על COUNT, SUM, AVG, GROUP BY, HAVING, JOIN, UNION ו-ROLLUP, על מסד Northwind ועל מסד הכדורגל football_db. הסבר מלא לכל תשובה, בעברית ובחינם.</p>
+<h2>פונקציות צבירה</h2>
+<h3>מה עושה פונקציית צבירה כמו SUM או COUNT?</h3><p><strong>תשובה:</strong> לוקחת הרבה שורות ומחזירה מהן ערך אחד שמסכם אותן</p><p>COUNT, SUM, AVG, MIN, MAX: מהרבה שורות לתשובה אחת.</p>
+<h2>COUNT</h2>
+<h3>מה ההבדל בין COUNT(*) לבין COUNT(shipped_date) ?</h3><p><strong>תשובה:</strong> <code>COUNT(*)</code> סופר את כל השורות, ו-<code>COUNT(shipped_date)</code> רק שורות שיש בהן תאריך משלוח</p><p>COUNT(*) = כמה שורות. COUNT(עמודה) = כמה ערכים מלאים.</p>
+<h2>CROSS JOIN</h2>
+<h3>בטבלת shippers יש 3 חברות שילוח, ובטבלת employees יש 9 עובדים. מה תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT s.company, e.first_name
+FROM shippers s
+CROSS JOIN employees e;</code></pre><p><strong>תשובה:</strong> 27 שורות: כל חברת שילוח עם כל עובד</p><p>CROSS JOIN = כל הצירופים. מספר השורות = שורות בטבלה א כפול שורות בטבלה ב.</p>
+<h2>GROUP BY</h2>
+<h3>מה עושה GROUP BY?</h3><p><strong>תשובה:</strong> מחלק את השורות לקבוצות לפי ערך, ומחזיר שורת סיכום אחת לכל קבוצה</p><p>GROUP BY = קבוצה לכל ערך, ושורה אחת לכל קבוצה.</p>
+<h2>כלל הברזל</h2>
+<h3>איזו עמודה חייבת להופיע ב-GROUP BY?</h3><p><strong>תשובה:</strong> כל עמודה ב-SELECT שאינה בתוך פונקציית צבירה</p><p>עמודה ב-SELECT בלי צבירה? היא חייבת להיות גם ב-GROUP BY.</p>
+<h2>GROUP BY ו-NULL</h2>
+<h3>מקבצים את ההזמנות לפי shipper_id, ובחמש הזמנות הערך ריק (NULL). מה יקרה להן?</h3><p><strong>תשובה:</strong> הן יקבלו קבוצה משלהן, עם NULL בעמודת הקיבוץ</p><p>NULL בעמודת הקיבוץ יוצר קבוצה נפרדת.</p>
+<h2>WHERE מול HAVING</h2>
+<h3>מה ההבדל בין WHERE לבין HAVING?</h3><p><strong>תשובה:</strong> WHERE מסנן שורות לפני הקיבוץ, HAVING מסנן קבוצות אחרי הקיבוץ</p><p>WHERE = שורות, לפני. HAVING = קבוצות, אחרי.</p>
+<h3>רוצים לספור הזמנות לכל עיר, רק להזמנות שכבר נשלחו. איפה כדאי לכתוב את התנאי על shipped_date?</h3><p><strong>תשובה:</strong> ב-WHERE, כי זה תנאי על שורות בודדות</p><p>אם אפשר לסנן ב-WHERE, עדיף שם. HAVING רק לתנאים על סיכומים.</p>
+<h2>סדר הביצוע</h2>
+<h3>באיזה סדר המסד מבצע את חלקי השאילתה?</h3><p><strong>תשובה:</strong> FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</p><p><code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</code></p>
+<h3>למה אי אפשר להשתמש ב-WHERE בכינוי שהוגדר ב-SELECT עם AS?</h3><p><strong>תשובה:</strong> כי WHERE רץ לפני SELECT, והכינוי עוד לא קיים</p><p>WHERE לא מכיר כינויים ולא פונקציות צבירה, כי הוא רץ לפניהם.</p>
+<h2>למה טבלאות נפרדות</h2>
+<h3>למה פרטי הלקוח נשמרים בטבלת customers ולא בתוך כל הזמנה?</h3><p><strong>תשובה:</strong> כדי שכל פרט יישמר פעם אחת: כתובת חדשה מעדכנים במקום אחד</p><p>מפצלים כדי למנוע כפילויות, ומחברים חזרה עם JOIN.</p>
+<h2>ON</h2>
+<h3>מה התפקיד של ON בשאילתת JOIN?</h3><p><strong>תשובה:</strong> לקבוע לפי אילו עמודות מחברים שורות משתי הטבלאות</p><p>ON = העוגן המשותף. בדיוק כמו העמודה שלפיה VLOOKUP מחפש.</p>
+<h2>INNER JOIN</h2>
+<h3>מה מחזיר INNER JOIN בין לקוחות להזמנות?</h3><p><strong>תשובה:</strong> רק לקוחות שיש להם לפחות הזמנה אחת, עם ההזמנות שלהם</p><p>INNER JOIN = רק החיתוך: מה שמתאים בשני הצדדים.</p>
+<h2>LEFT JOIN</h2>
+<h3>ב-LEFT JOIN מלקוחות להזמנות, מה יופיע בעמודות של ההזמנה אצל לקוח שלא הזמין?</h3><p><strong>תשובה:</strong> NULL</p><p>LEFT JOIN = הכול משמאל, ו-NULL כשאין התאמה מימין.</p>
+<h2>RIGHT JOIN</h2>
+<h3>למה כמעט לא משתמשים ב-RIGHT JOIN בעבודה היומיומית?</h3><p><strong>תשובה:</strong> כי אפשר להפוך את סדר הטבלאות ולכתוב LEFT JOIN, וזה קריא יותר</p><p>RIGHT JOIN = LEFT JOIN עם הטבלאות בסדר הפוך.</p>
+<h2>FULL JOIN</h2>
+<h3>איך מקבלים ב-MySQL תוצאה של FULL JOIN (הכול משני הצדדים)?</h3><p><strong>תשובה:</strong> משלבים LEFT JOIN ו-RIGHT JOIN עם UNION</p><p>FULL JOIN ב-MySQL = LEFT JOIN + UNION + RIGHT JOIN.</p>
+<h2>כינויים</h2>
+<h3>למה ב-JOIN כותבים o.id ולא רק id ?</h3><p><strong>תשובה:</strong> כי בשתי הטבלאות יש עמודה בשם id, וצריך לומר מאיזו טבלה</p><p>כינוי קצר לכל טבלה (o, c) חוסך הקלדה ומונע עמודות עמומות.</p>
+<h2>UNION</h2>
+<h3>מה ההבדל בין UNION לבין UNION ALL?</h3><p><strong>תשובה:</strong> UNION מוחק שורות כפולות, UNION ALL משאיר את כולן</p><p>UNION = בלי כפילויות. UNION ALL = הכול, ומהר יותר.</p>
+<h3>מה חייב להתקיים כדי ש-UNION יעבוד?</h3><p><strong>תשובה:</strong> אותו מספר עמודות בכל השאילתות, עם סוגים תואמים</p><p>UNION: אותו מספר עמודות, סוגים תואמים, שמות מהשאילתה הראשונה.</p>
+<h2>WITH ROLLUP</h2>
+<h3>מה מוסיף WITH ROLLUP בסוף GROUP BY?</h3><p><strong>תשובה:</strong> שורות סיכום: סיכום ביניים לכל רמה וסיכום כללי, שמסומנים ב-NULL</p><p>WITH ROLLUP = סיכומי ביניים וסיכום כללי בתוך אותה תוצאה.</p>
+<h2>כדורגל · COUNT</h2>
+<h3>בטבלת players יש 572 שחקנים, ול-22 מהם אין שם פרטי ( first_name הוא NULL). מה תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT COUNT(*), COUNT(first_name)
+FROM players;</code></pre><p><strong>תשובה:</strong> 572 ו-550</p><p>COUNT(*) = כל השורות. COUNT(עמודה) = רק השורות שבהן יש ערך.</p>
+<h2>כדורגל · COUNT ו-NULL</h2>
+<h3>בטבלת goals יש שורה לכל שער. בעמודה assist_player_id נשמר השחקן שבישל את השער, והיא NULL כשאין מבשל. מה מחשבת השאילתה?</h3><pre dir="ltr"><code>SELECT COUNT(*) - COUNT(assist_player_id)
+FROM goals;</code></pre><p><strong>תשובה:</strong> כמה שערים הובקעו בלי בישול (196)</p><p>COUNT(*) פחות COUNT(עמודה) = כמה שורות ריקות יש בעמודה.</p>
+<h2>כדורגל · GROUP BY</h2>
+<h3>מה יקרה כשמריצים ב-MySQL 8 את השאילתה על טבלת players ?</h3><pre dir="ltr"><code>SELECT position_id, known_as, COUNT(*)
+FROM players
+GROUP BY position_id;</code></pre><p><strong>תשובה:</strong> תתקבל שגיאה, כי <code>known_as</code> לא בתוך פונקציית צבירה וגם לא ב-GROUP BY</p><p>ב-MySQL 8: עמודה ב-SELECT שלא בצבירה ולא ב-GROUP BY = שגיאה.</p>
+<h2>כדורגל · WHERE ו-HAVING</h2>
+<h3>בטבלת goals העמודה goal_type שומרת את סוג השער, למשל Penalty לשער מפנדל. מה מחזירה השאילתה?</h3><pre dir="ltr"><code>SELECT club_id, COUNT(*)
+FROM goals
+WHERE goal_type = 'Penalty'
+GROUP BY club_id
+HAVING COUNT(*) &gt;= 4;</code></pre><p><strong>תשובה:</strong> את המועדונים שהבקיעו לפחות 4 שערים מפנדל, ולכל אחד את מספר הפנדלים (6 מועדונים)</p><p>WHERE בוחר אילו שורות נספרות. HAVING בוחר אילו קבוצות מוצגות.</p>
+<h2>כדורגל · GROUP BY על שתי עמודות</h2>
+<h3>בטבלת positions יש 4 קבוצות עמדה ( position_group ). בטבלת players יש 3 ערכים לרגל המועדפת ( preferred_foot ): Left, Right ו-Both. בכל קבוצת עמדה יש שחקנים מכל שלושת הסוגים. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT pos.position_group, p.preferred_foot, COUNT(*)
+FROM players p
+JOIN positions pos ON pos.position_id = p.position_id
+GROUP BY pos.position_group, p.preferred_foot;</code></pre><p><strong>תשובה:</strong> 12</p><p>GROUP BY על כמה עמודות = שורה לכל צירוף שקיים בנתונים.</p>
+<h2>כדורגל · LEFT JOIN</h2>
+<h3>בטבלת countries יש 75 מדינות, ובטבלת players לכל שחקן יש country_id . מה מחזירה השאילתה?</h3><pre dir="ltr"><code>SELECT co.country_name
+FROM countries co
+LEFT JOIN players p ON p.country_id = co.country_id
+WHERE p.player_id IS NULL;</code></pre><p><strong>תשובה:</strong> את המדינות שאין מהן אף שחקן במסד (8 מדינות, ביניהן ישראל)</p><p>LEFT JOIN + IS NULL = השורות משמאל שאין להן אף התאמה מימין.</p>
+<h2>כדורגל · אותה טבלה פעמיים</h2>
+<h3>בטבלת matches לכל משחק יש שני מועדונים: home_club_id (הקבוצה המארחת) ו- away_club_id (הקבוצה האורחת). למה בשאילתה מחברים את clubs פעמיים?</h3><pre dir="ltr"><code>SELECT m.match_date, h.club_name AS home, a.club_name AS away
+FROM matches m
+JOIN clubs h ON h.club_id = m.home_club_id
+JOIN clubs a ON a.club_id = m.away_club_id;</code></pre><p><strong>תשובה:</strong> כי צריך שני שמות מאותה טבלה: עותק אחד (h) למארחת ועותק שני (a) לאורחת</p><p>צריך שני ערכים מאותה טבלה? שני JOIN, עם שני כינויים שונים.</p>
+<h2>כדורגל · SELF JOIN</h2>
+<h3>השאילתה מחפשת בטבלת players זוגות של שחקנים שנולדו באותו יום, בעזרת SELF JOIN. למה צריך את התנאי p1.player_id &lt; p2.player_id ?</h3><pre dir="ltr"><code>SELECT p1.known_as, p2.known_as, p1.birth_date
+FROM players p1
+JOIN players p2
+  ON p1.birth_date = p2.birth_date
+ AND p1.player_id &lt; p2.player_id;</code></pre><p><strong>תשובה:</strong> כדי ששחקן לא יוצמד לעצמו, וכדי שכל זוג יופיע פעם אחת בלבד</p><p>SELF JOIN של זוגות: התנאי <code>&lt;</code> מונע שחקן מול עצמו וזוגות כפולים.</p>
+<h2>כדורגל · UNION</h2>
+<h3>המאמנים בטבלת coaches מגיעים מ-9 מדינות שונות, והשופטים בטבלת referees מ-10 מדינות שונות. 5 מדינות מופיעות בשתי הרשימות. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT country_id FROM coaches
+UNION
+SELECT country_id FROM referees;</code></pre><p><strong>תשובה:</strong> 14</p><p>UNION = כל הערכים משני הצדדים, כל ערך פעם אחת.</p>
+<h2>כדורגל · WITH ROLLUP</h2>
+<h3>מה תציג השורה האחרונה של השאילתה (טבלאות players ו- positions )?</h3><pre dir="ltr"><code>SELECT pos.position_group, COUNT(*)
+FROM players p
+JOIN positions pos ON pos.position_id = p.position_id
+GROUP BY pos.position_group WITH ROLLUP;</code></pre><p><strong>תשובה:</strong> NULL ו-572: סיכום של כל השחקנים</p><p>WITH ROLLUP: השורה האחרונה היא סיכום כללי, עם NULL בעמודת הקיבוץ.</p>
+<h2>COUNT</h2>
+<h3>איזו שאילתה מחזירה את מספר ההזמנות שכבר נשלחו (יש להן shipped_date)?</h3><pre dir="ltr"><code>SELECT COUNT(shipped_date)
+FROM orders;</code></pre><p>סופרים ערכים מלאים עם COUNT(עמודה).</p>
+<h2>COUNT DISTINCT</h2>
+<h3>מה מחזירה השאילתה?</h3><pre dir="ltr"><code>SELECT COUNT(DISTINCT customer_id)
+FROM orders;</code></pre><p><strong>תשובה:</strong> 15</p><p>COUNT(DISTINCT עמודה) = כמה ערכים שונים.</p>
+<h2>AVG ו-NULL</h2>
+<h3>בעמודה minimum_reorder_quantity יש 30 ערכים מלאים ו-15 ריקים, והסכום הוא 450. מה יחזיר AVG על העמודה?</h3><pre dir="ltr"><code>SELECT AVG(minimum_reorder_quantity)
+FROM products;</code></pre><p><strong>תשובה:</strong> 15.0000</p><p>AVG מחלק במספר הערכים המלאים בלבד.</p>
+<h2>GROUP BY</h2>
+<h3>איזו שאילתה מציגה כל עיר ואת מספר הלקוחות שגרים בה?</h3><pre dir="ltr"><code>SELECT city, COUNT(*)
+FROM customers
+GROUP BY city;</code></pre><p>GROUP BY לפי העמודה שרוצים לראות לידה סיכום.</p>
+<h2>GROUP BY ו-NULL</h2>
+<h3>כמה שורות תחזיר השאילתה? (ב-5 הזמנות shipper_id ריק)</h3><pre dir="ltr"><code>SELECT shipper_id, COUNT(*)
+FROM orders
+GROUP BY shipper_id;</code></pre><p><strong>תשובה:</strong> 4</p><p>מספר השורות = מספר הערכים השונים, כולל NULL.</p>
+<h2>GROUP BY ביטוי</h2>
+<h3>איזו שאילתה מציגה כמה הזמנות היו בכל חודש?</h3><pre dir="ltr"><code>SELECT MONTH(order_date), COUNT(*)
+FROM orders
+GROUP BY MONTH(order_date);</code></pre><p>אפשר לקבץ לפי תוצאה של פונקציה, כמו MONTH או YEAR.</p>
+<h2>HAVING</h2>
+<h3>איזו שאילתה מציגה רק ערים שנשלחו אליהן יותר מ-4 הזמנות?</h3><pre dir="ltr"><code>SELECT ship_city, COUNT(*)
+FROM orders
+GROUP BY ship_city
+HAVING COUNT(*) &gt; 4;</code></pre><p>סינון על COUNT או SUM = HAVING, תמיד אחרי GROUP BY.</p>
+<h2>WHERE ו-HAVING</h2>
+<h3>רוצים ממוצע מחיר לכל קטגוריה, רק ממוצרים שמחירם מעל 20, ורק קטגוריות שהממוצע בהן מעל 30. איזו שאילתה נכונה?</h3><pre dir="ltr"><code>SELECT category, AVG(list_price)
+FROM products
+WHERE list_price &gt; 20
+GROUP BY category
+HAVING AVG(list_price) &gt; 30;</code></pre><p>תנאי על שורה ב-WHERE, תנאי על סיכום ב-HAVING.</p>
+<h2>סדר הביצוע</h2>
+<h3>רוצים מוצרים שהמחיר הכפול שלהם גבוה מ-100. איזו שאילתה עובדת?</h3><pre dir="ltr"><code>SELECT list_price * 2 AS dbl
+FROM products
+WHERE list_price * 2 &gt; 100;</code></pre><p>WHERE לא מכיר כינויים מ-SELECT. כותבים בו את הביטוי המלא.</p>
+<h2>INNER JOIN</h2>
+<h3>איזו שאילתה מציגה לכל הזמנה את שם הלקוח שביצע אותה?</h3><pre dir="ltr"><code>SELECT o.id, c.company
+FROM orders o
+JOIN customers c
+  ON o.customer_id = c.id;</code></pre><p>ON מחבר את המפתח המשני (customer_id) למפתח הראשי (id).</p>
+<h2>LEFT JOIN</h2>
+<h3>איזו שאילתה מוצאת את הלקוחות שלא ביצעו אף הזמנה?</h3><pre dir="ltr"><code>SELECT c.company
+FROM customers c
+LEFT JOIN orders o
+  ON c.id = o.customer_id
+WHERE o.id IS NULL;</code></pre><p>מציאת חוסרים = LEFT JOIN + WHERE ... IS NULL.</p>
+<h3>כמה שורות תחזיר השאילתה? (29 לקוחות, 48 הזמנות, 14 לקוחות בלי הזמנות)</h3><pre dir="ltr"><code>SELECT c.company, o.id
+FROM customers c
+LEFT JOIN orders o
+  ON c.id = o.customer_id;</code></pre><p><strong>תשובה:</strong> 62</p><p>LEFT JOIN = כל ההתאמות + שורה אחת לכל שורה משמאל בלי התאמה.</p>
+<h2>RIGHT JOIN</h2>
+<h3>איזו שאילתה מחזירה בדיוק את אותה תוצאה כמו FROM orders o RIGHT JOIN employees e ON o.employee_id = e.id ?</h3><p><strong>תשובה:</strong> FROM employees e
+LEFT JOIN orders o
+  ON o.employee_id = e.id</p><p>A RIGHT JOIN B = B LEFT JOIN A.</p>
+<h2>COUNT אחרי LEFT JOIN</h2>
+<h3>רוצים לכל עובד את מספר ההזמנות שלו, ו-0 לעובד שלא טיפל באף הזמנה. מה כותבים במקום ה-???</h3><pre dir="ltr"><code>SELECT e.first_name, ???
+FROM employees e
+LEFT JOIN orders o
+  ON o.employee_id = e.id
+GROUP BY e.id, e.first_name;</code></pre><p><strong>תשובה:</strong> COUNT(o.id)</p><p>אחרי LEFT JOIN סופרים עמודה מהטבלה הימנית, לא COUNT(*).</p>
+<h2>3 טבלאות</h2>
+<h3>איזו שאילתה מציגה מזהה הזמנה, שם הלקוח ושם העובד שטיפל בהזמנה?</h3><pre dir="ltr"><code>SELECT o.id, c.company, e.first_name
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN employees e ON o.employee_id = e.id;</code></pre><p>טבלה נוספת = JOIN נוסף + ON משלו + כינוי לפני כל עמודה.</p>
+<h2>JOIN ו-GROUP BY</h2>
+<h3>איזו שאילתה מציגה לכל חברת שילוח (לפי שם) את מספר ההזמנות שלה?</h3><pre dir="ltr"><code>SELECT s.company, COUNT(o.id)
+FROM orders o
+JOIN shippers s ON o.shipper_id = s.id
+GROUP BY s.company;</code></pre><p>JOIN ואז GROUP BY לפי העמודה שמוצגת.</p>
+<h2>UNION</h2>
+<h3>לעובדים יש 4 ערים שונות וללקוחות 16, ורק Seattle משותפת לשניהם. כמה שורות תחזיר השאילתה?</h3><pre dir="ltr"><code>SELECT city FROM employees
+UNION
+SELECT city FROM customers;</code></pre><p><strong>תשובה:</strong> 19</p><p>UNION = רשימה אחת בלי כפילויות.</p>
+<h3>איזו שאילתה תרוץ בלי שגיאה?</h3><pre dir="ltr"><code>SELECT city FROM customers
+UNION
+SELECT city FROM employees;</code></pre><p>UNION: אותו מספר עמודות, ו-ORDER BY או LIMIT בחלק רק בתוך סוגריים.</p>
+<h2>UNION ALL</h2>
+<h3>איזו שאילתה מציגה בשורה אחת את המוצר היקר ביותר ובשורה שנייה את הזול ביותר?</h3><p><strong>תשובה:</strong> (SELECT product_name, list_price
+ FROM products
+ ORDER BY list_price DESC LIMIT 1)
+UNION ALL
+(SELECT product_name, list_price
+ FROM products
+ ORDER BY list_price ASC LIMIT 1);</p><p>ORDER BY ו-LIMIT לכל חלק של UNION = סוגריים סביב כל חלק.</p>
+<h2>WITH ROLLUP</h2>
+<h3>כמה שורות תחזיר השאילתה? (כל 48 ההזמנות הן מ-2006, ב-6 חודשים)</h3><pre dir="ltr"><code>SELECT YEAR(order_date), MONTH(order_date), COUNT(*)
+FROM orders
+GROUP BY YEAR(order_date), MONTH(order_date)
+WITH ROLLUP;</code></pre><p><strong>תשובה:</strong> 8</p><p>WITH ROLLUP בשתי רמות = שורות הנתונים + סיכום לכל שנה + סיכום כללי.</p>
+<h2>כדורגל · GROUP BY ו-ORDER BY</h2>
+<h3>איזו שאילתה מציגה כמה שערים יש בטבלת goals מכל סוג ( goal_type ), מהסוג הנפוץ ביותר לנדיר ביותר?</h3><pre dir="ltr"><code>SELECT goal_type, COUNT(*) AS goals_cnt
+FROM goals
+GROUP BY goal_type
+ORDER BY goals_cnt DESC;</code></pre><p>GROUP BY יוצר קבוצות, COUNT סופר, ORDER BY על הספירה קובע את הסדר.</p>
+<h2>כדורגל · JOIN ו-HAVING</h2>
+<h3>איזו שאילתה מציגה את השחקנים שהבקיעו לפחות 8 שערים, עם מספר השערים של כל אחד? ( goals מתחברת ל- players דרך scorer_id )</h3><pre dir="ltr"><code>SELECT p.known_as, COUNT(*) AS goals_cnt
+FROM goals g
+JOIN players p ON p.player_id = g.scorer_id
+GROUP BY p.player_id, p.known_as
+HAVING COUNT(*) &gt;= 8;</code></pre><p>לפחות X על ספירה = <code>HAVING COUNT(*) &gt;= X</code>.</p>
+<h2>כדורגל · HAVING SUM</h2>
+<h3>בטבלת player_contracts לכל שחקן יש שכר שבועי ( weekly_wage_eur ) ומועדון ( club_id ). איזו שאילתה מציגה את המועדונים שסך השכר השבועי שלהם גבוה מ-2,000,000?</h3><pre dir="ltr"><code>SELECT c.club_name, SUM(pc.weekly_wage_eur) AS weekly_bill
+FROM player_contracts pc
+JOIN clubs c ON c.club_id = pc.club_id
+GROUP BY c.club_id, c.club_name
+HAVING SUM(pc.weekly_wage_eur) &gt; 2000000;</code></pre><p>תנאי על סכום של קבוצה = <code>HAVING SUM(...)</code>, לא WHERE.</p>
+<h2>כדורגל · COUNT אחרי LEFT JOIN</h2>
+<h3>איזו שאילתה מציגה לכל מדינה בטבלת countries כמה שחקנים יש ממנה בטבלת players , כולל 0 למדינות שאין מהן שחקנים?</h3><pre dir="ltr"><code>SELECT co.country_name, COUNT(p.player_id) AS players_cnt
+FROM countries co
+LEFT JOIN players p ON p.country_id = co.country_id
+GROUP BY co.country_id, co.country_name;</code></pre><p>ספירה שכוללת 0 = LEFT JOIN + COUNT על עמודה מהטבלה המחוברת.</p>
+<h2>כדורגל · אותה טבלה פעמיים</h2>
+<h3>איזו שאילתה מציגה לכל משחק בטבלת matches את שם הקבוצה המארחת ואת שם הקבוצה האורחת, מטבלת clubs ?</h3><pre dir="ltr"><code>SELECT m.match_id, h.club_name AS home, a.club_name AS away
+FROM matches m
+JOIN clubs h ON h.club_id = m.home_club_id
+JOIN clubs a ON a.club_id = m.away_club_id;</code></pre><p>שני תפקידים מאותה טבלה = שני JOIN עם כינויים שונים.</p>
+<h2>כדורגל · SELF JOIN</h2>
+<h3>איזו שאילתה מציגה כל זוג שחקנים בטבלת players שנולדו באותו תאריך ( birth_date ), כשכל זוג מופיע פעם אחת בלבד?</h3><pre dir="ltr"><code>SELECT p1.known_as, p2.known_as, p1.birth_date
+FROM players p1
+JOIN players p2
+  ON p1.birth_date = p2.birth_date
+ AND p1.player_id &lt; p2.player_id;</code></pre><p>SELF JOIN = אותה טבלה פעמיים עם שני כינויים. תנאי <code>&lt;</code> = כל זוג פעם אחת.</p>
+<h2>כדורגל · UNION ALL</h2>
+<h3>איזו שאילתה מחזירה דוח של שתי שורות: בשורה אחת כמה מועדונים יש בטבלת clubs , ובשורה השנייה כמה שחקנים יש בטבלת players ?</h3><pre dir="ltr"><code>SELECT 'Clubs' AS item, COUNT(*) AS qty FROM clubs
+UNION ALL
+SELECT 'Players', COUNT(*) FROM players;</code></pre><p>דוח מסכם מכמה טבלאות = כמה SELECT עם אותו מספר עמודות, ו-UNION ALL ביניהם.</p>
+<h2>כדורגל · WITH ROLLUP</h2>
+<h3>איזו שאילתה מציגה כמה שערים יש בטבלת goals מכל סוג ( goal_type ), ובסוף שורת סיכום עם מספר כל השערים?</h3><pre dir="ltr"><code>SELECT goal_type, COUNT(*)
+FROM goals
+GROUP BY goal_type WITH ROLLUP;</code></pre><p><code>GROUP BY ... WITH ROLLUP</code> = הקבוצות, ובסוף שורת סיכום כללי.</p>
+<h2>כדורגל · WHERE לפני GROUP BY</h2>
+<h3>איזו שאילתה מציגה לכל מסגרת ( competition_name ) כמה כרטיסים אדומים ניתנו בה? הקשרים: cards מתחברת ל- matches דרך match_id , ו- matches מתחברת ל- competitions דרך competition_id .</h3><pre dir="ltr"><code>SELECT comp.competition_name, COUNT(*) AS red_cards
+FROM cards cd
+JOIN matches m ON m.match_id = cd.match_id
+JOIN competitions comp ON comp.competition_id = m.competition_id
+WHERE cd.card_type = 'Red'
+GROUP BY comp.competition_id, comp.competition_name;</code></pre><p>תנאי על שורה בודדת (סוג הכרטיס) נכתב ב-WHERE, לפני GROUP BY.</p>
+<h2>כדורגל · GROUP BY לפי תאריך</h2>
+<h3>איזו שאילתה מציגה בטבלת matches כמה משחקים נערכו בכל יום בשבוע (לפי שם היום), מהיום העמוס ביותר לפחות עמוס?</h3><pre dir="ltr"><code>SELECT DAYNAME(match_date) AS day_name, COUNT(*) AS matches_cnt
+FROM matches
+GROUP BY DAYNAME(match_date)
+ORDER BY matches_cnt DESC;</code></pre><p>אפשר לקבץ לפי פונקציית תאריך, כמו DAYNAME, ולמיין לפי הספירה.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <!-- about:start -->
-<style id="about-css">.about-page{max-width:900px;margin:2.5rem auto 0;padding:1.75rem 1.25rem 5rem;border-top:1px solid rgba(127,127,127,.35);line-height:1.8;font-size:15px;text-align:right;overflow-wrap:anywhere;box-sizing:border-box;width:100%}.about-page h2{font-size:1.35rem;margin:0 0 .6rem;line-height:1.4}.about-page h3{font-size:1.08rem;margin:1.5rem 0 .4rem}.about-page h4{font-size:1rem;margin:1.2rem 0 .3rem}.about-page p{margin:.4rem 0}.about-page ul,.about-page ol{margin:.4rem 0;padding-inline-start:1.4rem}.about-page li{margin:.3rem 0}.about-page a{color:inherit;text-decoration:underline}.about-page pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:.8rem 1rem;margin:.5rem 0;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:13px;line-height:1.6;background:rgba(127,127,127,.1);white-space:pre}.about-page pre code{white-space:pre-wrap;overflow-wrap:break-word;display:block;font-size:inherit;padding:0;border:0}.about-page code{font-family:"IBM Plex Mono",Consolas,monospace;color:inherit;background:none}.about-page .about-meta{font-size:13px;opacity:.8}</style>
+<style id="about-css">
+.about-page{max-width:900px;width:calc(100% - 2rem);margin:3rem auto 5.5rem;padding:1.75rem;box-sizing:border-box;border:1px solid rgba(127,140,160,.28);border-radius:18px;background:linear-gradient(135deg,rgba(45,111,255,.09),rgba(0,200,180,.05) 60%,transparent);line-height:1.75;font-size:15px;text-align:right}
+.about-page h2{font-size:1.3rem;font-weight:800;margin:0 0 .5rem;line-height:1.35}
+.about-page p{margin:.35rem 0}
+.about-page .ab-meta{font-size:12.5px;opacity:.72;margin-top:.6rem}
+.about-page .ab-h{font-size:13px;font-weight:700;opacity:.8;margin:1.25rem 0 .55rem}
+.about-page .ab-chips{display:flex;flex-wrap:wrap;gap:7px}
+.about-page .ab-chips span{font-size:12.5px;line-height:1.5;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.1)}
+.about-page details{border:1px solid rgba(127,140,160,.28);border-radius:12px;margin:.55rem 0;background:rgba(127,140,160,.06)}
+.about-page summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box}
+.about-page details>div{padding:0 1rem 1rem}
+.about-page details ol,.about-page details ul{margin:0;padding-inline-start:1.3rem}
+.about-page li{margin:.35rem 0}
+.about-page li a{color:inherit}
+.about-page .ab-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.about-page .ab-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:12px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.08);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;transition:border-color .2s,background .2s}
+.about-page .ab-links a::after{content:"\2190";opacity:.6}
+.about-page .ab-links a:hover,.about-page .ab-links a:focus-visible{border-color:currentColor;background:rgba(127,140,160,.16)}
+@media(max-width:520px){.about-page{padding:1.25rem 1.1rem}}
+</style>
 <section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
 <h2 id="about-h">תרגול SQL על GROUP BY, HAVING ו-JOIN: מה יש בדף?</h2>
 <p>60 שאלות תרגול בעברית לשיעור 3 בקורס ה-SQL, בנושאי GROUP BY, HAVING ו-JOIN. לכל תשובה יש הסבר. חינם ובלי הרשמה.</p>
-<p class="about-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
-<h3>נושאים</h3><p><bdi dir="rtl">פונקציות צבירה</bdi>, <bdi>COUNT</bdi>, <bdi>CROSS JOIN</bdi>, <bdi>GROUP BY</bdi>, <bdi dir="rtl">כלל הברזל</bdi>, <bdi dir="rtl">GROUP BY ו-NULL</bdi>, <bdi dir="rtl">WHERE מול HAVING</bdi>, <bdi dir="rtl">סדר הביצוע</bdi>, <bdi dir="rtl">למה טבלאות נפרדות</bdi>, <bdi>ON</bdi>, <bdi>INNER JOIN</bdi>, <bdi>LEFT JOIN</bdi>, <bdi>RIGHT JOIN</bdi>, <bdi>FULL JOIN</bdi>, <bdi dir="rtl">כינויים</bdi>, <bdi>UNION</bdi>, <bdi>WITH ROLLUP</bdi>, <bdi dir="rtl">COUNT ו-NULL</bdi>, <bdi dir="rtl">WHERE ו-HAVING</bdi>, <bdi dir="rtl">GROUP BY על שתי עמודות</bdi>, <bdi dir="rtl">אותה טבלה פעמיים</bdi>, <bdi>SELF JOIN</bdi>, <bdi>COUNT DISTINCT</bdi>, <bdi dir="rtl">AVG ו-NULL</bdi>, <bdi dir="rtl">GROUP BY ביטוי</bdi>, <bdi>HAVING</bdi>, <bdi dir="rtl">COUNT אחרי LEFT JOIN</bdi>, <bdi dir="rtl">3 טבלאות</bdi>, <bdi dir="rtl">JOIN ו-GROUP BY</bdi>, <bdi>UNION ALL</bdi>, <bdi dir="rtl">GROUP BY ו-ORDER BY</bdi>, <bdi dir="rtl">JOIN ו-HAVING</bdi>, <bdi>HAVING SUM</bdi>, <bdi dir="rtl">WHERE לפני GROUP BY</bdi>, <bdi dir="rtl">GROUP BY לפי תאריך</bdi>.</p><h3>שאלות לדוגמה עם תשובות</h3><h4>מה עושה GROUP BY?</h4><p><strong>תשובה:</strong> מחלק את השורות לקבוצות לפי ערך, ומחזיר שורת סיכום אחת לכל קבוצה</p><p>GROUP BY = קבוצה לכל ערך, ושורה אחת לכל קבוצה.</p><h4>למה פרטי הלקוח נשמרים בטבלת customers ולא בתוך כל הזמנה?</h4><p><strong>תשובה:</strong> כדי שכל פרט יישמר פעם אחת: כתובת חדשה מעדכנים במקום אחד</p><p>מפצלים כדי למנוע כפילויות, ומחברים חזרה עם JOIN.</p><h4>איך מקבלים ב-MySQL תוצאה של FULL JOIN (הכול משני הצדדים)?</h4><p><strong>תשובה:</strong> משלבים LEFT JOIN ו-RIGHT JOIN עם UNION</p><p>FULL JOIN ב-MySQL = LEFT JOIN + UNION + RIGHT JOIN.</p><h4>מה יקרה כשמריצים ב-MySQL 8 את השאילתה על טבלת <code dir="ltr">players</code>?</h4><pre dir="ltr"><code>SELECT position_id, known_as, COUNT(*)
-FROM players
-GROUP BY position_id;</code></pre><p><strong>תשובה:</strong> תתקבל שגיאה, כי <code dir="ltr">known_as</code> לא בתוך פונקציית צבירה וגם לא ב-GROUP BY</p><p>ב-MySQL 8: עמודה ב-SELECT שלא בצבירה ולא ב-GROUP BY = שגיאה.</p><h4>איזו שאילתה מחזירה את מספר ההזמנות שכבר נשלחו (יש להן shipped_date)?</h4><pre dir="ltr"><code>SELECT COUNT(shipped_date)
-FROM orders;</code></pre><p>סופרים ערכים מלאים עם COUNT(עמודה).</p><h4>איזו שאילתה תרוץ בלי שגיאה?</h4><pre dir="ltr"><code>SELECT city FROM customers
-UNION
-SELECT city FROM employees;</code></pre><p>UNION: אותו מספר עמודות, ו-ORDER BY או LIMIT בחלק רק בתוך סוגריים.</p>
-<h3>להמשך לימוד</h3>
-<ul><li><a href="tirgul-kurs-4.html">תרגול שיעור 4: תתי שאילתות, CASE WHEN ו-Views</a></li><li><a href="kurs-sql.html">כל שיעורי קורס ה-SQL</a></li><li><a href="sql.html">כל ה-SQL באתר</a></li></ul>
+<div class="ab-h">נושאים</div><div class="ab-chips"><span dir="rtl">פונקציות צבירה</span><span dir="ltr">COUNT</span><span dir="ltr">CROSS JOIN</span><span dir="ltr">GROUP BY</span><span dir="rtl">כלל הברזל</span><span dir="rtl">GROUP BY ו-NULL</span><span dir="rtl">WHERE מול HAVING</span><span dir="rtl">סדר הביצוע</span><span dir="rtl">למה טבלאות נפרדות</span><span dir="ltr">ON</span><span dir="ltr">INNER JOIN</span><span dir="ltr">LEFT JOIN</span></div><details><summary>עוד 23 נושאים</summary><div><div class="ab-chips"><span dir="ltr">RIGHT JOIN</span><span dir="ltr">FULL JOIN</span><span dir="rtl">כינויים</span><span dir="ltr">UNION</span><span dir="ltr">WITH ROLLUP</span><span dir="rtl">COUNT ו-NULL</span><span dir="rtl">WHERE ו-HAVING</span><span dir="rtl">GROUP BY על שתי עמודות</span><span dir="rtl">אותה טבלה פעמיים</span><span dir="ltr">SELF JOIN</span><span dir="ltr">COUNT DISTINCT</span><span dir="rtl">AVG ו-NULL</span><span dir="rtl">GROUP BY ביטוי</span><span dir="ltr">HAVING</span><span dir="rtl">COUNT אחרי LEFT JOIN</span><span dir="rtl">3 טבלאות</span><span dir="rtl">JOIN ו-GROUP BY</span><span dir="ltr">UNION ALL</span><span dir="rtl">GROUP BY ו-ORDER BY</span><span dir="rtl">JOIN ו-HAVING</span><span dir="ltr">HAVING SUM</span><span dir="rtl">WHERE לפני GROUP BY</span><span dir="rtl">GROUP BY לפי תאריך</span></div></div></details>
+<div class="ab-h">להמשך לימוד</div>
+<div class="ab-links"><a href="tirgul-kurs-4.html">תרגול שיעור 4: תתי שאילתות, CASE WHEN ו-Views</a><a href="kurs-sql.html">כל שיעורי קורס ה-SQL</a><a href="sql.html">כל ה-SQL באתר</a></div>
+<p class="ab-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
 </section>
 <!-- about:end -->
 

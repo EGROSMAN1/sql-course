@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>פרויקטים מודרכים בדאטה — מקצה לקצה בעברית | SQL.course</title>
@@ -919,6 +924,237 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>פרויקטים מודרכים בדאטה — מקצה לקצה בעברית</h2>
+<p>פרויקטי דאטה מודרכים בעברית מקצה לקצה: ניתוח טלקום, נדל״ן, קורונה, מכירות וכדורגל. כל פרויקט בנוי שלב אחר שלב, ומתאים לשים בתיק העבודות לקראת ראיון אנליסט.</p>
+<h2>ניתוח נטישת לקוחות - חברת טלקום</h2>
+<h3>את/ה אנליסט/ית חדש/ה ב-Partner. המנכ"ל ביקש דו"ח: מי הלקוחות שנוטשים, ולמה? נתח את הנתונים שלב אחר שלב והגש המלצות. 15 לקוחות עם age, monthly_bill, tenure_months, churn (0/1), plan</h3>
+<h3>שלב 1: הכרת הנתונים</h3><p>לפני שמתחילים לנתח - כדאי להכיר את המידע. טען את הדאטהסט והדפס את 5 השורות הראשונות. טען את <code>telecom-churn</code>, הדפס את 5 השורות הראשונות והצורה (shape) של הטבלה.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df.head())
+print("Shape:", df.shape)</code></pre><p>רמז: df.head() מציג 5 ראשונות, df.shape מחזיר (rows, cols)</p>
+<h3>שלב 2: סטטיסטיקה בסיסית</h3><p>עכשיו נקבל תמונה מספרית: ממוצעים, מינימום ומקסימום של עמודות מספריות. השתמש ב-<code>describe()</code> כדי להציג סטטיסטיקה של כל עמודות המספרים.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df.describe())</code></pre><p>רמז: df.describe() מחזיר dict עם count, mean, min, max</p>
+<h3>שלב 3: כמה לקוחות נטשו?</h3><p>הצעד הראשון לפני כל מודל - נבדוק את גודל הבעיה. כמה לקוחות באמת נטשו? חשב את <b>churn rate</b> - אחוז הלקוחות עם churn=1. הדפס: "X לקוחות נטשו מתוך 15 (Y%)"</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df.filter("churn", "==", 1)
+total_churners = churners.shape[0]
+pct = round(total_churners / 15 * 100, 1)
+print(f"{total_churners} לקוחות נטשו מתוך 15 ({pct}%)")</code></pre><p>רמז: pct = total_churners / 15 * 100, round(x, 1) לעיגול</p>
+<h3>שלב 4: לקוחות צעירים vs מבוגרים</h3><p>האם הגיל קשור לנטישה? נחלק לקוחות ל-2 קבוצות לפי גיל (מתחת/מעל 40) ונבדוק אצל מי האחוז גבוה יותר. חלק לפי plan, חשב לכל קבוצה את ממוצע ה-churn (=churn rate של הקבוצה).</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+result = df.groupby("plan").mean()
+print(result)</code></pre><p>רמז: groupby("plan").mean() נותן את הממוצע של כל עמודה לקבוצה</p>
+<h3>שלב 5: ניתוח לפי החשבון החודשי</h3><p>האם לקוחות שמשלמים יותר נוטים יותר/פחות לנטוש? נשווה את החשבון החודשי הממוצע בין הקבוצות. הפרד את הלקוחות ל-2 קבוצות: שנטשו (churn=1) ושנשארו (churn=0). חשב לכל קבוצה את ממוצע <code>monthly_bill</code>.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+
+churners = df.filter("churn", "==", 1)
+stayed = df.filter("churn", "==", 0)
+
+churn_bill = churners["monthly_bill"].mean()
+stayed_bill = stayed["monthly_bill"].mean()
+
+print(f"ממוצע חשבון - נטשו: ₪{round(churn_bill, 1)}")
+print(f"ממוצע חשבון - נשארו: ₪{round(stayed_bill, 1)}")</code></pre><p>רמז: stayed["monthly_bill"].mean()</p>
+<h3>שלב 6: המלצה למנכ"ל</h3><p>סיימת לנתח! עכשיו תפיק תובנה עסקית: מצא את הלקוח עם הסיכון הגבוה ביותר - גיל גבוה, חשבון גבוה, ותק נמוך. הדפס את הלקוח עם הוותק הקצר ביותר (tenure_months) מתוך אלה שכבר נטשו. השתמש ב-sort_values.</p><pre dir="ltr"><code>df = data.load("telecom-churn")
+
+churners = df.filter("churn", "==", 1)
+risky = churners.sort_values("tenure_months", ascending=True).head(1)
+
+print("⚠️ הלקוח שנטש הכי מהר:")
+print(risky)</code></pre><p>רמז: sort_values("tenure_months", ascending=True).head(1)</p>
+<h2>ניתוח שוק הנדל"ן בתל אביב</h2>
+<h3>את/ה יועץ נדל"ן. לקוח רוצה לדעת: איפה הכי משתלם לקנות? באיזו שכונה המחיר למ"ר הזול ביותר? מה ההמלצה שלך? 8 דירות ב-8 שכונות שונות בת"א</h3>
+<h3>שלב 1: הצג את הנתונים</h3><p>בדיקה ראשונה: כמה שכונות יש לנו? אילו עמודות? טען <code>real-estate</code> והדפס את כל הטבלה + columns.</p><pre dir="ltr"><code>df = data.load("real-estate")
+print(df)
+print("עמודות:", df.columns)</code></pre><p>רמז: pd.columns לרשימת העמודות</p>
+<h3>שלב 2: מחיר למ"ר</h3><p>price_m זה המחיר הכולל במיליוני שקלים. צריך לחשב את המחיר למ"ר כדי לדעת מה באמת זול. הוסף עמודה חדשה <code>price_per_sqm</code> = price_m * 1000000 / sqm (בש"ח למ"ר).</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price = df["price_m"][i] * 1000000
+    sqm = df["sqm"][i]
+    price_list.append(round(price / sqm))
+
+df["price_per_sqm"] = price_list
+print(df)</code></pre><p>רמז: לולאה דרך i in range(df.shape[0]) ומחיר/sqm</p>
+<h3>שלב 3: השכונות הכי זולות</h3><p>מיין מהזול ליקר לפי price_per_sqm - הראשונות הן ההמלצה ללקוח שלך! מיין לפי <code>price_per_sqm</code> בסדר עולה והדפס את כל הטבלה.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price_list.append(round(df["price_m"][i] * 1000000 / df["sqm"][i]))
+df["price_per_sqm"] = price_list
+
+result = df.sort_values("price_per_sqm", ascending=True)
+print(result)</code></pre><p>רמז: sort_values("price_per_sqm", ascending=True)</p>
+<h3>שלב 4: דירות גדולות בלבד</h3><p>הלקוח שלך רוצה לפחות 4 חדרים. סנן. סנן רק דירות עם <code>rooms &gt;= 4</code> ומיין מהזול ליקר.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price_list.append(round(df["price_m"][i] * 1000000 / df["sqm"][i]))
+df["price_per_sqm"] = price_list
+
+big = df.filter("rooms", "&gt;=", 4)
+result = big.sort_values("price_per_sqm", ascending=True)
+print(result)</code></pre><p>רמז: df.filter("rooms", "&gt;=", 4)</p>
+<h3>שלב 5: סטטיסטיקה כללית</h3><p>איך נראה השוק בכללי? ממוצע, מינימום, מקסימום. הדפס את ממוצע, min ו-max של עמודת <code>price_per_sqm</code>.</p><pre dir="ltr"><code>df = data.load("real-estate")
+
+price_list = []
+for i in range(df.shape[0]):
+    price_list.append(round(df["price_m"][i] * 1000000 / df["sqm"][i]))
+df["price_per_sqm"] = price_list
+
+avg = df["price_per_sqm"].mean()
+min_p = df["price_per_sqm"].min()
+max_p = df["price_per_sqm"].max()
+
+print(f"ממוצע: ₪{round(avg):,}/מ\"ר")
+print(f"זול ביותר: ₪{min_p:,}/מ\"ר")
+print(f"יקר ביותר: ₪{max_p:,}/מ\"ר")</code></pre><p>רמז: .mean(), .min(), .max() על Series</p>
+<h2>ניתוח גל קורונה - משרד הבריאות</h2>
+<h3>את/ה אנליסט/ית במשרד הבריאות. המנכ"ל רוצה דו"ח שבועי: מתי הגל היה בשיא? כמה מקרים סה"כ? מה אחוז הבדיקות החיוביות? 8 שבועות של נתונים: date, positive, tested, hospitalized</h3>
+<h3>שלב 1: סקירה ראשונית</h3><p>מה יש לנו? כמה שבועות נמדדו? אילו נתונים נאספו? טען את <code>covid-israel</code> והצג את הטבלה + shape.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+print(df)
+print("Shape:", df.shape)</code></pre><p>רמז: data.load + df.shape</p>
+<h3>שלב 2: שיא הגל</h3><p>באיזה תאריך היה השיא של מקרים חיוביים? מצא את ערך ה-max בעמודת <code>positive</code> והתאריך שלו.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+peak = df.sort_values("positive", ascending=False).head(1)
+print("שיא הגל:")
+print(peak)</code></pre><p>רמז: sort_values descending + head(1)</p>
+<h3>שלב 3: סך מקרים</h3><p>חשב את סך כל המקרים החיוביים והבדיקות שנעשו לאורך התקופה. סכם את עמודות <code>positive</code> ו-<code>tested</code>.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+total_pos = df["positive"].sum()
+total_tested = df["tested"].sum()
+
+print(f"סה\"כ מקרים חיוביים: {total_pos:,}")
+print(f"סה\"כ בדיקות: {total_tested:,}")</code></pre><p>רמז: df["col"].sum()</p>
+<h3>שלב 4: אחוז חיוביות</h3><p>מטריקה קריטית: אחוז הבדיקות שיוצאות חיוביות. שיעור גבוה = הגל בעיצומו. שיעור נמוך = הולך ויורד. הוסף עמודה <code>positive_rate</code> = positive/tested * 100 (מעוגל ל-2 ספרות).</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+rates = []
+for i in range(df.shape[0]):
+    rate = round(df["positive"][i] / df["tested"][i] * 100, 2)
+    rates.append(rate)
+
+df["positive_rate"] = rates
+print(df)</code></pre><p>רמז: positive / tested * 100</p>
+<h3>שלב 5: עומס על בתי החולים</h3><p>מה אחוז המאושפזים מתוך החולים? אם זה גבוה - המערכת בעומס. חשב את אחוז המאושפזים בכל שבוע: <code>hospitalized / positive * 100</code>.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+hosp_rates = []
+for i in range(df.shape[0]):
+    rate = round(df["hospitalized"][i] / df["positive"][i] * 100, 2)
+    hosp_rates.append(rate)
+
+df["hosp_rate"] = hosp_rates
+print(df[["date", "positive", "hospitalized", "hosp_rate"]])</code></pre><p>רמז: hospitalized / positive * 100</p>
+<h3>שלב 6: סיכום למנכ"ל</h3><p>תובנה אחרונה: מתי המגמה התחילה לרדת? בדוק את 4 השבועות הראשונים מול 4 האחרונים. הדפס את ממוצע positive לכל קבוצה.</p><pre dir="ltr"><code>df = data.load("covid-israel")
+
+first_4 = df.head(4)
+last_4 = df.tail(4)
+
+avg_first = first_4["positive"].mean()
+avg_last = last_4["positive"].mean()
+
+print(f"ממוצע 4 שבועות ראשונים: {round(avg_first):,}")
+print(f"ממוצע 4 שבועות אחרונים: {round(avg_last):,}")
+
+if avg_last &lt; avg_first:
+    print("✅ המגמה יורדת - הגל נסוג")
+else:
+    print("⚠️ המגמה עולה - דרושה התערבות")</code></pre><p>רמז: df.head(4) ו-df.tail(4)</p>
+<h2>דשבורד מכירות חודשיות</h2>
+<h3>את/ה אנליסט/ית בחנות. ההנהלה רוצה דו"ח שנתי: איזה חודש היה הכי טוב? מה הצמיחה? מה הממוצע? מכירות 12 חודשים: month, revenue, units</h3>
+<h3>שלב 1: סקירה</h3><p>תחילה - מה יש לנו? 12 שורות, כל חודש בשנה. טען <code>sales</code>, הדפס את הטבלה.</p><pre dir="ltr"><code>df = data.load("sales")
+print(df)</code></pre><p>רמז: data.load("sales") + print</p>
+<h3>שלב 2: החודש המוצלח ביותר</h3><p>איזה חודש היה המנצח? מצא את החודש עם <code>revenue</code> הגבוה ביותר. השתמש ב-sort_values יורד + head.</p><pre dir="ltr"><code>df = data.load("sales")
+
+top = df.sort_values("revenue", ascending=False).head(1)
+print("🏆 החודש המוצלח ביותר:")
+print(top)</code></pre><p>רמז: sort_values("revenue", ascending=False).head(1)</p>
+<h3>שלב 3: החודש הכי גרוע</h3><p>ומי היה החלש? כדאי להבין למה. מצא את החודש עם <code>revenue</code> הנמוך ביותר.</p><pre dir="ltr"><code>df = data.load("sales")
+
+worst = df.sort_values("revenue", ascending=True).head(1)
+print("📉 החודש החלש ביותר:")
+print(worst)</code></pre><p>רמז: sort_values ascending=True</p>
+<h3>שלב 4: סך הכל שנתי</h3><p>מטריקה ראשונה לדו"ח הסיכום - revenue + units. סכם את revenue ואת units לכל השנה.</p><pre dir="ltr"><code>df = data.load("sales")
+
+total_rev = df["revenue"].sum()
+total_units = df["units"].sum()
+
+print(f"💰 סה\"כ הכנסות שנתי: ₪{total_rev:,}")
+print(f"📦 סה\"כ יחידות: {total_units:,}")</code></pre><p>רמז: df["col"].sum()</p>
+<h3>שלב 5: מחיר ממוצע ליחידה</h3><p>תובנה עסקית: מה המחיר הממוצע שאנחנו מקבלים על כל יחידה? חשב <code>revenue / units</code> לכל חודש והדפס את הממוצע השנתי.</p><pre dir="ltr"><code>df = data.load("sales")
+
+prices = []
+for i in range(df.shape[0]):
+    p = df["revenue"][i] / df["units"][i]
+    prices.append(round(p, 2))
+
+df["avg_price"] = prices
+
+overall_avg = sum(prices) / len(prices)
+print(f"מחיר ממוצע ליחידה: ₪{round(overall_avg, 2)}")
+print(df[["month", "avg_price"]])</code></pre><p>רמז: revenue/units לכל שורה</p>
+<h3>שלב 6: עונתיות</h3><p>האם יש עונה חזקה? נשווה חצי ראשון של השנה (Q1+Q2) לחצי שני (Q3+Q4). הדפס את ממוצע revenue ב-6 חודשים הראשונים לעומת 6 חודשים האחרונים.</p><pre dir="ltr"><code>df = data.load("sales")
+
+h1 = df.head(6)
+h2 = df.tail(6)
+
+avg_h1 = h1["revenue"].mean()
+avg_h2 = h2["revenue"].mean()
+
+print(f"חציון ראשון (ינו-יוני): ₪{round(avg_h1):,}")
+print(f"חציון שני (יולי-דצמ): ₪{round(avg_h2):,}")
+
+growth = round((avg_h2 - avg_h1) / avg_h1 * 100, 1)
+print(f"📈 צמיחה: {growth}%")</code></pre><p>רמז: head(6) ו-tail(6)</p>
+<h2>ניתוח ליגת העל הישראלית</h2>
+<h3>את/ה עיתונאי ספורט שכותב כתבת סיכום עונה. מי במקום הראשון? מי הקבוצה ההגנתית ביותר? איזה אחוז ניצחונות? 5 קבוצות עם נקודות, ניצחונות, תיקו, הפסדים, שערים</h3>
+<h3>שלב 1: טבלת הליגה</h3><p>נתחיל בלהכיר את הקבוצות. כמה הן? אילו מטריקות יש? טען <code>football</code> והצג את הטבלה.</p><pre dir="ltr"><code>df = data.load("football")
+print(df)</code></pre><p>רמז: data.load("football")</p>
+<h3>שלב 2: האלופה</h3><p>הקבוצה עם הכי הרבה נקודות היא האלופה. מיין לפי <code>points</code> יורד והצג רק את שם הקבוצה והנקודות.</p><pre dir="ltr"><code>df = data.load("football")
+
+result = df.sort_values("points", ascending=False)
+print(result[["team", "points"]])</code></pre><p>רמז: sort_values + selecting columns with list</p>
+<h3>שלב 3: הקבוצה ההגנתית</h3><p>הכי פחות שערים ספגה = הכי הגנתית. ספיגות = goals_against. מצא את הקבוצה עם <code>goals_against</code> נמוך ביותר.</p><pre dir="ltr"><code>df = data.load("football")
+
+best_defense = df.sort_values("goals_against", ascending=True).head(1)
+print("🛡️ ההגנה החזקה ביותר:")
+print(best_defense[["team", "goals_against"]])</code></pre><p>רמז: sort_values ascending על goals_against</p>
+<h3>שלב 4: יחס שערים</h3><p>יחס שערים = goals_for - goals_against. ככל שגבוה יותר → הקבוצה דומיננטית. הוסף עמודה <code>goal_diff</code> = goals_for - goals_against ומיין יורד.</p><pre dir="ltr"><code>df = data.load("football")
+
+diffs = []
+for i in range(df.shape[0]):
+    diff = df["goals_for"][i] - df["goals_against"][i]
+    diffs.append(diff)
+
+df["goal_diff"] = diffs
+result = df.sort_values("goal_diff", ascending=False)
+print(result[["team", "goals_for", "goals_against", "goal_diff"]])</code></pre><p>רמז: goals_for - goals_against לכל שורה</p>
+<h3>שלב 5: אחוז ניצחונות</h3><p>מבחני אמת: כמה משחקים הקבוצה ניצחה מתוך כל המשחקים? סכ"ה משחקים = wins + draws + losses. הוסף עמודה <code>win_rate</code> = wins / (wins+draws+losses) * 100, מעוגל ל-1 ספרה.</p><pre dir="ltr"><code>df = data.load("football")
+
+rates = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    rate = round(df["wins"][i] / total * 100, 1)
+    rates.append(rate)
+
+df["win_rate"] = rates
+result = df.sort_values("win_rate", ascending=False)
+print(result[["team", "wins", "win_rate"]])</code></pre><p>רמז: wins / total_games * 100</p>
+<h3>שלב 6: כתיבת הכותרת</h3><p>סיימת לחקור! עכשיו כתוב כותרת אחת שמסכמת הכל בעזרת השדות שיצרת. הדפס סיכום של 3 שורות: אלופת הליגה, ההגנה החזקה ביותר, ויחס השערים הטוב ביותר.</p><pre dir="ltr"><code>df = data.load("football")
+
+champion = df.sort_values("points", ascending=False).head(1)["team"][0]
+best_def = df.sort_values("goals_against", ascending=True).head(1)["team"][0]
+
+diffs = []
+for i in range(df.shape[0]):
+    diffs.append(df["goals_for"][i] - df["goals_against"][i])
+df["goal_diff"] = diffs
+best_diff = df.sort_values("goal_diff", ascending=False).head(1)["team"][0]
+
+print(f"🏆 אלופה: {champion}")
+print(f"🛡️ הגנה: {best_def}")
+print(f"⚽ יחס שערים: {best_diff}")</code></pre><p>רמז: ["team"][0] לקבל ערך בודד</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 (function() {
   'use strict';

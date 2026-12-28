@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 
 <meta charset="UTF-8">
@@ -1553,6 +1558,2670 @@
   <div class="q-view" id="q-view"></div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>Advanced SQL Questions — LeetCode-style IDE in the Browser</h2>
+<p>125 complex SQL questions with 5+ tables, graduated hints, detailed solutions. Difficulty rating Easy/Medium/Hard. The largest platform for advanced SQL practice.</p>
+<h3>The 5 categories with the most revenue</h3><p>Given a commerce system with Customers, Orders, OrderItems, Products, Categories - 
+Find the 5 categories with the most revenue in 2024.
+Show: category name, number of orders, number of unique customers, total revenue.
+Rows by category name.</p><pre dir="ltr"><code>SELECT 
+  c.name AS category,
+  COUNT(DISTINCT o.id) AS order_count,
+  COUNT(DISTINCT o.customer_id) AS customer_count,
+  SUM(oi.quantity * oi.unit_price) AS revenue
+FROM Categories c
+JOIN Products p ON p.category_id = c.id
+JOIN OrderItems oi ON oi.product_id = p.id
+JOIN Orders o ON o.id = oi.order_id
+WHERE o.status = 'completed' 
+  AND STRFTIME('%Y', o.order_date) = '2024'
+GROUP BY c.id, c.name
+ORDER BY revenue DESC
+LIMIT 5;</code></pre><p><b>Steps:</b>
+1. JOIN 4 tables: OrderItems → Products → Categories + Orders + Customers
+2. Filter: only orders completed in 2024
+3. GROUP BY category
+4. Aggregations: COUNT(DISTINCT order_id), COUNT(DISTINCT customer_id), SUM(quantity × unit_price)
+5. ORDER BY revenue DESC, LIMIT 5
+
+<b>Important:</b> DISTINCT on orders and customers - otherwise you'll get duplicates because of OrderItems.</p>
+<h3>Identifying suspicious activity in accounts</h3><p>Customers, Accounts, Cards, Transactions, Branches:
+Find suspicious customers: at least 5 transactions over $1000 within 7 days in the same month,
+from different branches (at least 2). Show: customer name, number of transactions, total amount, number of branches.</p><pre dir="ltr"><code>WITH big_tx AS (
+  SELECT 
+    c.id AS customer_id,
+    c.name,
+    t.id AS tx_id,
+    t.branch_id,
+    t.amount,
+    t.tx_date,
+    STRFTIME('%Y-%m', t.tx_date) AS month
+  FROM Customers c
+  JOIN Accounts a ON a.customer_id = c.id
+  JOIN Cards cd ON cd.account_id = a.id
+  JOIN Transactions t ON t.card_id = cd.id
+  WHERE t.amount &gt;= 1000
+),
+windows AS (
+  SELECT 
+    b1.customer_id,
+    b1.name,
+    b1.tx_date AS window_start,
+    COUNT(DISTINCT b2.tx_id) AS tx_count,
+    SUM(b2.amount) AS total,
+    COUNT(DISTINCT b2.branch_id) AS branches
+  FROM big_tx b1
+  JOIN big_tx b2 ON b2.customer_id = b1.customer_id
+    AND b2.month = b1.month
+    AND JULIANDAY(b2.tx_date) BETWEEN JULIANDAY(b1.tx_date) AND JULIANDAY(b1.tx_date, '+7 days')
+  GROUP BY b1.customer_id, b1.name, b1.tx_date
+  HAVING COUNT(DISTINCT b2.tx_id) &gt;= 5 AND COUNT(DISTINCT b2.branch_id) &gt;= 2
+)
+SELECT DISTINCT 
+  name AS customer,
+  MAX(tx_count) AS suspicious_tx_count,
+  MAX(total) AS total_amount,
+  MAX(branches) AS branches_used
+FROM windows
+GROUP BY customer_id, name;</code></pre><p><b>Multi-layered challenge:</b>
+1. JOIN 5 tables
+2. Filter transactions &gt;= $1000
+3. For each transaction - count transactions in the 7 days after it (window)
+4. Check at least 2 different branches
+
+<b>Combination:</b> Self-JOIN with a date-range condition + COUNT(DISTINCT).</p>
+<h3>Identifying opinion leaders</h3><p>Users, Posts, Comments, Likes, Followers:
+Find users who are "top":
+- at least 4 followers
+- average likes per post &gt;= 3
+- at least 4 posts  in the last 30 days
+Show: name, followers, average likes, recent posts.</p><pre dir="ltr"><code>WITH follower_count AS (
+  SELECT followee_id, COUNT(*) AS followers
+  FROM Followers GROUP BY followee_id
+),
+recent_posts AS (
+  SELECT user_id, COUNT(*) AS post_count
+  FROM Posts
+  WHERE JULIANDAY('2026-06-01') - JULIANDAY(posted_at) &lt;= 30
+  GROUP BY user_id
+),
+post_likes AS (
+  SELECT p.user_id, p.id AS post_id, COUNT(l.id) AS likes
+  FROM Posts p
+  LEFT JOIN Likes l ON l.post_id = p.id
+  WHERE JULIANDAY('2026-06-01') - JULIANDAY(p.posted_at) &lt;= 30
+  GROUP BY p.user_id, p.id
+),
+avg_likes AS (
+  SELECT user_id, AVG(likes) AS avg_likes_per_post
+  FROM post_likes GROUP BY user_id
+)
+SELECT 
+  u.username,
+  fc.followers,
+  ROUND(al.avg_likes_per_post, 1) AS avg_likes,
+  rp.post_count AS recent_posts
+FROM Users u
+JOIN follower_count fc ON fc.followee_id = u.id
+JOIN recent_posts rp ON rp.user_id = u.id
+JOIN avg_likes al ON al.user_id = u.id
+WHERE fc.followers &gt;= 4
+  AND al.avg_likes_per_post &gt;= 3
+  AND rp.post_count &gt;= 4
+ORDER BY fc.followers DESC;</code></pre><p><b>Complexity:</b>
+1. JOIN 5 tables (some LEFT, some INNER)
+2. 3 different aggregations: followers, likes, posts
+3. Time filter: last 30 days only
+
+<b>Challenge:</b> each aggregation needs a different grouping - can be done with a CTE or subqueries.</p>
+<h3>Delivery performance analysis</h3><p>Warehouses, Couriers, Orders, Shipments, Returns:
+Find problematic warehouses:
+- at least 100 shipments
+- return rate &gt;= 10%
+- average delivery time &gt; 3 days
+Show: warehouse, city, shipments, return rate, average days.</p><pre dir="ltr"><code>SELECT 
+  w.name AS warehouse,
+  w.city,
+  COUNT(DISTINCT s.id) AS shipments,
+  ROUND(100.0 * COUNT(DISTINCT r.id) / COUNT(DISTINCT s.id), 1) AS return_pct,
+  ROUND(AVG(JULIANDAY(s.delivered_date) - JULIANDAY(s.shipped_date)), 2) AS avg_days
+FROM Warehouses w
+JOIN Orders o ON o.warehouse_id = w.id
+JOIN Shipments s ON s.order_id = o.id
+LEFT JOIN Returns r ON r.shipment_id = s.id
+GROUP BY w.id, w.name, w.city
+HAVING COUNT(DISTINCT s.id) &gt;= 3
+   AND 100.0 * COUNT(DISTINCT r.id) / COUNT(DISTINCT s.id) &gt;= 10
+   AND AVG(JULIANDAY(s.delivered_date) - JULIANDAY(s.shipped_date)) &gt; 3
+ORDER BY return_pct DESC;</code></pre><p><b>Challenges:</b>
+1. JOIN 5 tables
+2. Shipping time = delivered - shipped (julianday)
+3. Return rate = returns/shipments
+4. Low threshold for example purposes (3 instead of 100)
+
+<b>Trick:</b> LEFT JOIN to Returns - not every shipment gets returned.</p>
+<h3>Insurance analysis: payments/claims ratio</h3><p>Policyholders, Policies, Claims, Payments, Agents:
+Find policy types with a high ROI: the ratio of premiums collected to claims approved &gt;= 3.
+Show: type, policies, payments, claims, ROI.</p><pre dir="ltr"><code>WITH type_payments AS (
+  SELECT p.type, SUM(pay.amount) AS payments
+  FROM Policies p
+  JOIN Payments pay ON pay.policy_id = p.id
+  GROUP BY p.type
+),
+type_claims AS (
+  SELECT p.type, SUM(c.amount) AS claims
+  FROM Policies p
+  JOIN Claims c ON c.policy_id = p.id
+  WHERE c.status = 'approved'
+  GROUP BY p.type
+),
+type_count AS (
+  SELECT type, COUNT(*) AS policies FROM Policies GROUP BY type
+)
+SELECT 
+  tc.type AS policy_type,
+  tc.policies,
+  tp.payments,
+  tcl.claims,
+  ROUND(tp.payments / tcl.claims, 2) AS roi
+FROM type_count tc
+JOIN type_payments tp ON tp.type = tc.type
+JOIN type_claims tcl ON tcl.type = tc.type
+WHERE tp.payments / tcl.claims &gt;= 3
+ORDER BY roi DESC;</code></pre><p><b>Challenge:</b>
+1. Aggregate by type: policies, payments, claims (each from a different table)
+2. ROI = payments / approved claims
+3. Two CTEs - one for payments, one for claims
+
+<b>Trick:</b> a direct JOIN will duplicate rows - better to use two CTEs and then JOIN.</p>
+<h3>Final challenge: complex HR analytics</h3><p>Employees, Departments, Salaries, Reviews, Trainings:
+Find top-performing employees:
+- At least 2 reviews with a score &gt;= 4
+- 2 completed trainings
+- Salary between the 25th-75th percentile (not the extremes) of the department
+- Had a raise of at least 10% in the last year
+Show: name, department, salary, quarter, average score, trainings.</p><pre dir="ltr"><code>WITH review_summary AS (
+  SELECT employee_id, AVG(rating) AS avg_rating, COUNT(*) AS reviews_count
+  FROM Reviews
+  WHERE rating &gt;= 4
+  GROUP BY employee_id
+  HAVING COUNT(*) &gt;= 2
+),
+training_count AS (
+  SELECT employee_id, COUNT(*) AS trainings
+  FROM Trainings GROUP BY employee_id
+),
+salary_with_raise AS (
+  SELECT 
+    employee_id,
+    MAX(CASE WHEN effective_date &gt;= '2025-01-01' THEN amount END) AS current_salary,
+    MAX(CASE WHEN effective_date &lt; '2025-01-01' THEN amount END) AS prev_salary
+  FROM Salaries GROUP BY employee_id
+),
+dept_quartiles AS (
+  SELECT 
+    e.id AS emp_id,
+    e.department_id,
+    s.current_salary,
+    NTILE(4) OVER (PARTITION BY e.department_id ORDER BY s.current_salary) AS quartile
+  FROM Employees e
+  JOIN salary_with_raise s ON s.employee_id = e.id
+)
+SELECT 
+  e.name AS employee,
+  d.name AS department,
+  dq.current_salary,
+  dq.quartile,
+  ROUND(rs.avg_rating, 2) AS avg_rating,
+  tc.trainings
+FROM Employees e
+JOIN Departments d ON d.id = e.department_id
+JOIN review_summary rs ON rs.employee_id = e.id
+JOIN training_count tc ON tc.employee_id = e.id
+JOIN salary_with_raise sw ON sw.employee_id = e.id
+JOIN dept_quartiles dq ON dq.emp_id = e.id
+WHERE tc.trainings &gt;= 2
+  AND dq.quartile IN (2, 3)
+  AND ((sw.current_salary - sw.prev_salary) * 100.0 / sw.prev_salary) &gt;= 10
+ORDER BY dq.current_salary DESC;</code></pre><p><b>The master question:</b> 4 conditions at once, 5 tables, 3 CTEs.
+
+<b>Steps:</b>
+1. CTE Reviews: sum up ratings &gt;= 4
+2. CTE Trainings: count trainings
+3. CTE Salary: current salary + percent increase
+4. CTE Department Quartiles: salary quartiles
+5. JOIN everything + filter
+
+<b>This is a real FAANG interview question.</b></p>
+<h3>Fitness Tracking - Personal Records</h3><p>Users, Workouts, Exercises, Sets, PersonalRecords:
+Find active users: at least 8 workouts per month, broke a personal record at least twice, 4+ different workout types.</p><pre dir="ltr"><code>WITH user_stats AS (
+  SELECT 
+    u.id AS user_id, u.name,
+    COUNT(DISTINCT w.id) AS workouts,
+    COUNT(DISTINCT w.type) AS workout_types
+  FROM Users u
+  JOIN Workouts w ON w.user_id = u.id
+  WHERE STRFTIME('%Y-%m', w.workout_date) = '2024-09'
+  GROUP BY u.id, u.name
+),
+user_prs AS (
+  SELECT user_id, COUNT(*) AS prs
+  FROM PersonalRecords
+  WHERE STRFTIME('%Y-%m', achieved_at) = '2024-09'
+  GROUP BY user_id
+)
+SELECT 
+  us.name AS user,
+  us.workouts,
+  us.workout_types,
+  COALESCE(up.prs, 0) AS personal_records
+FROM user_stats us
+LEFT JOIN user_prs up ON up.user_id = us.user_id
+WHERE us.workouts &gt;= 8
+  AND us.workout_types &gt;= 4
+  AND COALESCE(up.prs, 0) &gt;= 2
+ORDER BY us.workouts DESC;</code></pre><p><b>3 parallel conditions:</b>
+1. workouts in the month &gt;= 8 (COUNT WHERE date IN month)
+2. personal records in the month &gt;= 2 (COUNT PRs)
+3. variety of workout types &gt;= 4 (COUNT DISTINCT type)
+In HAVING with 3 aggregations.</p>
+<h3>Mobile customers at Churn risk analysis</h3><p>Customers, Plans, Subscriptions, Usage, Tickets:
+Find customers at Churn risk: a 30%+ drop in usage in the last month, 2+ service tickets, subscription &gt;= a year.</p><pre dir="ltr"><code>WITH usage_trend AS (
+  SELECT 
+    customer_id,
+    AVG(CASE WHEN month IN ('2024-06','2024-07','2024-08') THEN gb_used END) AS prev_avg,
+    MAX(CASE WHEN month = '2024-09' THEN gb_used END) AS current_usage
+  FROM Usage
+  GROUP BY customer_id
+),
+ticket_count AS (
+  SELECT customer_id, COUNT(*) AS tickets
+  FROM Tickets
+  WHERE opened_at &gt;= '2024-09-01'
+  GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  ROUND(ut.prev_avg, 1) AS prev_avg_gb,
+  ROUND(ut.current_usage, 1) AS current_gb,
+  ROUND((ut.prev_avg - ut.current_usage) * 100.0 / ut.prev_avg, 1) AS drop_pct,
+  tc.tickets,
+  ROUND((JULIANDAY('2024-10-01') - JULIANDAY(c.joined_date)) / 365.0, 1) AS years_active
+FROM Customers c
+JOIN usage_trend ut ON ut.customer_id = c.id
+JOIN ticket_count tc ON tc.customer_id = c.id
+WHERE (ut.prev_avg - ut.current_usage) * 100.0 / ut.prev_avg &gt;= 30
+  AND tc.tickets &gt;= 2
+  AND JULIANDAY('2024-10-01') - JULIANDAY(c.joined_date) &gt;= 365
+ORDER BY drop_pct DESC;</code></pre><p><b>Complex challenge:</b>
+1. Average usage over the previous 3 months (Jun-Aug)
+2. Usage in the last month (Sep)
+3. Decline = (prev_avg - current) / prev_avg * 100
+4. Count of tickets + tenure &gt;= a year</p>
+<h3>Investment portfolio performance</h3><p>Investors, Portfolios, Stocks, Transactions, Dividends:
+Find successful investors: total return &gt; 15%, diversified across 5+ stocks, received dividends on at least 2 stocks.</p><pre dir="ltr"><code>WITH portfolio_stocks AS (
+  SELECT portfolio_id, COUNT(DISTINCT stock_id) AS unique_stocks
+  FROM Transactions
+  WHERE side = 'buy'
+  GROUP BY portfolio_id
+),
+dividend_stocks AS (
+  SELECT portfolio_id, COUNT(DISTINCT stock_id) AS dividend_stocks
+  FROM Dividends
+  GROUP BY portfolio_id
+)
+SELECT 
+  i.name AS investor,
+  p.initial_value,
+  p.current_value,
+  ROUND((p.current_value - p.initial_value) * 100.0 / p.initial_value, 1) AS return_pct,
+  ps.unique_stocks,
+  COALESCE(ds.dividend_stocks, 0) AS div_stocks
+FROM Investors i
+JOIN Portfolios p ON p.investor_id = i.id
+JOIN portfolio_stocks ps ON ps.portfolio_id = p.id
+LEFT JOIN dividend_stocks ds ON ds.portfolio_id = p.id
+WHERE (p.current_value - p.initial_value) * 100.0 / p.initial_value &gt; 15
+  AND ps.unique_stocks &gt;= 5
+  AND COALESCE(ds.dividend_stocks, 0) &gt;= 2
+ORDER BY return_pct DESC;</code></pre><p><b>3 conditions:</b>
+1. Return = (current - initial) / initial * 100 &gt; 15%
+2. A variety of stocks in Transactions
+3. Dividends on several different stocks
+
+Two CTEs - one for transactions, one for dividends.</p>
+<h3>Optimization of couriers</h3><p>Couriers, Restaurants, Orders, Deliveries, Ratings:
+Find top-performing couriers: 30+ deliveries, average time &lt;= 25 minutes, average rating &gt;= 4.5, from 5+ different restaurants.</p><pre dir="ltr"><code>SELECT 
+  c.name AS courier,
+  COUNT(d.id) AS deliveries,
+  ROUND(AVG((JULIANDAY(d.delivered_at) - JULIANDAY(d.pickup_at)) * 24 * 60), 1) AS avg_minutes,
+  ROUND(AVG(r.rating), 2) AS avg_rating,
+  COUNT(DISTINCT o.restaurant_id) AS unique_restaurants
+FROM Couriers c
+JOIN Deliveries d ON d.courier_id = c.id
+JOIN Orders o ON o.id = d.order_id
+JOIN Ratings r ON r.delivery_id = d.id
+GROUP BY c.id, c.name
+HAVING COUNT(d.id) &gt;= 5
+   AND AVG((JULIANDAY(d.delivered_at) - JULIANDAY(d.pickup_at)) * 24 * 60) &lt;= 25
+   AND AVG(r.rating) &gt;= 4.5
+   AND COUNT(DISTINCT o.restaurant_id) &gt;= 4
+ORDER BY avg_rating DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT(deliveries)
+2. AVG(delivery time) = AVG(JULIANDAY(delivered) - JULIANDAY(pickup)) * 24 * 60
+3. AVG(rating)
+4. COUNT(DISTINCT restaurant) via JOIN to Orders</p>
+<h3>Analysis of delays in projects</h3><p>Companies, Projects, Workers, Tasks, Materials:
+Find delayed projects: more than 50% of tasks late, cost exceeding budget, 10+ workers.</p><pre dir="ltr"><code>WITH task_stats AS (
+  SELECT 
+    project_id,
+    COUNT(*) AS total_tasks,
+    SUM(CASE WHEN completed_at IS NULL 
+              OR completed_at &gt; due_date THEN 1 ELSE 0 END) AS late_tasks
+  FROM Tasks
+  GROUP BY project_id
+),
+material_costs AS (
+  SELECT project_id, SUM(cost) AS total_cost FROM Materials GROUP BY project_id
+),
+worker_counts AS (
+  SELECT project_id, COUNT(*) AS workers FROM Workers GROUP BY project_id
+)
+SELECT 
+  p.name AS project,
+  ts.total_tasks,
+  ts.late_tasks,
+  ROUND(100.0 * ts.late_tasks / ts.total_tasks, 1) AS late_pct,
+  mc.total_cost,
+  p.budget,
+  wc.workers
+FROM Projects p
+JOIN task_stats ts ON ts.project_id = p.id
+JOIN material_costs mc ON mc.project_id = p.id
+JOIN worker_counts wc ON wc.project_id = p.id
+WHERE 100.0 * ts.late_tasks / ts.total_tasks &gt; 50
+  AND mc.total_cost &gt; p.budget
+  AND wc.workers &gt;= 10
+ORDER BY late_pct DESC;</code></pre><p><b>Challenge with 3 metrics:</b>
+1. Percentage of late tasks = COUNT(late) / COUNT(all) * 100
+2. Total costs (materials) vs. budget
+3. Number of employees
+
+'Late' = not completed, or completed after due_date.</p>
+<h3>Newspaper Writers' Performance Analysis</h3><p>Authors, Articles, Categories, Reactions, Subscribers:
+Find top authors: 10+ articles, average positive votes &gt; 50, positive/negative ratio &gt;= 3, in 3+ categories.</p><pre dir="ltr"><code>WITH author_articles AS (
+  SELECT 
+    author_id, 
+    COUNT(*) AS article_count,
+    COUNT(DISTINCT category_id) AS categories
+  FROM Articles GROUP BY author_id
+),
+author_reactions AS (
+  SELECT 
+    a.author_id,
+    SUM(CASE WHEN r.reaction = 'like' THEN 1 ELSE 0 END) AS likes,
+    SUM(CASE WHEN r.reaction = 'dislike' THEN 1 ELSE 0 END) AS dislikes
+  FROM Articles a
+  JOIN Reactions r ON r.article_id = a.id
+  GROUP BY a.author_id
+)
+SELECT 
+  au.name AS author,
+  aa.article_count,
+  aa.categories,
+  ar.likes,
+  ar.dislikes,
+  ROUND(CAST(ar.likes AS REAL) / aa.article_count, 1) AS avg_likes_per_article
+FROM Authors au
+JOIN author_articles aa ON aa.author_id = au.id
+JOIN author_reactions ar ON ar.author_id = au.id
+WHERE aa.article_count &gt;= 10
+  AND CAST(ar.likes AS REAL) / aa.article_count &gt; 5
+  AND ar.dislikes &gt; 0
+  AND CAST(ar.likes AS REAL) / ar.dislikes &gt;= 3
+  AND aa.categories &gt;= 3
+ORDER BY avg_likes_per_article DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT(articles) per author
+2. Count different reaction types (like/dislike)
+3. chi/sh ratio
+4. COUNT(DISTINCT category) per author</p>
+<h3>Agricultural yield analysis</h3><p>Farms, Crops, Fields, Harvests, Sales:
+Find successful farms: average yield per dunam &gt;= 100 kg, revenue &gt; 100K, growing 3+ crop types.</p><pre dir="ltr"><code>WITH farm_harvest AS (
+  SELECT 
+    fl.farm_id,
+    SUM(h.kg_harvested) AS total_kg,
+    SUM(fl.size_dunams) AS total_dunams,
+    COUNT(DISTINCT fl.crop_id) AS crop_variety
+  FROM Fields fl
+  JOIN Harvests h ON h.field_id = fl.id
+  GROUP BY fl.farm_id
+),
+farm_revenue AS (
+  SELECT 
+    fl.farm_id,
+    SUM(s.kg_sold * s.price_per_kg) AS revenue
+  FROM Fields fl
+  JOIN Harvests h ON h.field_id = fl.id
+  JOIN Sales s ON s.harvest_id = h.id
+  GROUP BY fl.farm_id
+)
+SELECT 
+  f.name AS farm,
+  fh.total_kg,
+  fh.total_dunams,
+  ROUND(fh.total_kg / fh.total_dunams, 1) AS avg_yield_per_dunam,
+  fh.crop_variety,
+  fr.revenue
+FROM Farms f
+JOIN farm_harvest fh ON fh.farm_id = f.id
+JOIN farm_revenue fr ON fr.farm_id = f.id
+WHERE fh.total_kg / fh.total_dunams &gt;= 50
+  AND fr.revenue &gt; 50000
+  AND fh.crop_variety &gt;= 2
+ORDER BY avg_yield_per_dunam DESC;</code></pre><p><b>Challenge:</b>
+1. Total yield per farm / total dunams = average yield
+2. Total revenue = SUM(kg_sold * price_per_kg)
+3. COUNT DISTINCT crop_id</p>
+<h3>Marketing campaign analysis</h3><p>Brands, Campaigns, Channels, Impressions, Conversions:
+Find successful campaigns: CTR &gt;= 5%, conversion &gt;= 3%, 10K+ impressions, across 3+ channels.</p><pre dir="ltr"><code>WITH campaign_metrics AS (
+  SELECT 
+    i.campaign_id,
+    SUM(i.count_impressions) AS impressions,
+    SUM(i.count_clicks) AS clicks,
+    COUNT(DISTINCT i.channel_id) AS channels
+  FROM Impressions i
+  GROUP BY i.campaign_id
+),
+campaign_conv AS (
+  SELECT campaign_id, COUNT(*) AS conversions
+  FROM Conversions GROUP BY campaign_id
+)
+SELECT 
+  c.name AS campaign,
+  b.name AS brand,
+  cm.impressions,
+  cm.clicks,
+  cc.conversions,
+  ROUND(100.0 * cm.clicks / cm.impressions, 2) AS ctr_pct,
+  ROUND(100.0 * cc.conversions / cm.clicks, 2) AS conv_rate_pct,
+  cm.channels
+FROM Campaigns c
+JOIN Brands b ON b.id = c.brand_id
+JOIN campaign_metrics cm ON cm.campaign_id = c.id
+JOIN campaign_conv cc ON cc.campaign_id = c.id
+WHERE 100.0 * cm.clicks / cm.impressions &gt;= 5
+  AND 100.0 * cc.conversions / cm.clicks &gt;= 3
+  AND cm.impressions &gt;= 3000
+  AND cm.channels &gt;= 2
+ORDER BY conv_rate_pct DESC;</code></pre><p><b>Challenge:</b>
+1. CTR = clicks / impressions * 100
+2. Conversion = conversions / clicks * 100
+3. COUNT DISTINCT channels</p>
+<h3>Cloud usage analysis</h3><p>Customers, Services, Instances, UsageRecords, Bills:
+Find customers at hyper-scaling risk: usage growing &gt;= 50% per month, 10+ instances, 3+ services.</p><pre dir="ltr"><code>WITH customer_inst AS (
+  SELECT 
+    customer_id,
+    COUNT(*) AS instance_count,
+    COUNT(DISTINCT service_id) AS service_count
+  FROM Instances
+  GROUP BY customer_id
+),
+customer_growth AS (
+  SELECT 
+    customer_id,
+    MAX(CASE WHEN month = '2024-08' THEN amount END) AS aug_bill,
+    MAX(CASE WHEN month = '2024-09' THEN amount END) AS sep_bill
+  FROM Bills GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  ci.instance_count,
+  ci.service_count,
+  cg.aug_bill,
+  cg.sep_bill,
+  ROUND((cg.sep_bill - cg.aug_bill) * 100.0 / cg.aug_bill, 1) AS growth_pct
+FROM Customers c
+JOIN customer_inst ci ON ci.customer_id = c.id
+JOIN customer_growth cg ON cg.customer_id = c.id
+WHERE ci.instance_count &gt;= 10
+  AND ci.service_count &gt;= 3
+  AND (cg.sep_bill - cg.aug_bill) * 100.0 / cg.aug_bill &gt;= 50
+ORDER BY growth_pct DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT(instances) per customer
+2. COUNT DISTINCT(services)
+3. Increase: (sep_bill - aug_bill) / aug_bill * 100</p>
+<h3>Bond and rental analysis</h3><p>Owners, Buildings, Apartments, Tenants, Leases:
+Find profitable owners: 10+ apartments, occupancy rate &gt;= 90%, rental income &gt; 50K/month.</p><pre dir="ltr"><code>WITH owner_aparts AS (
+  SELECT 
+    b.owner_id,
+    COUNT(*) AS total_aparts,
+    SUM(CASE WHEN a.status = 'occupied' THEN 1 ELSE 0 END) AS occupied
+  FROM Buildings b
+  JOIN Apartments a ON a.building_id = b.id
+  GROUP BY b.owner_id
+),
+owner_revenue AS (
+  SELECT b.owner_id, SUM(l.monthly_rent) AS revenue
+  FROM Buildings b
+  JOIN Apartments a ON a.building_id = b.id
+  JOIN Leases l ON l.apartment_id = a.id
+  WHERE l.end_date &gt;= '2024-09-01'
+  GROUP BY b.owner_id
+)
+SELECT 
+  o.name AS owner,
+  oa.total_aparts,
+  oa.occupied,
+  ROUND(100.0 * oa.occupied / oa.total_aparts, 1) AS occupancy_pct,
+  orev.revenue AS monthly_revenue
+FROM Owners o
+JOIN owner_aparts oa ON oa.owner_id = o.id
+JOIN owner_revenue orev ON orev.owner_id = o.id
+WHERE oa.total_aparts &gt;= 10
+  AND 100.0 * oa.occupied / oa.total_aparts &gt;= 80
+  AND orev.revenue &gt; 40000
+ORDER BY occupancy_pct DESC;</code></pre><p><b>Challenge:</b>
+1. total apartments per owner  
+2. occupancy = occupied/total*100
+3. income = SUM(rent) from active leases</p>
+<h3>Loyalty program analysis</h3><p>Customers, Tiers, Programs, PointTransactions, Redemptions:
+Find VIP customers: 10K+ points accumulated, 3+ redemptions, at least a year in the program.</p><pre dir="ltr"><code>WITH cust_points AS (
+  SELECT customer_id, SUM(points) AS total_points
+  FROM PointTransactions
+  GROUP BY customer_id
+),
+cust_redemptions AS (
+  SELECT customer_id, COUNT(*) AS redemption_count
+  FROM Redemptions
+  GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  cp.total_points,
+  cr.redemption_count,
+  ROUND((JULIANDAY('2024-10-01') - JULIANDAY(c.joined_at)) / 365.0, 1) AS years_member
+FROM Customers c
+JOIN cust_points cp ON cp.customer_id = c.id
+JOIN cust_redemptions cr ON cr.customer_id = c.id
+WHERE cp.total_points &gt;= 10000
+  AND cr.redemption_count &gt;= 3
+  AND JULIANDAY('2024-10-01') - JULIANDAY(c.joined_at) &gt;= 365
+ORDER BY cp.total_points DESC;</code></pre><p><b>Challenge:</b>
+1. Total points from-PointTransactions
+2. COUNT redemptions
+3. Tenure = today - joined &gt; 365</p>
+<h3>Advertising analysis</h3><p>Advertisers, Publishers, Campaigns, AdSlots, Bids:
+Find efficient advertisers: average bid &gt; $5, purchased across 3+ publishers, win rate &gt;= 40%.</p><pre dir="ltr"><code>SELECT 
+  a.name AS advertiser,
+  COUNT(b.id) AS bids,
+  ROUND(AVG(b.bid_amount), 2) AS avg_bid,
+  COUNT(DISTINCT ad.publisher_id) AS publishers,
+  ROUND(100.0 * SUM(b.won) / COUNT(b.id), 1) AS win_rate
+FROM Advertisers a
+JOIN Campaigns c ON c.advertiser_id = a.id
+JOIN Bids b ON b.campaign_id = c.id
+JOIN AdSlots ad ON ad.id = b.ad_slot_id
+GROUP BY a.id, a.name
+HAVING AVG(b.bid_amount) &gt; 5
+   AND COUNT(DISTINCT ad.publisher_id) &gt;= 3
+   AND 100.0 * SUM(b.won) / COUNT(b.id) &gt;= 40
+ORDER BY win_rate DESC;</code></pre><p><b>Challenge:</b>
+1. AVG bid_amount per advertiser
+2. COUNT DISTINCT publishers (via ad_slots)
+3. Win rate = SUM(won) / COUNT(*) * 100</p>
+<h3>Analysis of transactions suspected of tax evasion</h3><p>Companies, Filings, Transactions, Audits, Penalties:
+Find businesses at risk: reported income &lt; 70% of actual income, 3+ audits, with active penalties.</p><pre dir="ltr"><code>WITH actual_income AS (
+  SELECT company_id, SUM(amount) AS real_income
+  FROM Transactions
+  WHERE STRFTIME('%Y', tx_date) = '2024'
+  GROUP BY company_id
+),
+reported_income AS (
+  SELECT company_id, reported_income FROM Filings WHERE year = 2024
+),
+audit_count AS (
+  SELECT company_id, COUNT(*) AS audits FROM Audits GROUP BY company_id
+),
+active_penalties AS (
+  SELECT company_id, SUM(amount) AS penalty_total
+  FROM Penalties WHERE status = 'active'
+  GROUP BY company_id
+)
+SELECT 
+  c.name AS company,
+  ri.reported_income,
+  ai.real_income,
+  ROUND(100.0 * ri.reported_income / ai.real_income, 1) AS reported_pct,
+  ac.audits,
+  ap.penalty_total
+FROM Companies c
+JOIN actual_income ai ON ai.company_id = c.id
+JOIN reported_income ri ON ri.company_id = c.id
+JOIN audit_count ac ON ac.company_id = c.id
+JOIN active_penalties ap ON ap.company_id = c.id
+WHERE 100.0 * ri.reported_income / ai.real_income &lt; 70
+  AND ac.audits &gt;= 3
+ORDER BY reported_pct ASC;</code></pre><p><b>Challenge:</b> comparing reported vs. actual - aggregation from different sources.
+1. SUM actual transactions
+2. Reported sum from Filings
+3. Ratio = reported/actual</p>
+<h3>Electric charging network analysis</h3><p>Networks, Stations, Chargers, Sessions, Payments:
+Find profitable stations: 100+ sessions per month, average time &gt; 45 minutes, average daily revenue &gt; 500.</p><pre dir="ltr"><code>SELECT 
+  s.location AS station,
+  s.city,
+  COUNT(DISTINCT sess.id) AS sessions,
+  ROUND(AVG((JULIANDAY(sess.ended_at) - JULIANDAY(sess.started_at)) * 24 * 60), 1) AS avg_minutes,
+  ROUND(SUM(p.amount) / COUNT(DISTINCT DATE(sess.started_at)), 2) AS avg_daily_revenue
+FROM Stations s
+JOIN Chargers c ON c.station_id = s.id
+JOIN Sessions sess ON sess.charger_id = c.id
+JOIN Payments p ON p.session_id = sess.id
+WHERE STRFTIME('%Y-%m', sess.started_at) = '2024-09'
+GROUP BY s.id, s.location, s.city
+HAVING COUNT(DISTINCT sess.id) &gt;= 50
+   AND AVG((JULIANDAY(sess.ended_at) - JULIANDAY(sess.started_at)) * 24 * 60) &gt; 30
+   AND SUM(p.amount) / COUNT(DISTINCT DATE(sess.started_at)) &gt; 100
+ORDER BY avg_daily_revenue DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT sessions per station (via chargers)
+2. AVG session time (minutes)
+3. average daily revenue</p>
+<h3>Remote Medical Consultations Analysis</h3><p>Patients, Providers, Specialties, Consultations, Prescriptions:
+Find active specialists: 30+ consultations per month, average call &gt; 15 minutes, prescriptions given in 60%+ of cases.</p><pre dir="ltr"><code>SELECT 
+  p.name AS provider,
+  s.name AS specialty,
+  COUNT(c.id) AS consultations,
+  ROUND(AVG(c.duration_min), 1) AS avg_minutes,
+  COUNT(rx.id) AS prescriptions,
+  ROUND(100.0 * COUNT(rx.id) / COUNT(c.id), 1) AS rx_rate_pct
+FROM Providers p
+JOIN Specialties s ON s.id = p.specialty_id
+JOIN Consultations c ON c.provider_id = p.id
+LEFT JOIN Prescriptions rx ON rx.consultation_id = c.id
+WHERE STRFTIME('%Y-%m', c.consulted_at) = '2024-09'
+GROUP BY p.id, p.name, s.name
+HAVING COUNT(c.id) &gt;= 10
+   AND AVG(c.duration_min) &gt; 15
+   AND 100.0 * COUNT(rx.id) / COUNT(c.id) &gt;= 60
+ORDER BY consultations DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT consultations per provider
+2. AVG duration
+3. Prescription ratio = COUNT prescriptions / COUNT consultations</p>
+<h3>Gym subscribers analysis</h3><p>Gyms, Members, Classes, Attendance, PersonalTrainers:
+Find active members: 8+ visits per month, 3+ class types, worked with 2+ personal trainers.</p><pre dir="ltr"><code>WITH member_attendance AS (
+  SELECT 
+    a.member_id,
+    COUNT(*) AS visits,
+    COUNT(DISTINCT c.category) AS class_types
+  FROM Attendance a
+  JOIN Classes c ON c.id = a.class_id
+  WHERE STRFTIME('%Y-%m', a.attended_at) = '2024-09'
+  GROUP BY a.member_id
+),
+member_trainers AS (
+  SELECT member_id, COUNT(DISTINCT trainer_id) AS trainer_count
+  FROM TrainerSessions
+  WHERE STRFTIME('%Y-%m', session_date) = '2024-09'
+  GROUP BY member_id
+)
+SELECT 
+  m.name AS member,
+  ma.visits,
+  ma.class_types,
+  mt.trainer_count
+FROM Members m
+JOIN member_attendance ma ON ma.member_id = m.id
+JOIN member_trainers mt ON mt.member_id = m.id
+WHERE ma.visits &gt;= 8
+  AND ma.class_types &gt;= 3
+  AND mt.trainer_count &gt;= 2
+ORDER BY ma.visits DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT attendance with DISTINCT date
+2. COUNT DISTINCT class type
+3. COUNT DISTINCT coaches (from another table)</p>
+<h3>Online banking activity</h3><p>Customers, Accounts, OnlineLogins, BillPayments, Transfers:
+Find digitally active customers: 20+ logins a month, 5+ transfers, 3+ bill payments, 2+ active accounts.</p><pre dir="ltr"><code>WITH customer_logins AS (
+  SELECT customer_id, COUNT(*) AS logins
+  FROM OnlineLogins
+  WHERE STRFTIME('%Y-%m', login_at) = '2024-09'
+  GROUP BY customer_id
+),
+customer_transfers AS (
+  SELECT a.customer_id, COUNT(t.id) AS transfers
+  FROM Accounts a
+  JOIN Transfers t ON t.from_account_id = a.id
+  WHERE STRFTIME('%Y-%m', t.transfer_date) = '2024-09'
+  GROUP BY a.customer_id
+),
+customer_bills AS (
+  SELECT a.customer_id, COUNT(b.id) AS bills
+  FROM Accounts a
+  JOIN BillPayments b ON b.account_id = a.id
+  WHERE STRFTIME('%Y-%m', b.paid_at) = '2024-09'
+  GROUP BY a.customer_id
+),
+customer_accounts AS (
+  SELECT customer_id, COUNT(*) AS account_count
+  FROM Accounts GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  cl.logins,
+  ct.transfers,
+  cb.bills,
+  ca.account_count AS accounts
+FROM Customers c
+JOIN customer_logins cl ON cl.customer_id = c.id
+JOIN customer_transfers ct ON ct.customer_id = c.id
+JOIN customer_bills cb ON cb.customer_id = c.id
+JOIN customer_accounts ca ON ca.customer_id = c.id
+WHERE cl.logins &gt;= 15
+  AND ct.transfers &gt;= 3
+  AND cb.bills &gt;= 2
+  AND ca.account_count &gt;= 2
+ORDER BY cl.logins DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT logins per month
+2. COUNT transfers (JOIN accounts to owners)
+3. COUNT bill payments
+4. COUNT DISTINCT active accounts</p>
+<h3>Hotel occupancy and cancellations</h3><p>Chains, Hotels, Reservations, Cancellations, Refunds:
+Find chains prone to cancellations: 100+ reservations, cancellation rate &gt; 15%, refund amount &gt; $50K.</p><pre dir="ltr"><code>WITH chain_res AS (
+  SELECT 
+    h.chain_id,
+    COUNT(r.id) AS total_res,
+    SUM(CASE WHEN r.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+  FROM Hotels h
+  JOIN Reservations r ON r.hotel_id = h.id
+  GROUP BY h.chain_id
+),
+chain_refunds AS (
+  SELECT 
+    h.chain_id,
+    SUM(rf.refund_amount) AS total_refund
+  FROM Hotels h
+  JOIN Reservations r ON r.hotel_id = h.id
+  JOIN Cancellations c ON c.reservation_id = r.id
+  JOIN Refunds rf ON rf.cancellation_id = c.id
+  GROUP BY h.chain_id
+)
+SELECT 
+  c.name AS chain,
+  cr.total_res,
+  cr.cancelled,
+  ROUND(100.0 * cr.cancelled / cr.total_res, 1) AS cancel_rate,
+  COALESCE(crf.total_refund, 0) AS refunds
+FROM Chains c
+JOIN chain_res cr ON cr.chain_id = c.id
+LEFT JOIN chain_refunds crf ON crf.chain_id = c.id
+WHERE cr.total_res &gt;= 20
+  AND 100.0 * cr.cancelled / cr.total_res &gt;= 15
+ORDER BY cancel_rate DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT reservations
+2. cancellation rate = cancelled / total
+3. SUM refunds</p>
+<h3>Influencer marketing</h3><p>Brands, Influencers, Platforms, Campaigns, Engagements:
+Find successful partnerships: 10K+ likes on a campaign, comments/likes ratio &gt; 5%, on 2+ platforms.</p><pre dir="ltr"><code>SELECT 
+  c.name AS campaign,
+  i.name AS influencer,
+  SUM(e.likes) AS total_likes,
+  SUM(e.comments) AS total_comments,
+  ROUND(100.0 * SUM(e.comments) / SUM(e.likes), 2) AS comment_rate,
+  COUNT(DISTINCT e.platform_id) AS platforms
+FROM Campaigns c
+JOIN Influencers i ON i.id = c.influencer_id
+JOIN Engagements e ON e.campaign_id = c.id
+GROUP BY c.id, c.name, i.name
+HAVING SUM(e.likes) &gt;= 10000
+   AND 100.0 * SUM(e.comments) / SUM(e.likes) &gt; 4
+   AND COUNT(DISTINCT e.platform_id) &gt;= 2
+ORDER BY total_likes DESC;</code></pre><p><b>Challenge:</b>
+1. SUM likes per campaign (aggregated across"platforms)
+2. SUM comments
+3. COUNT DISTINCT platforms</p>
+<h3>Streaming device analysis</h3><p>Manufacturers, Devices, Households, Streams, Outages:
+Find problematic models: 100+ households, average &gt;= 2 faults per household, average viewing hours &lt; 50 per month.</p><pre dir="ltr"><code>WITH device_stats AS (
+  SELECT 
+    h.device_id,
+    COUNT(DISTINCT h.id) AS household_count,
+    AVG((SELECT COUNT(*) FROM Outages WHERE household_id = h.id)) AS avg_outages,
+    AVG((SELECT COALESCE(SUM(duration_min), 0) FROM Streams WHERE household_id = h.id)) AS avg_minutes
+  FROM Households h
+  GROUP BY h.device_id
+)
+SELECT 
+  d.model AS device,
+  ds.household_count,
+  ROUND(ds.avg_outages, 1) AS avg_outages_per_house,
+  ROUND(ds.avg_minutes, 1) AS avg_stream_minutes
+FROM Devices d
+JOIN device_stats ds ON ds.device_id = d.id
+WHERE ds.household_count &gt;= 20
+  AND ds.avg_outages &gt;= 2
+  AND ds.avg_minutes &lt; 200
+ORDER BY ds.avg_outages DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT households per model
+2. AVG outages per household
+3. AVG stream minutes</p>
+<h3>Mail and package analysis</h3><p>Branches, Workers, Packages, Routes, Deliveries:
+Find efficient branches: 500+ packages, success rate &gt; 95%, 5+ active routes.</p><pre dir="ltr"><code>WITH branch_packages AS (
+  SELECT 
+    p.branch_id,
+    COUNT(p.id) AS package_count,
+    SUM(CASE WHEN d.status = 'delivered' THEN 1 ELSE 0 END) AS successful,
+    COUNT(DISTINCT p.route_id) AS active_routes
+  FROM Packages p
+  JOIN Deliveries d ON d.package_id = p.id
+  GROUP BY p.branch_id
+)
+SELECT 
+  b.name AS branch,
+  bp.package_count,
+  bp.successful,
+  ROUND(100.0 * bp.successful / bp.package_count, 1) AS success_rate,
+  bp.active_routes
+FROM Branches b
+JOIN branch_packages bp ON bp.branch_id = b.id
+WHERE bp.package_count &gt;= 50
+  AND 100.0 * bp.successful / bp.package_count &gt; 90
+  AND bp.active_routes &gt;= 5
+ORDER BY success_rate DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT packages
+2. success rate
+3. COUNT routes</p>
+<h3>NFT trading analysis</h3><p>Creators, Collections, NFTs, Sales, Royalties:
+Find successful creators: 10+ NFTs sold, average price &gt; 1 ETH, total royalties &gt; 5 ETH.</p><pre dir="ltr"><code>SELECT 
+  c.name AS creator,
+  COUNT(DISTINCT s.id) AS nfts_sold,
+  ROUND(AVG(s.price_eth), 2) AS avg_price_eth,
+  ROUND(SUM(r.amount_eth), 2) AS total_royalties
+FROM Creators c
+JOIN Collections col ON col.creator_id = c.id
+JOIN NFTs n ON n.collection_id = col.id
+JOIN Sales s ON s.nft_id = n.id
+LEFT JOIN Royalties r ON r.sale_id = s.id
+GROUP BY c.id, c.name
+HAVING COUNT(DISTINCT s.id) &gt;= 10
+   AND AVG(s.price_eth) &gt; 1
+   AND SUM(r.amount_eth) &gt; 5
+ORDER BY total_royalties DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT NFTs sold
+2. AVG price
+3. SUM royalties</p>
+<h3>Record label analysis</h3><p>Labels, Artists, Albums, Tracks, Royalties:
+Find successful labels: 5+ active artists, 50+ songs, total royalties &gt; $100K.</p><pre dir="ltr"><code>SELECT 
+  l.name AS label,
+  COUNT(DISTINCT CASE WHEN a.active = 1 THEN a.id END) AS active_artists,
+  COUNT(DISTINCT t.id) AS tracks,
+  ROUND(SUM(r.amount), 0) AS total_royalties
+FROM Labels l
+JOIN Artists a ON a.label_id = l.id
+JOIN Albums al ON al.artist_id = a.id
+JOIN Tracks t ON t.album_id = al.id
+LEFT JOIN Royalties r ON r.track_id = t.id
+GROUP BY l.id, l.name
+HAVING COUNT(DISTINCT CASE WHEN a.active = 1 THEN a.id END) &gt;= 3
+   AND COUNT(DISTINCT t.id) &gt;= 30
+   AND SUM(r.amount) &gt; 50000
+ORDER BY total_royalties DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT artists active
+2. COUNT tracks
+3. SUM royalties</p>
+<h3>Sports betting analysis</h3><p>Bettors, Events, Bets, Outcomes, Payouts:
+Find successful bettors: 30+ bets, win rate &gt; 55%, net profit &gt; $1000.</p><pre dir="ltr"><code>SELECT 
+  bt.name AS bettor,
+  COUNT(b.id) AS bets,
+  SUM(o.won) AS wins,
+  ROUND(100.0 * SUM(o.won) / COUNT(b.id), 1) AS win_rate,
+  ROUND(SUM(p.payout) - SUM(b.stake), 0) AS net_profit
+FROM Bettors bt
+JOIN Bets b ON b.bettor_id = bt.id
+JOIN Outcomes o ON o.bet_id = b.id
+JOIN Payouts p ON p.bet_id = b.id
+GROUP BY bt.id, bt.name
+HAVING COUNT(b.id) &gt;= 20
+   AND 100.0 * SUM(o.won) / COUNT(b.id) &gt; 55
+   AND SUM(p.payout) - SUM(b.stake) &gt; 500
+ORDER BY net_profit DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT bets
+2. Win rate
+3. Profit = payouts - stakes</p>
+<h3>Ski resort analysis</h3><p>Resorts, Slopes, Lifts, Tickets, SafetyIncidents:
+Find popular resorts: 500+ daily tickets, 5+ slopes, accident rate &lt; 1%.</p><pre dir="ltr"><code>SELECT 
+  r.name AS resort,
+  COUNT(DISTINCT t.id) AS tickets,
+  (SELECT COUNT(*) FROM Slopes WHERE resort_id = r.id) AS slopes,
+  (SELECT COUNT(*) FROM SafetyIncidents WHERE resort_id = r.id) AS incidents,
+  ROUND(100.0 * (SELECT COUNT(*) FROM SafetyIncidents WHERE resort_id = r.id) / COUNT(DISTINCT t.id), 3) AS incident_rate
+FROM Resorts r
+JOIN Tickets t ON t.resort_id = r.id
+GROUP BY r.id, r.name
+HAVING COUNT(DISTINCT t.id) &gt;= 100
+   AND (SELECT COUNT(*) FROM Slopes WHERE resort_id = r.id) &gt;= 5
+   AND 100.0 * (SELECT COUNT(*) FROM SafetyIncidents WHERE resort_id = r.id) / COUNT(DISTINCT t.id) &lt; 1
+ORDER BY tickets DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT tickets daily
+2. COUNT slopes
+3. accident rate</p>
+<h3>Shipping company analysis</h3><p>Companies, Drivers, Trucks, Routes, FuelExpenses:
+Find top drivers: 20+ trips, average km &gt; 500, average fuel cost &lt; 0.5 NIS/km.</p><pre dir="ltr"><code>SELECT 
+  d.name AS driver,
+  COUNT(r.id) AS routes,
+  ROUND(AVG(r.km), 1) AS avg_km,
+  ROUND(AVG(f.amount / r.km), 3) AS avg_cost_per_km
+FROM Drivers d
+JOIN Routes r ON r.driver_id = d.id
+JOIN FuelExpenses f ON f.route_id = r.id
+GROUP BY d.id, d.name
+HAVING COUNT(r.id) &gt;= 10
+   AND AVG(r.km) &gt; 400
+   AND AVG(f.amount / r.km) &lt; 0.5
+ORDER BY avg_km DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT routes
+2. AVG km
+3. AVG cost per km</p>
+<h3>Wine cellar management</h3><p>Cellars, Wineries, Bottles, Tastings, Purchases:
+Find popular wineries: 100+ bottles sold, average price &gt; 200, average tasting rating &gt;= 8.</p><pre dir="ltr"><code>SELECT 
+  w.name AS winery,
+  COUNT(DISTINCT CASE WHEN p.sold = 1 THEN b.id END) AS sold,
+  ROUND(AVG(b.price), 1) AS avg_price,
+  ROUND(AVG(t.rating), 1) AS avg_rating
+FROM Wineries w
+JOIN Bottles b ON b.winery_id = w.id
+LEFT JOIN Tastings t ON t.bottle_id = b.id
+LEFT JOIN Purchases p ON p.bottle_id = b.id
+GROUP BY w.id, w.name
+HAVING COUNT(DISTINCT CASE WHEN p.sold = 1 THEN b.id END) &gt;= 30
+   AND AVG(b.price) &gt; 200
+   AND AVG(t.rating) &gt;= 7
+ORDER BY sold DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT bottles sold
+2. AVG price
+3. AVG rating</p>
+<h3>Beach club management</h3><p>Beaches, Clubs, Members, Visits, Events:
+Find active clubs: 200+ visits per month, 5+ events, average of 3+ visits per member.</p><pre dir="ltr"><code>WITH club_visits AS (
+  SELECT 
+    m.club_id,
+    COUNT(v.id) AS visits,
+    COUNT(DISTINCT m.id) AS members
+  FROM Members m
+  JOIN Visits v ON v.member_id = m.id
+  WHERE STRFTIME('%Y-%m', v.visit_date) = '2024-09'
+  GROUP BY m.club_id
+),
+club_events AS (
+  SELECT club_id, COUNT(*) AS events
+  FROM Events
+  WHERE STRFTIME('%Y-%m', event_date) = '2024-09'
+  GROUP BY club_id
+)
+SELECT 
+  c.name AS club,
+  cv.visits,
+  cv.members,
+  ROUND(CAST(cv.visits AS REAL) / cv.members, 1) AS avg_per_member,
+  ce.events
+FROM Clubs c
+JOIN club_visits cv ON cv.club_id = c.id
+JOIN club_events ce ON ce.club_id = c.id
+WHERE cv.visits &gt;= 100
+  AND ce.events &gt;= 3
+  AND CAST(cv.visits AS REAL) / cv.members &gt;= 3
+ORDER BY cv.visits DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT visits
+2. COUNT events  
+3. AVG visits/member</p>
+<h3>Festival management</h3><p>Festivals, Stages, Artists, Performances, Attendees:
+Find successful festivals: 3+ stages, 20+ performances, 10K+ attendees.</p><pre dir="ltr"><code>SELECT 
+  f.name AS festival,
+  COUNT(DISTINCT s.id) AS stages,
+  COUNT(DISTINCT p.id) AS performances,
+  COUNT(DISTINCT a.id) AS attendees
+FROM Festivals f
+JOIN Stages s ON s.festival_id = f.id
+JOIN Performances p ON p.stage_id = s.id
+JOIN Attendees a ON a.festival_id = f.id
+GROUP BY f.id, f.name
+HAVING COUNT(DISTINCT s.id) &gt;= 3
+   AND COUNT(DISTINCT p.id) &gt;= 10
+   AND COUNT(DISTINCT a.id) &gt;= 20
+ORDER BY attendees DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT stages
+2. COUNT performances
+3. COUNT attendees</p>
+<h3>Final challenge: analytics for a social-business metrics system</h3><p>Companies, Employees, Teams, Projects, Achievements:
+The final challenge! Find star employees: at least 3 projects completed on time, on 2+ teams, with 5+ achievements, and at least two years of tenure.</p><pre dir="ltr"><code>SELECT 
+  e.name AS employee,
+  COUNT(DISTINCT CASE WHEN p.completed_at &lt;= p.deadline THEN p.id END) AS projects_on_time,
+  COUNT(DISTINCT p.team_id) AS teams,
+  (SELECT COUNT(*) FROM Achievements WHERE employee_id = e.id) AS achievements,
+  ROUND((JULIANDAY('2024-10-01') - JULIANDAY(e.hired_at)) / 365.0, 1) AS years_tenure
+FROM Employees e
+JOIN Projects p ON p.lead_id = e.id
+GROUP BY e.id, e.name, e.hired_at
+HAVING COUNT(DISTINCT CASE WHEN p.completed_at &lt;= p.deadline THEN p.id END) &gt;= 3
+   AND COUNT(DISTINCT p.team_id) &gt;= 2
+   AND (SELECT COUNT(*) FROM Achievements WHERE employee_id = e.id) &gt;= 5
+   AND JULIANDAY('2024-10-01') - JULIANDAY(e.hired_at) &gt;= 730
+ORDER BY projects_on_time DESC;</code></pre><p><b>Final challenge - 4 conditions:</b>
+1. Projects on time: completed_at &lt;= deadline
+2. In several different teams
+3. Number of achievements
+4. Tenure &gt;= two years</p>
+<h3>Detecting insurance fraud</h3><p>Customers, Policies, Claims, RedFlags, Investigations:
+Find suspicious customers: 5+ claims per year, 2+ Red Flags, average claim amount &gt; annual policy.</p><pre dir="ltr"><code>WITH customer_claims AS (
+  SELECT 
+    p.customer_id,
+    COUNT(c.id) AS claim_count,
+    AVG(c.amount) AS avg_claim,
+    AVG(p.annual_premium) AS avg_premium
+  FROM Policies p
+  JOIN Claims c ON c.policy_id = p.id
+  WHERE STRFTIME('%Y', c.claim_date) = '2024'
+  GROUP BY p.customer_id
+),
+customer_flags AS (
+  SELECT customer_id, COUNT(*) AS flag_count
+  FROM RedFlags GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  cc.claim_count,
+  ROUND(cc.avg_claim, 0) AS avg_claim,
+  ROUND(cc.avg_premium, 0) AS avg_premium,
+  cf.flag_count
+FROM Customers c
+JOIN customer_claims cc ON cc.customer_id = c.id
+JOIN customer_flags cf ON cf.customer_id = c.id
+WHERE cc.claim_count &gt;= 5
+  AND cc.avg_claim &gt; cc.avg_premium
+  AND cf.flag_count &gt;= 2
+ORDER BY cc.avg_claim DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT claims in 2024
+2. COUNT red flags
+3. AVG claim &gt; policy.annual_premium</p>
+<h3>Sporting goods retail</h3><p>Brands, Stores, Products, Sales, Returns:
+Find popular brands: 500+ sales, return rate &lt; 5%, average price &gt; 200.</p><pre dir="ltr"><code>SELECT 
+  b.name AS brand,
+  COUNT(s.id) AS sales,
+  COUNT(r.id) AS returns,
+  ROUND(100.0 * COUNT(r.id) / COUNT(s.id), 2) AS return_rate,
+  ROUND(AVG(p.price), 0) AS avg_price
+FROM Brands b
+JOIN Products p ON p.brand_id = b.id
+JOIN Sales s ON s.product_id = p.id
+LEFT JOIN Returns r ON r.sale_id = s.id
+GROUP BY b.id, b.name
+HAVING COUNT(s.id) &gt;= 50
+   AND 100.0 * COUNT(r.id) / COUNT(s.id) &lt; 10
+   AND AVG(p.price) &gt; 200
+ORDER BY sales DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT sales
+2. return rate
+3. AVG price</p>
+<h3>SOC center - security monitoring</h3><p>Networks, Endpoints, Threats, Alerts, Resolutions:
+Find at-risk networks: 50+ active threats, MTTR &lt; 4 hours, at least 3 high-severity threats.</p><pre dir="ltr"><code>SELECT 
+  n.name AS network,
+  COUNT(DISTINCT t.id) AS threats,
+  ROUND(AVG((JULIANDAY(r.resolved_at) - JULIANDAY(t.detected_at)) * 24), 2) AS mttr_hours,
+  SUM(CASE WHEN t.severity &gt;= 8 THEN 1 ELSE 0 END) AS high_severity
+FROM Networks n
+JOIN Endpoints e ON e.network_id = n.id
+JOIN Threats t ON t.endpoint_id = e.id
+JOIN Resolutions r ON r.threat_id = t.id
+GROUP BY n.id, n.name
+HAVING COUNT(DISTINCT t.id) &gt;= 20
+   AND AVG((JULIANDAY(r.resolved_at) - JULIANDAY(t.detected_at)) * 24) &lt; 4
+   AND SUM(CASE WHEN t.severity &gt;= 8 THEN 1 ELSE 0 END) &gt;= 2
+ORDER BY mttr_hours ASC;</code></pre><p><b>Challenge:</b>
+1. COUNT threats
+2. MTTR = AVG(resolved - detected)
+3. High severity count</p>
+<h3>Detecting bank fraud</h3><p>Customers, Accounts, Cards, Transactions, FraudAlerts:
+Find at-risk customers: 3+ alerts, average transaction &gt; $500, 2+ accounts, from 2+ countries.</p><pre dir="ltr"><code>SELECT 
+  c.name AS customer,
+  COUNT(DISTINCT fa.id) AS alert_count,
+  ROUND(AVG(t.amount), 0) AS avg_tx,
+  COUNT(DISTINCT a.id) AS accounts,
+  COUNT(DISTINCT t.country) AS countries
+FROM Customers c
+JOIN Accounts a ON a.customer_id = c.id
+JOIN Cards cd ON cd.account_id = a.id
+JOIN Transactions t ON t.card_id = cd.id
+JOIN FraudAlerts fa ON fa.transaction_id = t.id
+GROUP BY c.id, c.name
+HAVING COUNT(DISTINCT fa.id) &gt;= 2
+   AND AVG(t.amount) &gt; 500
+   AND COUNT(DISTINCT a.id) &gt;= 2
+   AND COUNT(DISTINCT t.country) &gt;= 2
+ORDER BY alert_count DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT alerts per customer (deep JOIN)
+2. AVG transaction amount
+3. distinct countries</p>
+<h3>Restaurant chain</h3><p>Chains, Branches, MenuItems, Orders, Reviews:
+Find top branches in the chain: 500+ orders, rating &gt;= 4.5, average basket &gt; 100.</p><pre dir="ltr"><code>SELECT 
+  c.name AS chain,
+  b.location AS branch,
+  COUNT(DISTINCT o.id) AS orders,
+  ROUND(AVG(o.total), 1) AS avg_basket,
+  ROUND(AVG(r.rating), 2) AS avg_rating
+FROM Chains c
+JOIN Branches b ON b.chain_id = c.id
+JOIN Orders o ON o.branch_id = b.id
+LEFT JOIN Reviews r ON r.order_id = o.id
+GROUP BY b.id, b.location, c.name
+HAVING COUNT(DISTINCT o.id) &gt;= 50
+   AND AVG(o.total) &gt; 80
+   AND AVG(r.rating) &gt;= 4
+ORDER BY avg_basket DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT orders
+2. AVG total (average basket)
+3. AVG rating</p>
+<h3>Cellular network quality</h3><p>Carriers, Towers, Cells, SignalLogs, Outages:
+Find problematic areas: average signal &lt; -90 dBm, 3+ monthly outages, 1000+ measurements.</p><pre dir="ltr"><code>WITH tower_signal AS (
+  SELECT 
+    c.tower_id,
+    AVG(sl.signal_dbm) AS avg_signal,
+    COUNT(sl.id) AS measurements
+  FROM Cells c
+  JOIN SignalLogs sl ON sl.cell_id = c.id
+  WHERE STRFTIME('%Y-%m', sl.logged_at) = '2024-09'
+  GROUP BY c.tower_id
+),
+tower_outages AS (
+  SELECT tower_id, COUNT(*) AS outage_count
+  FROM Outages
+  WHERE STRFTIME('%Y-%m', outage_date) = '2024-09'
+  GROUP BY tower_id
+)
+SELECT 
+  t.location AS tower,
+  ROUND(ts.avg_signal, 1) AS avg_signal_dbm,
+  ts.measurements,
+  o.outage_count
+FROM Towers t
+JOIN tower_signal ts ON ts.tower_id = t.id
+JOIN tower_outages o ON o.tower_id = t.id
+WHERE ts.avg_signal &lt; -90
+  AND o.outage_count &gt;= 3
+  AND ts.measurements &gt;= 100
+ORDER BY ts.avg_signal ASC;</code></pre><p><b>Challenge:</b>
+1. AVG signal per tower
+2. COUNT outages
+3. COUNT signal logs</p>
+<h3>Pet adoption</h3><p>Shelters, Animals, Adopters, Adoptions, Surrenders:
+Find successful shelters: 50+ adoptions, return rate &lt; 10%, across 30+ different animals.</p><pre dir="ltr"><code>SELECT 
+  s.name AS shelter,
+  COUNT(DISTINCT a.id) AS adoptions,
+  COUNT(DISTINCT an.id) AS animals_adopted,
+  ROUND(100.0 * COUNT(DISTINCT su.id) / COUNT(DISTINCT a.id), 1) AS surrender_rate
+FROM Shelters s
+JOIN Animals an ON an.shelter_id = s.id
+JOIN Adoptions a ON a.animal_id = an.id
+LEFT JOIN Surrenders su ON su.adoption_id = a.id
+GROUP BY s.id, s.name
+HAVING COUNT(DISTINCT a.id) &gt;= 20
+   AND 100.0 * COUNT(DISTINCT su.id) / COUNT(DISTINCT a.id) &lt; 15
+   AND COUNT(DISTINCT an.id) &gt;= 20
+ORDER BY adoptions DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT adoptions
+2. return rate
+3. COUNT DISTINCT animals</p>
+<h3>Solar farms</h3><p>Farms, Sections, Panels, EnergyProduction, Faults:
+Find efficient farms: 1MW+ installed capacity, 100+ panels, average output &gt; 80% of maximum.</p><pre dir="ltr"><code>WITH farm_panels AS (
+  SELECT 
+    s.farm_id,
+    COUNT(DISTINCT p.id) AS panel_count,
+    AVG(ep.kwh_produced / p.max_kw) AS efficiency
+  FROM Sections s
+  JOIN Panels p ON p.section_id = s.id
+  JOIN EnergyProduction ep ON ep.panel_id = p.id
+  GROUP BY s.farm_id
+)
+SELECT 
+  f.name AS farm,
+  f.total_capacity_kw,
+  fp.panel_count,
+  ROUND(fp.efficiency * 100, 1) AS efficiency_pct
+FROM Farms f
+JOIN farm_panels fp ON fp.farm_id = f.id
+WHERE f.total_capacity_kw &gt;= 500
+  AND fp.panel_count &gt;= 50
+  AND fp.efficiency &gt;= 0.7
+ORDER BY efficiency_pct DESC;</code></pre><p><b>Challenge:</b>
+1. COUNT panels per farm
+2. AVG production vs max
+3. capacity &gt;= 1000</p>
+<h3>Master challenge: multi-domain analytics system</h3><p>Companies, Employees, Departments, Projects, Performance:
+The final challenge! Find elite employees: led projects in 3+ departments, average score &gt;= 90, went through 2+ promotions, at least 3 years of tenure.</p><pre dir="ltr"><code>WITH emp_depts AS (
+  SELECT lead_id AS emp_id, COUNT(DISTINCT dept_id) AS depts_led
+  FROM Projects GROUP BY lead_id
+),
+emp_performance AS (
+  SELECT 
+    employee_id,
+    AVG(score) AS avg_score,
+    SUM(promoted) AS promotions
+  FROM Performance GROUP BY employee_id
+)
+SELECT 
+  e.name AS employee,
+  ed.depts_led,
+  ROUND(ep.avg_score, 1) AS avg_score,
+  ep.promotions,
+  ROUND((JULIANDAY('2024-10-01') - JULIANDAY(e.hired_at)) / 365.0, 1) AS years_tenure
+FROM Employees e
+JOIN emp_depts ed ON ed.emp_id = e.id
+JOIN emp_performance ep ON ep.employee_id = e.id
+WHERE ed.depts_led &gt;= 3
+  AND ep.avg_score &gt;= 90
+  AND ep.promotions &gt;= 2
+  AND JULIANDAY('2024-10-01') - JULIANDAY(e.hired_at) &gt;= 1095
+ORDER BY ep.avg_score DESC;</code></pre><p><b>Final Challenge - 4 different conditions:</b>
+1. Projects in 3+ departments
+2. AVG score &gt;= 90
+3. Number of promotions
+4. Tenure &gt;= 3 years</p>
+<h3>Churn prediction in Telecom - a multi-dimensional risk model</h3><p>8 Telecom tables: Customers, Lines, Plans, Calls, SMS, DataUsage, Bills, Payments.
+Identify customers at high risk of churn: (1) a 30%+ drop in usage (calls+sms+data) over the last 3 months, (2) 2+ months behind on payment, (3) customer service contacted them 5+ times, (4) they're on a top-tier plan but usage is below 25% of the allocation. Rank by risk score.</p><pre dir="ltr"><code>WITH usage_by_month AS (
+  SELECT l.customer_id, strftime('%Y-%m', x.dt) AS ym, SUM(x.units) AS total_usage
+  FROM Lines l
+  JOIN (
+    SELECT line_id, call_at AS dt, duration AS units FROM Calls
+    UNION ALL SELECT line_id, sms_at, 1 FROM SMS
+    UNION ALL SELECT line_id, day_at, mb_used FROM DataUsage
+  ) x ON x.line_id = l.id
+  GROUP BY l.customer_id, ym
+),
+usage_trend AS (
+  SELECT customer_id,
+         (SUM(CASE WHEN ym &gt;= strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END) * 1.0) /
+         NULLIF(SUM(CASE WHEN ym &lt; strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END), 0) AS recent_ratio
+  FROM usage_by_month GROUP BY customer_id
+),
+overdue AS (
+  SELECT b.customer_id, COUNT(*) AS overdue_count
+  FROM Bills b LEFT JOIN Payments p ON p.bill_id = b.id
+  WHERE p.id IS NULL OR p.paid_at &gt; b.due_at
+  GROUP BY b.customer_id
+  HAVING COUNT(*) &gt;= 2
+),
+plan_usage AS (
+  SELECT l.customer_id, l.plan_id, pl.calls_quota,
+         SUM(c.duration) AS used_calls,
+         1.0 * SUM(c.duration) / pl.calls_quota AS usage_ratio
+  FROM Lines l JOIN Plans pl ON pl.id = l.plan_id
+  LEFT JOIN Calls c ON c.line_id = l.id
+  GROUP BY l.customer_id, l.plan_id
+  HAVING 1.0 * SUM(c.duration) / pl.calls_quota &lt; 0.25 AND pl.monthly_fee &gt;= 200
+)
+SELECT c.name,
+       ROUND(ut.recent_ratio, 2) AS usage_ratio,
+       o.overdue_count,
+       ROUND(pu.usage_ratio, 2) AS plan_usage,
+       (CASE WHEN ut.recent_ratio &lt; 0.7 THEN 30 ELSE 0 END +
+        CASE WHEN o.overdue_count &gt;= 2 THEN 25 ELSE 0 END +
+        CASE WHEN pu.usage_ratio &lt; 0.25 THEN 25 ELSE 0 END) AS risk_score
+FROM Customers c
+JOIN usage_trend ut ON ut.customer_id = c.id
+JOIN overdue o ON o.customer_id = c.id
+JOIN plan_usage pu ON pu.customer_id = c.id
+WHERE ut.recent_ratio &lt; 0.7
+ORDER BY risk_score DESC;</code></pre><p><b>4 risk conditions + combined score.</b> % decline between periods, payment delinquency, usage-to-capacity ratio.</p>
+<h3>At-risk patients analysis - healthcare system</h3><p>8 tables: Patients, Doctors, Appointments, Prescriptions, Diagnoses, Hospitals, InsuranceClaims, LabTests. Find at-risk patients: (1) 3+ chronic diagnoses, (2) 5+ active prescriptions, (3) visited 4+ different doctors in 90 days, (4) an abnormal test in the last month, (5) a claim at 3 different hospitals this year.</p><pre dir="ltr"><code>WITH chronic AS (
+  SELECT patient_id, COUNT(*) AS chronic_count
+  FROM Diagnoses WHERE is_chronic = 1
+  GROUP BY patient_id HAVING COUNT(*) &gt;= 3
+),
+active_rx AS (
+  SELECT patient_id, COUNT(*) AS rx_count
+  FROM Prescriptions WHERE status = 'active'
+  GROUP BY patient_id HAVING COUNT(*) &gt;= 5
+),
+many_docs AS (
+  SELECT patient_id, COUNT(DISTINCT doctor_id) AS doc_count
+  FROM Appointments
+  WHERE julianday('now') - julianday(visit_at) &lt;= 90
+  GROUP BY patient_id HAVING COUNT(DISTINCT doctor_id) &gt;= 4
+),
+abnormal AS (
+  SELECT DISTINCT patient_id FROM LabTests
+  WHERE (value &lt; normal_low OR value &gt; normal_high)
+    AND julianday('now') - julianday(test_at) &lt;= 30
+),
+multi_hosp AS (
+  SELECT patient_id, COUNT(DISTINCT hospital_id) AS hosp_count
+  FROM InsuranceClaims
+  WHERE strftime('%Y', claim_at) = strftime('%Y', 'now')
+  GROUP BY patient_id HAVING COUNT(DISTINCT hospital_id) &gt;= 3
+)
+SELECT p.name, c.chronic_count, r.rx_count, m.doc_count, mh.hosp_count
+FROM Patients p
+JOIN chronic c ON c.patient_id = p.id
+JOIN active_rx r ON r.patient_id = p.id
+JOIN many_docs m ON m.patient_id = p.id
+JOIN abnormal a ON a.patient_id = p.id
+JOIN multi_hosp mh ON mh.patient_id = p.id
+ORDER BY c.chronic_count + r.rx_count DESC;</code></pre><p><b>5 risk criteria - 5 CTEs.</b> Date math to compute 90 days, BETWEEN for outlier checks.</p>
+<h3>Identifying stars in HR - advanced model</h3><p>8 HR tables: Employees, Departments, Salaries, Reviews, Vacations, Projects, Attendance, Promotions. Identify the 'stars': (1) scores of 5 in 3+ reviews, (2) led 4+ projects, (3) vacation &lt; 50% of allocation, (4) attendance &gt; 95%, (5) received 2+ promotions. Rank by salary growth.</p><pre dir="ltr"><code>WITH top_reviewers AS (
+  SELECT employee_id FROM Reviews WHERE score = 5
+  GROUP BY employee_id HAVING COUNT(*) &gt;= 3
+),
+project_leads AS (
+  SELECT lead_id AS employee_id FROM Projects
+  GROUP BY lead_id HAVING COUNT(*) &gt;= 4
+),
+low_vacation AS (
+  SELECT employee_id FROM Vacations
+  WHERE year = strftime('%Y','now')
+  GROUP BY employee_id HAVING SUM(days_used) &lt; 12.5
+),
+high_attendance AS (
+  SELECT employee_id FROM Attendance
+  WHERE year = strftime('%Y','now')
+  GROUP BY employee_id HAVING 1.0 * SUM(days_attended) / SUM(days_total) &gt; 0.95
+),
+multi_promo AS (
+  SELECT employee_id FROM Promotions
+  GROUP BY employee_id HAVING COUNT(*) &gt;= 2
+),
+salary_growth AS (
+  SELECT employee_id,
+         (MAX(amount) - MIN(amount)) AS sal_growth,
+         ROUND(100.0 * (MAX(amount) - MIN(amount)) / MIN(amount), 1) AS growth_pct
+  FROM Salaries GROUP BY employee_id
+)
+SELECT e.name, sg.sal_growth, sg.growth_pct
+FROM Employees e
+JOIN top_reviewers t ON t.employee_id = e.id
+JOIN project_leads p ON p.employee_id = e.id
+JOIN low_vacation v ON v.employee_id = e.id
+JOIN high_attendance a ON a.employee_id = e.id
+JOIN multi_promo mp ON mp.employee_id = e.id
+LEFT JOIN salary_growth sg ON sg.employee_id = e.id
+ORDER BY sg.growth_pct DESC;</code></pre><p><b>5 criteria + salary growth calculation.</b> 5 CTEs, MAX/MIN of Salaries.</p>
+<h3>Flight Route Profitability Analysis</h3><p>8 airline tables: Flights, Bookings, Passengers, Airports, Airlines, Crew, Aircraft, Tickets. Find profitable routes: (1) Load factor &gt; 80%, (2) average revenue per flight &gt; 50K, (3) 5+ flights per month, (4) cancellation rate &lt; 5%, (5) average rating &gt; 4.5.</p><pre dir="ltr"><code>WITH route_stats AS (
+  SELECT f.from_id, f.to_id,
+         COUNT(DISTINCT f.id) AS flight_count,
+         AVG(t.price) AS avg_price,
+         1.0 * COUNT(b.id) / (COUNT(DISTINCT f.id) * MAX(ac.seats)) AS load_factor,
+         AVG(b.rating) AS avg_rating,
+         1.0 * SUM(CASE WHEN b.status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(b.id) AS cancel_rate,
+         SUM(t.price) / NULLIF(COUNT(DISTINCT f.id), 0) AS rev_per_flight
+  FROM Flights f
+  JOIN Aircraft ac ON ac.id = f.aircraft_id
+  LEFT JOIN Bookings b ON b.flight_id = f.id
+  LEFT JOIN Tickets t ON t.booking_id = b.id
+  GROUP BY f.from_id, f.to_id
+)
+SELECT 
+       (SELECT code FROM Airports WHERE id = from_id) AS from_airport,
+       (SELECT code FROM Airports WHERE id = to_id) AS to_airport,
+       flight_count,
+       ROUND(load_factor * 100, 1) AS load_pct,
+       ROUND(rev_per_flight, 0) AS rev_per_flight,
+       ROUND(avg_rating, 2) AS avg_rating
+FROM route_stats
+WHERE flight_count &gt;= 3
+ORDER BY rev_per_flight DESC;</code></pre><p><b>Route profitability: load × price × volume.</b> GROUP BY route (from, to).</p>
+<h3>Influence analysis on a social network</h3><p>8 social tables: Users, Posts, Comments, Likes, Follows, Messages, Notifications, Groups. Identify influencers: (1) 1000+ followers, (2) engagement rate &gt; 5%, (3) 50+ posts this year, (4) viral - at least 1 post with 100+ likes, (5) active in groups (5+).</p><pre dir="ltr"><code>WITH followers AS (
+  SELECT followee_id AS user_id, COUNT(*) AS follower_count
+  FROM Follows GROUP BY followee_id
+),
+post_engagement AS (
+  SELECT p.user_id, COUNT(DISTINCT p.id) AS posts,
+         COUNT(DISTINCT l.id) AS total_likes,
+         COUNT(DISTINCT c.id) AS total_comments,
+         MAX((SELECT COUNT(*) FROM Likes WHERE post_id = p.id)) AS max_likes_per_post
+  FROM Posts p
+  LEFT JOIN Likes l ON l.post_id = p.id
+  LEFT JOIN Comments c ON c.post_id = p.id
+  WHERE strftime('%Y', p.posted_at) = strftime('%Y', 'now')
+  GROUP BY p.user_id
+),
+top_post AS (
+  SELECT user_id FROM Posts p
+  WHERE (SELECT COUNT(*) FROM Likes WHERE post_id = p.id) &gt;= 100
+  GROUP BY user_id
+)
+SELECT u.username,
+       COALESCE(f.follower_count, 0) AS followers,
+       COALESCE(pe.posts, 0) AS posts,
+       COALESCE(pe.total_likes, 0) AS likes,
+       ROUND(1.0 * COALESCE(pe.total_likes, 0) / NULLIF(f.follower_count, 0) * 100, 2) AS engagement_pct
+FROM Users u
+LEFT JOIN followers f ON f.user_id = u.id
+LEFT JOIN post_engagement pe ON pe.user_id = u.id
+WHERE f.follower_count &gt; 0
+ORDER BY f.follower_count DESC, pe.total_likes DESC;</code></pre><p><b>5 influencer criteria + engagement calc.</b> Multi-CTE complex.</p>
+<h3>Content analysis and retention in Streaming</h3><p>8 streaming tables: Users, Content, Views, Subscriptions, Plays, Ratings, Genres, Devices. Rank content: (1) average % watched (completion rate), (2) average rating &gt; 4.0, (3) 1000+ unique viewers, (4) re-watch rate (same user 2+ times), (5) split by genre and better than the genre average.</p><pre dir="ltr"><code>WITH content_stats AS (
+  SELECT c.id, c.title, c.genre_id,
+         AVG(1.0 * pl.minutes_watched / c.duration_min) AS completion_rate,
+         AVG(r.stars) AS avg_rating,
+         COUNT(DISTINCT v.user_id) AS unique_viewers,
+         1.0 * (COUNT(v.id) - COUNT(DISTINCT v.user_id)) / COUNT(DISTINCT v.user_id) AS rewatch_rate
+  FROM Content c
+  JOIN Views v ON v.content_id = c.id
+  JOIN Plays pl ON pl.view_id = v.id
+  LEFT JOIN Ratings r ON r.content_id = c.id AND r.user_id = v.user_id
+  GROUP BY c.id, c.title, c.genre_id
+),
+genre_avg AS (
+  SELECT genre_id, AVG(completion_rate) AS genre_completion
+  FROM content_stats GROUP BY genre_id
+)
+SELECT cs.title,
+       ROUND(cs.completion_rate * 100, 1) AS completion_pct,
+       ROUND(cs.avg_rating, 2) AS rating,
+       cs.unique_viewers,
+       ROUND(cs.rewatch_rate, 2) AS rewatch_rate,
+       ROUND(ga.genre_completion * 100, 1) AS genre_avg_pct
+FROM content_stats cs JOIN genre_avg ga ON ga.genre_id = cs.genre_id
+WHERE cs.completion_rate &gt; ga.genre_completion
+ORDER BY cs.completion_rate DESC;</code></pre><p><b>Content KPIs with genre baseline comparison.</b></p>
+<h3>Quality analysis and production times</h3><p>8 manufacturing tables: Factories, Products, Machines, Operators, Defects, Inventory, Orders, Suppliers. Identify: (1) machines with a defect rate &gt; 5%, (2) factories not meeting SLA, (3) operators with poor results, (4) products requiring a single-source material, (5) a severe inventory situation.</p><pre dir="ltr"><code>WITH machine_quality AS (
+  SELECT m.id, m.name, m.factory_id,
+         COUNT(o.id) AS total_orders,
+         COUNT(d.id) AS defect_count,
+         1.0 * COUNT(d.id) / NULLIF(COUNT(o.id), 0) AS defect_rate
+  FROM Machines m
+  LEFT JOIN Orders o ON o.machine_id = m.id
+  LEFT JOIN Defects d ON d.order_id = o.id
+  GROUP BY m.id, m.name, m.factory_id
+),
+operator_perf AS (
+  SELECT op.id, op.name, COUNT(o.id) AS orders_done,
+         1.0 * SUM(CASE WHEN o.completed_at &gt; o.due_at THEN 1 ELSE 0 END) / COUNT(o.id) AS late_rate
+  FROM Operators op JOIN Orders o ON o.operator_id = op.id
+  GROUP BY op.id, op.name
+)
+SELECT 
+  f.name AS factory,
+  mq.name AS machine,
+  ROUND(mq.defect_rate * 100, 1) AS defect_pct,
+  op.name AS operator,
+  ROUND(op.late_rate * 100, 1) AS late_pct
+FROM machine_quality mq
+JOIN Factories f ON f.id = mq.factory_id
+LEFT JOIN operator_perf op ON 1=1
+WHERE mq.defect_rate &gt; 0.05
+ORDER BY mq.defect_rate DESC;</code></pre><p><b>Multi-machine + operator + SLA + inventory analysis.</b></p>
+<h3>Full conversion funnel analysis - 10 tables</h3><p>10 e-commerce tables: Users, Products, Categories, Carts, CartItems, Orders, OrderItems, Payments, Shipments, Reviews. Build a complete conversion funnel: (1) Sessions → Cart Add → Checkout → Payment → Delivery → Review. (2) Drop-off rate at each stage. (3) Top 5 categories with the best conversion. (4) Average time at each stage. (5) LTV of customers who made it through the entire funnel.</p><pre dir="ltr"><code>WITH funnel AS (
+  SELECT
+    (SELECT COUNT(DISTINCT id) FROM Users) AS step1_users,
+    (SELECT COUNT(DISTINCT user_id) FROM Carts) AS step2_cart,
+    (SELECT COUNT(DISTINCT user_id) FROM Orders) AS step3_order,
+    (SELECT COUNT(DISTINCT o.user_id) FROM Orders o JOIN Payments p ON p.order_id = o.id WHERE p.status='success') AS step4_paid,
+    (SELECT COUNT(DISTINCT o.user_id) FROM Orders o JOIN Shipments s ON s.order_id = o.id WHERE s.delivered_at IS NOT NULL) AS step5_delivered,
+    (SELECT COUNT(DISTINCT user_id) FROM Reviews) AS step6_review
+),
+category_conv AS (
+  SELECT c.name AS category,
+    COUNT(DISTINCT ci.cart_id) AS carts,
+    COUNT(DISTINCT oi.order_id) AS orders,
+    ROUND(100.0 * COUNT(DISTINCT oi.order_id) / NULLIF(COUNT(DISTINCT ci.cart_id), 0), 1) AS conv_rate
+  FROM Categories c
+  JOIN Products p ON p.category_id = c.id
+  LEFT JOIN CartItems ci ON ci.product_id = p.id
+  LEFT JOIN OrderItems oi ON oi.product_id = p.id
+  GROUP BY c.id, c.name
+),
+delivery_times AS (
+  SELECT AVG(julianday(delivered_at) - julianday(shipped_at)) AS avg_delivery_days
+  FROM Shipments WHERE delivered_at IS NOT NULL
+),
+ltv AS (
+  SELECT u.id, u.email, SUM(o.total) AS lifetime_value
+  FROM Users u
+  JOIN Orders o ON o.user_id = u.id
+  JOIN Payments p ON p.order_id = o.id AND p.status='success'
+  JOIN Reviews r ON r.user_id = u.id
+  GROUP BY u.id, u.email
+)
+SELECT 
+  f.step1_users, f.step2_cart, f.step3_order, f.step4_paid, f.step5_delivered, f.step6_review,
+  ROUND(100.0 * f.step6_review / f.step1_users, 1) AS full_funnel_pct,
+  ROUND(dt.avg_delivery_days, 1) AS avg_delivery_days,
+  (SELECT MAX(lifetime_value) FROM ltv) AS max_ltv
+FROM funnel f, delivery_times dt;</code></pre><p><b>Full funnel analysis with conversion rates.</b> Sessions→Cart→Order→Payment→Delivery→Review.</p>
+<h3>Comprehensive HR Analysis - 10 Tables</h3><p>10 complete HR tables: Companies, Departments, Employees, Salaries, Reviews, Promotions, Trainings, Projects, Attendance, Benefits. Build a Talent Score: (1) performance (AVG reviews), (2) tenure normalized per employee-group, (3) promotions relative to the team, (4) trainings completed, (5) projects led, (6) salary relative to team peers, (7) attendance.</p><pre dir="ltr"><code>WITH emp_data AS (
+  SELECT e.id, e.name, e.dept_id,
+         (julianday('now') - julianday(e.hired_at)) / 365 AS tenure_yrs,
+         (SELECT AVG(score) FROM Reviews WHERE employee_id = e.id) AS avg_review,
+         (SELECT COUNT(*) FROM Promotions WHERE employee_id = e.id) AS promo_count,
+         (SELECT COUNT(*) FROM Trainings WHERE employee_id = e.id AND completed = 1) AS trainings_done,
+         (SELECT COUNT(*) FROM Projects WHERE lead_id = e.id) AS projects_led,
+         (SELECT amount FROM Salaries WHERE employee_id = e.id ORDER BY effective_at DESC LIMIT 1) AS salary,
+         (SELECT 1.0 * SUM(present_days) / SUM(total_days) FROM Attendance WHERE employee_id = e.id) AS attendance_rate
+  FROM Employees e
+),
+team_baselines AS (
+  SELECT dept_id,
+         AVG(avg_review) AS team_avg_review,
+         AVG(salary) AS team_avg_salary,
+         AVG(promo_count) AS team_avg_promos
+  FROM emp_data GROUP BY dept_id
+)
+SELECT ed.name,
+       ROUND(ed.tenure_yrs, 1) AS tenure_yrs,
+       ROUND(ed.avg_review, 1) AS avg_review,
+       ed.promo_count,
+       ed.trainings_done,
+       ed.projects_led,
+       ROUND(ed.salary, 0) AS salary,
+       ROUND(ed.attendance_rate * 100, 1) AS attendance_pct,
+       ROUND(100.0 * ed.salary / tb.team_avg_salary, 1) AS sal_vs_team_pct,
+       (ROUND(ed.avg_review * 10, 0) +
+        ed.promo_count * 5 +
+        ed.trainings_done * 3 +
+        ed.projects_led * 5 +
+        CASE WHEN ed.attendance_rate &gt; 0.95 THEN 10 ELSE 0 END) AS talent_score
+FROM emp_data ed
+JOIN team_baselines tb ON tb.dept_id = ed.dept_id
+ORDER BY talent_score DESC;</code></pre><p><b>Multi-dimensional Talent Score normalized within team.</b> Window functions for team comparisons.</p>
+<h3>Multi-sided Marketplace analysis - 10 tables</h3><p>10 marketplace tables: Sellers, Buyers, Listings, Categories, Bids, Orders, Payments, Shipments, Reviews, Disputes. Analyze: (1) sellers with 95%+ rating, (2) popular products (10+ bids), (3) average time from order to shipment, (4) dispute rate per category, (5) frequent buyers (10+ transactions).</p><pre dir="ltr"><code>WITH seller_stats AS (
+  SELECT s.id, s.name,
+         COUNT(DISTINCT o.id) AS orders_count,
+         AVG(r.stars) AS avg_rating,
+         1.0 * COUNT(DISTINCT d.id) / COUNT(DISTINCT o.id) AS dispute_rate,
+         AVG(julianday(sh.delivered_at) - julianday(o.ordered_at)) AS avg_delivery
+  FROM Sellers s
+  JOIN Listings l ON l.seller_id = s.id
+  LEFT JOIN Orders o ON o.listing_id = l.id
+  LEFT JOIN Reviews r ON r.order_id = o.id
+  LEFT JOIN Disputes d ON d.order_id = o.id
+  LEFT JOIN Shipments sh ON sh.order_id = o.id
+  GROUP BY s.id, s.name
+),
+buyer_freq AS (
+  SELECT b.id, b.name, COUNT(o.id) AS total_orders
+  FROM Buyers b LEFT JOIN Orders o ON o.buyer_id = b.id
+  GROUP BY b.id, b.name
+),
+popular AS (
+  SELECT l.id, l.title, COUNT(bd.id) AS bid_count
+  FROM Listings l LEFT JOIN Bids bd ON bd.listing_id = l.id
+  GROUP BY l.id, l.title
+  HAVING COUNT(bd.id) &gt;= 2
+)
+SELECT ss.name AS seller,
+       ss.orders_count,
+       ROUND(ss.avg_rating, 2) AS avg_rating,
+       ROUND(ss.dispute_rate * 100, 1) AS dispute_pct,
+       ROUND(ss.avg_delivery, 1) AS avg_delivery_days
+FROM seller_stats ss
+WHERE ss.orders_count &gt; 0
+ORDER BY ss.avg_rating DESC;</code></pre><p><b>Multi-side marketplace KPIs.</b> Seller rating, dispute rate, frequent buyers.</p>
+<h3>Finding popular songs in a row - Music Streaming</h3><p>8 music tables: Users, Songs, Artists, Albums, Plays, Playlists, PlaylistSongs, Subscriptions. Find songs that stayed in the Top 10 for 7+ consecutive days. Use window functions + the gaps &amp; islands pattern.</p><pre dir="ltr"><code>WITH daily_plays AS (
+  SELECT song_id, date(played_at) AS day, COUNT(*) AS plays
+  FROM Plays GROUP BY song_id, date(played_at)
+),
+daily_ranks AS (
+  SELECT song_id, day, plays,
+         RANK() OVER (PARTITION BY day ORDER BY plays DESC) AS rk
+  FROM daily_plays
+),
+top_days AS (
+  SELECT song_id, day,
+         ROW_NUMBER() OVER (PARTITION BY song_id ORDER BY day) AS rn
+  FROM daily_ranks WHERE rk &lt;= 10
+),
+groups AS (
+  SELECT song_id, day,
+         date(julianday(day) - rn) AS grp
+  FROM top_days
+)
+SELECT s.title, g.grp AS streak_start, COUNT(*) AS streak_days
+FROM groups g JOIN Songs s ON s.id = g.song_id
+GROUP BY g.song_id, g.grp, s.title
+HAVING COUNT(*) &gt;= 7
+ORDER BY streak_days DESC;</code></pre><p><b>Gaps &amp; Islands pattern.</b> Daily ranking → consecutive days where in top 10.</p>
+<h3>Recursive employee hierarchy - manager down</h3><p>8 HR tables: Companies, Departments, Employees, Managers, Salaries, Reviews, Projects, ReportingLines. Build a Recursive CTE that returns, for every manager, all of their subordinates (including indirect ones), with the cumulative sum of salary and the average review score across their hierarchy.</p><pre dir="ltr"><code>WITH RECURSIVE org_tree AS (
+  SELECT id, name, manager_id, 0 AS depth, id AS root_manager
+  FROM Employees WHERE manager_id IS NULL
+  UNION ALL
+  SELECT e.id, e.name, e.manager_id, ot.depth + 1, ot.root_manager
+  FROM Employees e JOIN org_tree ot ON e.manager_id = ot.id
+),
+hierarchy_totals AS (
+  SELECT ot.root_manager,
+         COUNT(DISTINCT ot.id) - 1 AS subordinates,
+         SUM(s.amount) AS total_salary,
+         AVG(r.score) AS avg_review
+  FROM org_tree ot
+  LEFT JOIN Salaries s ON s.employee_id = ot.id
+  LEFT JOIN Reviews r ON r.employee_id = ot.id
+  GROUP BY ot.root_manager
+)
+SELECT e.name AS manager,
+       m.title,
+       ht.subordinates,
+       ht.total_salary AS total_hierarchy_salary,
+       ROUND(ht.avg_review, 2) AS avg_team_review
+FROM hierarchy_totals ht
+JOIN Employees e ON e.id = ht.root_manager
+LEFT JOIN Managers m ON m.employee_id = e.id
+WHERE ht.subordinates &gt;= 2
+ORDER BY ht.subordinates DESC;</code></pre><p><b>Recursive CTE for org chart traversal.</b> Build chain from top, accumulate metrics.</p>
+<h3>The 3 top-selling products in each category (Top-N with ties)</h3><p>8 sales tables: Categories, Products, Sales, Customers, Stores, Discounts, Returns, Inventory. Find the top 3 best-selling products in each category (including ties). Use DENSE_RANK.</p><pre dir="ltr"><code>WITH product_sales AS (
+  SELECT p.id, p.name, p.category_id, SUM(s.qty) AS total_sold
+  FROM Products p JOIN Sales s ON s.product_id = p.id
+  GROUP BY p.id, p.name, p.category_id
+),
+ranked AS (
+  SELECT ps.*, 
+         DENSE_RANK() OVER (PARTITION BY category_id ORDER BY total_sold DESC) AS rk
+  FROM product_sales ps
+)
+SELECT c.name AS category, r.name AS product, r.total_sold, r.rk
+FROM ranked r JOIN Categories c ON c.id = r.category_id
+WHERE r.rk &lt;= 3
+ORDER BY c.name, r.rk;</code></pre><p><b>Top-N per group with ties = DENSE_RANK &lt;= N.</b> ROW_NUMBER excludes ties; DENSE_RANK keeps them.</p>
+<h3>High stadium traffic - 3+ consecutive days</h3><p>8 events tables: Stadiums, Events, Tickets, Attendees, Sections, Sponsors, Concessions, Staff. Find 3+ consecutive days with occupancy &gt;= 80%. Window functions + Gaps &amp; Islands.</p><pre dir="ltr"><code>WITH daily_occupancy AS (
+  SELECT date(e.event_at) AS day, e.stadium_id,
+         COUNT(t.id) AS tickets_sold,
+         s.capacity,
+         1.0 * COUNT(t.id) / s.capacity AS occupancy_rate
+  FROM Events e
+  JOIN Tickets t ON t.event_id = e.id
+  JOIN Stadiums s ON s.id = e.stadium_id
+  GROUP BY date(e.event_at), e.stadium_id, s.capacity
+),
+high_traffic AS (
+  SELECT day, occupancy_rate,
+         ROW_NUMBER() OVER (ORDER BY day) AS rn,
+         date(julianday(day) - ROW_NUMBER() OVER (ORDER BY day)) AS grp
+  FROM daily_occupancy
+  WHERE occupancy_rate &gt;= 0.0008
+)
+SELECT grp AS streak_id, MIN(day) AS streak_start, MAX(day) AS streak_end,
+       COUNT(*) AS streak_days
+FROM high_traffic
+GROUP BY grp
+HAVING COUNT(*) &gt;= 3
+ORDER BY streak_days DESC;</code></pre><p><b>Daily occupancy + consecutive identification via Gaps &amp; Islands.</b></p>
+<h3>Peak-hour analysis for shared bikes</h3><p>8 bike sharing tables: Bikes, Stations, Users, Rides, Memberships, Maintenance, Issues, Payments. Find stations with 80%+ utilization during 7-9 AM.</p><pre dir="ltr"><code>WITH peak_hour_rides AS (
+  SELECT from_station, COUNT(*) AS peak_rides
+  FROM Rides
+  WHERE CAST(strftime('%H', started_at) AS INTEGER) BETWEEN 7 AND 9
+  GROUP BY from_station
+),
+station_utilization AS (
+  SELECT s.id, s.name, s.dock_count, 
+         COALESCE(phr.peak_rides, 0) AS peak_rides,
+         1.0 * COALESCE(phr.peak_rides, 0) / s.dock_count AS utilization
+  FROM Stations s LEFT JOIN peak_hour_rides phr ON phr.from_station = s.id
+)
+SELECT name, dock_count, peak_rides, ROUND(utilization * 100, 1) AS util_pct
+FROM station_utilization
+WHERE utilization &gt;= 0.1
+ORDER BY utilization DESC;</code></pre><p><b>Filter by hour + aggregate per station.</b></p>
+<h3>Progressive tax calculation - brackets</h3><p>8 tax tables: Taxpayers, Incomes, Deductions, TaxBrackets, Filings, Payments, Refunds, Audits. Calculate progressive tax by bracket. Requires tax brackets from a table and logical CASE.</p><pre dir="ltr"><code>WITH taxable_income AS (
+  SELECT t.id, t.name, t.year,
+         (SELECT SUM(amount) FROM Incomes WHERE taxpayer_id = t.id) -
+         COALESCE((SELECT SUM(amount) FROM Deductions WHERE taxpayer_id = t.id), 0) AS net_income
+  FROM Taxpayers t
+),
+tax_per_bracket AS (
+  SELECT ti.id, ti.name, ti.net_income,
+         tb.min_income, tb.max_income, tb.rate,
+         CASE
+           WHEN ti.net_income &lt;= tb.min_income THEN 0
+           WHEN ti.net_income &lt; tb.max_income THEN (ti.net_income - tb.min_income) * tb.rate
+           ELSE (tb.max_income - tb.min_income) * tb.rate
+         END AS tax_owed
+  FROM taxable_income ti
+  CROSS JOIN TaxBrackets tb
+  WHERE tb.year = ti.year
+)
+SELECT name, net_income, ROUND(SUM(tax_owed), 0) AS total_tax,
+       ROUND(100.0 * SUM(tax_owed) / net_income, 1) AS effective_rate_pct
+FROM tax_per_bracket
+GROUP BY id, name, net_income
+ORDER BY total_tax DESC;</code></pre><p><b>Progressive tax = sum of (income in bracket × rate) for each bracket.</b></p>
+<h3>The N-th highest in each department</h3><p>8 tables: Companies, Departments, Employees, Salaries, Bonuses, Stocks, Benefits, Reviews. Find the employee with the highest combined total of the 3 (salary+bonus+stocks) in each department. Use window functions.</p><pre dir="ltr"><code>WITH total_comp AS (
+  SELECT e.id, e.name, e.dept_id,
+         COALESCE(s.amount, 0) + COALESCE(b.amount, 0) + COALESCE(st.value, 0) AS total_comp
+  FROM Employees e
+  LEFT JOIN Salaries s ON s.employee_id = e.id
+  LEFT JOIN Bonuses b ON b.employee_id = e.id
+  LEFT JOIN Stocks st ON st.employee_id = e.id
+),
+ranked AS (
+  SELECT tc.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY total_comp DESC) AS rk
+  FROM total_comp tc
+)
+SELECT d.name AS department, r.name AS employee, r.total_comp, r.rk
+FROM ranked r JOIN Departments d ON d.id = r.dept_id
+WHERE r.rk = 3
+ORDER BY r.total_comp DESC;</code></pre><p><b>Total comp = salary + bonus + stocks. DENSE_RANK per dept.</b></p>
+<h3>Stock Options analysis - vesting schedule</h3><p>8 tables: Employees, Grants, VestingSchedules, Exercises, Stocks, StockPrices, Departures, Distributions. Calculate how many options are vested per employee today + current value + potential profit.</p><pre dir="ltr"><code>WITH vested_options AS (
+  SELECT g.id AS grant_id, g.employee_id, g.total_options, g.strike_price, g.stock_id,
+         SUM(vs.vest_pct) AS vested_pct
+  FROM Grants g
+  LEFT JOIN VestingSchedules vs ON vs.grant_id = g.id AND vs.vest_at &lt;= date('now')
+  GROUP BY g.id, g.employee_id, g.total_options, g.strike_price, g.stock_id
+),
+exercised AS (
+  SELECT grant_id, SUM(qty) AS exercised_qty FROM Exercises GROUP BY grant_id
+),
+current_prices AS (
+  SELECT stock_id, price FROM StockPrices
+  WHERE (stock_id, price_at) IN (SELECT stock_id, MAX(price_at) FROM StockPrices GROUP BY stock_id)
+)
+SELECT e.name,
+       v.total_options,
+       CAST(v.total_options * v.vested_pct AS INTEGER) AS vested,
+       COALESCE(ex.exercised_qty, 0) AS exercised,
+       CAST(v.total_options * v.vested_pct AS INTEGER) - COALESCE(ex.exercised_qty, 0) AS exercisable,
+       ROUND((cp.price - v.strike_price) * (CAST(v.total_options * v.vested_pct AS INTEGER) - COALESCE(ex.exercised_qty, 0)), 0) AS potential_value
+FROM Employees e
+JOIN vested_options v ON v.employee_id = e.id
+LEFT JOIN exercised ex ON ex.grant_id = v.grant_id
+JOIN current_prices cp ON cp.stock_id = v.stock_id
+ORDER BY potential_value DESC;</code></pre><p><b>Vested = SUM(vest_pct WHERE vest_at &lt;= today) × total_options.</b></p>
+<h3>Identifying Arbitrage opportunities between exchanges</h3><p>8 tables: Exchanges, Coins, Prices, Trades, Users, Wallets, Transactions, Fees. For every pair of exchanges, find price differences &gt; 2% in the same coin at the same time.</p><pre dir="ltr"><code>SELECT
+  c.ticker,
+  p1.price_at,
+  e1.name AS exchange_low,
+  p1.price AS price_low,
+  e2.name AS exchange_high,
+  p2.price AS price_high,
+  ROUND(100.0 * (p2.price - p1.price) / p1.price, 2) AS spread_pct
+FROM Prices p1
+JOIN Prices p2 ON p1.coin_id = p2.coin_id 
+              AND p1.price_at = p2.price_at
+              AND p1.price &lt; p2.price
+JOIN Exchanges e1 ON e1.id = p1.exchange_id
+JOIN Exchanges e2 ON e2.id = p2.exchange_id
+JOIN Coins c ON c.id = p1.coin_id
+WHERE (p2.price - p1.price) / p1.price &gt; 0.02
+ORDER BY spread_pct DESC;</code></pre><p><b>Self-join Prices on (coin, time) but different exchanges.</b></p>
+<h3>Identifying problematic servers - 99th percentile</h3><p>8 monitoring tables: Servers, Metrics, Alerts, Services, Logs, Incidents, Deployments, Teams. Find servers that reached the 99th percentile of CPU for 5+ hours in a single day.</p><pre dir="ltr"><code>WITH percentile_cpu AS (
+  SELECT 
+    (SELECT cpu_pct FROM Metrics ORDER BY cpu_pct LIMIT 1 OFFSET 
+      CAST((SELECT COUNT(*) FROM Metrics) * 0.99 AS INTEGER)) AS p99_cpu
+),
+high_cpu_hours AS (
+  SELECT m.server_id, date(m.metric_at) AS day,
+         COUNT(DISTINCT strftime('%H', m.metric_at)) AS high_cpu_hour_count
+  FROM Metrics m, percentile_cpu p
+  WHERE m.cpu_pct &gt;= p.p99_cpu
+  GROUP BY m.server_id, date(m.metric_at)
+  HAVING COUNT(DISTINCT strftime('%H', m.metric_at)) &gt;= 5
+)
+SELECT s.hostname, h.day, h.high_cpu_hour_count,
+       (SELECT p99_cpu FROM percentile_cpu) AS p99_threshold
+FROM high_cpu_hours h JOIN Servers s ON s.id = h.server_id
+ORDER BY h.high_cpu_hour_count DESC;</code></pre><p><b>Find rows where CPU &gt;= 99th percentile + count hours.</b></p>
+<h3>League table - points and goal ratio calculation</h3><p>8 tables: Leagues, Seasons, Teams, Players, Matches, Goals, Cards, Stadiums. Build the league table: points (3 for a win, 1 for a draw), goals for/against, goal difference. Including ranking.</p><pre dir="ltr"><code>WITH team_matches AS (
+  SELECT home_team AS team_id, home_score AS goals_for, away_score AS goals_against,
+         CASE WHEN home_score &gt; away_score THEN 3
+              WHEN home_score = away_score THEN 1 ELSE 0 END AS points
+  FROM Matches
+  UNION ALL
+  SELECT away_team, away_score, home_score,
+         CASE WHEN away_score &gt; home_score THEN 3
+              WHEN away_score = home_score THEN 1 ELSE 0 END
+  FROM Matches
+),
+standings AS (
+  SELECT team_id,
+         COUNT(*) AS played,
+         SUM(CASE WHEN points = 3 THEN 1 ELSE 0 END) AS wins,
+         SUM(CASE WHEN points = 1 THEN 1 ELSE 0 END) AS draws,
+         SUM(CASE WHEN points = 0 THEN 1 ELSE 0 END) AS losses,
+         SUM(goals_for) AS gf,
+         SUM(goals_against) AS ga,
+         SUM(goals_for) - SUM(goals_against) AS gd,
+         SUM(points) AS pts
+  FROM team_matches
+  GROUP BY team_id
+)
+SELECT t.name, s.played, s.wins, s.draws, s.losses, s.gf, s.ga, s.gd, s.pts,
+       RANK() OVER (ORDER BY s.pts DESC, s.gd DESC, s.gf DESC) AS position
+FROM standings s JOIN Teams t ON t.id = s.team_id
+ORDER BY position;</code></pre><p><b>Standings: W/D/L/Points/GF/GA/GD. UNION home + away.</b></p>
+<h3>Analysis of the imbalance between supply and demand</h3><p>8 tables: Categories, Products, Listings, Searches, Views, Carts, Wishlists, Orders. Find categories with high demand (searches + wishlists) but low supply (active listings) - requires a multi-CTE for each type.</p><pre dir="ltr"><code>WITH demand AS (
+  SELECT c.id AS category_id,
+         (SELECT COUNT(*) FROM Searches WHERE category_id = c.id) +
+         (SELECT COUNT(*) FROM Wishlists WHERE product_id IN (SELECT id FROM Products WHERE category_id = c.id)) AS demand_score
+  FROM Categories c
+),
+supply AS (
+  SELECT p.category_id, COUNT(*) AS active_listings
+  FROM Products p JOIN Listings l ON l.product_id = p.id
+  WHERE l.status = 'active'
+  GROUP BY p.category_id
+)
+SELECT c.name AS category,
+       COALESCE(d.demand_score, 0) AS demand,
+       COALESCE(s.active_listings, 0) AS supply,
+       ROUND(1.0 * COALESCE(d.demand_score, 0) / NULLIF(s.active_listings, 0), 2) AS ratio
+FROM Categories c
+LEFT JOIN demand d ON d.category_id = c.id
+LEFT JOIN supply s ON s.category_id = c.id
+ORDER BY ratio DESC NULLS LAST;</code></pre><p><b>Demand index vs Supply count per category.</b></p>
+<h3>Content recommendations - Collaborative Filtering</h3><p>8 tables: Users, Movies, Genres, Ratings, Watches, Recommendations, Profiles, Bookmarks. Find users with 80%+ taste similarity (same movies + same rating ±1).</p><pre dir="ltr"><code>WITH user_movies AS (
+  SELECT p.user_id, r.movie_id, r.stars
+  FROM Profiles p JOIN Ratings r ON r.profile_id = p.id
+),
+common_ratings AS (
+  SELECT u1.user_id AS u1, u2.user_id AS u2, u1.movie_id,
+         u1.stars AS r1, u2.stars AS r2,
+         ABS(u1.stars - u2.stars) AS diff
+  FROM user_movies u1 JOIN user_movies u2 
+    ON u1.movie_id = u2.movie_id AND u1.user_id &lt; u2.user_id
+),
+similarity AS (
+  SELECT u1, u2,
+         COUNT(*) AS common_count,
+         AVG(diff) AS avg_diff,
+         SUM(CASE WHEN diff &lt;= 1 THEN 1 ELSE 0 END) AS close_ratings,
+         1.0 * SUM(CASE WHEN diff &lt;= 1 THEN 1 ELSE 0 END) / COUNT(*) AS similarity
+  FROM common_ratings
+  GROUP BY u1, u2
+)
+SELECT u1.name AS user_a, u2.name AS user_b,
+       sim.common_count, sim.close_ratings,
+       ROUND(sim.similarity * 100, 1) AS similarity_pct
+FROM similarity sim
+JOIN Users u1 ON u1.id = sim.u1
+JOIN Users u2 ON u2.id = sim.u2
+WHERE sim.similarity &gt;= 0.8
+ORDER BY sim.similarity DESC;</code></pre><p><b>Pearson-like similarity via aligned ratings.</b></p>
+<h3>Call Center Analysis - First Call Resolution</h3><p>8 tables: Customers, Calls, Agents, Issues, Resolutions, Surveys, Queues, Departments. Calculate FCR (First Call Resolution) - the percentage of issues resolved on the first call.</p><pre dir="ltr"><code>WITH issue_call_counts AS (
+  SELECT i.id AS issue_id,
+         COUNT(c.id) AS call_count,
+         MIN(c.agent_id) AS first_agent
+  FROM Issues i LEFT JOIN Calls c ON c.issue_id = i.id
+  GROUP BY i.id
+),
+agent_fcr AS (
+  SELECT a.id, a.name,
+         COUNT(DISTINCT icc.issue_id) AS total_issues,
+         SUM(CASE WHEN icc.call_count = 1 THEN 1 ELSE 0 END) AS fcr_count
+  FROM Agents a
+  JOIN issue_call_counts icc ON icc.first_agent = a.id
+  GROUP BY a.id, a.name
+)
+SELECT name AS agent,
+       total_issues,
+       fcr_count,
+       ROUND(100.0 * fcr_count / NULLIF(total_issues, 0), 1) AS fcr_pct
+FROM agent_fcr
+ORDER BY fcr_pct DESC;</code></pre><p><b>FCR = issues resolved in 1 call / total issues. Per agent.</b></p>
+<h3>AWS billing analysis - waste detection</h3><p>8 tables: Accounts, Services, Resources, Usage, Bills, Reservations, Tags, Budgets. Identify sources of waste: (1) Resources with no usage for 30+ days, (2) exceeding budget, (3) no reservation but high usage.</p><pre dir="ltr"><code>WITH resource_usage AS (
+  SELECT r.id, r.name, r.account_id, r.service_id, r.created_at,
+         (SELECT MAX(usage_at) FROM Usage WHERE resource_id = r.id) AS last_use,
+         (SELECT SUM(cost) FROM Usage WHERE resource_id = r.id) AS total_cost,
+         (SELECT COUNT(*) FROM Reservations WHERE resource_id = r.id) AS has_reservation
+  FROM Resources r
+),
+budget_check AS (
+  SELECT account_id, period, total,
+         (SELECT max_amount FROM Budgets WHERE account_id = b.account_id AND month = b.period) AS budget,
+         total - (SELECT max_amount FROM Budgets WHERE account_id = b.account_id AND month = b.period) AS overage
+  FROM Bills b
+)
+SELECT
+  ru.name AS resource,
+  s.name AS service,
+  ru.last_use,
+  COALESCE(ru.total_cost, 0) AS total_cost,
+  CASE 
+    WHEN ru.last_use IS NULL OR julianday('now') - julianday(ru.last_use) &gt; 30 THEN 'idle_30d'
+    WHEN ru.has_reservation = 0 AND ru.total_cost &gt; 50 THEN 'unreserved_high_cost'
+    ELSE 'ok'
+  END AS waste_type
+FROM resource_usage ru
+JOIN Services s ON s.id = ru.service_id
+WHERE ru.last_use IS NULL OR julianday('now') - julianday(ru.last_use) &gt; 30 OR (ru.has_reservation = 0 AND ru.total_cost &gt; 50);</code></pre><p><b>Identify wasteful resources via multi-criteria.</b></p>
+<h3>Gym member analysis - churn prediction</h3><p>8 tables: Gyms, Members, Memberships, CheckIns, Classes, Trainers, Bookings, Payments. Identify at-risk members: declining attendance, not paying, not making bookings.</p><pre dir="ltr"><code>WITH activity_recent AS (
+  SELECT m.id, m.name,
+         COUNT(CASE WHEN julianday('now') - julianday(c.checked_at) &lt;= 30 THEN 1 END) AS visits_30d,
+         COUNT(CASE WHEN julianday('now') - julianday(c.checked_at) BETWEEN 31 AND 60 THEN 1 END) AS visits_31_60d,
+         MAX(c.checked_at) AS last_visit
+  FROM Members m LEFT JOIN CheckIns c ON c.member_id = m.id
+  GROUP BY m.id, m.name
+),
+booking_stats AS (
+  SELECT member_id, COUNT(*) AS bookings
+  FROM Bookings WHERE julianday('now') - julianday(booked_at) &lt;= 30
+  GROUP BY member_id
+)
+SELECT ar.name,
+       ar.visits_30d,
+       ar.visits_31_60d,
+       ar.visits_30d - ar.visits_31_60d AS visit_change,
+       COALESCE(bs.bookings, 0) AS bookings_30d,
+       ar.last_visit,
+       CASE
+         WHEN ar.visits_30d = 0 THEN 'churned'
+         WHEN ar.visits_30d &lt; ar.visits_31_60d / 2 THEN 'at_risk'
+         WHEN ar.visits_30d &lt; ar.visits_31_60d THEN 'declining'
+         ELSE 'stable'
+       END AS status
+FROM activity_recent ar
+LEFT JOIN booking_stats bs ON bs.member_id = ar.id
+ORDER BY visit_change;</code></pre><p><b>Activity decline + payment issues + booking frequency.</b></p>
+<h3>Blog performance analysis - peak hours and topics</h3><p>8 tables: Blogs, Posts, Authors, Categories, Tags, Comments, Reads, Shares. Find categories that draw above-average views + optimal posting hours.</p><pre dir="ltr"><code>WITH category_perf AS (
+  SELECT c.id, c.name,
+         COUNT(DISTINCT p.id) AS post_count,
+         COUNT(r.id) AS total_reads,
+         1.0 * COUNT(r.id) / NULLIF(COUNT(DISTINCT p.id), 0) AS avg_reads_per_post
+  FROM Categories c
+  LEFT JOIN Posts p ON p.category_id = c.id
+  LEFT JOIN Reads r ON r.post_id = p.id
+  GROUP BY c.id, c.name
+),
+overall_avg AS (
+  SELECT AVG(avg_reads_per_post) AS overall_avg_reads FROM category_perf WHERE post_count &gt; 0
+),
+hour_perf AS (
+  SELECT strftime('%H', p.published_at) AS hour,
+         COUNT(r.id) AS total_reads,
+         COUNT(DISTINCT p.id) AS post_count
+  FROM Posts p LEFT JOIN Reads r ON r.post_id = p.id
+  GROUP BY strftime('%H', p.published_at)
+)
+SELECT cp.name AS category,
+       cp.post_count,
+       cp.total_reads,
+       ROUND(cp.avg_reads_per_post, 2) AS avg_per_post,
+       ROUND(oa.overall_avg_reads, 2) AS overall_avg,
+       CASE WHEN cp.avg_reads_per_post &gt; oa.overall_avg_reads THEN 'above_avg' ELSE 'below' END AS performance
+FROM category_perf cp, overall_avg oa
+WHERE cp.post_count &gt; 0
+ORDER BY cp.avg_reads_per_post DESC;</code></pre><p><b>Category performance vs average.</b></p>
+<h3>Precision agriculture analysis - output vs. input</h3><p>8 tables: Farms, Fields, Crops, Plantings, Harvests, Weather, Treatments, Costs. Calculate ROI for each field - harvest revenue minus costs.</p><pre dir="ltr"><code>WITH field_economics AS (
+  SELECT f.id AS field_id,
+         fa.name AS farm,
+         c.name AS crop,
+         f.area_hectares,
+         h.yield_kg,
+         h.yield_kg * c.price_per_kg AS revenue,
+         (SELECT SUM(amount) FROM Costs WHERE planting_id = p.id) AS total_costs,
+         h.yield_kg * c.price_per_kg - (SELECT SUM(amount) FROM Costs WHERE planting_id = p.id) AS profit
+  FROM Fields f
+  JOIN Farms fa ON fa.id = f.farm_id
+  JOIN Plantings p ON p.field_id = f.id
+  JOIN Crops c ON c.id = p.crop_id
+  JOIN Harvests h ON h.planting_id = p.id
+)
+SELECT field_id, farm, crop, area_hectares, yield_kg,
+       ROUND(revenue, 0) AS revenue,
+       ROUND(total_costs, 0) AS costs,
+       ROUND(profit, 0) AS profit,
+       ROUND(profit / area_hectares, 0) AS profit_per_hectare
+FROM field_economics
+ORDER BY profit_per_hectare DESC;</code></pre><p><b>Revenue - costs per field.</b></p>
+<h3>Voting system - identifying swing cities</h3><p>8 tables: Elections, Candidates, Districts, Cities, Voters, Votes, Polls, Coalitions. Find cities whose elections switched between parties in 3+ election cycles (swing cities).</p><pre dir="ltr"><code>WITH city_winners AS (
+  SELECT c.id AS city_id, c.name AS city, e.year,
+         co.side AS winning_side,
+         ROW_NUMBER() OVER (PARTITION BY c.id, e.id ORDER BY v.vote_count DESC) AS rk
+  FROM Cities c
+  JOIN Polls p ON p.city_id = c.id
+  JOIN Elections e ON e.id = p.election_id
+  JOIN Votes v ON v.poll_id = p.id
+  JOIN Candidates cd ON cd.id = v.candidate_id
+  JOIN Coalitions co ON co.id = cd.coalition_id
+),
+swings AS (
+  SELECT city_id, city,
+         COUNT(DISTINCT winning_side) AS distinct_sides,
+         COUNT(*) AS elections_count
+  FROM city_winners WHERE rk = 1
+  GROUP BY city_id, city
+)
+SELECT city, elections_count, distinct_sides,
+       CASE WHEN distinct_sides &gt;= 2 THEN 'swing_city' ELSE 'stable' END AS status
+FROM swings
+ORDER BY distinct_sides DESC;</code></pre><p><b>Winner per (city, election). Count distinct winning coalitions.</b></p>
+<h3>Coupon analysis - impact on AOV</h3><p>8 tables: Customers, Orders, Items, Coupons, CouponRedemptions, Categories, Products, Returns. Compare AOV with and without a coupon, and identify coupons that increase the average order.</p><pre dir="ltr"><code>WITH order_classification AS (
+  SELECT o.id, o.total,
+         (SELECT code FROM Coupons c JOIN CouponRedemptions cr ON cr.coupon_id = c.id WHERE cr.order_id = o.id LIMIT 1) AS coupon_code,
+         (SELECT 1 FROM CouponRedemptions WHERE order_id = o.id LIMIT 1) AS has_coupon
+  FROM Orders o
+)
+SELECT 
+  COALESCE(coupon_code, 'no_coupon') AS coupon,
+  COUNT(*) AS orders,
+  ROUND(AVG(total), 1) AS avg_order_value,
+  ROUND(SUM(total), 0) AS total_revenue
+FROM order_classification
+GROUP BY coupon_code
+ORDER BY avg_order_value DESC;</code></pre><p><b>AOV with/without coupons + per coupon.</b></p>
+<h3>Podcast analysis - episode completion rate</h3><p>8 tables: Shows, Episodes, Hosts, Listeners, Plays, Subscriptions, Reviews, Categories. Find episodes listeners tend to abandon midway - completion &lt; 60%.</p><pre dir="ltr"><code>SELECT e.title,
+       e.duration_sec,
+       COUNT(p.id) AS play_count,
+       ROUND(AVG(p.listened_sec), 0) AS avg_listened,
+       ROUND(100.0 * AVG(p.listened_sec) / e.duration_sec, 1) AS completion_pct,
+       (SELECT AVG(stars) FROM Reviews WHERE episode_id = e.id) AS avg_rating
+FROM Episodes e
+JOIN Plays p ON p.episode_id = e.id
+GROUP BY e.id, e.title, e.duration_sec
+HAVING AVG(p.listened_sec) / e.duration_sec &lt; 0.6
+ORDER BY completion_pct;</code></pre><p><b>Completion% = listened_sec / duration_sec. AVG per episode.</b></p>
+<h3>Professional union analysis - pay and workload</h3><p>8 tables: Unions, Members, Workplaces, Shifts, Pay, Grievances, Negotiations, Benefits. Find members with an overload (&gt;200 hours/month) and pay below the industry average.</p><pre dir="ltr"><code>WITH industry_avg AS (
+  SELECT u.industry, AVG(p.amount) AS avg_pay
+  FROM Unions u
+  JOIN Members m ON m.union_id = u.id
+  JOIN Pay p ON p.member_id = m.id
+  GROUP BY u.industry
+),
+member_load AS (
+  SELECT m.id, m.name, u.industry,
+         (SELECT SUM(hours) FROM Shifts WHERE member_id = m.id AND strftime('%Y-%m', shift_at) = '2024-01') AS monthly_hours,
+         (SELECT amount FROM Pay WHERE member_id = m.id AND month = '2024-01') AS monthly_pay
+  FROM Members m JOIN Unions u ON u.id = m.union_id
+)
+SELECT ml.name, ml.industry, ml.monthly_hours, ml.monthly_pay,
+       ROUND(ia.avg_pay, 0) AS industry_avg,
+       CASE WHEN ml.monthly_hours &gt; 200 AND ml.monthly_pay &lt; ia.avg_pay THEN 'overworked_underpaid' ELSE 'ok' END AS status
+FROM member_load ml
+JOIN industry_avg ia ON ia.industry = ml.industry
+WHERE ml.monthly_hours &gt; 200 AND ml.monthly_pay &lt; ia.avg_pay
+ORDER BY ml.monthly_hours DESC;</code></pre><p><b>Find members above hours threshold + below industry avg pay.</b></p>
+<h3>Cohort Analysis - club member retention by month of joining</h3><p>8 tables: Gyms, Members, Memberships, CheckIns, Classes, Trainers, Renewals, Cancellations. Calculate the retention rate for members who joined each month - the percentage still active after 3, 6, 12 months.</p><pre dir="ltr"><code>WITH cohorts AS (
+  SELECT strftime('%Y-%m', joined_at) AS cohort_month,
+         id AS member_id, joined_at
+  FROM Members
+),
+retention AS (
+  SELECT c.cohort_month,
+         COUNT(*) AS total,
+         SUM(CASE 
+           WHEN EXISTS (SELECT 1 FROM Memberships m WHERE m.member_id = c.member_id 
+                        AND (m.ended_at IS NULL OR julianday(m.ended_at) - julianday(c.joined_at) &gt;= 90))
+           THEN 1 ELSE 0 END) AS retained_3m,
+         SUM(CASE 
+           WHEN EXISTS (SELECT 1 FROM Memberships m WHERE m.member_id = c.member_id 
+                        AND (m.ended_at IS NULL OR julianday(m.ended_at) - julianday(c.joined_at) &gt;= 180))
+           THEN 1 ELSE 0 END) AS retained_6m,
+         SUM(CASE 
+           WHEN EXISTS (SELECT 1 FROM Memberships m WHERE m.member_id = c.member_id 
+                        AND (m.ended_at IS NULL OR julianday(m.ended_at) - julianday(c.joined_at) &gt;= 365))
+           THEN 1 ELSE 0 END) AS retained_12m
+  FROM cohorts c
+  GROUP BY c.cohort_month
+)
+SELECT cohort_month, total, retained_3m, retained_6m, retained_12m,
+       ROUND(100.0 * retained_3m / total, 1) AS m3_pct,
+       ROUND(100.0 * retained_6m / total, 1) AS m6_pct,
+       ROUND(100.0 * retained_12m / total, 1) AS m12_pct
+FROM retention
+ORDER BY cohort_month;</code></pre><p><b>Cohort retention: % still active after N months.</b></p>
+<h3>Subscription Box - product bundling analysis</h3><p>8 tables: Subscribers, Boxes, Items, BoxItems, Shipments, Ratings, Returns, Preferences. Find product combinations that lead to high ratings and high retention.</p><pre dir="ltr"><code>WITH box_items_concat AS (
+  SELECT b.id AS box_id,
+         GROUP_CONCAT(i.id ORDER BY i.id) AS item_combo,
+         GROUP_CONCAT(i.name ORDER BY i.id) AS item_names,
+         r.stars
+  FROM Boxes b
+  JOIN BoxItems bi ON bi.box_id = b.id
+  JOIN Items i ON i.id = bi.item_id
+  LEFT JOIN Ratings r ON r.box_id = b.id
+  GROUP BY b.id, r.stars
+)
+SELECT item_combo, item_names,
+       COUNT(*) AS box_count,
+       AVG(stars) AS avg_rating
+FROM box_items_concat
+GROUP BY item_combo, item_names
+HAVING AVG(stars) &gt;= 4
+ORDER BY avg_rating DESC;</code></pre><p><b>Find item combinations with high avg rating.</b></p>
+<h3>Forest fire management system</h3><p>8 tables: Forests, Sensors, Readings, Fires, Crews, Equipment, Damage, Weather. Identify at-risk areas: high temp + dry + wind + previous fires.</p><pre dir="ltr"><code>WITH forest_risk AS (
+  SELECT f.id, f.name, f.region,
+         AVG(r.temp) AS avg_temp,
+         AVG(r.humidity) AS avg_humidity,
+         MAX(r.wind_kmh) AS max_wind,
+         (SELECT COUNT(*) FROM Fires WHERE forest_id = f.id) AS historical_fires,
+         (SELECT drought_index FROM Weather WHERE region = f.region AND season = 'Summer' LIMIT 1) AS drought
+  FROM Forests f
+  JOIN Sensors s ON s.forest_id = f.id
+  JOIN Readings r ON r.sensor_id = s.id
+  GROUP BY f.id, f.name, f.region
+)
+SELECT name, region, ROUND(avg_temp, 1) AS avg_temp,
+       ROUND(avg_humidity, 1) AS avg_humidity,
+       max_wind, historical_fires, drought,
+       (CASE WHEN avg_temp &gt; 35 THEN 30 ELSE 0 END +
+        CASE WHEN avg_humidity &lt; 20 THEN 30 ELSE 0 END +
+        CASE WHEN max_wind &gt; 40 THEN 20 ELSE 0 END +
+        historical_fires * 10 +
+        CAST(COALESCE(drought, 0) AS INTEGER)) AS fire_risk_score
+FROM forest_risk
+ORDER BY fire_risk_score DESC;</code></pre><p><b>Risk: high temp + low humidity + strong wind + fire history.</b></p>
+<h3>Public auction - Second-Price</h3><p>8 tables: Auctions, Items, Bidders, Bids, Wins, Categories, Payments, Reserves. Calculate the winning and second-place bid for each item - a second-price model.</p><pre dir="ltr"><code>WITH ranked_bids AS (
+  SELECT i.id AS item_id, i.title, b.bidder_id, b.amount,
+         ROW_NUMBER() OVER (PARTITION BY i.id ORDER BY b.amount DESC) AS rk
+  FROM Items i JOIN Bids b ON b.item_id = i.id
+)
+SELECT title,
+       MAX(CASE WHEN rk = 1 THEN amount END) AS winning_bid,
+       MAX(CASE WHEN rk = 2 THEN amount END) AS second_price,
+       MAX(CASE WHEN rk = 1 THEN amount END) - MAX(CASE WHEN rk = 2 THEN amount END) AS spread
+FROM ranked_bids
+WHERE rk &lt;= 2
+GROUP BY title;</code></pre><p><b>Window function: top 2 bids per item.</b></p>
+<h3>Deliveries analysis - peak-hour efficiency</h3><p>8 tables: Cities, Drivers, Orders, Deliveries, Items, Vehicles, Routes, Payments. Compare delivery times during peak hours (12-14, 18-20) vs regular hours.</p><pre dir="ltr"><code>SELECT
+  CASE WHEN CAST(strftime('%H', o.placed_at) AS INTEGER) IN (12,13,14,18,19,20) THEN 'peak' ELSE 'off_peak' END AS time_slot,
+  COUNT(*) AS orders,
+  ROUND(AVG((julianday(d.delivered_at) - julianday(o.placed_at)) * 24 * 60), 1) AS avg_delivery_min
+FROM Orders o JOIN Deliveries d ON d.order_id = o.id
+GROUP BY time_slot
+ORDER BY time_slot;</code></pre><p><b>Peak vs off-peak delivery times.</b></p>
+<h3>Seasonal cohort - ice cream sales by temp.</h3><p>8 tables: Stores, Products, Sales, Weather, Customers, Receipts, Categories, Inventory. Find the correlation between temperature and sales.</p><pre dir="ltr"><code>SELECT 
+  CASE 
+    WHEN w.temp_c &lt; 20 THEN 'cold'
+    WHEN w.temp_c &lt; 28 THEN 'mild'
+    ELSE 'hot'
+  END AS temp_range,
+  COUNT(*) AS days,
+  ROUND(AVG(s.qty), 1) AS avg_sales
+FROM Sales s JOIN Weather w ON w.weather_at = s.sold_at
+GROUP BY temp_range
+ORDER BY avg_sales DESC;</code></pre><p><b>Bin temps, calc avg sales.</b></p>
+<h3>Email Funnel - Sent→Opened→Clicked→Converted</h3><p>8 tables: Subscribers, Lists, Campaigns, Emails, Opens, Clicks, Unsubscribes, Conversions. Calculate the funnel: sent→opened→clicked→converted.</p><pre dir="ltr"><code>SELECT c.name,
+  COUNT(DISTINCT e.id) AS sent,
+  COUNT(DISTINCT o.email_id) AS opened,
+  COUNT(DISTINCT cl.email_id) AS clicked,
+  COUNT(DISTINCT con.email_id) AS converted,
+  ROUND(100.0 * COUNT(DISTINCT o.email_id) / COUNT(DISTINCT e.id), 1) AS open_rate,
+  ROUND(100.0 * COUNT(DISTINCT cl.email_id) / COUNT(DISTINCT o.email_id), 1) AS ctr,
+  ROUND(100.0 * COUNT(DISTINCT con.email_id) / COUNT(DISTINCT cl.email_id), 1) AS conv_rate
+FROM Campaigns c
+JOIN Emails e ON e.campaign_id = c.id
+LEFT JOIN Opens o ON o.email_id = e.id
+LEFT JOIN Clicks cl ON cl.email_id = e.id
+LEFT JOIN Conversions con ON con.email_id = e.id
+GROUP BY c.id, c.name;</code></pre><p><b>Email funnel metrics.</b></p>
+<h3>Referral Program - Cumulative ROI</h3><p>8 tables: Users, Referrals, Rewards, Orders, Conversions, Channels, Bonuses, Campaigns. Calculate the Lifetime Value of referred users versus organic ones.</p><pre dir="ltr"><code>SELECT c.name AS channel,
+  COUNT(DISTINCT u.id) AS users,
+  ROUND(SUM(o.total) / COUNT(DISTINCT u.id), 1) AS avg_ltv,
+  SUM(o.total) AS total_revenue
+FROM Channels c
+JOIN Users u ON u.channel_id = c.id
+JOIN Orders o ON o.user_id = u.id
+GROUP BY c.id, c.name
+ORDER BY avg_ltv DESC;</code></pre><p><b>LTV comparison: referred vs organic.</b></p>
+<h3>DAU/MAU + Stickiness Ratio</h3><p>8 tables: Players, Sessions, Games, Items, Purchases, Levels, Achievements, Friends. Calculate the DAU/MAU ratio - the percentage of users who return daily.</p><pre dir="ltr"><code>WITH daily_active AS (
+  SELECT date(started_at) AS day, COUNT(DISTINCT player_id) AS dau
+  FROM Sessions
+  GROUP BY date(started_at)
+),
+monthly_active AS (
+  SELECT strftime('%Y-%m', started_at) AS month, COUNT(DISTINCT player_id) AS mau
+  FROM Sessions
+  GROUP BY strftime('%Y-%m', started_at)
+)
+SELECT m.month,
+  m.mau,
+  ROUND(AVG(d.dau), 1) AS avg_dau,
+  ROUND(AVG(d.dau) / m.mau, 3) AS stickiness
+FROM monthly_active m
+JOIN daily_active d ON strftime('%Y-%m', d.day) = m.month
+GROUP BY m.month, m.mau
+ORDER BY m.month;</code></pre><p><b>DAU avg per day / MAU over 30 days.</b></p>
+<h3>Security camera analysis - peak hours</h3><p>8 tables: Buildings, Cameras, Detections, Alerts, Guards, Incidents, Reports, Maintenance. Find the hours with the most emergency detections.</p><pre dir="ltr"><code>SELECT strftime('%H', detected_at) AS hour,
+  COUNT(*) AS detections,
+  COUNT(DISTINCT camera_id) AS cameras_active,
+  (SELECT COUNT(*) FROM Alerts WHERE detection_id IN (SELECT id FROM Detections WHERE strftime('%H', detected_at) = strftime('%H', d.detected_at))) AS alerts_count
+FROM Detections d
+GROUP BY strftime('%H', detected_at)
+ORDER BY detections DESC;</code></pre><p><b>Detections by hour.</b></p>
+<h3>Pet store analysis - products that lead to repeat visits</h3><p>8 tables: Customers, Pets, Products, Orders, OrderLines, Visits, Services, Vaccinations. Find products customers repeatedly buy (repeat purchase rate &gt; 60%).</p><pre dir="ltr"><code>SELECT p.name,
+  COUNT(DISTINCT ol.order_id) AS total_orders,
+  COUNT(DISTINCT customer_repeats.customer_id) AS repeat_customers,
+  COUNT(DISTINCT o.customer_id) AS unique_customers,
+  ROUND(100.0 * COUNT(DISTINCT customer_repeats.customer_id) / COUNT(DISTINCT o.customer_id), 1) AS repeat_pct
+FROM Products p
+JOIN OrderLines ol ON ol.product_id = p.id
+JOIN Orders o ON o.id = ol.order_id
+LEFT JOIN (
+  SELECT o.customer_id, ol.product_id FROM Orders o 
+  JOIN OrderLines ol ON ol.order_id = o.id
+  GROUP BY o.customer_id, ol.product_id
+  HAVING COUNT(*) &gt;= 2
+) customer_repeats ON customer_repeats.product_id = p.id
+GROUP BY p.id, p.name
+HAVING 100.0 * COUNT(DISTINCT customer_repeats.customer_id) / COUNT(DISTINCT o.customer_id) &gt;= 60
+ORDER BY repeat_pct DESC;</code></pre><p><b>Repeat = customer bought same product 2+ times.</b></p>
+<h3>Consecutive flight delays - delay pattern</h3><p>8 tables: Flights, Aircraft, Routes, Delays, Crew, Maintenance, Weather, Airports. Find aircraft with 3+ consecutive delayed flights.</p><pre dir="ltr"><code>WITH flight_status AS (
+  SELECT f.aircraft_id, f.scheduled_at,
+    CASE WHEN (julianday(f.actual_at) - julianday(f.scheduled_at)) * 24 * 60 &gt; 15 THEN 1 ELSE 0 END AS is_late,
+    ROW_NUMBER() OVER (PARTITION BY f.aircraft_id ORDER BY f.scheduled_at) AS rn
+  FROM Flights f
+),
+groups AS (
+  SELECT aircraft_id, rn - SUM(is_late) OVER (PARTITION BY aircraft_id ORDER BY rn) AS grp, is_late, scheduled_at
+  FROM flight_status
+)
+SELECT a.tail_no,
+  COUNT(*) AS consecutive_late,
+  MIN(g.scheduled_at) AS streak_start,
+  MAX(g.scheduled_at) AS streak_end
+FROM groups g
+JOIN Aircraft a ON a.id = g.aircraft_id
+WHERE g.is_late = 1
+GROUP BY a.id, a.tail_no, g.grp
+HAVING COUNT(*) &gt;= 3
+ORDER BY consecutive_late DESC;</code></pre><p><b>Find consecutive late flights per aircraft.</b></p>
+<h3>ISP analysis - speeds vs. needs</h3><p>8 tables: Customers, Plans, Connections, Usage, Speeds, Outages, Bills, Tickets. Find customers who pay for high speed but don't use it.</p><pre dir="ltr"><code>SELECT c.name,
+  p.speed_mbps AS plan_speed,
+  ROUND(s.avg_mbps, 1) AS actual_speed,
+  ROUND(100.0 * s.avg_mbps / p.speed_mbps, 1) AS utilization_pct,
+  CASE WHEN s.avg_mbps / p.speed_mbps &lt; 0.3 THEN 'downgrade_recommended' ELSE 'ok' END AS recommendation
+FROM Customers c
+JOIN Connections con ON con.customer_id = c.id
+JOIN Plans p ON p.id = con.plan_id
+JOIN Speeds s ON s.customer_id = c.id
+ORDER BY utilization_pct;</code></pre><p><b>Plan speed vs actual usage.</b></p>
+<h3>Gas station - profitability analysis by fuel</h3><p>8 tables: Stations, FuelTypes, Sales, Inventory, Suppliers, Prices, Customers, Discounts. Calculate profit for each fuel type (price - cost).</p><pre dir="ltr"><code>SELECT f.name AS fuel,
+  SUM(s.liters) AS liters_sold,
+  ROUND(p.sell_price, 2) AS sell_price,
+  ROUND(p.cost, 2) AS cost,
+  ROUND(p.sell_price - p.cost, 2) AS margin_per_liter,
+  ROUND((p.sell_price - p.cost) * SUM(s.liters), 0) AS total_profit
+FROM FuelTypes f
+JOIN Sales s ON s.fuel_id = f.id
+JOIN Prices p ON p.fuel_id = f.id
+GROUP BY f.id, f.name, p.sell_price, p.cost
+ORDER BY total_profit DESC;</code></pre><p><b>Margin per fuel = (price - cost) × liters.</b></p>
+<h3>Traffic fines - collection opportunity</h3><p>8 tables: Drivers, Vehicles, Violations, Fines, Payments, Appeals, Officers, Locations. Find unpaid fines &gt; 60 days old with high collection potential.</p><pre dir="ltr"><code>SELECT d.name, v.plate, vio.vtype, f.amount, f.due_at,
+  CAST(julianday('now') - julianday(f.due_at) AS INTEGER) AS days_overdue,
+  CASE WHEN EXISTS (SELECT 1 FROM Appeals WHERE fine_id = f.id) THEN 'in_appeal' ELSE 'collect' END AS recommended_action
+FROM Fines f
+JOIN Violations vio ON vio.id = f.violation_id
+JOIN Vehicles v ON v.id = vio.vehicle_id
+JOIN Drivers d ON d.id = v.driver_id
+LEFT JOIN Payments p ON p.fine_id = f.id
+WHERE p.id IS NULL AND julianday('now') - julianday(f.due_at) &gt; 60
+ORDER BY days_overdue DESC;</code></pre><p><b>Unpaid fines over 60 days.</b></p>
+<h3>Crypto wallet - detecting suspicious transactions</h3><p>8 tables: Wallets, Tokens, Transactions, Contracts, Exchanges, Gas, Bridges, Compliance. Find wallets with suspicious transfers to a preferred exchange.</p><pre dir="ltr"><code>SELECT w1.address AS from_addr, w2.address AS to_addr,
+  COUNT(t.id) AS txn_count,
+  SUM(t.amount) AS total_volume,
+  MIN(t.txn_at) AS first_txn, MAX(t.txn_at) AS last_txn
+FROM Transactions t
+JOIN Wallets w1 ON w1.id = t.from_wallet
+JOIN Wallets w2 ON w2.id = t.to_wallet
+GROUP BY w1.id, w2.id
+HAVING COUNT(t.id) &gt;= 3
+ORDER BY total_volume DESC;</code></pre><p><b>High volume txns to same wallet repeatedly.</b></p>
+<h3>Smart Electricity Meter - Leak Detection</h3><p>8 tables: Households, Meters, Readings, Appliances, Tariffs, Alerts, Bills, Outages. Find households with unusually high nighttime consumption.</p><pre dir="ltr"><code>SELECT h.address,
+  ROUND(AVG(CASE WHEN CAST(strftime('%H', r.reading_at) AS INTEGER) BETWEEN 1 AND 5 THEN r.kwh END), 2) AS avg_night_kwh,
+  ROUND(AVG(CASE WHEN CAST(strftime('%H', r.reading_at) AS INTEGER) BETWEEN 12 AND 18 THEN r.kwh END), 2) AS avg_day_kwh
+FROM Households h
+JOIN Meters m ON m.household_id = h.id
+JOIN Readings r ON r.meter_id = m.id
+GROUP BY h.id, h.address
+HAVING AVG(CASE WHEN CAST(strftime('%H', r.reading_at) AS INTEGER) BETWEEN 1 AND 5 THEN r.kwh END) &gt; 2
+ORDER BY avg_night_kwh DESC;</code></pre><p><b>Night usage abnormally high.</b></p>
+<h3>ABC Analysis - ranking products by revenue</h3><p>8 tables: Products, Categories, Sales, Customers, Stores, Inventory, Promotions, Returns. Rank products as A (top 80% revenue), B (next 15%), C (rest).</p><pre dir="ltr"><code>WITH product_rev AS (
+  SELECT p.id, p.name, SUM(s.revenue) AS revenue
+  FROM Products p JOIN Sales s ON s.product_id = p.id
+  GROUP BY p.id, p.name
+),
+ranked AS (
+  SELECT *, 
+    SUM(revenue) OVER (ORDER BY revenue DESC) AS cum_rev,
+    SUM(revenue) OVER () AS total_rev
+  FROM product_rev
+)
+SELECT name, revenue,
+  ROUND(100.0 * cum_rev / total_rev, 1) AS cum_pct,
+  CASE WHEN cum_rev / total_rev &lt;= 0.8 THEN 'A'
+       WHEN cum_rev / total_rev &lt;= 0.95 THEN 'B'
+       ELSE 'C' END AS abc_class
+FROM ranked ORDER BY revenue DESC;</code></pre><p><b>Cumulative revenue % to classify ABC.</b></p>
+<h3>Generic vs. brand drugs - savings</h3><p>8 tables: Patients, Prescriptions, Drugs, Generics, Pharmacies, Sales, Insurance, Substitutions. Calculate potential savings from switching to generics.</p><pre dir="ltr"><code>SELECT p.name AS patient,
+  d_brand.name AS brand_drug,
+  d_gen.name AS generic_drug,
+  d_brand.price AS brand_price,
+  d_gen.price AS generic_price,
+  d_brand.price - d_gen.price AS savings_per_rx
+FROM Patients p
+JOIN Prescriptions rx ON rx.patient_id = p.id
+JOIN Drugs d_brand ON d_brand.id = rx.drug_id AND d_brand.is_brand = 1
+JOIN Generics g ON g.brand_id = d_brand.id
+JOIN Drugs d_gen ON d_gen.id = g.generic_id
+ORDER BY savings_per_rx DESC;</code></pre><p><b>Brand price - generic price = savings per Rx.</b></p>
+<h3>Life insurance - premium calculation by age and risk</h3><p>8 tables: Customers, Policies, Riders, Beneficiaries, Premiums, Claims, MedicalHistory, RiskFactors. Calculate premium by mortality table.</p><pre dir="ltr"><code>SELECT c.name,
+  2024 - c.birth_year AS age,
+  c.gender,
+  COALESCE((SELECT COUNT(*) FROM MedicalHistory WHERE customer_id = c.id), 0) AS health_issues,
+  COALESCE((SELECT COUNT(*) FROM RiskFactors WHERE customer_id = c.id), 0) AS risk_factors,
+  p.coverage,
+  ROUND(p.coverage * 0.0001 * (2024 - c.birth_year) * 
+        CASE c.gender WHEN 'M' THEN 1.1 ELSE 1.0 END *
+        (1 + 0.5 * COALESCE((SELECT COUNT(*) FROM MedicalHistory WHERE customer_id = c.id), 0)) *
+        (1 + 0.3 * COALESCE((SELECT COUNT(*) FROM RiskFactors WHERE customer_id = c.id), 0)), 0) AS calculated_premium,
+  pr.monthly AS current_premium
+FROM Customers c
+JOIN Policies p ON p.customer_id = c.id
+JOIN Premiums pr ON pr.policy_id = p.id
+ORDER BY calculated_premium DESC;</code></pre><p><b>Premium calc: base + age + gender + risk factors.</b></p>
+<h3>Tourist attractions - ranking by age range</h3><p>8 tables: Attractions, Visitors, Visits, Tickets, Reviews, Photos, Tags, Cities. Find popular attractions in every age group.</p><pre dir="ltr"><code>WITH age_groups AS (
+  SELECT v.id AS visitor_id, a.id AS attraction_id, a.name,
+    CASE WHEN v.age &lt; 18 THEN 'child'
+         WHEN v.age &lt; 40 THEN 'adult' ELSE 'senior' END AS age_group
+  FROM Visitors v JOIN Visits vis ON vis.visitor_id=v.id
+  JOIN Attractions a ON a.id = vis.attraction_id
+),
+ranked AS (
+  SELECT age_group, name, COUNT(*) AS visits,
+    DENSE_RANK() OVER (PARTITION BY age_group ORDER BY COUNT(*) DESC) AS rk
+  FROM age_groups GROUP BY age_group, name
+)
+SELECT age_group, name, visits FROM ranked WHERE rk = 1 ORDER BY age_group;</code></pre><p><b>Top attraction per age group via DENSE_RANK.</b></p>
+<h3>Class schedule - conflict detection</h3><p>8 tables: Schools, Teachers, Subjects, Classes, Rooms, Schedules, Students, Enrollments. Identify conflicts - same time, same teacher/room.</p><pre dir="ltr"><code>SELECT t.name AS teacher, s1.day_of_week, s1.hour,
+  COUNT(*) AS conflict_count,
+  GROUP_CONCAT(s1.class_id) AS class_ids
+FROM Schedules s1
+JOIN Teachers t ON t.id = s1.teacher_id
+GROUP BY s1.teacher_id, s1.day_of_week, s1.hour
+HAVING COUNT(*) &gt; 1
+UNION
+SELECT 'ROOM_' || r.name, s1.day_of_week, s1.hour,
+  COUNT(*),
+  GROUP_CONCAT(s1.class_id)
+FROM Schedules s1
+JOIN Rooms r ON r.id = s1.room_id
+GROUP BY s1.room_id, s1.day_of_week, s1.hour
+HAVING COUNT(*) &gt; 1;</code></pre><p><b>Find teacher/room booked twice same time.</b></p>
+<h3>Live Concert - satisfaction analysis</h3><p>8 tables: Artists, Concerts, Venues, Tickets, Buyers, Reviews, Setlists, MerchSales. Find concerts with a high NPS (promoters - detractors).</p><pre dir="ltr"><code>SELECT c.concert_at,
+  COUNT(r.id) AS responses,
+  SUM(CASE WHEN r.score &gt;= 9 THEN 1 ELSE 0 END) AS promoters,
+  SUM(CASE WHEN r.score &lt;= 6 THEN 1 ELSE 0 END) AS detractors,
+  ROUND(100.0 * (SUM(CASE WHEN r.score &gt;= 9 THEN 1 ELSE 0 END) - 
+                  SUM(CASE WHEN r.score &lt;= 6 THEN 1 ELSE 0 END)) / COUNT(r.id), 1) AS nps
+FROM Concerts c JOIN Reviews r ON r.concert_id = c.id
+GROUP BY c.id, c.concert_at
+ORDER BY nps DESC;</code></pre><p><b>NPS = % promoters (9-10) - % detractors (0-6).</b></p>
+<h3>Construction projects - budget overrun analysis</h3><p>8 tables: Projects, Contractors, Materials, Labor, Budgets, Expenses, Phases, Inspections. Find projects that went over budget by 10%+.</p><pre dir="ltr"><code>SELECT p.name,
+  b.amount AS budget,
+  COALESCE((SELECT SUM(amount) FROM Expenses WHERE project_id = p.id), 0) +
+  COALESCE((SELECT SUM(cost) FROM Labor WHERE project_id = p.id), 0) AS total_spent,
+  ROUND(100.0 * (
+    COALESCE((SELECT SUM(amount) FROM Expenses WHERE project_id = p.id), 0) +
+    COALESCE((SELECT SUM(cost) FROM Labor WHERE project_id = p.id), 0) - b.amount
+  ) / b.amount, 1) AS overage_pct
+FROM Projects p JOIN Budgets b ON b.project_id = p.id
+HAVING overage_pct &gt; 10
+ORDER BY overage_pct DESC;</code></pre><p><b>Total expenses vs budget.</b></p>
+<h3>Garage - frequent repairs by model</h3><p>8 tables: Garages, Vehicles, Owners, Services, Parts, Mechanics, Invoices, Warranties. Find models with 3+ identical repairs within 6 months.</p><pre dir="ltr"><code>SELECT v.make, v.model, v.year, s.problem,
+  COUNT(*) AS recurrence_count
+FROM Vehicles v JOIN Services s ON s.vehicle_id = v.id
+WHERE julianday('now') - julianday(s.service_at) &lt;= 180
+GROUP BY v.make, v.model, v.year, s.problem
+HAVING COUNT(*) &gt;= 3
+ORDER BY recurrence_count DESC;</code></pre><p><b>Same problem 3+ times in 6 months.</b></p>
+<h3>5G analysis - cell occupancy by hour</h3><p>8 tables: Cells, Sectors, Sites, Users, Traffic, Bandwidth, Handovers, Alarms. Identify peak hours by cell where load &gt; 80%.</p><pre dir="ltr"><code>SELECT c.id AS cell_id, strftime('%H', t.traffic_at) AS hour,
+  SUM(t.mb_used) AS total_mb,
+  c.capacity_mb,
+  ROUND(100.0 * SUM(t.mb_used) / c.capacity_mb, 1) AS utilization
+FROM Cells c JOIN Traffic t ON t.cell_id = c.id
+GROUP BY c.id, c.capacity_mb, strftime('%H', t.traffic_at)
+HAVING SUM(t.mb_used) * 1.0 / c.capacity_mb &gt; 0.4
+ORDER BY utilization DESC;</code></pre><p><b>Hour utilization &gt; 80%.</b></p>
+<h3>Role-based analysis - cost vs. output</h3><p>8 tables: Employees, Roles, Salaries, Tasks, Performance, Projects, TimeEntries, Bonuses. Calculate the Cost/Output Ratio for each role.</p><pre dir="ltr"><code>SELECT r.title,
+  COUNT(DISTINCT e.id) AS employees,
+  SUM(s.amount) AS total_salary,
+  SUM(t.hours * p.value / 200) AS contribution,
+  ROUND(SUM(t.hours * p.value / 200) / SUM(s.amount), 2) AS output_per_dollar
+FROM Roles r
+JOIN Employees e ON e.role_id = r.id
+JOIN Salaries s ON s.employee_id = e.id
+JOIN Tasks t ON t.employee_id = e.id
+JOIN Projects p ON p.id = t.project_id
+GROUP BY r.id, r.title
+ORDER BY output_per_dollar DESC;</code></pre><p><b>Project value / total salary cost per role.</b></p>
+<h3>Cart Abandonment - drop-off stages</h3><p>8 tables: Users, Sessions, Carts, CartItems, Checkouts, Payments, Abandonments, Reminders. Identify the stage where customers drop off the most.</p><pre dir="ltr"><code>SELECT stage,
+  COUNT(*) AS abandonments,
+  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM Carts), 1) AS pct_of_carts
+FROM Abandonments
+GROUP BY stage
+ORDER BY abandonments DESC;</code></pre><p><b>Count abandonments by stage.</b></p>
+<h3>Flash Sale - Sales Velocity</h3><p>8 tables: Sales_Events, Products, Inventory, Orders, Items, Discounts, Customers, Notifications. Find flash sales that sold out in under an hour.</p><pre dir="ltr"><code>SELECT se.name,
+  se.started_at,
+  MAX(o.ordered_at) AS last_order,
+  (SELECT SUM(qty) FROM Items i JOIN Orders o2 ON o2.id = i.order_id WHERE o2.event_id = se.id) AS sold,
+  (SELECT qty FROM Inventory WHERE event_id = se.id LIMIT 1) AS allocated,
+  ROUND((julianday(MAX(o.ordered_at)) - julianday(se.started_at)) * 24 * 60, 1) AS sold_in_minutes
+FROM Sales_Events se JOIN Orders o ON o.event_id = se.id
+GROUP BY se.id, se.name, se.started_at;</code></pre><p><b>Sold out time vs event start.</b></p>
+<h3>Game Balance - tiers that lead to return</h3><p>8 tables: Players, Levels, Sessions, Deaths, PowerUps, Quests, Achievements, Difficulty. Identify levels with churn rate &gt; 50%.</p><pre dir="ltr"><code>WITH level_stats AS (
+  SELECT l.num,
+    COUNT(DISTINCT s.player_id) AS attempted,
+    COUNT(DISTINCT (SELECT s2.player_id FROM Sessions s2 JOIN Levels l2 ON l2.id = s2.level_id WHERE l2.num = l.num + 1 AND s2.player_id = s.player_id)) AS completed
+  FROM Levels l JOIN Sessions s ON s.level_id = l.id
+  GROUP BY l.id, l.num
+)
+SELECT num AS level,
+  attempted, completed,
+  ROUND(100.0 * (attempted - completed) / attempted, 1) AS churn_pct
+FROM level_stats
+WHERE 1.0 * (attempted - completed) / attempted &gt; 0.5
+ORDER BY churn_pct DESC;</code></pre><p><b>Players started level vs reached next level.</b></p>
+<h3>Hotels - occupancy by season</h3><p>8 tables: Hotels, Rooms, Bookings, Guests, Rates, Seasons, Reviews, Amenities. Calculate Average Occupancy Rate by season.</p><pre dir="ltr"><code>SELECT s.name AS season,
+  COUNT(b.id) AS bookings,
+  SUM(julianday(b.check_out) - julianday(b.check_in)) AS total_nights,
+  r.rate AS season_rate,
+  SUM((julianday(b.check_out) - julianday(b.check_in)) * r.rate) AS revenue
+FROM Seasons s
+JOIN Rates r ON r.season_id = s.id
+JOIN Bookings b ON b.check_in BETWEEN s.start_at AND s.end_at
+GROUP BY s.id, s.name, r.rate
+ORDER BY revenue DESC;</code></pre><p><b>Bookings per season + nights.</b></p>
+<h3>Smart devices - daily usage pattern</h3><p>8 tables: Houses, Devices, Events, Schedules, Users, Energy, Automation, Voice_Commands. Find devices that haven't been active for 30+ days.</p><pre dir="ltr"><code>SELECT d.dtype, h.address,
+  (SELECT MAX(event_at) FROM Events WHERE device_id = d.id) AS last_use,
+  CAST(julianday('now') - julianday((SELECT MAX(event_at) FROM Events WHERE device_id = d.id)) AS INTEGER) AS days_idle
+FROM Devices d JOIN Houses h ON h.id = d.house_id
+WHERE julianday('now') - julianday((SELECT MAX(event_at) FROM Events WHERE device_id = d.id)) &gt; 30
+ORDER BY days_idle DESC;</code></pre><p><b>Last event &gt; 30 days ago.</b></p>
+<h3>Component sales - dead inventory</h3><p>8 tables: Vendors, Components, Inventory, Sales, Receipts, Returns, Suppliers, Categories. Find components with no movement for 180+ days = dead stock.</p><pre dir="ltr"><code>SELECT c.name, c.id, i.qty, i.last_movement,
+  CAST(julianday('now') - julianday(i.last_movement) AS INTEGER) AS days_idle,
+  CASE WHEN julianday('now') - julianday(i.last_movement) &gt; 180 THEN 'dead_stock' ELSE 'active' END AS status
+FROM Components c JOIN Inventory i ON i.component_id = c.id
+WHERE julianday('now') - julianday(i.last_movement) &gt; 180
+ORDER BY days_idle DESC;</code></pre><p><b>Last movement &gt; 180 days.</b></p>
+<h3>MOOC - completion rates by subject</h3><p>8 tables: Platforms, Courses, Modules, Students, Enrollments, Lectures, Quizzes, Certificates. Calculate completion rate by course category.</p><pre dir="ltr"><code>SELECT c.category,
+  COUNT(e.id) AS enrollments,
+  COUNT(cert.id) AS completions,
+  ROUND(100.0 * COUNT(cert.id) / COUNT(e.id), 1) AS completion_pct
+FROM Courses c
+JOIN Enrollments e ON e.course_id = c.id
+LEFT JOIN Certificates cert ON cert.enrollment_id = e.id
+GROUP BY c.category
+ORDER BY completion_pct DESC;</code></pre><p><b>Completion = certificates / enrollments per category.</b></p>
+<h3>Crypto trading - Whale Activity analysis</h3><p>8 tables: Users, Wallets, Pairs, Orders, Trades, Volumes, Fees, Holdings. Find users with orders &gt; $100K who moved the market.</p><pre dir="ltr"><code>SELECT u.name,
+  COUNT(o.id) AS large_orders,
+  SUM(o.amount * o.price) AS total_volume,
+  ROUND(SUM(o.amount * o.price) / 1000000, 2) AS volume_millions
+FROM Users u JOIN Orders o ON o.user_id = u.id
+WHERE o.amount * o.price &gt; 100000
+GROUP BY u.id, u.name
+ORDER BY total_volume DESC;</code></pre><p><b>Orders &gt; $100K, count per user.</b></p>
+<h3>Sales by category</h3><p>3 tables: Products, Categories, Sales. Compute total revenue per category.</p><pre dir="ltr"><code>SELECT c.name AS category, SUM(s.amount) AS total_revenue
+FROM Categories c
+JOIN Products p ON p.category_id = c.id
+JOIN Sales s ON s.product_id = p.id
+GROUP BY c.id, c.name
+ORDER BY total_revenue DESC;</code></pre><p><b>GROUP BY + SUM.</b></p>
+<h3>Students with a grade above 80</h3><p>3 tables: Students, Courses, Grades. Find students with an average above 80.</p><pre dir="ltr"><code>SELECT s.name, ROUND(AVG(g.grade), 1) AS avg_grade
+FROM Students s
+JOIN Grades g ON g.student_id = s.id
+GROUP BY s.id, s.name
+HAVING AVG(g.grade) &gt; 80;</code></pre><p><b>AVG + HAVING.</b></p>
+<h3>Active players this week</h3><p>4 tables: Players, Games, Sessions, Achievements. Find players who logged in during the last 7 days.</p><pre dir="ltr"><code>SELECT DISTINCT p.name
+FROM Players p
+JOIN Sessions s ON s.player_id = p.id
+WHERE julianday('now') - julianday(s.started_at) &lt;= 7
+ORDER BY p.name;</code></pre><p><b>Date filter + DISTINCT.</b></p>
+<h3>Completed shipments</h3><p>3 tables: Drivers, Packages, Deliveries. Count deliveries per driver.</p><pre dir="ltr"><code>SELECT d.name, 
+  COUNT(CASE WHEN del.status='delivered' THEN 1 END) AS completed
+FROM Drivers d
+LEFT JOIN Deliveries del ON del.driver_id = d.id
+GROUP BY d.id, d.name
+ORDER BY completed DESC;</code></pre><p><b>Conditional COUNT.</b></p>
+<h3>Average price per city</h3><p>3 tables: Cities, Properties, Listings. Calculate the average price per city.</p><pre dir="ltr"><code>SELECT c.name, ROUND(AVG(l.price), 0) AS avg_price
+FROM Cities c
+JOIN Properties p ON p.city_id = c.id
+JOIN Listings l ON l.property_id = p.id
+GROUP BY c.id, c.name
+ORDER BY avg_price DESC;</code></pre><p><b>AVG by city.</b></p>
+<h3>Posts with comments</h3><p>3 tables: Users, Posts, Comments. Find posts with 3+ comments.</p><pre dir="ltr"><code>SELECT p.content, u.name AS author, COUNT(c.id) AS comment_count
+FROM Posts p
+JOIN Users u ON u.id = p.user_id
+JOIN Comments c ON c.post_id = p.id
+GROUP BY p.id, p.content, u.name
+HAVING COUNT(c.id) &gt;= 3
+ORDER BY comment_count DESC;</code></pre><p><b>HAVING COUNT.</b></p>
+<h3>Goal-scoring players</h3><p>3 tables: Teams, Players, Goals. Rank players by goals.</p><pre dir="ltr"><code>SELECT p.name, t.name AS team, COUNT(g.id) AS goals
+FROM Players p
+JOIN Teams t ON t.id = p.team_id
+LEFT JOIN Goals g ON g.player_id = p.id
+GROUP BY p.id, p.name, t.name
+ORDER BY goals DESC;</code></pre><p><b>COUNT + ORDER.</b></p>
+<h3>Pets by owner</h3><p>4 tables: Owners, Pets, Vaccines, Visits. Count pets and visits for each owner.</p><pre dir="ltr"><code>SELECT o.name, COUNT(DISTINCT p.id) AS pets, COUNT(DISTINCT v.id) AS visits
+FROM Owners o
+JOIN Pets p ON p.owner_id = o.id
+LEFT JOIN Visits v ON v.pet_id = p.id
+GROUP BY o.id, o.name;</code></pre><p><b>COUNT DISTINCT.</b></p>
+<h3>Workouts per week</h3><p>3 tables: Members, Workouts, Sessions. Find members with 3+ workouts this week.</p><pre dir="ltr"><code>SELECT m.name, COUNT(s.id) AS workouts_this_week
+FROM Members m
+JOIN Sessions s ON s.member_id = m.id
+WHERE julianday('now') - julianday(s.started_at) &lt;= 7
+GROUP BY m.id, m.name
+HAVING COUNT(s.id) &gt;= 3;</code></pre><p><b>Date filter + HAVING.</b></p>
+<h3>Popular Products in a Coffee Shop</h3><p>3 tables: Items, Orders, OrderItems. Rank products by sales.</p><pre dir="ltr"><code>SELECT i.name, SUM(oi.qty) AS units_sold, SUM(oi.qty * i.price) AS revenue
+FROM Items i
+JOIN OrderItems oi ON oi.item_id = i.id
+GROUP BY i.id, i.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM(qty) + price.</b></p>
+<h3>Survey results</h3><p>3 tables: Surveys, Questions, Responses. Count responses per question.</p><pre dir="ltr"><code>SELECT q.text, COUNT(r.id) AS response_count
+FROM Questions q
+LEFT JOIN Responses r ON r.question_id = q.id
+GROUP BY q.id, q.text
+ORDER BY response_count DESC;</code></pre><p><b>COUNT per question.</b></p>
+<h3>Books by author</h3><p>3 tables: Authors, Books, Sales. Sum sales per author.</p><pre dir="ltr"><code>SELECT a.name, COUNT(DISTINCT b.id) AS books, SUM(s.qty) AS total_sold
+FROM Authors a
+JOIN Books b ON b.author_id = a.id
+JOIN Sales s ON s.book_id = b.id
+GROUP BY a.id, a.name
+ORDER BY total_sold DESC;</code></pre><p><b>SUM hierarchical.</b></p>
+<h3>Monthly operations</h3><p>3 tables: Customers, Accounts, Transactions. Count monthly transactions.</p><pre dir="ltr"><code>SELECT c.name, strftime('%Y-%m', t.txn_at) AS month, COUNT(*) AS txn_count
+FROM Customers c
+JOIN Accounts a ON a.customer_id = c.id
+JOIN Transactions t ON t.account_id = a.id
+GROUP BY c.id, c.name, strftime('%Y-%m', t.txn_at)
+ORDER BY month, c.name;</code></pre><p><b>GROUP BY month.</b></p>
+<h3>Active subscribers</h3><p>3 tables: Magazines, Readers, Subscriptions. Count active subscribers.</p><pre dir="ltr"><code>SELECT m.title, COUNT(s.id) AS active_subs
+FROM Magazines m
+LEFT JOIN Subscriptions s ON s.magazine_id = m.id AND s.status = 'active'
+GROUP BY m.id, m.title
+ORDER BY active_subs DESC;</code></pre><p><b>WHERE status.</b></p>
+<h3>Active prescriptions</h3><p>3 tables: Patients, Drugs, Prescriptions. Count active prescriptions per patient.</p><pre dir="ltr"><code>SELECT p.name, COUNT(rx.id) AS active_rx
+FROM Patients p
+LEFT JOIN Prescriptions rx ON rx.patient_id = p.id AND rx.status = 'active'
+GROUP BY p.id, p.name
+ORDER BY active_rx DESC;</code></pre><p><b>WHERE + COUNT.</b></p>
+<h3>Daily shipments</h3><p>3 tables: Couriers, Orders, Deliveries. Summarize daily deliveries per courier.</p><pre dir="ltr"><code>SELECT c.name, date(d.delivered_at) AS day, COUNT(d.id) AS deliveries, SUM(o.total) AS revenue
+FROM Couriers c
+JOIN Deliveries d ON d.courier_id = c.id
+JOIN Orders o ON o.id = d.order_id
+GROUP BY c.id, c.name, date(d.delivered_at)
+ORDER BY revenue DESC;</code></pre><p><b>SUM + GROUP BY.</b></p>
+<h3>Photographers by orders</h3><p>3 tables: Photographers, Sessions, Photos. Rank photographers by number of photos.</p><pre dir="ltr"><code>SELECT p.name, COUNT(DISTINCT s.id) AS sessions, COUNT(ph.id) AS photos
+FROM Photographers p
+JOIN Sessions s ON s.photographer_id = p.id
+JOIN Photos ph ON ph.session_id = s.id
+GROUP BY p.id, p.name
+ORDER BY photos DESC;</code></pre><p><b>COUNT through chain.</b></p>
+<h3>Active volunteers</h3><p>3 tables: Volunteers, Organizations, Shifts. Find volunteers with 5+ shifts.</p><pre dir="ltr"><code>SELECT v.name, COUNT(s.id) AS shifts
+FROM Volunteers v
+JOIN Shifts s ON s.volunteer_id = v.id
+GROUP BY v.id, v.name
+HAVING COUNT(s.id) &gt;= 5
+ORDER BY shifts DESC;</code></pre><p><b>HAVING.</b></p>
+<h3>Wineries by sales</h3><p>3 tables: Wineries, Wines, Sales. Sum revenue by winery.</p><pre dir="ltr"><code>SELECT w.name, SUM(s.qty * wn.price) AS revenue
+FROM Wineries w
+JOIN Wines wn ON wn.winery_id = w.id
+JOIN Sales s ON s.wine_id = wn.id
+GROUP BY w.id, w.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM with multiplication.</b></p>
+<h3>Items with no bid</h3><p>3 tables: Items, Categories, Bids. Find items that didn't receive a bid.</p><pre dir="ltr"><code>SELECT i.name, c.name AS category
+FROM Items i
+JOIN Categories c ON c.id = i.category_id
+LEFT JOIN Bids b ON b.item_id = i.id
+WHERE b.id IS NULL;</code></pre><p><b>LEFT JOIN + IS NULL.</b></p>
+<h3>Plumbers with orders</h3><p>3 tables: Plumbers, Jobs, Invoices. Sum revenue per plumber.</p><pre dir="ltr"><code>SELECT p.name, COUNT(j.id) AS jobs, SUM(i.amount) AS revenue
+FROM Plumbers p
+JOIN Jobs j ON j.plumber_id = p.id
+JOIN Invoices i ON i.job_id = j.id
+GROUP BY p.id, p.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM.</b></p>
+<h3>Lessons that need more room</h3><p>3 tables: Instructors, Classes, Bookings. Find classes with fewer than 3 participants.</p><pre dir="ltr"><code>SELECT c.name, c.capacity, COUNT(b.id) AS booked
+FROM Classes c
+LEFT JOIN Bookings b ON b.class_id = c.id
+GROUP BY c.id, c.name, c.capacity
+HAVING COUNT(b.id) &lt; 3
+ORDER BY booked;</code></pre><p><b>HAVING &lt; N.</b></p>
+<h3>Chess players with wins</h3><p>3 tables: Players, Tournaments, Games. Count wins for each player.</p><pre dir="ltr"><code>SELECT p.name, COUNT(g.id) AS wins
+FROM Players p
+LEFT JOIN Games g ON g.winner_id = p.id
+GROUP BY p.id, p.name
+ORDER BY wins DESC;</code></pre><p><b>JOIN winner.</b></p>
+<h3>Carpentry projects</h3><p>3 tables: Carpenters, Projects, Materials. Summarize material cost per project.</p><pre dir="ltr"><code>SELECT p.name AS project, c.name AS carpenter, SUM(m.cost) AS total_materials
+FROM Projects p
+JOIN Carpenters c ON c.id = p.carpenter_id
+JOIN Materials m ON m.project_id = p.id
+GROUP BY p.id, p.name, c.name
+ORDER BY total_materials DESC;</code></pre><p><b>SUM per project.</b></p>
+<h3>Popular recipes</h3><p>3 tables: Chefs, Recipes, Ratings. Rank recipes by average rating.</p><pre dir="ltr"><code>SELECT r.name, ROUND(AVG(rt.stars), 2) AS avg_rating, COUNT(rt.id) AS ratings
+FROM Recipes r
+JOIN Ratings rt ON rt.recipe_id = r.id
+GROUP BY r.id, r.name
+ORDER BY avg_rating DESC;</code></pre><p><b>AVG.</b></p>
+<h3>Popular lessons</h3><p>3 tables: Classes, Trainers, Bookings. Find classes with 5+ registrations.</p><pre dir="ltr"><code>SELECT c.name, t.name AS trainer, COUNT(b.id) AS bookings
+FROM Classes c
+JOIN Trainers t ON t.id = c.trainer_id
+JOIN Bookings b ON b.class_id = c.id
+GROUP BY c.id, c.name, t.name
+HAVING COUNT(b.id) &gt;= 5
+ORDER BY bookings DESC;</code></pre><p><b>HAVING 5+.</b></p>
+<h3>Success rate in the quiz</h3><p>3 tables: Quizzes, Questions, Answers. Calculate the % correct for each quiz.</p><pre dir="ltr"><code>SELECT q.name,
+  COUNT(a.id) AS total_answers,
+  SUM(a.correct) AS correct_count,
+  ROUND(100.0 * SUM(a.correct) / COUNT(a.id), 1) AS success_rate
+FROM Quizzes q
+JOIN Questions qu ON qu.quiz_id = q.id
+JOIN Answers a ON a.question_id = qu.id
+GROUP BY q.id, q.name
+ORDER BY success_rate DESC;</code></pre><p><b>Percentage of correct.</b></p>
+<h3>Popular chapters</h3><p>3 tables: Shows, Episodes, Listens. Rank episodes by listens.</p><pre dir="ltr"><code>SELECT e.title, COUNT(l.id) AS listens
+FROM Episodes e
+LEFT JOIN Listens l ON l.episode_id = e.id
+GROUP BY e.id, e.title
+ORDER BY listens DESC;</code></pre><p><b>COUNT + ORDER.</b></p>
+<h3>Popular brands</h3><p>3 tables: Brands, Products, Sales. Rank brands by revenue.</p><pre dir="ltr"><code>SELECT b.name, SUM(s.amount) AS revenue
+FROM Brands b
+JOIN Products p ON p.brand_id = b.id
+JOIN Sales s ON s.product_id = p.id
+GROUP BY b.id, b.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM hierarchical.</b></p>
+<h3>Student progress score</h3><p>3 tables: Coaches, Students, Assessments. Calculate the improvement from first score to last.</p><pre dir="ltr"><code>SELECT s.name,
+  MIN(a.score) AS first_score,
+  MAX(a.score) AS latest_score,
+  MAX(a.score) - MIN(a.score) AS improvement
+FROM Students s
+JOIN Assessments a ON a.student_id = s.id
+GROUP BY s.id, s.name
+ORDER BY improvement DESC;</code></pre><p><b>MIN vs MAX score.</b></p>
+<h2>All exercises on this page (400)</h2>
+<ol><li>The 5 categories with the most revenue</li><li>Doctors' workload</li><li>Ranking students with complex requirements</li><li>Identifying suspicious activity in accounts</li><li>Streaming user engagement analysis</li><li>Loyal hotel guests</li><li>Identifying opinion leaders</li><li>Driver Performance in a Ride Service</li><li>Delivery performance analysis</li><li>Restaurant dish analysis</li><li>Real estate market analysis</li><li>Insurance analysis: payments/claims ratio</li><li>Airline Traffic Analysis</li><li>Player behavior analysis</li><li>Final challenge: complex HR analytics</li><li>Identifying viral content</li><li>Analysis of student progress in courses</li><li>Fitness Tracking - Personal Records</li><li>Profitable traders analysis - in crypto</li><li>Top artists by region</li><li>Mobile customers at Churn risk analysis</li><li>Threat Detection in Information Security</li><li>Recruitment success analysis</li><li>Investment portfolio performance</li><li>Pharmacy sales analysis</li><li>Optimization of couriers</li><li>Smart home device analysis</li><li>Auto insurance claims analysis</li><li>Analysis of delays in projects</li><li>Commercial electricity consumption analysis</li><li>NBA player analysis</li><li>Newspaper Writers' Performance Analysis</li><li>Vacation booking analysis</li><li>Analysis of public service request submissions</li><li>Agricultural yield analysis</li><li>Supply Chain Optimization</li><li>Nonprofit donation analysis</li><li>Marketing campaign analysis</li><li>Factory quality analysis</li><li>Cloud usage analysis</li><li>Air quality analysis</li><li>Monthly subscription service analysis</li><li>Bond and rental analysis</li><li>IoT devices analysis</li><li>Private lesson analysis</li><li>Loyalty program analysis</li><li>Legal case analysis</li><li>Public transportation analysis</li><li>Advertising analysis</li><li>Genome analysis - medical research</li><li>Detecting phishing in email</li><li>Analysis of transactions suspected of tax evasion</li><li>Robot Performance Optimization</li><li>ICU Patient Analysis</li><li>Electric charging network analysis</li><li>Analysis of Numeric Questions in a Library</li><li>Remote Medical Consultations Analysis</li><li>A veterinary clinic</li><li>Solar systems analysis</li><li>Gym subscribers analysis</li><li>Used car market</li><li>Mobile App Analytics</li><li>Online banking activity</li><li>Auction sales analysis</li><li>Restaurant order analysis</li><li>Hotel occupancy and cancellations</li><li>Corporate survey analysis</li><li>Equipment rental</li><li>Influencer marketing</li><li>Gaming events analysis</li><li>Streaming device analysis</li><li>ATM transaction analysis</li><li>Border crossings analysis</li><li>Mail and package analysis</li><li>Drone delivery analysis</li><li>Smart parking analysis</li><li>NFT trading analysis</li><li>Dating App Analysis</li><li>Podcast analysis</li><li>Record label analysis</li><li>Movie production analysis</li><li>Concert tour analysis</li><li>Sports betting analysis</li><li>Online casino analysis</li><li>Lottery analysis</li><li>Ski resort analysis</li><li>Shipping analysis</li><li>Shipping company analysis</li><li>Amusement park analysis</li><li>Zoo analysis</li><li>Wine cellar management</li><li>Emissions rights trading</li><li>Antiques market analysis</li><li>Beach club management</li><li>Aquarium management</li><li>Stable and riding</li><li>Festival management</li><li>Travel agencies</li><li>Talent agency</li><li>Final challenge: analytics for a social-business metrics system</li><li>Air Pollution Sources Analysis</li><li>Detecting insurance fraud</li><li>Cloud cost optimization</li><li>Vehicle fleet management</li><li>Sporting goods retail</li><li>Theater and performances</li><li>Logistics warehouse management</li><li>SOC center - security monitoring</li><li>Online course performance</li><li>Digital government services</li><li>Detecting bank fraud</li><li>Vaccine distribution</li><li>Carpooling</li><li>Restaurant chain</li><li>Municipal property tax</li><li>Cellular network quality</li><li>Health insurance claims</li><li>Auto spare parts</li><li>Pet adoption</li><li>Power stations</li><li>TV series production</li><li>Solar farms</li><li>Crowdfunding</li><li>VR games</li><li>Master challenge: multi-domain analytics system</li><li>Bank fraud detection - multi-layer analysis</li><li>Cohort Analysis of ARR and Churn</li><li>Churn prediction in Telecom - a multi-dimensional risk model</li><li>Loss Ratio calculation in multi-line insurance</li><li>PnL Calculation and Trader Performance</li><li>At-risk patients analysis - healthcare system</li><li>Multi-stage shipment performance analysis</li><li>Identifying stars in HR - advanced model</li><li>Shortage and Inventory Efficiency Analysis</li><li>Academic risk model - students at the edge</li><li>Flight Route Profitability Analysis</li><li>Restaurant profitability analysis</li><li>LTV analysis and player retention</li><li>Influence analysis on a social network</li><li>Multivariate Real Estate Market Analysis</li><li>Ride-Sharing Profitability Analysis</li><li>Content analysis and retention in Streaming</li><li>Multi-district election analysis</li><li>Player and team analysis</li><li>Quality analysis and production times</li><li>Advanced credit risk model - 10 tables</li><li>Full conversion funnel analysis - 10 tables</li><li>Treatment ROI analysis - 10 tables</li><li>Supply chain optimization - 10 tables</li><li>Comprehensive HR Analysis - 10 Tables</li><li>Financial social network analysis - 10 tables</li><li>Comprehensive education system - 10 tables</li><li>Multi-sided Marketplace analysis - 10 tables</li><li>Power Grid Analysis - 10 Tables</li><li>Full aviation operations analysis - 10 tables</li><li>Finding popular songs in a row - Music Streaming</li><li>Hotel room occupancy - overlap calculation</li><li>Crypto trading profitability analysis - LIFO/FIFO</li><li>Recursive employee hierarchy - manager down</li><li>Users with a streak of daily logins - 5+ days</li><li>Calculating median salary by department</li><li>The 3 top-selling products in each category (Top-N with ties)</li><li>Retention analysis - players who returned the day after signing up</li><li>High stadium traffic - 3+ consecutive days</li><li>Monthly trips analysis - what's the cancellation rate?</li><li>Box Office analysis - position 2 in every genre</li><li>Peak-hour analysis for shared bikes</li><li>Funnel Analysis - order to delivery</li><li>Ad ROI analysis - Attribution calculation</li><li>Progressive tax calculation - brackets</li><li>Duolingo - Maintaining a Learning Streak</li><li>Churn and Reactivation analysis - SaaS</li><li>The N-th highest in each department</li><li>Greedy inventory allocation algorithm</li><li>Conversation analysis - first and last message in each conversation</li><li>Stock Options analysis - vesting schedule</li><li>Critical Path - Recursive Dependencies</li><li>Identifying Arbitrage opportunities between exchanges</li><li>Cyberattack analysis - anomalous patterns</li><li>Goodreads - recommendations by similarity</li><li>Identifying problematic servers - 99th percentile</li><li>Survey Analysis - Cross-Referencing Answers</li><li>Pharmacy system - drug interactions</li><li>League table - points and goal ratio calculation</li><li>YouTube viewership analysis - peak hours and boosts</li><li>Airbnb - occupancy and dynamic pricing analysis</li><li>Analysis of the imbalance between supply and demand</li><li>Warehouse picking route optimization</li><li>MRR Movement Analysis - New/Upgrade/Downgrade/Churn</li><li>Content recommendations - Collaborative Filtering</li><li>ER analysis - wait times by urgency</li><li>Stock screening - calculating momentum and volatility</li><li>Call Center Analysis - First Call Resolution</li><li>Wedding planning - vendor optimization</li><li>AWS billing analysis - waste detection</li><li>Family Tree - Find Distant Relations</li><li>Bestseller Analysis in Publishing</li><li>Gym member analysis - churn prediction</li><li>Auto claims analysis - risk factors</li><li>Art sales - trend detection by period</li><li>Blog performance analysis - peak hours and topics</li><li>Car dealership - sales-period index</li><li>Hotel Chain - Cross-Property Analysis</li><li>Precision agriculture analysis - output vs. input</li><li>E-sports tournaments - Elo rating model</li><li>Dating app - mutual match metric</li><li>Voting system - identifying swing cities</li><li>Delivery service - optimal route calculation</li><li>Coupon analysis - impact on AOV</li><li>Bus line analysis - delays and occupancy</li><li>Wildlife Tracking - Migration Patterns</li><li>Podcast analysis - episode completion rate</li><li>Ad agency analysis - ROI by client</li><li>Currency trading - identifying profitable pairs</li><li>Professional union analysis - pay and workload</li><li>Health inspections - risk score calculation</li><li>Coursera - course completion rate by track</li><li>Cohort Analysis - club member retention by month of joining</li><li>Traffic analysis - bottleneck identification</li><li>Nonprofit - donor analysis and campaign effectiveness</li><li>Subscription Box - product bundling analysis</li><li>Newspaper analysis - articles that outlast the news</li><li>Loan approval - automatic decision model</li><li>Forest fire management system</li><li>Airport operational analysis</li><li>Public auction - Second-Price</li><li>SEO analysis - profitable keywords</li><li>Call center - wait times by queue length</li><li>Deliveries analysis - peak-hour efficiency</li><li>Fraud detection - Velocity Check</li><li>Chatbot analysis - unanswered questions</li><li>Seasonal cohort - ice cream sales by temp.</li><li>Post virality - K-Factor calculation</li><li>Search analysis - queries with no results</li><li>Email Funnel - Sent→Opened→Clicked→Converted</li><li>Dynamic Pricing Model - Taxis</li><li>Sports betting analysis - ROI by type</li><li>Referral Program - Cumulative ROI</li><li>Payroll calculation - overtime and contributions</li><li>DAU/MAU + Stickiness Ratio</li><li>Readmission rate after discharge (Readmission)</li><li>Vineyard analysis - quality by conditions</li><li>Security camera analysis - peak hours</li><li>Newsletter - opt-out analysis</li><li>Forex trading - Spread calculation on pairs</li><li>Pet store analysis - products that lead to repeat visits</li><li>Library - analysis of overdue items and losses</li><li>Training partners system - Match search</li><li>Consecutive flight delays - delay pattern</li><li>Licensing system - document wait times</li><li>Pharmacy - critical inventory</li><li>ISP analysis - speeds vs. needs</li><li>Rental market - price analysis by neighborhood</li><li>Marathon analysis - rankings by category</li><li>Gas station - profitability analysis by fuel</li><li>Escrow System - Transaction Approval</li><li>Traffic fines - collection opportunity</li><li>Volunteer management - hour aggregations</li><li>DRM - Password Sharing Detection</li><li>Crypto wallet - detecting suspicious transactions</li><li>Solar panels - output by hours of daylight</li><li>Wedding venues - occupancy and revenue</li><li>Smart Electricity Meter - Leak Detection</li><li>Veterinarian - Vaccinations Past Due</li><li>Taxis - license analysis by profitability</li><li>ABC Analysis - ranking products by revenue</li><li>SMS analysis - activity patterns by hour</li><li>Investment analysis - portfolio diversification</li><li>Generic vs. brand drugs - savings</li><li>Soccer - player form by goals-per-minute</li><li>Life insurance - premium calculation by age and risk</li><li>Wishlist analysis - conversion to purchase</li><li>Last Mile - last-leg delivery efficiency</li><li>Tourist attractions - ranking by age range</li><li>Inactive accounts - dormant accounts</li><li>Restaurant - analysis of the most profitable hour</li><li>Class schedule - conflict detection</li><li>Crypto mining - miner ROI estimate</li><li>CI/CD - Pipeline Failures analysis</li><li>Live Concert - satisfaction analysis</li><li>B2B tenders - ranking winning vendors</li><li>Medical insurance claims - billing anomalies</li><li>Construction projects - budget overrun analysis</li><li>Bookstore - demand vs. supply per title</li><li>Personal training - progress metrics calculation</li><li>Garage - frequent repairs by model</li><li>Support - resolution time by priority</li><li>5G analysis - cell occupancy by hour</li><li>Organized tours - satisfaction by guide</li><li>Vending machines - the products leading in sales</li><li>Role-based analysis - cost vs. output</li><li>POS - Register Analysis by Hour</li><li>Sorting - staffing vs. load</li><li>Cart Abandonment - drop-off stages</li><li>Fund-of-funds - investment allocation</li><li>Cross-Dock - Utilization Efficiency</li><li>Flash Sale - Sales Velocity</li><li>Influencer ROI - effectiveness calculation</li><li>Loyalty programs - tiers and upgrades</li><li>Game Balance - tiers that lead to return</li><li>Brokers - Listing→Sale rate</li><li>Hotels - occupancy by season</li><li>OEE - Overall Equipment Effectiveness</li><li>Streaming - Royalties calculation per artist</li><li>Smart devices - daily usage pattern</li><li>Health insurance - coordinated claims</li><li>Online Ordering - rate of cancelled orders</li><li>Component sales - dead inventory</li><li>Retake exam B - students who failed 2+ courses</li><li>Restaurant chain - branch comparison</li><li>MOOC - completion rates by subject</li><li>Poker - player ranking by Hand Win Rate</li><li>Account Management - accounts at risk</li><li>Crypto trading - Whale Activity analysis</li><li>Capstone challenge - 315 SQL questions!</li><li>Sales by category</li><li>Employees by department</li><li>Customers who spend the most</li><li>Students with a grade above 80</li><li>Patients' most recent visits</li><li>Accounts with a low balance</li><li>Active players this week</li><li>Average price per dish</li><li>Active users for the program</li><li>Completed shipments</li><li>Pending claims</li><li>Popular artists</li><li>Average price per city</li><li>Calls by customer</li><li>Flights by destination</li><li>Posts with comments</li><li>Investments by manager</li><li>Goal-scoring players</li><li>Books borrowed</li><li>Cars by manufacturer</li><li>Pets by owner</li><li>Popular content</li><li>Effective campaigns</li><li>Workouts per week</li><li>Top contributors</li><li>Results by candidate</li><li>Popular Products in a Coffee Shop</li><li>Active users in the forum</li><li>Items sold</li><li>Survey results</li><li>Available tickets</li><li>Books by author</li><li>Cinema occupancy</li><li>Book queues</li><li>Monthly operations</li><li>Treatments this month</li><li>Best-selling bakery products</li><li>Active subscribers</li><li>Active wallets</li><li>Plants that need watering</li><li>Active prescriptions</li><li>Popular workouts</li><li>Popular guides</li><li>Daily shipments</li><li>Scores by category</li><li>Open positions by field</li><li>Photographers by orders</li><li>Popular chapters</li><li>Active volunteers</li><li>Leading brands</li><li>Popular suppliers</li><li>Wineries by sales</li><li>Coaches by results</li><li>Workshops with full registration</li><li>Items with no bid</li><li>Popular bus routes</li><li>The best pizzerias</li><li>Plumbers with orders</li><li>Popular tattoo artists</li><li>Students by class</li><li>Lessons that need more room</li><li>Best-selling toys</li><li>Chess players with wins</li><li>The most in-demand shows</li><li>Active cyclists</li><li>Carpentry projects</li><li>Popular flowers</li><li>Most sought-after driving instructors</li><li>Popular recipes</li><li>Top donation funds</li><li>Active prescriptions</li><li>Popular lessons</li><li>Leading guides</li><li>Daily shipments</li><li>Success rate in the quiz</li><li>Open positions</li><li>Photos by photographer</li><li>Popular chapters</li><li>Volunteer hours</li><li>Popular brands</li><li>Leading suppliers</li><li>Wineries by sales</li><li>Student progress score</li><li>Popular lectures</li><li>Items with no bids</li></ol>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script src="../assets/data/sql-algorithms-4dcbdba5d4.js"></script>
 
 

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Power BI教程与模拟器 —— 免费学习DAX和仪表板 | SQL.course</title>
@@ -991,6 +996,7 @@ body.dragging-field .field-zone{background:rgba(76,201,240,.05);outline:2px dash
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="he_IL">
 <meta property="og:locale:alternate" content="en_US">
+<style id="topbar-wrap-fix">.topbar .lang-flags{align-items:center}.topbar .lang-flags{flex-direction:row}.topbar .lang-flags a{white-space:nowrap;height:auto;text-decoration:none}.topbar .lang-flags a:not(.topnav-link):not([style]){color:inherit}@media(max-width:900px){body{padding-bottom:0!important}.topbar{height:auto;min-height:52px;padding-top:6px;padding-bottom:6px;row-gap:6px}.topbar .lang-flags{height:auto}.topbar .tb-sep{display:none}}</style>
 </head>
 <body>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
@@ -1748,6 +1754,96 @@ body.dragging-field .field-zone{background:rgba(76,201,240,.05);outline:2px dash
       </div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>Power BI教程与模拟器 —— 免费学习DAX和仪表板</h2>
+<p>一个互动的 Power BI 模拟器：从零开始学习 DAX，通过拖动字段构建仪表板，并在真实的 NBA 数据上动手练习。40 道分级练习、即时反馈，完全免费且无需安装。</p>
+<h2>单元 0：入门</h2>
+<h3>显示一整张表</h3><p>DAX（数据分析表达式）是 Power BI 的公式语言。在本课程中，我们将<b>从零开始一步一步</b>学习它。<br><br>首先要知道的：要“运行”一个查询并看到结果，你总是以单词 <b>EVALUATE</b> 开始。在它之后，你写<b>一个返回表的表达式</b>。<br><br>最简单的：写一个表名。我们来试试！ 在我们计算任何东西之前，先看看数据里有什么。最简单的方式：显示整张表。 显示整张 player_stats 表。只需写 EVALUATE，后面跟表名。</p><pre dir="ltr"><code>EVALUATE
+player_stats</code></pre>
+<h3>显示球队表</h3><p>我们有 3 张表：player_stats（球员）、team_stats（球队）、game_info（比赛）。我们来显示 team_stats 表。 显示整张 team_stats 表。</p><pre dir="ltr"><code>EVALUATE
+team_stats</code></pre>
+<h2>单元 1：选择列</h2>
+<h3>只显示姓名和得分</h3><p>通常你不想要<b>所有</b>的列——只要其中几列。为此你使用 <b>SELECTCOLUMNS</b>。<br><br>结构：<br><code>SELECTCOLUMNS(table, "display name", column, ...)</code><br><br>注意：要引用一个列，你写 <b>table_name[column_name]</b>——方括号表示一个列。 预算团队想要一份精简的报表——只要球员的姓名和得分，不要所有其他的列。 只显示 player_stats 中的 player 和 PTS 列，表头为 "Player" 和 "Points"。</p><pre dir="ltr"><code>EVALUATE
+SELECTCOLUMNS(player_stats, "Player", player_stats[player], "Points", player_stats[PTS])</code></pre>
+<h3>挑选 3 列</h3><p>现在练习：教练想看到每名球员的姓名、球队和得分。 显示 3 列：player、team、PTS（显示名称随你喜欢）。</p><pre dir="ltr"><code>EVALUATE
+SELECTCOLUMNS(player_stats, "Player", player_stats[player], "Team", player_stats[team], "PTS", player_stats[PTS])</code></pre>
+<h2>单元 2：筛选行</h2>
+<h3>得分超过 25 分的球员</h3><p>到目前为止我们显示了<b>所有</b>的行。但通常你只想要其中一些——例如“只要得分超过 25 分的球员”。<br><br>为此有 <b>FILTER</b>：<br><code>FILTER(table, condition)</code><br><br>条件是一个逻辑表达式，比如 <code>player_stats[PTS] &gt; 25</code>。只有满足它的行才会保留。 球探正在寻找“球星”——得分超过 25 分的球员。 只显示 PTS 大于 25 的球员。</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, player_stats[PTS] &gt; 25)</code></pre>
+<h3>按文本筛选</h3><p>湖人（LAL）的经理只想看到他们自己的球员。 只显示 "LAL" 球队的球员。</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, player_stats[team] = "LAL")</code></pre>
+<h3>两个条件一起</h3><p>球探在寻找一名特定的球员：既是得分手（PTS&gt;25）又是组织者（AST&gt;5）。 显示同时满足两个条件的球员：PTS&gt;25 且 AST&gt;5。</p><pre dir="ltr"><code>EVALUATE
+FILTER(player_stats, AND(player_stats[PTS] &gt; 25, player_stats[AST] &gt; 5))</code></pre>
+<h2>单元 3：排序与 Top</h2>
+<h3>前 5 名球员</h3><p>想要“5 名最佳球员”？使用 <b>TOPN</b>：<br><code>TOPN(how_many, table, by_what, order)</code><br><br>例如 TOPN(5, player_stats, player_stats[PTS], 0)——得分最多的 5 名球员。顺序：0 或 DESC = 降序（最高的在前），1 或 ASC = 升序。 市场部正在为联盟得分前 5 的球员准备一张海报。 显示得分最多的 5 名球员（从高到低）。</p><pre dir="ltr"><code>EVALUATE
+TOPN(5, player_stats, player_stats[PTS], 0)</code></pre>
+<h2>单元 4：计算</h2>
+<h3>总得分</h3><p>到目前为止我们返回的是表。但如果我们想要<b>一个单一的数字</b>——例如“总得分”呢？<br><br>问题：EVALUATE 必须返回<b>一张表</b>，而不是单个数字。解决方法：<b>ROW</b> 把一个数字包进一张单行表中：<br><code>ROW("name", SUM(table[column]))</code><br><br>常用的聚合函数：SUM（求和）、AVERAGE（平均）、MIN、MAX、COUNTROWS（多少行）。 经理想要一个单一的数字：本赛季所有球员总共得了多少分？ 计算所有 PTS 的总和。用 ROW 把结果包起来，表头为 "Total points"。</p><pre dir="ltr"><code>EVALUATE
+ROW("Total points", SUM(player_stats[PTS]))</code></pre>
+<h3>平均得分</h3><p>联盟中一名球员的平均值是多少？教练想知道。 计算 PTS 的平均值。用 ROW 把它包起来。</p><pre dir="ltr"><code>EVALUATE
+ROW("Average points", AVERAGE(player_stats[PTS]))</code></pre>
+<h3>最高与最低</h3><p>经理想看到表现的区间：谁得分最多，谁最少。 在单行中同时显示 MAX(PTS) 和 MIN(PTS)。</p><pre dir="ltr"><code>EVALUATE
+ROW("Maximum", MAX(player_stats[PTS]), "Minimum", MIN(player_stats[PTS]))</code></pre>
+<h3>一共有多少行？</h3><p>数据管理员检查数据的规模——记录了多少名球员、多少场比赛。 显示：player_stats 中有多少行，game_info 中有多少行。</p><pre dir="ltr"><code>EVALUATE
+ROW("Players", COUNTROWS(player_stats), "Games", COUNTROWS(game_info))</code></pre>
+<h3>有多少支不同的球队</h3><p>有 20 名球员——但来自多少支不同的球队？（球员可以同属一队） 统计 player_stats 中有多少支不同的球队（team）。</p><pre dir="ltr"><code>EVALUATE
+ROW("Unique teams", DISTINCTCOUNT(player_stats[team]))</code></pre>
+<h2>单元 5：分组</h2>
+<h3>每支球队的平均得分</h3><p>到目前为止我们为所有数据计算了一个单一的数字。但如果我们想要“<b>每支球队</b>的平均得分”呢？<br><br>那就是<b>分组</b>（SQL 中的 GROUP BY）。在 DAX 中你使用 <b>SUMMARIZE</b>：<br><code>SUMMARIZE(table, grouping_column, "measure name", calculation)</code><br><br>这会为分组列中的每个唯一值创建一行，并为每个组进行计算。 哪支球队“得分”最多？经理想要每支球队各自的平均得分。 把 player_stats 按 team 分组，并显示每支球队的平均 PTS。</p><pre dir="ltr"><code>EVALUATE
+SUMMARIZE(player_stats, player_stats[team], "Average points", AVERAGE(player_stats[PTS]))</code></pre>
+<h3>一次分组中有多少个度量</h3><p>一份完整的球队报表：对每支球队——多少名球员、平均得分，以及总助攻。 按 team 分组并显示：球员数量（COUNTROWS）、平均 PTS、总 AST。</p><pre dir="ltr"><code>EVALUATE
+SUMMARIZE(player_stats, player_stats[team], "Players", COUNTROWS(player_stats), "Average PTS", AVERAGE(player_stats[PTS]), "Total AST", SUM(player_stats[AST]))</code></pre>
+<h2>单元 6：逻辑</h2>
+<h3>效率 = 得分减去失误</h3><p>有时你想添加一个<b>由现有列计算得出</b>的新列——例如“得分减去失误”。<br><br><b>ADDCOLUMNS</b> 接受一张表并向它添加列：<br><code>ADDCOLUMNS(table, "new name", calculation)</code><br><br>计算会<b>对每一行分别</b>运行——所以你可以使用同一行中的列。 效率指标：球员带来的得分减去失误（TOV）。添加这样一个列。 为每名球员添加一个 "Efficiency" 列 = PTS - TOV。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Efficiency", player_stats[PTS] - player_stats[TOV])</code></pre>
+<h3>给球星打标签</h3><p>想按条件给行打标签？“如果得分高于 25 → 球星，否则 → 普通”。<br><br><b>IF</b> 正是这么做的：<br><code>IF(condition, if_true, if_false)</code> 市场部想打标签：谁是“球星”（超过 25 分），谁是“普通”。 添加一个 "Status" 列：如果 PTS&gt;25 则为 "Star"，否则为 "Regular"。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Status", IF(player_stats[PTS] &gt; 25, "Star", "Regular"))</code></pre>
+<h3>分成 3 个等级</h3><p>IF 适合一个条件。但对于<b>多个等级</b>（Elite/Star/Bench），你使用 <b>SWITCH(TRUE())</b>——一种优雅的方式来写“if... else if... else”：<br><code>SWITCH(TRUE(),<br>  condition1, result1,<br>  condition2, result2,<br>  default)</code><br><br>它从上到下逐个检查条件，第一个成立的获胜。 教练想给球员分类：精英（超过 28）、球星（超过 25），否则普通。 添加一个 "Tier" 列：如果 PTS&gt;28 则为 Elite，如果 PTS&gt;25 则为 Star，否则为 Regular。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Tier", SWITCH(TRUE(), player_stats[PTS] &gt; 28, "Elite", player_stats[PTS] &gt; 25, "Star", "Regular"))</code></pre>
+<h3>完整显示名称</h3><p>想构建一个像 "LeBron (LAL)" 这样的字符串？你用 <b>&amp;</b> 符号连接文本：<br><code>column1 &amp; " constant text " &amp; column2</code><br><br>它就像数字的 +，但用于文本。常量文本写在引号中。 图形团队想要 "Name (Team)" 格式的姓名——例如 "LeBron James (LAL)"。 添加一个 "Display" 列，格式为：name &amp; " (" &amp; team &amp; ")"。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Display", player_stats[player] &amp; " (" &amp; player_stats[team] &amp; ")")</code></pre>
+<h3>得分对助攻比率</h3><p>普通除法（a/b）在 b=0 时会崩溃。<b>DIVIDE</b> 是安全的：<br><code>DIVIDE(numerator, denominator, [default])</code><br><br>如果分母为 0，它返回空白（或默认值）。始终优先用 DIVIDE 而不是 /。 教练想要一个联盟“打法风格”指标：每次助攻对应多少得分？（高比率 = 得分型联盟，低 = 组织型联盟） 计算比率：总得分（PTS）除以总助攻（AST）。使用 DIVIDE。</p><pre dir="ltr"><code>EVALUATE
+ROW("Pts/Assist ratio", DIVIDE(SUM(player_stats[PTS]), SUM(player_stats[AST])))</code></pre>
+<h2>单元 7：CALCULATE</h2>
+<h3>统计胜场和负场</h3><p><b>CALCULATE</b> 是 DAX 的核心。它<b>在某个筛选条件下</b>计算一个表达式：<br><code>CALCULATE(calculation, filter1, filter2, ...)</code><br><br>例如“统计比赛，但只统计主场获胜的”：<br><code>CALCULATE(COUNTROWS(game_info), game_info[result]=1)</code><br><br>它就像为这次计算应用一个临时筛选。我们会反复练习它——它至关重要！ CEO 想知道：有多少场比赛以主场获胜（result=1）告终，有多少场以失利（result=0）告终？ 显示：主场胜场和负场，各用 CALCULATE。</p><pre dir="ltr"><code>EVALUATE
+ROW("Wins", CALCULATE(COUNTROWS(game_info), game_info[result] = 1), "Losses", CALCULATE(COUNTROWS(game_info), game_info[result] = 0))</code></pre>
+<h3>联盟总体平均值</h3><p>有时你想忽略筛选——例如“联盟总体平均值”，即使你选择了某支球队它也不变。<br><br><b>ALL</b> 移除一张表上的筛选：<br><code>CALCULATE(calculation, ALL(table))</code><br><br>这对计算“占总数的百分比”尤其有用（在下一道练习中）。 我们想要一个锚定数字：不受任何筛选影响的联盟总体平均值。 在忽略任何筛选（ALL）的情况下计算平均 PTS。</p><pre dir="ltr"><code>EVALUATE
+ROW("League average", CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats)))</code></pre>
+<h3>占联盟平均值的百分比</h3><p>“每支球队贡献了多少百分比？”是管理报表中最常见的模式。<br><br>思路：<b>球队的值 ÷ 总值 × 100</b>。你用 CALCULATE+ALL 得到总值。<br><br>我们会把这一切结合起来：用 SUMMARIZE 分组、用 ADDCOLUMNS 添加百分比、用 CALCULATE+ALL 求总值。 一份高管报表：对每支球队——它的平均值，以及它占联盟平均值的百分之多少。 对每支球队：平均 PTS，以及占联盟总体平均值的百分比。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(
+  SUMMARIZE(player_stats, player_stats[team], "Average", AVERAGE(player_stats[PTS])),
+  "Percent of league", DIVIDE(AVERAGE(player_stats[PTS]), CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats))) * 100
+)</code></pre>
+<h2>单元 8：变量</h2>
+<h3>用 VAR 计算每名球员的百分比</h3><p>当一个公式变得复杂时，<b>VAR</b> 让你把一个中间计算存到一个名字下并重复使用它——代码更易读也更快：<br><code>VAR name = calculation<br>RETURN final_expression</code><br><br>你可以有几个 VAR 一个接一个。末尾的 RETURN 返回结果。 我们会为每名球员计算他贡献了总得分的百分之多少。我们会用 VAR 来存储总数。 在一个 VAR 中计算总得分，然后为每名球员添加一个百分比列。</p><pre dir="ltr"><code>EVALUATE
+VAR total = SUM(player_stats[PTS])
+RETURN ADDCOLUMNS(player_stats, "Percent", DIVIDE(player_stats[PTS], total) * 100)</code></pre>
+<h3>多个变量一起</h3><p>我们会计算整个联盟的得分对助攻比率并对它分类。 一个 VAR 存总 PTS，一个 VAR 存总 AST，一个 VAR 存比率，然后分类：“&gt;5 得分手，&gt;3 均衡，否则组织者”。</p><pre dir="ltr"><code>EVALUATE
+VAR p = SUM(player_stats[PTS])
+VAR a = SUM(player_stats[AST])
+VAR ratio = DIVIDE(p, a)
+RETURN ROW("Ratio", ratio, "Type", SWITCH(TRUE(), ratio &gt; 5, "Scorer", ratio &gt; 3, "Balanced", "Playmaker"))</code></pre>
+<h2>单元 9：高级</h2>
+<h3>给球员排名</h3><p>想按得分给球员排名（1、2、3……）？<b>RANKX</b>：<br><code>RANKX(ALL(table), column)</code><br><br>ALL 很重要——它表示“对所有球员排名”，而不仅仅是对当前行。 数据团队想要一个排名：得分最多的球员排第 1。 为每名球员按 PTS 添加一个 "Rank" 列。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(player_stats, "Rank", RANKX(ALL(player_stats), player_stats[PTS]))</code></pre>
+<h3>前 3 支球队</h3><p>一份周报：平均得分最高的 3 支球队。 显示平均 PTS 最高的 3 支球队。</p><pre dir="ltr"><code>EVALUATE
+TOPN(3, SUMMARIZE(player_stats, player_stats[team], "Average", AVERAGE(player_stats[PTS])), [Average], 0)</code></pre>
+<h3>LAL 球员列表</h3><p>想要一支球队所有球员的逗号分隔列表？<b>CONCATENATEX</b> 把所有行的值合并成一段文本：<br><code>CONCATENATEX(table, expression, separator)</code> 图形团队想要一个把所有 LAL 球员用逗号分隔的单一列表。 创建一个字符串，把所有 LAL 球员用 ", " 分隔。</p><pre dir="ltr"><code>EVALUATE
+ROW("LAL players", CONCATENATEX(FILTER(player_stats, player_stats[team] = "LAL"), player_stats[player], ", "))</code></pre>
+<h2>⭐ 单元 10：业务案例</h2>
+<h3>得分前 25% 的球员</h3><p>你已经学会了所有的基础。现在我们会在真实的业务场景中把一切结合起来——正是你作为数据分析师在工作中会做的事。<br><br>这些是有挑战性的练习，需要结合多个概念。慢慢来，使用提示，感受这份精通！ 团队经理想找出得分前四分之一的球员——用于发奖金。他们的平均得分是多少？ 只为高于第 75 百分位的球员计算平均 PTS（PERCENTILE.INC，参数 0.75）。</p><pre dir="ltr"><code>EVALUATE
+VAR p75 = PERCENTILE.INC(player_stats[PTS], 0.75)
+RETURN ROW("Top 25% average", CALCULATE(AVERAGE(player_stats[PTS]), FILTER(player_stats, player_stats[PTS] &gt; p75)))</code></pre>
+<h3>一份完整的高管报表</h3><p>CEO 想要一份汇总每支球队的单一报表：平均值、占联盟的百分比，以及排名。一个真正的高管仪表板。 对每支球队：平均 PTS、占联盟的百分比，以及排名（RANKX）。</p><pre dir="ltr"><code>EVALUATE
+ADDCOLUMNS(
+  SUMMARIZE(player_stats, player_stats[team], "Average", AVERAGE(player_stats[PTS])),
+  "Percent of league", DIVIDE(AVERAGE(player_stats[PTS]), CALCULATE(AVERAGE(player_stats[PTS]), ALL(player_stats))) * 100,
+  "Rank", RANKX(ALL(player_stats), AVERAGE(player_stats[PTS]))
+)</code></pre>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 // Global state — declared early to avoid ReferenceError in strict-ish browsers
 let vizCount = 0;

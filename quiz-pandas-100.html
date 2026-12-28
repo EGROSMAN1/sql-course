@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>100 תרגילי Pandas בעברית — קוד חי עם ניקוד | SQL.course</title>
@@ -960,6 +965,500 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
   <div id="content">טוען...</div>
 </div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>100 תרגילי Pandas בעברית — קוד חי עם ניקוד</h2>
+<p>100 תרגילי Pandas בעברית מדורגים מקל לקשה, עם בדיקת קוד אוטומטית וניקוד מצטבר בסגנון LeetCode. הקוד רץ בדפדפן, פתרון מלא לכל תרגיל.</p>
+<h2>יצירת DataFrame</h2>
+<h3>צור DataFrame עם 2 עמודות: name עם "Avi" ו-"Bni", ו- age עם 30 ו-25. הדפס את הטבלה.</h3><pre dir="ltr"><code>df = DataFrame({"name": ["Avi", "Bni"], "age": [30, 25]})
+print(df)</code></pre><p>DataFrame נבנה ממילון שבו כל מפתח הוא שם עמודה וכל ערך הוא רשימת התאים של אותה עמודה. כל הרשימות חייבות להיות באותו אורך, אחרת תיזרק שגיאה. שימו לב שסדר המפתחות במילון הוא שקובע את סדר העמודות בטבלה.</p>
+<h3>צור DataFrame של 3 ערים: עמודה city עם "TLV", "JLM", "HFA", ועמודה pop עם 460000, 920000, 280000. הדפס.</h3><pre dir="ltr"><code>df = DataFrame({"city": ["TLV", "JLM", "HFA"], "pop": [460000, 920000, 280000]})
+print(df)</code></pre><p>בבניית DataFrame ממילון, כל מפתח הופך לשם עמודה וכל רשימה הופכת לתוכן העמודה. שלוש הערים ושלושת המספרים חייבים להיות באותו אורך — אם רשימה אחת קצרה יותר, pandas יזרוק שגיאה ולא ישלים ערכים חסרים לבד.</p>
+<h3>מ- רשימת מילונים : [{"x":1,"y":2}, {"x":3,"y":4}] - צור DataFrame והדפס.</h3><pre dir="ltr"><code>df = DataFrame([{"x":1,"y":2}, {"x":3,"y":4}])
+print(df)</code></pre><p>יש שתי דרכים עיקריות לבנות DataFrame: מילון של רשימות (עמודה-עמודה) או רשימת מילונים (שורה-שורה). ברשימת מילונים כל מילון הוא שורה, והמפתחות הופכים לשמות העמודות. אם למילון אחד חסר מפתח שקיים באחר, pandas ישלים None באותו תא במקום לזרוק שגיאה.</p>
+<h2>shape ו-columns</h2>
+<h3>טען את הדאטהסט cities-weather . הדפס את shape של הטבלה.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+print(df.shape)</code></pre><p>shape מחזיר טאפל של (מספר שורות, מספר עמודות). שימו לב שזו תכונה ולא מתודה — כותבים df.shape בלי סוגריים. כדי לקבל רק את מספר השורות משתמשים ב-df.shape[0], וזו הדרך המקובלת לספור רשומות.</p>
+<h3>טען students והדפס את שמות העמודות ( columns ).</h3><pre dir="ltr"><code>df = data.load("students")
+print(df.columns)</code></pre><p>df.columns מחזיר את שמות העמודות. כמו shape זו תכונה ולא מתודה. לפני כל ניתוח כדאי להריץ shape ו-columns כדי לדעת עם מה עובדים — כמה שורות יש ואיך העמודות נקראות בדיוק, כולל רישיות.</p>
+<h2>head ו-tail</h2>
+<h3>טען students והדפס את 3 השורות הראשונות .</h3><pre dir="ltr"><code>df = data.load("students")
+print(df.head(3))</code></pre><p>head(n) מחזיר את n השורות הראשונות; בלי ארגומנט ברירת המחדל היא 5. זו הפעולה הראשונה שעושים על כל טבלה חדשה כדי להציץ בנתונים בלי להציף את המסך. שימו לב ש-head מחזיר טבלה חדשה ולא משנה את המקורית.</p>
+<h3>טען sales והדפס את 2 השורות האחרונות .</h3><pre dir="ltr"><code>df = data.load("sales")
+print(df.tail(2))</code></pre><p>tail(n) מחזיר את n השורות האחרונות. הצירוף head+tail נותן תמונה מהירה של תחילת וסוף הנתונים, ובסדרות זמן זה מגלה מיד אם הטבלה ממוינת כרונולוגית. חשוב לזכור ש-tail לא ממספר את השורות מחדש.</p>
+<h2>גישה לעמודה</h2>
+<h3>מ- students : הדפס את עמודת math בלבד.</h3><pre dir="ltr"><code>df = data.load("students")
+print(df["math"])</code></pre><p>סוגריים מרובעים עם שם עמודה יחיד מחזירים Series — וקטור חד-ממדי. סוגריים כפולים עם רשימה, כמו df[["math"]], מחזירים DataFrame בעל עמודה אחת. ההבדל חשוב: על Series אפשר להפעיל ישירות mean או sum, ועל DataFrame מקבלים תוצאה לכל עמודה.</p>
+<h3>מ- real-estate : הדפס את עמודות neighborhood ו- price_m בלבד.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+print(df[["neighborhood", "price_m"]])</code></pre><p>לבחירת כמה עמודות מעבירים רשימה בתוך הסוגריים המרובעים, ומכאן הסוגריים הכפולים: df[["a", "b"]]. הרשימה גם קובעת את סדר העמודות בתוצאה, כך שאפשר לסדר מחדש בלי פעולה נוספת. כתיבה בלי הסוגריים הפנימיים תיזרוק שגיאה.</p>
+<h2>דאטהסטים מובנים</h2>
+<h3>השתמש ב- data.list() כדי להדפיס את כל הדאטהסטים הזמינים.</h3><pre dir="ltr"><code>data.list()</code></pre><p>data.list() מדפיסה את כל הדאטהסטים המובנים עם תיאור קצר. זו נקודת הפתיחה לכל תרגיל: קודם רואים מה זמין, אחר כך טוענים עם data.load בשם המדויק. שימו לב שהפונקציה מדפיסה בעצמה, כך שאין צורך לעטוף אותה ב-print.</p>
+<h2>מיון</h2>
+<h3>טען salaries ומיין מהשכר הגבוה לנמוך. הדפס.</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.sort_values("salary", ascending=False)
+print(result)</code></pre><p>sort_values ממיין לפי עמודה, וברירת המחדל היא מהקטן לגדול; לכן למיון יורד חייבים ascending=False. המתודה מחזירה טבלה חדשה ולא משנה את המקורית, ולכן חובה לשמור את התוצאה במשתנה. האינדקס המקורי נשמר ואינו ממוספר מחדש.</p>
+<h3>טען real-estate ומיין מהדירה הזולה ליקרה לפי price_m . הדפס.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df.sort_values("price_m", ascending=True)
+print(result)</code></pre><p>ascending=True היא ברירת המחדל, אבל כתיבה מפורשת שלה מבהירה את הכוונה לקורא הקוד. אפשר גם למיין לפי כמה עמודות בבת אחת על ידי העברת רשימה, למשל sort_values(["rooms", "price_m"]) — קודם לפי חדרים ובתוך כל קבוצה לפי מחיר.</p>
+<h2>מיון + head</h2>
+<h3>מ- football : מצא את הקבוצה עם הכי הרבה נקודות ( points ). הדפס שורה אחת.</h3><pre dir="ltr"><code>df = data.load("football")
+result = df.sort_values("points", ascending=False).head(1)
+print(result)</code></pre><p>הצירוף מיון יורד ואחריו head(1) הוא הדפוס הקלאסי לשליפת הרשומה המובילה, והוא עובד גם כשרוצים Top N. שימו לב שאפשר לשרשר את שתי המתודות בשורה אחת כי כל אחת מחזירה טבלה חדשה. חלופה קצרה יותר היא nlargest(1, "points").</p>
+<h3>מ- sales : מצא את החודש עם המכירות הנמוכות ביותר. הדפס.</h3><pre dir="ltr"><code>df = data.load("sales")
+result = df.sort_values("revenue", ascending=True).head(1)
+print(result)</code></pre><p>למציאת המינימום ממיינים בסדר עולה ולוקחים את השורה הראשונה. שימו לב שאם שני חודשים היו חולקים את אותה הכנסה, head(1) היה מחזיר רק אחד מהם באופן שרירותי — כשזה משנה, עדיף לסנן לפי הערך המינימלי עצמו ולקבל את כל השורות השוות.</p>
+<h2>סינון</h2>
+<h3>מ- students : סנן רק תלמידים עם math &gt; 85 . הדפס.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df[df["math"].gt(85)]
+print(result)</code></pre><p>סינון ב-pandas נעשה בשני שלבים: קודם בונים מסכה בוליאנית — סדרה של True/False באורך הטבלה — ואז מעבירים אותה בסוגריים המרובעים, df[mask]. בסביבה הזו האופרטור &gt; אינו זמין על עמודה, ולכן משתמשים במתודות ההשוואה של pandas: gt גדול מ, lt קטן מ, ge גדול או שווה, le קטן או שווה, eq שווה ו-ne שונה.</p>
+<h3>מ- real-estate : סנן דירות עם rooms &gt;= 4 . הדפס.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df[df["rooms"].ge(4)]
+print(result)</code></pre><p>ge היא greater-or-equal, כלומר גדול או שווה, בעוד gt היא greater-than, גדול ממש. כאן רוצים ארבעה חדרים ומעלה, ולכן דירות עם בדיוק 4 חדרים חייבות להיכלל ו-ge היא הבחירה הנכונה. שימו לב שהתוצאה שומרת על האינדקס המקורי, ולכן מספרי השורות אינם רציפים.</p>
+<h3>מ- salaries : סנן עובדים שמחלקתם היא "R&amp;D".</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df[df["department"].eq("R&amp;D")]
+print(result)</code></pre><p>eq משווה שוויון ומחזירה מסכה בוליאנית, בדיוק כמו gt ו-lt. השוואת מחרוזות רגישה לרישיות ולרווחים: "R&amp;D" אינו שווה ל-"r&amp;d" ואף לא ל-"R&amp;D " עם רווח בסוף. כשמסננים לפי כמה ערכים אפשריים, isin קריא הרבה יותר משרשרת של eq עם אופרטור או.</p>
+<h3>מ- telecom-churn : סנן רק לקוחות שנטשו ( churn == 1 ). הדפס.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+print(churners)</code></pre><p>eq(1) מייצרת מסכה בוליאנית שמסמנת את הלקוחות שנטשו, והעברתה בסוגריים המרובעים מחזירה רק את השורות הללו. טיפ שימושי לעמודות דגל של 0 ו-1: הממוצע שלהן הוא בדיוק שיעור האחוזים, ולכן df["churn"].mean() נותן את שיעור הנטישה בלי לסנן בכלל.</p>
+<h2>len</h2>
+<h3>מ- telecom-churn : כמה לקוחות יש סה"כ? השתמש ב- shape .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df.shape[0])</code></pre><p>df.shape[0] הוא מספר השורות ו-df.shape[1] הוא מספר העמודות. גם len(df) מחזיר את מספר השורות ושקול לחלוטין. שימו לב ש-len על Series מחזיר את מספר הערכים כולל ערכים חסרים, בעוד count מדלג עליהם — הבדל שמתגלה מיד כשיש נתונים חסרים.</p>
+<h3>מ- football : כמה קבוצות בליגה?</h3><pre dir="ltr"><code>df = data.load("football")
+print(df.shape[0])</code></pre><p>shape[0] סופר שורות פיזיות בטבלה. אם היו מופיעות כמה שורות לאותה קבוצה, שאלת מספר הקבוצות הייתה דורשת nunique על עמודת השם ולא ספירת שורות. תמיד כדאי לשאול אם השורה היא היחידה שרוצים לספור, או שיש כפילויות.</p>
+<h2>mean</h2>
+<h3>מ- students : חשב את ממוצע ציוני math .</h3><pre dir="ltr"><code>df = data.load("students")
+print(df["math"].mean())</code></pre><p>mean מדלג אוטומטית על ערכים חסרים ומחשב ממוצע רק על הקיימים, ולכן ממוצע אינו תמיד סכום חלקי מספר השורות. שימו לב שהפלט מופיע כ-83.40000000000001: כך נראית אריתמטיקת נקודה צפה בפועל, ולתצוגה נקייה מעגלים עם round.</p>
+<h2>sum</h2>
+<h3>מ- sales : חשב את סך ההכנסות השנתיות ( revenue ).</h3><pre dir="ltr"><code>df = data.load("sales")
+print(df["revenue"].sum())</code></pre><p>sum מסכם את כל ערכי העמודה ומדלג על ערכים חסרים. סך ההכנסות השנתי כאן הוא 720000. שימו לב ש-sum על סדרה ריקה לחלוטין מחזיר 0 ולא שגיאה, ולכן בדוח אמיתי כדאי לבדוק גם כמה שורות באמת נכנסו לחישוב לפני שמסיקים מסקנה מהסכום.</p>
+<h2>max</h2>
+<h3>מ- cities-weather : מה הטמפרטורה הגבוהה ביותר?</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+print(df["temp"].max())</code></pre><p>max מחזיר את הערך המקסימלי בעמודה, אבל לא מגלה לאיזו שורה הוא שייך. כדי לקבל את תווית השורה של המקסימום משתמשים ב-idxmax, וכדי לקבל את השורה המלאה ממיינים יורד ולוקחים head(1). ההבחנה בין הערך לבין השורה שנושאת אותו חוזרת כמעט בכל ניתוח.</p>
+<h2>min</h2>
+<h3>מ- salaries : מה השכר הנמוך ביותר?</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["salary"].min())</code></pre><p>min מחזיר את הערך הנמוך ביותר ומדלג על ערכים חסרים. אם כל הערכים בעמודה חסרים, התוצאה תהיה ריקה ולא שגיאה — ולכן בדוח אמיתי תמיד בודקים גם count לצד min ו-max, כדי לדעת על כמה ערכים באמת התבסס החישוב.</p>
+<h2>count</h2>
+<h3>מ- real-estate : כמה שכונות יש ( nunique של neighborhood )?</h3><pre dir="ltr"><code>df = data.load("real-estate")
+print(df["neighborhood"].nunique())</code></pre><p>nunique סופר כמה ערכים שונים יש בעמודה ומתעלם מערכים חסרים. שימו לב שבדאטהסט הזה כל שכונה מופיעה פעם אחת, ולכן nunique שווה במקרה למספר השורות. בטבלה עם כפילויות שני המספרים היו נפרדים, וזו בדיוק הסיבה לבדוק אותם יחד כשמנקים נתונים.</p>
+<h2>describe</h2>
+<h3>מ- students : הדפס describe() של הטבלה (סטטיסטיקה מלאה).</h3><pre dir="ltr"><code>df = data.load("students")
+print(df.describe())</code></pre><p>describe מרכז בטבלה אחת את count, mean, std, min, את שלושת הרבעונים ואת max לכל עמודה מספרית. עמודות טקסט כמו name אינן נכללות. זו הפעולה הראשונה שעושים על נתונים חדשים: היא חושפת מיד טווחים חריגים, ערכים חסרים והתפלגות לא סימטרית.</p>
+<h2>value_counts</h2>
+<h3>מ- salaries : ספור כמה עובדים בכל department .</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["department"].value_counts())</code></pre><p>value_counts סופר כמה פעמים מופיע כל ערך בעמודה ומחזיר Series ממוין מהשכיח לנדיר. זו הדרך המהירה ביותר להכיר עמודה קטגורית. שימו לב שהיא מדלגת על ערכים חסרים כברירת מחדל, ולכן סכום הספירות עלול להיות קטן ממספר השורות.</p>
+<h3>מ- telecom-churn : ספור כמה לקוחות בכל סוג plan .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+print(df["plan"].value_counts())</code></pre><p>value_counts מחזירה את הערכים ממוינים מהשכיח לנדיר, ולכן השורה הראשונה היא תמיד הקטגוריה הגדולה ביותר. כאן premium מוביל עם 7 לקוחות. אם רוצים אחוזים במקום ספירות מעבירים normalize=True, וזה נוח יותר להשוואה בין קבוצות בגדלים שונים.</p>
+<h2>unique</h2>
+<h3>מ- salaries : מצא רשימת המחלקות הייחודיות ( unique() ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["department"].unique())</code></pre><p>unique מחזיר את הערכים השונים בעמודה לפי סדר הופעתם הראשון, בלי מיון. זה שונה מ-value_counts שמחזירה גם ספירה וגם ממיינת. כשרוצים רק את מספר הערכים השונים משתמשים ב-nunique, שחוסך את בניית הרשימה כולה.</p>
+<h2>גישה לערך</h2>
+<h3>מ- cities-weather : הדפס את הטמפרטורה של תל אביב . סנן עם .eq() וקח את הערך הראשון עם .iloc[0] .</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+tlv = df[df["city"].eq("תל אביב")]
+print(tlv["temp"].iloc[0])</code></pre><p>אחרי סינון, האינדקס המקורי נשמר: אם השורה שנשארה הייתה במקור שורה מספר 4, התווית שלה נשארת 4. לכן [0] על התוצאה עלול לזרוק KeyError או להחזיר שורה אחרת לגמרי. iloc[0] תמיד מחזיר את הערך הראשון לפי מיקום פיזי, ולכן הוא הבחירה הנכונה אחרי סינון או מיון.</p>
+<h2>GroupBy</h2>
+<h3>מ- salaries : קבץ לפי department וחשב ממוצע שכר לכל מחלקה.</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department")["salary"].mean()
+print(result)</code></pre><p>אחרי groupby כדאי לבחור מיד את העמודה שמעניינת אתכם, כאן ["salary"], ורק אז להפעיל את פונקציית הצבירה. כך התוצאה נקייה ומכילה בדיוק את מה שנשאל. אם מפעילים mean על כל הטבלה, עמודות טקסט כמו name יוצרות ערכים חסרים או שגיאה, כי אין משמעות לממוצע של שמות.</p>
+<h3>מ- salaries : קבץ לפי department וספור עובדים בכל מחלקה ( count ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department").count()
+print(result)</code></pre><p>count אחרי groupby סופר בכל קבוצה כמה ערכים לא-חסרים יש בכל עמודה, ולכן מתקבלת עמודה לכל שדה. כאן אין ערכים חסרים ולכן כל העמודות זהות. כשיש נתונים חסרים המספרים נפרדים, וזה בדיוק ההבדל מ-size שסופר שורות בלבד.</p>
+<h3>מ- telecom-churn : קבץ לפי plan וחשב ממוצע monthly_bill .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+result = df.groupby("plan")["monthly_bill"].mean()
+print(result)</code></pre><p>בחירת העמודה מיד אחרי groupby מונעת חישוב מיותר ומייצרת פלט ממוקד. שימו לב שלולא הבחירה היה מחושב גם ממוצע של customer_id — מספר תקין מבחינה חשבונית וחסר משמעות לחלוטין מבחינה עסקית. תמיד שאלו אם לצבירה של עמודה יש פרשנות אמיתית.</p>
+<h3>מ- salaries : קבץ לפי מחלקה וחשב סך השכר בכל מחלקה ( sum ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department")["salary"].sum()
+print(result)</code></pre><p>בחירת העמודה לפני הצבירה נותנת בדיוק את מה שנשאל: סך השכר בכל מחלקה. שימו לב שסכום של עמודת ותק היה מספר חסר משמעות, וסכום של עמודת שמות ב-pandas אמיתי היה משרשר את המחרוזות זו לזו בלי להתריע. בחירה מפורשת של העמודה מונעת את שתי התקלות.</p>
+<h2>GroupBy + Max</h2>
+<h3>מ- salaries : קבץ לפי מחלקה והדפס את שכר הגבוה ביותר בכל מחלקה ( max ).</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department")["salary"].max()
+print(result)</code></pre><p>max אחרי groupby מחזיר את הערך הגבוה בכל קבוצה, אבל לא את השורה שממנה הוא הגיע. אם מפעילים max על כל הטבלה, כל עמודה מקבלת את המקסימום שלה בנפרד והשורה המתקבלת אינה מתארת אף עובד אמיתי. כדי לקבל את העובד עצמו צריך idxmax או מיון בתוך כל קבוצה.</p>
+<h2>GroupBy + Size</h2>
+<h3>מ- salaries : קבץ לפי department והדפס את גודל כל קבוצה באמצעות size() .</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.groupby("department").size()
+print(result)</code></pre><p>size מחזיר כמה שורות יש בכל קבוצה ומחזיר Series אחד בלבד. ההבדל מ-count הוא מהותי: size סופר שורות כולל כאלה עם ערכים חסרים, ואילו count סופר בכל עמודה בנפרד רק ערכים קיימים. כשיש נתונים חסרים שני המספרים נפרדים, ואז ההבחנה קריטית.</p>
+<h2>תנאי מרובה</h2>
+<h3>מ- students : סנן תלמידים עם math &gt; 80 וגם english &gt; 80 . השתמש ב- .gt() ובאופרטור &amp; .</h3><pre dir="ltr"><code>df = data.load("students")
+result = df[df["math"].gt(80) &amp; df["english"].gt(80)]
+print(result)</code></pre><p>לשילוב שני תנאים משתמשים ב-&amp; לוגי וגם, ב-| ללוגי או וב-~ לשלילה. אלה אינם and, or ו-not של פייתון: מילות הקישור של פייתון מנסות להמיר את המסכה כולה לערך אמת יחיד ולכן נכשלות. כלל זהב: עטפו כל תנאי בסוגריים, כי &amp; קודם בסדר הקדימויות להשוואה.</p>
+<h3>מ- telecom-churn : סנן לקוחות עם monthly_bill &gt; 100 ו- tenure_months &gt; 40 .</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+result = df[df["monthly_bill"].gt(100) &amp; df["tenure_months"].gt(40)]
+print(result)</code></pre><p>כל תנאי מייצר מסכה בוליאנית נפרדת, ו-&amp; משלב אותן איבר-מול-איבר כך ששורה נשארת רק אם שני התנאים מתקיימים בה. ככל שמוסיפים תנאים כך התוצאה מצטמצמת מהר, ולכן אחרי סינון מרובה תמיד כדאי להדפיס shape[0] ולוודא שלא נשארתם עם טבלה ריקה.</p>
+<h2>תנאי או</h2>
+<h3>מ- cities-weather : סנן ערים עם temp &gt; 25 או humidity &gt; 65 . השתמש ב- .gt() ובאופרטור | .</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+result = df[df["temp"].gt(25) | df["humidity"].gt(65)]
+print(result)</code></pre><p>האופרטור | הוא או לוגי: שורה נכללת אם לפחות אחד התנאים מתקיים, ולכן התוצאה תמיד גדולה או שווה לזו של &amp;. כאן תל אביב נכנסת בזכות הלחות הגבוהה למרות שהטמפרטורה שלה נמוכה מ-25, ואילת נכנסת בזכות החום. ירושלים נופלת בשני התנאים ולכן אינה מופיעה.</p>
+<h2>in operator</h2>
+<h3>מ- real-estate : סנן דירות בשכונות "פלורנטין" או "רוטשילד" (השתמש ב- isin ).</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df[df["neighborhood"].isin(["פלורנטין", "רוטשילד"])]
+print(result)</code></pre><p>isin מקבל רשימת ערכים ומחזיר מסכה בוליאנית שמסמנת אילו שורות מכילות אחד מהם. זו החלופה הקריאה לשרשרת ארוכה של eq מחוברים ב-|, והיא גם מהירה יותר. כדי לקבל את ההפך, כלומר כל מה שאינו ברשימה, מקדימים ~ למסכה: df[~df["col"].isin([...])].</p>
+<h2>עמודה חדשה</h2>
+<h3>מ- students : הוסף עמודה total שהיא סכום math + english + history. בנה ידנית ב-loop.</h3><pre dir="ltr"><code>df = data.load("students")
+totals = []
+for i in range(df.shape[0]):
+    t = df["math"][i] + df["english"][i] + df["history"][i]
+    totals.append(t)
+df["total"] = totals
+print(df)</code></pre><p>הוספת עמודה נעשית בהשמה פשוטה: df["total"] = values, כשאורך הרשימה שווה למספר השורות. הלולאה כאן מלמדת את המנגנון, אבל ב-pandas מקובל לכתוב זאת וקטורית: df["math"] + df["english"] + df["history"] מחזיר ישירות Series מסוכם, בלי לולאה ובלי סיכון לטעות באורך.</p>
+<h3>מ- real-estate : הוסף עמודה price_per_sqm = price_m * 1000000 / sqm.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+prices = []
+for i in range(df.shape[0]):
+    p = df["price_m"][i] * 1000000 / df["sqm"][i]
+    prices.append(round(p))
+df["price_per_sqm"] = prices
+print(df)</code></pre><p>מחיר למטר הוא יחס בין שתי עמודות, ולכן החישוב נעשה שורה-שורה. round בלי ארגומנט שני מחזיר מספר שלם, וזה מתאים למחיר במטר. בנתונים אמיתיים חובה לוודא שהמכנה אינו אפס ואינו חסר, אחרת החישוב ייפול או ייתן אינסוף במקום מספר.</p>
+<h2>עמודה חדשה - תנאי</h2>
+<h3>מ- students : הוסף עמודה grade שהיא "A" אם math &gt; 90, אחרת "B".</h3><pre dir="ltr"><code>df = data.load("students")
+grades = []
+for i in range(df.shape[0]):
+    g = "A" if df["math"][i] &gt; 90 else "B"
+    grades.append(g)
+df["grade"] = grades
+print(df)</code></pre><p>ביטוי תנאי בשורה אחת, value_if_true if condition else value_if_false, נוח מאוד לבניית עמודה קטגורית. שימו לב לגבול: התנאי הוא גדול ממש מ-90, ולכן ציון 90 בדיוק מקבל B. כאן ההשוואה עם &gt; חוקית מפני שהיא פועלת על ערך בודד שנשלף מהעמודה, ולא על העמודה כולה.</p>
+<h2>עמודה חדשה - חישוב</h2>
+<h3>מ- football : הוסף עמודה goal_diff = goals_for - goals_against.</h3><pre dir="ltr"><code>df = data.load("football")
+diffs = []
+for i in range(df.shape[0]):
+    diffs.append(df["goals_for"][i] - df["goals_against"][i])
+df["goal_diff"] = diffs
+print(df)</code></pre><p>פעולות אריתמטיות בין שתי עמודות מתבצעות איבר-מול-איבר ומחזירות Series חדש, כך שאפשר לכתוב פשוט df["goals_for"] - df["goals_against"] בלי לולאה בכלל. שימו לב שהפרש שערים יכול להיות שלילי, כמו אצל ביתר, וזה מידע אמיתי ולא שגיאה.</p>
+<h2>apply</h2>
+<h3>מ- students : השתמש ב- apply על עמודת math - הוסף עמודה math_pct שהיא math/100.</h3><pre dir="ltr"><code>df = data.load("students")
+series = df["math"]
+pcts = series.apply(lambda x: x/100)
+df["math_pct"] = list(pcts)
+print(df)</code></pre><p>apply מפעילה פונקציה על כל ערך ב-Series ומחזירה Series חדש; המקור נשאר ללא שינוי. זו הדרך הכללית להחיל לוגיקה שאין לה מקבילה מובנית. לחישובים אריתמטיים פשוטים כמו חלוקה ב-100 עדיף בכל זאת df["math"] / 100, שהוא קצר ומהיר יותר מ-apply.</p>
+<h2>apply + map</h2>
+<h3>מ- cities-weather : הוסף עמודה temp_f = temp * 9/5 + 32 (פרנהייט). השתמש ב-loop.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+f_temps = []
+for i in range(df.shape[0]):
+    f_temps.append(round(df["temp"][i] * 9/5 + 32, 1))
+df["temp_f"] = f_temps
+print(df)</code></pre><p>הנוסחה להמרה לפרנהייט היא כפל ב-9/5 ותוספת 32. שימו לב שחלק מהתוצאות מודפסות כ-73.40000000000001 ולא כ-73.4 למרות round: כך נשמרים מספרים עשרוניים בזיכרון בבסיס בינארי, וגם הקבוע 73.4 עצמו ייראה כך. round אכן עיגל — רק התצוגה אינה מדויקת, ולפלט מסודר משתמשים בפורמט מחרוזת.</p>
+<h2>mean conditional</h2>
+<h3>מ- telecom-churn : חשב ממוצע monthly_bill רק עבור לקוחות שנטשו (churn=1). הדפס.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+print(churners["monthly_bill"].mean())</code></pre><p>ממוצע מותנה נבנה בשני שלבים: קודם מסננים למסכה הרצויה ואז מפעילים mean על העמודה. אותה תוצאה מתקבלת גם מ-groupby("churn")["monthly_bill"].mean(), שנותן בבת אחת את הממוצע לנוטשים ולנשארים. כשמשווים שתי קבוצות, גרסת ה-groupby בדרך כלל קריאה יותר.</p>
+<h2>אחוז</h2>
+<h3>מ- telecom-churn : חשב את אחוז הלקוחות שנטשו מתוך הכל. הדפס מספר.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+pct = churners.shape[0] / df.shape[0] * 100
+print(round(pct, 1))</code></pre><p>אחוז מחושב כיחס בין מספר השורות שעברו את הסינון למספר השורות הכולל, כפול 100. קיצור שכדאי להכיר: כשעמודה מכילה רק 0 ו-1, הממוצע שלה הוא בדיוק היחס, ולכן df["churn"].mean() * 100 נותן את אותה תשובה בלי לסנן ובלי לחשב shape פעמיים.</p>
+<h2>rate</h2>
+<h3>מ- football : לכל קבוצה - חשב win_rate = wins / (wins+draws+losses). הוסף כעמודה.</h3><pre dir="ltr"><code>df = data.load("football")
+rates = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    rates.append(round(df["wins"][i] / total, 2))
+df["win_rate"] = rates
+print(df)</code></pre><p>שיעור ניצחונות הוא ניצחונות חלקי סך המשחקים, ולכן חייבים לחשב תחילה את המכנה מסכום שלוש העמודות. חישוב יחס תמיד מחייב לוודא שהמכנה אינו אפס: קבוצה בלי משחקים הייתה מפילה את הלולאה בשגיאת חלוקה באפס. עיגול לשתי ספרות הופך את התוצאה לקריאה.</p>
+<h2>התקדמות</h2>
+<h3>מ- covid-israel : הוסף עמודה positive_rate = positive / tested * 100 (מעוגל ל-2 ספרות).</h3><pre dir="ltr"><code>df = data.load("covid-israel")
+rates = []
+for i in range(df.shape[0]):
+    rates.append(round(df["positive"][i] / df["tested"][i] * 100, 2))
+df["positive_rate"] = rates
+print(df)</code></pre><p>שיעור חיוביים הוא מספר החיוביים חלקי מספר הנבדקים, כפול 100. חשוב להבין שזהו יחס ולא ספירה: אם מספר הבדיקות יורד בחדות, השיעור יכול לעלות גם בלי שהתחלואה גדלה. לכן בדוח אמיתי מציגים תמיד את המונה, המכנה והיחס יחד ולא רק את האחוז.</p>
+<h2>Top N</h2>
+<h3>מ- salaries : מצא את 3 בעלי השכר הגבוה ביותר . הדפס שמות ושכר.</h3><pre dir="ltr"><code>df = data.load("salaries")
+result = df.sort_values("salary", ascending=False).head(3)
+print(result[["name", "salary"]])</code></pre><p>הדפוס מיון יורד ואחריו head(n) הוא הדרך הסטנדרטית ל-Top N, ובחירת עמודות בסוגריים כפולים משאירה רק את מה שרלוונטי לדוח. קיצור שקול הוא nlargest(3, "salary"). שימו לב שאם שני עובדים חולקים את המקום השלישי, החיתוך ב-3 ייקח רק אחד מהם באופן שרירותי.</p>
+<h3>מ- real-estate : 2 השכונות הזולות ביותר במחיר למ"ר. חשב price_per_sqm ומיין.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+pps = []
+for i in range(df.shape[0]):
+    pps.append(df["price_m"][i] * 1000000 / df["sqm"][i])
+df["price_per_sqm"] = pps
+result = df.sort_values("price_per_sqm").head(2)
+print(result[["neighborhood", "price_per_sqm"]])</code></pre><p>שימו לב שהדירה הזולה ביותר במחיר כולל אינה בהכרח הזולה למטר: רמת אביב עולה 4.5 מיליון ובכל זאת נכנסת לשתי הזולות למטר, כי היא גדולה במיוחד. נרמול לפי גודל הוא לב העבודה האנליטית — הוא הופך מספרים לא-ניתנים-להשוואה למדד אחיד.</p>
+<h2>Bottom N</h2>
+<h3>מ- students : 3 התלמידים החלשים ביותר ב-math. הדפס name + math.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df.sort_values("math", ascending=True).head(3)
+print(result[["name", "math"]])</code></pre><p>למציאת הנמוכים ביותר ממיינים עולה ולוקחים את הראשונים; הקיצור המקביל הוא nsmallest(3, "math"). נקודה חשובה: ערכים חסרים בעמודת המיון נדחפים לסוף הטבלה כברירת מחדל, ולכן הם לא ייכנסו בטעות לרשימת החלשים — התנהגות שאפשר לשנות עם na_position.</p>
+<h2>מיון לפי שמות</h2>
+<h3>מ- real-estate : מיין שכונות לפי שם אלפבית . הדפס neighborhood.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df.sort_values("neighborhood", ascending=True)
+print(result["neighborhood"])</code></pre><p>sort_values עובד גם על עמודות טקסט, והמיון נעשה לפי ערך התו ולא לפי כללי שפה. לכן בעברית ובשפות נוספות הסדר עלול להיראות מפתיע, ובאנגלית כל האותיות הגדולות מקדימות את הקטנות. כשהסדר חשוב למשתמש הקצה, ממיינים לפי מפתח מנורמל ולא לפי המחרוזת הגולמית.</p>
+<h2>pct_change</h2>
+<h3>מ- sales : חשב את pct_change של revenue (אחוזי שינוי בין חודשים). הדפס את ה-Series.</h3><pre dir="ltr"><code>df = data.load("sales")
+changes = df["revenue"].pct_change()
+print(changes)</code></pre><p>pct_change מחשב את השינוי היחסי בין כל ערך לקודמו. הערך הראשון תמיד ריק כי אין לו נקודת השוואה, ולכן חישובי ממוצע על התוצאה חייבים להתעלם ממנו. שימו לב שהערכים הם שברים ולא אחוזים: 0.3684 פירושו עלייה של 36.84 אחוז, וכדי לקבל אחוזים מכפילים ב-100.</p>
+<h2>cumsum</h2>
+<h3>מ- sales : חשב את cumsum של revenue (סכום מצטבר). הדפס.</h3><pre dir="ltr"><code>df = data.load("sales")
+cum = df["revenue"].cumsum()
+print(cum)</code></pre><p>cumsum מחזיר סכום מצטבר: כל ערך הוא סכום כל מה שקדם לו כולל עצמו. לכן הערך האחרון, 720000, שווה בדיוק ל-sum של העמודה כולה — בדיקת שפיות נוחה. חשוב לזכור ש-cumsum תלוי לחלוטין בסדר השורות, ולכן הוא משמעותי רק כשהטבלה ממוינת כרונולוגית.</p>
+<h2>נוסחה מורכבת</h2>
+<h3>מ- football : לכל קבוצה - חשב efficiency = goals_for / (wins+draws+losses). הוסף כעמודה.</h3><pre dir="ltr"><code>df = data.load("football")
+effs = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    effs.append(round(df["goals_for"][i] / total, 2))
+df["efficiency"] = effs
+print(df[["team", "efficiency"]])</code></pre><p>נרמול לפי מספר משחקים מאפשר להשוות קבוצות ששיחקו מספר משחקים שונה. שימו לב לשם העמודה: efficiency הוא שם מעורפל, ו-goals_per_game היה מתאר מדויק את מה שחושב. שמות עמודות מדויקים הם חלק מהניתוח, כי הם מונעים פרשנות שגויה של הדוח בהמשך.</p>
+<h3>מ- covid-israel : חשב ממוצע positive_rate שבוע ראשון מול שבוע אחרון. השתמש ב-head(4).tail(4).</h3><pre dir="ltr"><code>df = data.load("covid-israel")
+rates = []
+for i in range(df.shape[0]):
+    rates.append(df["positive"][i] / df["tested"][i] * 100)
+df["rate"] = rates
+first = df.head(4)
+last = df.tail(4)
+print("First 4 avg:", first["rate"].mean())
+print("Last 4 avg:", last["rate"].mean())</code></pre><p>head ו-tail חותכים את תחילת וסוף התקופה ומאפשרים להשוות שני חלונות זמן. שימו לב לתוצאה עצמה: 9.54 מול 9.74 הם כמעט אותו דבר, כלומר שיעור החיוביים כמעט לא השתנה — למרות שמספר המקרים המוחלט צנח מ-3200 ל-2400. זו בדיוק הסיבה להסתכל על יחסים ולא רק על ספירות.</p>
+<h2>groupby + sort</h2>
+<h3>מ- salaries : קבץ לפי department, חשב ממוצע, ומיין מהמחלקה הגבוהה לנמוכה.</h3><pre dir="ltr"><code>df = data.load("salaries")
+grouped = df.drop(columns=["name"]).groupby("department").mean()
+result = grouped.sort_values("salary", ascending=False)
+print(result)</code></pre><p>כשמקבצים ואז ממוצעים, כדאי להסיר תחילה עמודות טקסט שאין להן משמעות בצבירה, אחרת מתקבלות עמודות ריקות או שגיאה. אחרי הקיבוץ התוצאה היא טבלה רגילה לכל דבר, ולכן אפשר להמשיך ולמיין אותה כמו כל DataFrame אחר. שרשור קיבוץ ומיון הוא הדפוס הנפוץ ביותר בדוחות ניהוליים.</p>
+<h2>groupby + filter</h2>
+<h3>מ- telecom-churn : קבץ churners (churn=1) לפי plan וספור. הדפס.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+result = churners.groupby("plan").count()
+print(result)</code></pre><p>סינון ואז קיבוץ הוא רצף נפוץ, אבל שימו לב לתוצאה: קטגוריית standard נעלמה כליל מהטבלה, כי אף לקוח בתוכנית הזו לא נטש. groupby מציג רק קבוצות שיש להן שורות אחרי הסינון, ולכן דוח כזה עלול להסתיר בדיוק את הקבוצה המעניינת ביותר — זו עם אפס מקרים.</p>
+<h2>drop</h2>
+<h3>מ- students : הסר את עמודת history . הדפס.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df.drop(columns=["history"])
+print(result)</code></pre><p>drop עם columns מסיר עמודות ומחזיר טבלה חדשה — הטבלה המקורית נשארת שלמה, ולכן חובה לשמור את התוצאה במשתנה. אותה מתודה מסירה גם שורות אם מעבירים index במקום columns. שימו לב שהעברת שם עמודה שאינו קיים תזרוק שגיאה, אלא אם מוסיפים errors="ignore".</p>
+<h2>rename</h2>
+<h3>מ- students : שנה את שם עמודת math ל- math_score . הדפס.</h3><pre dir="ltr"><code>df = data.load("students")
+result = df.rename(columns={"math": "math_score"})
+print(result)</code></pre><p>rename מקבל מילון בצורת שם ישן אל שם חדש ומשנה רק את מה שנמצא בו. הנקודה החשובה: אם תכתבו בטעות "Math" במקום "math", pandas לא יתריע — הוא פשוט לא ישנה דבר, וייראה כאילו הקוד לא עבד. לכן אחרי rename תמיד כדאי להדפיס את columns ולוודא.</p>
+<h2>fillna</h2>
+<h3>צור DataFrame עם ערכי None : {"a": [1, None, 3], "b": [4, 5, None]} . מלא None ב-0 והדפס.</h3><pre dir="ltr"><code>df = DataFrame({"a": [1, None, 3], "b": [4, 5, None]})
+result = df.fillna(0)
+print(result)</code></pre><p>fillna מחליף ערכים חסרים בערך שנתתם ומחזיר טבלה חדשה. אבל מילוי באפס אינו החלטה טכנית אלא החלטה אנליטית: "אין נתון" ו"הערך הוא אפס" הם דברים שונים לגמרי, ואפס מוריד ממוצעים ומעוות התפלגות. לעיתים נכון יותר למלא בממוצע או בחציון, ולעיתים להשאיר חסר.</p>
+<h2>dropna</h2>
+<h3>צור DataFrame: {"a": [1, None, 3], "b": [4, 5, 6]} . הסר שורות עם None.</h3><pre dir="ltr"><code>df = DataFrame({"a": [1, None, 3], "b": [4, 5, 6]})
+result = df.dropna()
+print(result)</code></pre><p>dropna מסיר כל שורה שיש בה לפחות ערך חסר אחד — שימו לב שכאן נמחק גם הערך התקין 5 בעמודה b, רק בגלל שכנו החסר בעמודה a. בטבלאות רחבות זה עלול למחוק את רוב הנתונים. אפשר להגביל את הבדיקה לעמודות מסוימות עם subset, או לדרוש מינימום ערכים קיימים עם thresh.</p>
+<h2>drop_duplicates</h2>
+<h3>צור DataFrame: {"a": [1, 2, 1, 3], "b": [4, 5, 4, 6]} . הסר כפילויות.</h3><pre dir="ltr"><code>df = DataFrame({"a": [1, 2, 1, 3], "b": [4, 5, 4, 6]})
+result = df.drop_duplicates()
+print(result)</code></pre><p>drop_duplicates משווה כברירת מחדל את כל העמודות יחד, ולכן שורה נחשבת כפולה רק אם היא זהה לחלוטין. בפועל בדרך כלל רוצים לזהות כפילות לפי מפתח עסקי, כמו מספר לקוח, ואז מעבירים subset. הפרמטר keep קובע איזה עותק נשמר — הראשון, האחרון, או אף אחד.</p>
+<h2>astype</h2>
+<h3>מ- football : המר את עמודת points ל- float . השתמש ב- astype .</h3><pre dir="ltr"><code>df = data.load("football")
+df["points"] = df["points"].astype(float)
+print(df["points"])</code></pre><p>astype מקבל את הטיפוס היעד בלבד, ומפעילים אותו על העמודה: df["points"].astype(float). להמרת כמה עמודות בבת אחת אפשר להעביר מילון לטבלה כולה, df.astype({"points": float}). שימו לב שההמרה נכשלת בשגיאה אם יש ערך שלא ניתן להמיר, ולטיפול סלחני יותר משתמשים ב-to_numeric עם errors.</p>
+<h2>clip</h2>
+<h3>מ- salaries : הגבל את עמודת salary בין 15000 ל-25000 (clip).</h3><pre dir="ltr"><code>df = data.load("salaries")
+df["salary"] = df["salary"].clip(lower=15000, upper=25000)
+print(df)</code></pre><p>clip גוזם ערכים קיצוניים אל תוך טווח: כל מה שמתחת ל-lower הופך ל-lower וכל מה שמעל ל-upper הופך ל-upper. שימו לב ששכרה של חני ירד מ-28000 ל-25000 ושל כרמל עלה מ-12000 ל-15000 — הנתון המקורי אבד. clip שימושי לייצוב גרפים ומודלים, אבל אחריו כבר אי אפשר לזהות מי היה החריג.</p>
+<h2>nunique</h2>
+<h3>מ- salaries : כמה מחלקות שונות יש?</h3><pre dir="ltr"><code>df = data.load("salaries")
+print(df["department"].nunique())</code></pre><p>nunique סופר ערכים שונים ולא שורות: יש כאן 12 עובדים אך רק 3 מחלקות. זה בדיוק ההבדל מ-count, שהיה מחזיר 12, ומ-shape[0] שגם הוא 12. כשמנתחים עמודה קטגורית, nunique אומר כמה קטגוריות יש ו-value_counts אומר כמה גדולה כל אחת.</p>
+<h2>set_index</h2>
+<h3>מ- football : הפוך את עמודת team לאינדקס ( set_index ).</h3><pre dir="ltr"><code>df = data.load("football")
+result = df.set_index("team")
+print(result)
+print("Index:", list(result.index))</code></pre><p>set_index הופך עמודה לתווית השורה. הרווח הוא גישה לפי שם במקום לפי מספר: אחרי הפעולה אפשר לשלוף שורה עם loc["מכבי חיפה"] במקום לזכור מיקום. האינדקס גם משמש לחיבור טבלאות ולחישובים מיושרים לפי תווית. reset_index מחזיר את העמודה למקומה הרגיל.</p>
+<h2>isna</h2>
+<h3>צור DataFrame עם None: {"x": [1, None, 3]} . בדוק עם isna() והדפס.</h3><pre dir="ltr"><code>df = DataFrame({"x": [1, None, 3]})
+print(df.isna())</code></pre><p>isna מחזיר טבלה באותו גודל שבה True מסמן ערך חסר. בפועל כמעט אף פעם לא מסתכלים על הטבלה הזו במלואה, אלא על df.isna().sum() שנותן כמה חסרים יש בכל עמודה — הפעולה הראשונה בכל ניקוי נתונים. שימו לב שהמתודה ההפוכה היא notna.</p>
+<h2>Merge</h2>
+<h3>צור 2 טבלאות וחבר אותן ב- merge : employees={name:["Avi","Bni"], dept_id:[1,2]} ו-departments={dept_id:[1,2], dept_name:["Sales","R&amp;D"]}.</h3><pre dir="ltr"><code>employees = DataFrame({"name": ["Avi", "Bni"], "dept_id": [1, 2]})
+departments = DataFrame({"dept_id": [1, 2], "dept_name": ["Sales", "R&amp;D"]})
+result = employees.merge(departments, on="dept_id")
+print(result)</code></pre><p>merge מחבר שתי טבלאות לפי עמודת מפתח משותפת, בדיוק כמו JOIN ב-SQL. ברירת המחדל היא inner: נשמרות רק שורות שיש להן התאמה בשתי הטבלאות, וכל השאר נעלם בלי אזהרה. לכן אחרי כל merge כדאי להשוות shape לפני ואחרי, כדי לוודא שלא איבדתם שורות בטעות.</p>
+<h2>Merge left</h2>
+<h3>אותן 2 טבלאות - השתמש ב- how="left" . הוסף שורה ל-employees: dept_id=99 (לא קיים). הדפס.</h3><pre dir="ltr"><code>employees = DataFrame({"name": ["Avi", "Bni", "Carmel"], "dept_id": [1, 2, 99]})
+departments = DataFrame({"dept_id": [1, 2], "dept_name": ["Sales", "R&amp;D"]})
+result = employees.merge(departments, on="dept_id", how="left")
+print(result)</code></pre><p>how="left" שומר את כל שורות הטבלה השמאלית גם כשאין להן התאמה, וממלא את העמודות מהימין בערך חסר. כאן Carmel נשאר בתוצאה עם dept_name ריק — וזו בדיוק המטרה: לראות מי לא נמצא במיפוי במקום לאבד אותו בשקט. ספירת החסרים אחרי left join היא בדיקת איכות מצוינת.</p>
+<h2>concat</h2>
+<h3>צור 2 DataFrames זהים ב-columns וחבר אותם אנכית ( concat ): df1={a:[1,2]} ו-df2={a:[3,4]}.</h3><pre dir="ltr"><code>df1 = DataFrame({"a": [1, 2]})
+df2 = DataFrame({"a": [3, 4]})
+result = DataFrame.concat([df1, df2])
+print(result)</code></pre><p>concat מערים טבלאות זו על זו לפי שורות, ולכן הוא מתאים לאיחוד קבצים חודשיים לטבלה שנתית. אל תבלבלו בינו לבין merge: concat מוסיף שורות, merge מוסיף עמודות לפי מפתח. אחרי concat האינדקסים המקוריים משורשרים ועלולים לחזור על עצמם, ולכן מקובל למספר מחדש.</p>
+<h2>תאריכים</h2>
+<h3>מ- sales : השווה revenue בחודשי קיץ (יוני,יולי,אוגוסט) לחורף (דצמבר,ינואר,פברואר). הדפס סכומים.</h3><pre dir="ltr"><code>df = data.load("sales")
+summer = df[df["month"].isin(["יוני","יולי","אוגוסט"])]
+winter = df[df["month"].isin(["דצמבר","ינואר","פברואר"])]
+print("Summer:", summer["revenue"].sum())
+print("Winter:", winter["revenue"].sum())</code></pre><p>isin הוא הכלי הנכון לסינון לפי רשימת קטגוריות, והוא קריא בהרבה משרשרת eq מחוברת ב-|. שימו לב לפרשנות: הקיץ מוביל עם 211000 מול 172000, אבל החורף כולל את דצמבר שהוא חודש חריג עם 89000. סכום של שלושה חודשים רגיש מאוד לחודש בודד יוצא דופן, ולכן כדאי להסתכל גם על החציון.</p>
+<h2>ייצוג ויזואלי</h2>
+<h3>מ- cities-weather : מצא את העיר עם היחס הגבוה ביותר בין humidity ל-temp. חשב יחס, מיין, הדפס שם עיר.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+ratios = []
+for i in range(df.shape[0]):
+    ratios.append(df["humidity"][i] / df["temp"][i])
+df["ratio"] = ratios
+result = df.sort_values("ratio", ascending=False).head(1)
+print(result["city"].iloc[0])</code></pre><p>אחרי מיון וחיתוך, תוויות האינדקס נשארות אלה של השורות המקוריות — הן אינן ממוספרות מחדש. לכן [0] עלול לזרוק KeyError או להחזיר שורה לא נכונה, ו-iloc[0] הוא הדרך הבטוחה לקחת את הערך הראשון לפי מיקום. הכלל: [] עובד לפי תווית, iloc[] עובד לפי מיקום.</p>
+<h2>apply on series</h2>
+<h3>מ- students : עבור עמודת math, צור Series חדש שמראה רק "Pass" אם &gt; 80, אחרת "Fail". השתמש ב- apply .</h3><pre dir="ltr"><code>df = data.load("students")
+result = df["math"].apply(lambda x: "Pass" if x &gt; 80 else "Fail")
+print(result)</code></pre><p>apply מריצה את הפונקציה על כל ערך בנפרד, ולכן בתוך ה-lambda x הוא מספר בודד ואפשר להשתמש באופרטור &gt; כרגיל. שימו לב לגבול: התנאי הוא גדול ממש, כך שציון 80 בדיוק מקבל Fail. התוצאה היא Series חדש — העמודה המקורית לא השתנתה.</p>
+<h2>map</h2>
+<h3>מ- salaries : השתמש ב- map על עמודת department - החזר Series של אייקונים: Sales→, R&amp;D→, Marketing→.</h3><pre dir="ltr"><code>df = data.load("salaries")
+icons = {"Sales": "💼", "R&amp;D": "🔬", "Marketing": "📢"}
+result = df["department"].map(icons)
+print(result)</code></pre><p>map ממפה כל ערך ב-Series לפי מילון, וזו הדרך הנקייה להחליף קודים בתוויות קריאות. הנקודה הקריטית: ערך שאינו מופיע במילון הופך לערך חסר בלי שום אזהרה. לכן אחרי map כדאי תמיד לבדוק isna().sum() ולוודא שהמיפוי כיסה את כל הקטגוריות.</p>
+<h2>rounding</h2>
+<h3>מ- real-estate : עגל את עמודת price_m לעמודה חדשה price_rounded (ל-1 ספרה).</h3><pre dir="ltr"><code>df = data.load("real-estate")
+rounded = []
+for i in range(df.shape[0]):
+    rounded.append(round(df["price_m"][i], 1))
+df["price_rounded"] = rounded
+print(df)</code></pre><p>שימו לב שהעמודה החדשה יצאה זהה למקורית: כל המחירים כבר היו בספרה עשרונית אחת, ולכן העיגול לא שינה דבר. זו תזכורת טובה לבדוק את הנתונים לפני שמפעילים פעולה. במקום לולאה אפשר לכתוב df["price_m"].round(1) ולעגל את כל העמודה בבת אחת.</p>
+<h2>min/max combine</h2>
+<h3>מ- students : מצא את הציון הכולל הגבוה ביותר מבין math/english/history של כל תלמיד. הדפס את שמו.</h3><pre dir="ltr"><code>df = data.load("students")
+totals = []
+for i in range(df.shape[0]):
+    t = df["math"][i] + df["english"][i] + df["history"][i]
+    totals.append(t)
+df["total"] = totals
+result = df.sort_values("total", ascending=False).head(1)
+print(result["name"].iloc[0])</code></pre><p>אחרי מיון וחיתוך תמיד ניגשים לערך עם iloc[0] ולא עם [0], כי התוויות נשארות של השורות המקוריות. חלופה קצרה יותר: df["total"].idxmax() מחזיר ישר את תווית השורה בעלת הערך הגבוה, ואז df.loc[label, "name"] נותן את השם בלי מיון בכלל.</p>
+<h2>reset_index</h2>
+<h3>מ- football : השתמש ב- reset_index כדי להוסיף עמודת מספור.</h3><pre dir="ltr"><code>df = data.load("football")
+result = df.reset_index()
+print(result)</code></pre><p>reset_index מחזיר את האינדקס לעמודה רגילה וממספר את השורות מחדש מאפס. השימוש האמיתי בו הוא אחרי סינון או מיון, כשהתוויות כבר אינן רציפות והן מבלבלות. אם האינדקס הישן לא מעניין אתכם, reset_index(drop=True) ימספר מחדש בלי להוסיף עמודה.</p>
+<h2>מסע מורכב</h2>
+<h3>מ- telecom-churn : מצא את המסלול (plan) עם שיעור הנטישה הגבוה ביותר . הדפס את שם המסלול.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+rates = df.groupby("plan")["churn"].mean()
+print(rates.idxmax())</code></pre><p>מכיוון ש-churn היא עמודת 0 ו-1, הממוצע שלה בכל קבוצה הוא בדיוק שיעור הנטישה. idxmax מחזיר את תווית הקבוצה בעלת הערך הגבוה ביותר, כלומר את שם המסלול עצמו, בלי מיון ובלי גישה לפי מיקום. אזהרה אנליטית: basic מוביל עם 0.75, אבל זה מבוסס על ארבעה לקוחות בלבד.</p>
+<h2>ניתוח כפול</h2>
+<h3>מ- students : לכל תלמיד חשב את הטווח (max פחות min) של 3 הציונים שלו. מצא את התלמיד עם הטווח הגדול ביותר.</h3><pre dir="ltr"><code>df = data.load("students")
+spreads = []
+for i in range(df.shape[0]):
+    scores = [df["math"][i], df["english"][i], df["history"][i]]
+    spreads.append(max(scores) - min(scores))
+df["spread"] = spreads
+result = df.sort_values("spread", ascending=False).head(1)
+print(result[["name", "spread"]])</code></pre><p>הטווח הוא ההפרש בין הערך הגבוה לנמוך, והוא מדד פיזור פשוט אך רגיש מאוד לערך חריג בודד. אל תבלבלו בינו לבין שונות או סטיית תקן, שמודדות פיזור סביב הממוצע ולוקחות בחשבון את כל הערכים. כאן max ו-min הם פונקציות פייתון על רשימה, ולא מתודות של pandas.</p>
+<h2>נוסחה מורכבת</h2>
+<h3>מ- football : חשב points_per_game = points / (wins+draws+losses) ומיין. הדפס Top 3.</h3><pre dir="ltr"><code>df = data.load("football")
+ppgs = []
+for i in range(df.shape[0]):
+    games = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    ppgs.append(round(df["points"][i] / games, 2))
+df["ppg"] = ppgs
+result = df.sort_values("ppg", ascending=False).head(3)
+print(result[["team", "ppg"]])</code></pre><p>נקודות למשחק מנרמלות את הניקוד לפי מספר המשחקים ומאפשרות להשוות קבוצות ששיחקו מספר שונה. שימו לב שכאן הדירוג יצא זהה לדירוג לפי נקודות, כי כל הקבוצות שיחקו 24 משחקים — הנרמול משנה תמונה רק כשהמכנים שונים, למשל באמצע עונה.</p>
+<h2>multi-aggregation</h2>
+<h3>מ- salaries : לכל מחלקה - הדפס: מספר עובדים, ממוצע שכר, סטיית תקן. בנה ידנית.</h3><pre dir="ltr"><code>df = data.load("salaries")
+depts = df["department"].unique()
+for d in depts:
+    sub = df[df["department"].eq(d)]
+    print(d, "count:", sub.shape[0], "avg:", round(sub["salary"].mean(), 1), "std:", round(sub["salary"].std(), 1))</code></pre><p>לולאה על ערכי unique היא הדרך הידנית לעשות מה ש-groupby עושה אוטומטית, והיא מועילה כדי להבין מה קורה מתחת למכסה המנוע. שימו לב לסטיית התקן: ב-Marketing היא מחושבת על שלושה עובדים בלבד, ומדד פיזור על מדגם כה קטן אינו יציב ואין להסיק ממנו מסקנות.</p>
+<h2>merge + groupby</h2>
+<p>צור 2 טבלאות, merge אותן, ואז groupby. employees={name:["Avi","Bni","Galit"], dept_id:[1,2,1], salary:[15000,22000,18000]} ו-departments={dept_id:[1,2], dept_name:["Sales","R&amp;D"]}. אחרי merge - חשב ממוצע שכר לפי dept_name.</p><pre dir="ltr"><code>employees = DataFrame({"name": ["Avi","Bni","Galit"], "dept_id": [1,2,1], "salary": [15000,22000,18000]})
+departments = DataFrame({"dept_id": [1,2], "dept_name": ["Sales","R&amp;D"]})
+merged = employees.merge(departments, on="dept_id")
+result = merged.groupby("dept_name")["salary"].mean()
+print(result)</code></pre><p>הרצף חיבור ואז קיבוץ הוא לב העבודה עם כמה טבלאות: קודם מביאים את השם הקריא מטבלת הממדים, ואז מקבצים לפיו. חשוב לבחור את עמודת הצבירה במפורש — בלי זה היה מחושב גם ממוצע של dept_id, מספר תקין מתמטית וחסר כל משמעות עסקית.</p>
+<h2>pct change</h2>
+<h3>מ- sales : לאיזה חודש היה הקפיצה הגדולה ביותר ב-revenue לעומת החודש הקודם? הדפס שם חודש.</h3><pre dir="ltr"><code>df = data.load("sales")
+changes = df["revenue"].pct_change()
+df["change"] = list(changes)
+result = df.sort_values("change", ascending=False).head(1)
+print(result["month"].iloc[0])</code></pre><p>pct_change מודד שינוי יחסי ולא מוחלט, ולכן חודש שקפץ מ-10 ל-20 מנצח חודש שעלה מ-1000 ל-1500. שימו לב שינואר לעולם לא יוכל לזכות כאן, כי אין לו חודש קודם והערך שלו חסר. אחרי מיון ניגשים לערך עם iloc[0], כי התוויות אינן ממוספרות מחדש.</p>
+<h2>multi-filter + agg</h2>
+<h3>מ- telecom-churn : עבור לקוחות עם tenure_months &gt; 30 - מה ה-churn rate? הדפס אחוז.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+veterans = df[df["tenure_months"].gt(30)]
+churn_rate = veterans["churn"].mean() * 100
+print(round(churn_rate, 1))</code></pre><p>השילוב סינון ואז ממוצע על עמודת דגל הוא דפוס חוזר: mean על עמודה של 0 ו-1 מחזיר בדיוק את השיעור, וכפל ב-100 הופך אותו לאחוזים. התוצאה כאן מפתיעה — דווקא הלקוחות הוותיקים נוטשים יותר, מה שהופך את ההנחה הרווחת על ראשה ומצדיק בדיקה נוספת.</p>
+<h2>segmentation</h2>
+<h3>מ- salaries : סגמנט עובדים לקטגוריות: Junior (years &lt; 3), Mid (3-5), Senior (&gt;5). הוסף כעמודה.</h3><pre dir="ltr"><code>df = data.load("salaries")
+segments = []
+for i in range(df.shape[0]):
+    y = df["years"][i]
+    if y &lt; 3: segments.append("Junior")
+    elif y &lt;= 5: segments.append("Mid")
+    else: segments.append("Senior")
+df["segment"] = segments
+print(df)</code></pre><p>בסגמנטציה הגבולות הם ההחלטה החשובה: הם חייבים לכסות את כל הערכים ולא לחפוף זה לזה. סדר ה-if/elif הוא שמבטיח זאת — ברגע שתנאי מתקיים, השאר לא נבדקים כלל. ב-pandas יש לכך כלי ייעודי בשם cut, שמקבל רשימת גבולות ורשימת תוויות ועושה את אותו הדבר בשורה אחת.</p>
+<h2>top by group</h2>
+<h3>מ- salaries : בכל מחלקה - מצא את העובד עם השכר הגבוה ביותר. הדפס name, department, salary.</h3><pre dir="ltr"><code>df = data.load("salaries")
+depts = df["department"].unique()
+for d in depts:
+    sub = df[df["department"].eq(d)]
+    top = sub.sort_values("salary", ascending=False).head(1)
+    print(top["name"].iloc[0], "-", d, "-", top["salary"].iloc[0])</code></pre><p>זהו דפוס ה-top-per-group: עוברים על כל קטגוריה, מסננים אליה, ממיינים ולוקחים את הראשון. שימו לב לשימוש ב-iloc[0] — אחרי סינון ומיון התוויות אינן מתחילות מאפס. אם שני עובדים חולקים את השכר הגבוה באותה מחלקה, head(1) ייקח רק אחד מהם בלי להתריע.</p>
+<h2>distance analysis</h2>
+<h3>מ- cities-weather : מצא את שתי הערים שהפער ביניהן ב- temp הוא הגדול ביותר. הדפס שמותיהן.</h3><pre dir="ltr"><code>df = data.load("cities-weather")
+sorted_df = df.sort_values("temp", ascending=True)
+coldest = sorted_df["city"].iloc[0]
+hottest = sorted_df["city"].iloc[-1]
+gap = sorted_df["temp"].iloc[-1] - sorted_df["temp"].iloc[0]
+print("Coldest:", coldest, "Hottest:", hottest, "Gap:", gap)</code></pre><p>הפער המרבי בין שני ערכים תמיד מתקבל בין המינימום למקסימום, ולכן די למיין ולקחת את הקצוות — אין צורך לבדוק את כל הזוגות. הנקודה הקריטית: אחרי sort_values התוויות נשארות של השורות המקוריות, ולכן [0] יחזיר את השורה הראשונה בטבלה המקורית ולא את הקרה ביותר. iloc[0] ו-iloc[-1] עובדים לפי מיקום ולכן הם הנכונים כאן.</p>
+<h2>correlation</h2>
+<h3>מ- football : בדוק האם יש קשר בין wins ל-goals_for. חשב אם הקבוצות עם הכי הרבה ניצחונות הן גם בעלות הכי הרבה שערים. השווה Top 3.</h3><pre dir="ltr"><code>df = data.load("football")
+top_wins = df.sort_values("wins", ascending=False).head(3)
+top_goals = df.sort_values("goals_for", ascending=False).head(3)
+print("Top by wins:", list(top_wins["team"]))
+print("Top by goals:", list(top_goals["team"]))</code></pre><p>שתי הרשימות יצאו זהות, וזה רומז על קשר בין ניצחונות לשערים — אבל רמז אינו הוכחה. חפיפה בין שתי רשימות אינה מדד מתאם, ועם חמש קבוצות בלבד היא יכולה להיות מקרית לגמרי. למדידה אמיתית משתמשים ב-corr, שמחזיר מספר בין מינוס אחת לאחת, וגם הוא אינו מעיד על סיבתיות.</p>
+<h2>final analysis</h2>
+<h3>מ- real-estate : חשב price_per_sqm לכל שכונה, ואז הדפס סטטיסטיקה כוללת : ממוצע, מינימום ומקסימום.</h3><pre dir="ltr"><code>df = data.load("real-estate")
+pps = []
+for i in range(df.shape[0]):
+    pps.append(df["price_m"][i] * 1000000 / df["sqm"][i])
+df["pps"] = pps
+print("Mean:", round(df["pps"].mean()))
+print("Min:", round(df["pps"].min()))
+print("Max:", round(df["pps"].max()))</code></pre><p>שלושת המדדים יחד מספרים סיפור שאף אחד מהם לא מספר לבדו: המקסימום גבוה מהמינימום ביותר מפי שניים, כלומר השוק אינו הומוגני והממוצע לבדו מטעה. זו הסיבה שבדוח אמיתי אף פעם לא מציגים ממוצע בלי מדד פיזור לצידו, ולעיתים עדיף חציון שרגיש פחות לקצוות.</p>
+<h2>aggregation 2-step</h2>
+<h3>מ- telecom-churn : לכל plan, חשב ממוצע tenure_months רק עבור לקוחות שנטשו. הדפס.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+result = churners.groupby("plan")["tenure_months"].mean()
+print(result)</code></pre><p>צבירה דו-שלבית: קודם מסננים לאוכלוסייה הרלוונטית ורק אז מקבצים. התוצאה חושפת שני פרופילים שונים לגמרי — נוטשי premium היו לקוחות ותיקים מאוד ונוטשי basic עזבו כמעט מיד. שימו לב ש-standard נעלם מהטבלה כי אף לקוח כזה לא נטש; קבוצה עם אפס מקרים פשוט לא מופיעה.</p>
+<h2>multi-criteria</h2>
+<h3>מ- students : מצא תלמידים שהם טובים בהכל - math &gt; 80 וגם english &gt; 80 וגם history &gt; 80. ספור כמה.</h3><pre dir="ltr"><code>df = data.load("students")
+good = df[df["math"].gt(80) &amp; df["english"].gt(80) &amp; df["history"].gt(80)]
+print("Count:", good.shape[0])</code></pre><p>אפשר לשרשר כמה תנאים שרוצים עם &amp;, וכל תנאי מצמצם את התוצאה. כשרוצים רק לספור, יש קיצור יפה: המסכה הבוליאנית היא גם וקטור של אפסים ואחדות, ולכן mask.sum() מחזיר ישירות את מספר השורות שעברו — בלי לבנות טבלה מסוננת בכלל.</p>
+<h2>data quality</h2>
+<h3>מ- covid-israel : בדוק - האם יש שבועות בהם positive_rate &gt; 12%? אם כן - מי הם?</h3><pre dir="ltr"><code>df = data.load("covid-israel")
+rates = []
+for i in range(df.shape[0]):
+    rates.append(df["positive"][i] / df["tested"][i] * 100)
+df["positive_rate"] = rates
+high = df[df["positive_rate"].gt(12)]
+print("Found:", high.shape[0])
+print(high[["date", "positive_rate"]])</code></pre><p>אחרי כל סינון כדאי להדפיס גם את מספר השורות שנמצאו, אחרת טבלה ריקה נראית בדיוק כמו טעות בקוד. שימו לב לתוצאה: רק שבוע אחד חצה את הסף, וב-12.24 בלבד — קרוב מאוד ל-12. סף שמפריד ערכים כה צמודים הוא החלטה שרירותית שיש להצהיר עליה, לא אמת אובייקטיבית.</p>
+<h2>מקרה רגיש</h2>
+<h3>מ- real-estate : מצא דירה שזולה מ-3 מ' שח ועם 5+ חדרים . הדפס שם השכונה (אם לא קיים - הדפס "אין").</h3><pre dir="ltr"><code>df = data.load("real-estate")
+result = df[df["price_m"].lt(3) &amp; df["rooms"].ge(5)]
+if result.shape[0] &gt; 0:
+    print(result["neighborhood"].iloc[0])
+else:
+    print("אין")</code></pre><p>התוצאה הריקה היא התשובה הנכונה: אין דירה שהיא גם זולה מ-3 מיליון וגם בת 5 חדרים ומעלה, כי גודל ומחיר הולכים יחד. הלקח המקצועי הוא שקוד חייב לטפל במקרה הריק במפורש — בלי בדיקת shape[0] הגישה לערך הראשון הייתה קורסת, ובדוח אמיתי קריסה כזו מתגלה רק אצל המשתמש.</p>
+<h2>time series</h2>
+<h3>מ- sales : מצא את 3 החודשים שתרמו לסך השנתי הכי הרבה אחוז (מיין יורד).</h3><pre dir="ltr"><code>df = data.load("sales")
+total = df["revenue"].sum()
+pcts = []
+for i in range(df.shape[0]):
+    pcts.append(round(df["revenue"][i] / total * 100, 1))
+df["pct_of_year"] = pcts
+result = df.sort_values("pct_of_year", ascending=False).head(3)
+print(result[["month", "pct_of_year"]])</code></pre><p>חישוב חלק מסך הכל דורש קודם את הסכום הכולל ואז חלוקה כל ערך בו. בדיקת שפיות פשוטה: סכום כל האחוזים חייב לצאת 100. התובנה כאן היא ששלושה חודשים מתוך שנים עשר, כלומר רבע מהזמן, מייצרים כשליש מההכנסה השנתית — ריכוז שמצדיק תשומת לב תפעולית.</p>
+<h2>cross-table</h2>
+<h3>מ- football : חשב אחוז ניצחונות + גול ממוצע למשחק לכל קבוצה. מי הקבוצה עם המאזן הטוב ביותר (סכום שניהם)?</h3><pre dir="ltr"><code>df = data.load("football")
+scores = []
+for i in range(df.shape[0]):
+    total = df["wins"][i] + df["draws"][i] + df["losses"][i]
+    win_pct = df["wins"][i] / total
+    avg_goals = df["goals_for"][i] / total
+    scores.append(round(win_pct + avg_goals, 2))
+df["score"] = scores
+result = df.sort_values("score", ascending=False).head(1)
+print(result[["team", "score"]])
+print("Best:", result["team"].iloc[0])</code></pre><p>שימו לב לבעיה שבחיבור: אחוז הניצחונות נע בין 0 ל-1 ואילו ממוצע השערים נע סביב 2, ולכן הרכיב השני שולט כמעט לגמרי בציון המשוקלל. חיבור מדדים בסקאלות שונות בלי נרמול הוא טעות נפוצה — הדרך הנכונה היא לתקנן כל מדד לפני החיבור, או להצהיר על משקלות במפורש.</p>
+<h2>complete analysis</h2>
+<h3>מ- telecom-churn : דו"ח מנהלים: סך לקוחות, % churn, ממוצע bill, ממוצע tenure. הדפס.</h3><pre dir="ltr"><code>df = data.load("telecom-churn")
+churners = df[df["churn"].eq(1)]
+print("Total customers:", df.shape[0])
+print("Churn rate:", round(churners.shape[0] / df.shape[0] * 100, 1), "%")
+print("Avg bill:", round(df["monthly_bill"].mean(), 1))
+print("Avg tenure:", round(df["tenure_months"].mean(), 1))</code></pre><p>דוח מנהלים טוב מציג תמיד גם את הגודל המוחלט וגם את השיעור: 46.7 אחוז נטישה נשמע דרמטי, אבל מדובר ב-7 לקוחות מתוך 15 ואי אפשר להסיק מכך על אוכלוסייה גדולה. שימו לב שממוצע החיוב מודפס עם זנב עשרוני ארוך למרות round — כך נראית אריתמטיקת נקודה צפה, ובדוח אמיתי מעצבים את המספר כמחרוזת.</p>
+<h2>אתגר סיום</h2>
+<h3>אתגר סיום : מ- salaries : 1) הוסף עמודה annual_bonus = salary * (years/10) 2) קבץ לפי department וחשב סך bonus 3) מצא את המחלקה עם הbonus הכולל הגבוה ביותר. הדפס שם.</h3><pre dir="ltr"><code>df = data.load("salaries")
+bonuses = []
+for i in range(df.shape[0]):
+    b = df["salary"][i] * (df["years"][i] / 10)
+    bonuses.append(round(b))
+df["annual_bonus"] = bonuses
+grouped = df.drop(columns=["name"]).groupby("department").sum()
+result = grouped.sort_values("annual_bonus", ascending=False).head(1)
+print(result["department"].iloc[0])</code></pre><p>אתגר הסיום משלב את כל מה שנלמד: עמודה מחושבת, קיבוץ, צבירה, מיון וגישה לערך. שימו לב שהסרת עמודת השמות לפני הקיבוץ מונעת עמודת זבל, ו-iloc[0] הוא הדרך הבטוחה לקחת את השורה הראשונה אחרי מיון. ולבסוף שאלה אנליטית: הנוסחה מכפילה בוותק, ולכן היא מטה את התוצאה לטובת מחלקה ותיקה — המדד הוא החלטה, לא עובדה.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 // ============== DATA ==============
 window.PANDAS_QUIZ = [{"num": 1, "difficulty": "easy", "topic": "יצירת DataFrame", "q": "צור <code>DataFrame</code> עם 2 עמודות: <code>name</code> עם \"Avi\" ו-\"Bni\", ו-<code>age</code> עם 30 ו-25. הדפס את הטבלה.",

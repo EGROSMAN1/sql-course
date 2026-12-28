@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>400 תרגילי SQL למתקדמים בעברית — כדורגל אנגלי</title>
@@ -2122,6 +2127,573 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 <div class="toast" id="toast"></div>
 
 
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>400 תרגילי SQL למתקדמים בעברית — כדורגל אנגלי</h2>
+<p>400 תרגילי SQL מתקדמים בעברית על מסד נתונים של הליגה האנגלית: פונקציות חלון, CTE רקורסיבי, רצפים ואיים, טבלאות ציר ודוחות משולבים. פתרון והסבר לכל תרגיל.</p>
+<h3>עשרת מלכי השערים של הליגה</h3><p>עבור כל שלוש העונות יחד, מצאו את עשרת השחקנים שהבקיעו הכי הרבה שערים (אל תספרו שערים עצמיים — <code>is_own_goal = 0</code>).</p><p>לכל שחקן חשבו את מספר השערים שלו, ואת הדירוג שלו ביחס לכל השחקנים לפי <code>RANK()</code> על מספר השערים בסדר יורד — כך ששני שחקנים עם אותו מספר שערים יקבלו אותו דירוג.</p><p>החזירו את <code>player_name</code>, <code>goals</code> ו-<code>goal_rank</code>, ממוינים לפי <code>goals</code> בסדר יורד ואז לפי <code>player_name</code>, 10 השורות הראשונות.</p><p><b>הפלט הצפוי:</b> 10 שורות, 3 עמודות. שימו לב: שני שחקנים בראש הרשימה מבקיעים אותו מספר שערים ומקבלים את אותו דירוג.</p><pre dir="ltr"><code>SELECT p.player_name AS player_name, COUNT(*) AS goals,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS goal_rank
+FROM goals g JOIN players p ON p.player_id = g.player_id
+WHERE g.is_own_goal = 0
+GROUP BY g.player_id
+ORDER BY goals DESC, player_name
+LIMIT 10;</code></pre><p>רמז: קבצו לפי <code>player_id</code> וספרו שערים עם <code>WHERE is_own_goal = 0</code>, ואז הפעילו <code>RANK() OVER (ORDER BY COUNT(*) DESC)</code> על תוצאת הקיבוץ.</p><p>ה-<code>WHERE is_own_goal = 0</code> מוציא שערים עצמיים מהספירה, ו-<code>GROUP BY g.player_id</code> מצרף את כל השערים של כל שחקן לשורה אחת. <code>RANK() OVER (ORDER BY COUNT(*) DESC)</code> מריץ פונקציית חלון על התוצאה המקובצת ונותן לכל שחקן דירוג לפי מספר השערים שלו — כשלשני שחקנים יש אותו מספר שערים, שניהם מקבלים את אותו מספר דירוג. שימו לב שהדירוג הבא אחרי תיקו קופץ (למשל אחרי שני שחקנים במקום 1, השחקן הבא מקבל מקום 3 ולא 2) — זו בדיוק ההתנהגות של <code>RANK</code> לעומת <code>DENSE_RANK</code>. טעות נפוצה: לחשוב שאפשר לסנן שערים עצמיים אחרי הקיבוץ — הסינון חייב לקרות ב-<code>WHERE</code> לפני ה-<code>GROUP BY</code>, כדי שהם לא ייספרו כלל.</p>
+<h3>הקבוצות שהבקיעו הכי הרבה שערים</h3><p>עבור כל שלוש העונות יחד, ספרו לכל קבוצה כמה שערים היא הבקיעה (<code>goals.club_id</code>, ללא שערים עצמיים — <code>is_own_goal = 0</code>), ודרגו את הקבוצות לפי המספר הזה בסדר יורד באמצעות <code>RANK()</code>.</p><p>החזירו את <code>club_name</code>, <code>goals_scored</code> ואת הדירוג כ-<code>goals_rank</code>, ממוינים לפי <code>goals_scored</code> בסדר יורד ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 3 עמודות, ללא תיקו במקרה הזה.</p><pre dir="ltr"><code>SELECT c.club_name AS club_name, COUNT(*) AS goals_scored,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS goals_rank
+FROM goals g JOIN clubs c ON c.club_id = g.club_id
+WHERE g.is_own_goal = 0
+GROUP BY g.club_id
+ORDER BY goals_scored DESC, club_name;</code></pre><p>רמז: שימו לב ש-<code>goals.club_id</code> הוא הקבוצה שלזכותה נזקף השער (גם אם הוא שער עצמי), ולכן <code>is_own_goal = 0</code> ב-<code>WHERE</code> הכרחי כדי לספור רק שערים שהקבוצה עצמה הבקיעה.</p><p>עמודת <code>goals.club_id</code> תמיד מצביעה על הקבוצה שלזכותה נספר השער, כולל כאשר <code>is_own_goal = 1</code> (שער עצמי של קבוצה יריבה) — ולכן ה-<code>WHERE g.is_own_goal = 0</code> חיוני כדי שהספירה תשקף שערים שהקבוצה עצמה הבקיעה על המגרש, לא שערים שספגה בטעות מיריבותיה. <code>GROUP BY g.club_id</code> מצרף לכל קבוצה את סך השערים שלה משלוש העונות יחד, ו-<code>RANK() OVER (ORDER BY COUNT(*) DESC)</code> מדרג את 10 הקבוצות לפי הסכום. מכיוון שאין כאן שתי קבוצות עם בדיוק אותו מספר שערים, ה-<code>RANK</code> כאן שקול ל-<code>ROW_NUMBER</code> ול-<code>DENSE_RANK</code>. טעות נפוצה: להשמיט את הסינון על שערים עצמיים ולקבל מספר שערים גבוה מדי במקצת לחלק מהקבוצות.</p>
+<h3>הקבוצות עם הכי הרבה ניצחונות חוץ</h3><p>עבור כל שלוש העונות יחד, ספרו לכל קבוצה שניצחה לפחות פעם אחת כאורחת כמה משחקי חוץ היא ניצחה (<code>away_goals &gt; home_goals</code>), ודרגו את הקבוצות לפי המספר הזה בסדר יורד באמצעות <code>RANK()</code>.</p><p>החזירו את <code>club_name</code>, <code>away_wins</code> ואת הדירוג כ-<code>away_win_rank</code>, ממוינים לפי <code>away_wins</code> בסדר יורד ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 9 שורות, 3 עמודות (קבוצה אחת מעולם לא ניצחה משחק חוץ בשלוש העונות ולכן לא מופיעה כלל). יש כאן שני מקרי תיקו — זוג קבוצות במקום השלישי, ושלישיית קבוצות במקום השביעי.</p><pre dir="ltr"><code>SELECT c.club_name AS club_name, COUNT(*) AS away_wins,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS away_win_rank
+FROM matches m JOIN clubs c ON c.club_id = m.away_club_id
+WHERE m.away_goals &gt; m.home_goals
+GROUP BY m.away_club_id
+ORDER BY away_wins DESC, club_name;</code></pre><p>רמז: סננו <code>WHERE m.away_goals &gt; m.home_goals</code> לפני הקיבוץ כדי להשאיר רק שורות של ניצחון חוץ, קבצו לפי <code>away_club_id</code> וספרו, ורק אז דרגו.</p><p>ה-<code>WHERE m.away_goals &gt; m.home_goals</code> משאיר רק שורות משחק שבהן הקבוצה האורחת ניצחה, ורק אז <code>GROUP BY m.away_club_id</code> סופר לכל קבוצה כמה ניצחונות חוץ כאלה היא צברה. מכיוון שהסינון וה-<code>JOIN</code> מבוססים על <code>away_club_id</code>, קבוצה שמעולם לא ניצחה כאורחת לא תיווצר עבורה שום שורה מקובצת — ולכן היא נעדרת לגמרי מהתוצאה, ולא מופיעה עם 0. <code>RANK() OVER (ORDER BY COUNT(*) DESC)</code> מדרג את תשע הקבוצות שנותרו; יש כאן שני זוגות/שלשות בתיקו, כך שהדירוג 'מדלג' פעמיים על פני הרשימה — למשל אחרי שתי קבוצות במקום 3, הקבוצה הבאה מקבלת מקום 5 ולא 4. טעות נפוצה: לכתוב את התנאי <code>away_goals &gt; home_goals</code> בתוך <code>HAVING</code> במקום ב-<code>WHERE</code> — זה עדיין היה עובד כאן כי אין ביטוי מצטבר בתנאי, אבל זה מבזבז ביצועים כי המנוע היה מקבץ קודם את כל המשחקים ורק אז מסנן, במקום לסנן שורות בודדות מראש.</p>
+<h3>המשחק המבקיע ביותר בכל מחזור</h3><p>עבור עונת <code>2021/22</code> (season_id = 1, 18 מחזורים, 5 משחקים בכל מחזור), חשבו לכל משחק את סך השערים (<code>home_goals + away_goals</code>), ודרגו את המשחקים בתוך כל מחזור (<code>matchday</code>) לפי סך השערים בסדר יורד באמצעות <code>RANK() OVER (PARTITION BY matchday ORDER BY total_goals DESC)</code>. הציגו רק את המשחק/ים המדורגים ראשונים (<code>matchday_rank = 1</code>) בכל מחזור.</p><p><b>הפלט הצפוי:</b> העמודות <code>matchday</code>, <code>home_club</code>, <code>away_club</code>, <code>total_goals</code>, <code>matchday_rank</code>, ממוין לפי <code>matchday</code>.</p><p>26 שורות, 5 עמודות (במחזורים שבהם יש תיקו בין כמה משחקים באותו מספר שערים, יופיעו כמה שורות).</p><pre dir="ltr"><code>WITH ranked AS (
+  SELECT m.matchday AS matchday, hc.club_name AS home_club, ac.club_name AS away_club,
+         m.home_goals + m.away_goals AS total_goals,
+         RANK() OVER (PARTITION BY m.matchday ORDER BY (m.home_goals + m.away_goals) DESC) AS matchday_rank
+  FROM matches m
+  JOIN clubs hc ON hc.club_id = m.home_club_id
+  JOIN clubs ac ON ac.club_id = m.away_club_id
+  WHERE m.season_id = 1
+)
+SELECT matchday, home_club, away_club, total_goals, matchday_rank
+FROM ranked
+WHERE matchday_rank = 1
+ORDER BY matchday;</code></pre><p>רמז: חשבו <code>total_goals</code> ואת <code>RANK()</code> עם <code>PARTITION BY matchday</code> בתוך CTE אחד, ואז סננו רק <code>matchday_rank = 1</code> בשאילתה החיצונית.</p><p>מכיוון שכל עונה היא ליגה כפולה עם 18 מחזורים ו-5 משחקים בכל מחזור, <code>PARTITION BY matchday</code> מחלק את 90 משחקי העונה ל-18 קבוצות של 5 משחקים כל אחת, ובכל קבוצה <code>RANK()</code> מדרג לפי סך השערים (<code>home_goals + away_goals</code>) מהגבוה לנמוך. סינון <code>matchday_rank = 1</code> משאיר את המשחק (או המשחקים, אם יש תיקו במספר השערים) המבקיע ביותר בכל מחזור. טעות נפוצה: לחשב את <code>total_goals</code> בתוך ה-<code>PARTITION BY</code> או ה-<code>ORDER BY</code> בלי לחזור על הביטוי המלא — SQLite לא מאפשר להתייחס לכינוי עמודה (<code>total_goals</code>) שהוגדר באותה שורת <code>SELECT</code> בתוך <code>OVER(...)</code>, ולכן יש לכתוב את הביטוי <code>(m.home_goals + m.away_goals)</code> פעם נוספת בתוך ה-<code>ORDER BY</code> של החלון.</p>
+<h3>דירוג שופטים לפי מספר משחקים בכל עונה</h3><p>עבור כל אחת משלוש העונות, חשבו כמה משחקים ניהל כל שופט, ודרגו את השופטים בתוך כל עונה לפי מספר המשחקים בסדר יורד באמצעות <code>DENSE_RANK() OVER (PARTITION BY season_name ORDER BY matches_officiated DESC)</code>.</p><p><b>הפלט הצפוי:</b> העמודות <code>season_name</code>, <code>referee_name</code>, <code>matches_officiated</code>, <code>season_rank</code>, ממוין לפי <code>season_name</code>, ואז <code>season_rank</code>, ואז <code>referee_name</code>.</p><p>24 שורות, 4 עמודות (8 שופטים × 3 עונות).</p><pre dir="ltr"><code>WITH ref_counts AS (
+  SELECT s.season_name AS season_name, r.referee_name AS referee_name, COUNT(*) AS matches_officiated
+  FROM matches m
+  JOIN seasons s ON s.season_id = m.season_id
+  JOIN referees r ON r.referee_id = m.referee_id
+  GROUP BY m.season_id, m.referee_id
+)
+SELECT season_name, referee_name, matches_officiated,
+       DENSE_RANK() OVER (PARTITION BY season_name ORDER BY matches_officiated DESC) AS season_rank
+FROM ref_counts
+ORDER BY season_name, season_rank, referee_name;</code></pre><p>רמז: קבצו משחקים לפי <code>season_id</code> ו-<code>referee_id</code> בתוך CTE, ורק אחר כך הפעילו את <code>DENSE_RANK()</code> עם <code>PARTITION BY</code> על העונה.</p><p>ה-CTE מקבץ את 90 משחקי כל עונה לפי השופט שניהל אותם, ומקבל בין 8 שורות (שופט אחד לכל הפחות שיפט משחק) לכל עונה. <code>DENSE_RANK() OVER (PARTITION BY season_name ORDER BY matches_officiated DESC)</code> מדרגת מחדש את השופטים בכל עונה בנפרד; מכיוון שההתחלקות בין שופטים אינה שווה (חלק שופטו הרבה יותר משחקים מאחרים), ורוב הזמן יש שוויון בין כמה שופטים במספר המשחקים, נבחר כאן <code>DENSE_RANK</code> ולא <code>RANK</code> כדי שמספרי הדירוג לא ידלגו. טעות נפוצה: לחשוב שכל שופט שופט אותו מספר משחקים בכל עונה (90 חלקי 8 אינו שלם) — בפועל ההקצאה אינה אחידה, ולכן יש צורך לחשב בפועל ולא להניח.</p>
+<h3>ממוצע נע של קהל ב-3 המשחקים האחרונים — ליברפול בבית, עונת 2023/24</h3><p>עבור משחקי הבית של ליברפול (<code>club_id = 3</code>) באנפילד בעונת <code>2023/24</code> (<code>season_id = 3</code>), חשבו ממוצע נע (moving average) של הקהל על פני שלושת המשחקים האחרונים (המשחק הנוכחי ושני הקודמים לו), ממוין לפי <code>match_date</code>, באמצעות <code>AVG(attendance) OVER (ORDER BY match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code>. עגלו לספרה עשרונית אחת.</p><p><b>הפלט הצפוי:</b> העמודות <code>matchday</code>, <code>match_date</code>, <code>attendance</code>, <code>avg_3</code>, ממוין לפי <code>match_date</code> בסדר עולה.</p><p>9 שורות, 4 עמודות.</p><pre dir="ltr"><code>SELECT matchday, match_date, attendance,
+  ROUND(AVG(attendance) OVER (ORDER BY match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),1) AS avg_3
+FROM matches WHERE season_id=3 AND home_club_id=3 ORDER BY match_date;</code></pre><p>רמז: <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> אומר "3 השורות האחרונות כולל הנוכחית". בשתי השורות הראשונות אין עדיין 3 משחקים קודמים — המסגרת פשוט מצטמצמת לכל מה שיש (שורה אחת או שתיים), וזה תקין וצפוי.</p><p>השאילתה מסננת רק את משחקי הבית של ליברפול בעונת 2023/24 (9 משחקים), ומחשבת על גביהם חלון נע: <code>AVG(attendance) OVER (ORDER BY match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code> מסתכל בכל שורה על השורה הנוכחית ושתי השורות שקדמו לה לפי סדר התאריכים, ומחשב את הממוצע ביניהן — זהו <b>ממוצע נע</b> (moving average) בגודל חלון 3. בשורה הראשונה אין שורות קודמות אז הממוצע שווה לערך עצמו, ובשורה השנייה יש רק שורה קודמת אחת כך שהממוצע מחושב על 2 ערכים בלבד — זו התנהגות תקינה של <code>ROWS BETWEEN</code>, לא באג. טעות נפוצה: לחשוב שממוצע נע חייב תמיד 3 ערכים בדיוק ולכן לנסות "לתקן" את השורות הראשונות עם <code>COALESCE</code> או סינון — בפועל ההגדרה הנכונה של חלון נע היא "עד 3 הערכים האחרונים, כמה שיש".</p>
+<h3>ממוצע קהל מצטבר ואחוז תפוסה מצטבר באיתיהד, עונת 2023/24</h3><p>עבור משחקי הבית של מנצ'סטר סיטי (<code>club_id = 1</code>) באיתיהד בעונת <code>2023/24</code> (<code>season_id = 3</code>), חשבו את ממוצע הקהל המצטבר מתחילת העונה ועד כל משחק, ואת אחוז התפוסה המצטבר (הממוצע המצטבר חלקי קיבולת האצטדיון <code>capacity</code>, כפול 100), שניהם מעוגלים לספרה עשרונית אחת.</p><p><b>הפלט הצפוי:</b> העמודות <code>matchday</code>, <code>attendance</code>, <code>running_avg_attendance</code>, <code>running_avg_capacity_pct</code>, ממוין לפי <code>matchday</code> בסדר עולה.</p><p>9 שורות, 4 עמודות.</p><pre dir="ltr"><code>WITH cm AS (
+  SELECT m.matchday AS matchday, m.attendance AS attendance, s.capacity AS capacity
+  FROM matches m JOIN stadiums s ON s.stadium_id=m.stadium_id
+  WHERE m.season_id=3 AND m.home_club_id=1
+)
+SELECT matchday, attendance,
+  ROUND(AVG(attendance) OVER (ORDER BY matchday ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW),1) AS running_avg_attendance,
+  ROUND(100.0*AVG(attendance) OVER (ORDER BY matchday ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)/capacity,1) AS running_avg_capacity_pct
+FROM cm ORDER BY matchday;</code></pre><p>רמז: קיבולת האצטדיון היא ערך קבוע לכל שורה (מגיעה מ-<code>JOIN</code> לטבלת <code>stadiums</code>) — אין צורך לצבור אותה, רק לחלק בה את הממוצע המצטבר שכן צריך <code>OVER</code>.</p><p>ה-CTE <code>cm</code> מצרף לכל אחד מ-9 משחקי הבית של מנצ'סטר סיטי את קיבולת האצטדיון (<code>capacity</code>) מטבלת <code>stadiums</code> — ערך קבוע (53,400) שחוזר על עצמו בכל השורות. <code>AVG(attendance) OVER (ORDER BY matchday ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code> מחשבת את ממוצע הקהל המצטבר, ואותו ביטוי בדיוק, מחולק ב-<code>capacity</code> וכפול 100, נותן את אחוז התפוסה המצטבר. שימו לב שהחלוקה בקיבולת לא צריכה פונקציית חלון משלה — היא ערך רגיל בכל שורה, רק המונה (הממוצע) הוא זה שמצטבר. טעות נפוצה: לחלק את <code>attendance</code> הבודד של כל שורה בקיבולת ואז לעשות ממוצע נע/מצטבר על האחוזים — זה נותן תוצאה מתמטית זהה כאן (כי <code>capacity</code> קבוע), אבל זו לא הדרך הנכונה להבין את הביטוי, ובמקרים שבהם המכנה משתנה בין שורות (למשל אצטדיונים שונים) שתי הגישות היו נותנות תוצאות שונות.</p>
+<h3>מספרי חולצה ששונו בין עונה לעונה</h3><p>לכל שחקן שמספר החולצה שלו השתנה בין עונה לעונה (מתוך שלוש העונות), הציגו את שם השחקן, מספר העונה ומספר החולצה בה, לצד מספר החולצה שלו בעונה הקודמת.</p><p>החזירו את <code>player_name</code>, <code>season_id</code>, <code>shirt_number</code> ו-<code>prev_shirt_number</code> (מספר החולצה בעונה הקודמת של אותו שחקן), רק עבור שורות שבהן המספר השתנה ביחס לעונה הקודמת, ממוינים לפי <code>player_name</code> ואז לפי <code>season_id</code>, 30 השורות הראשונות.</p><p><b>הפלט הצפוי:</b> 30 שורות, 4 עמודות.</p><pre dir="ltr"><code>SELECT p.player_name, s.season_id, s.shirt_number,
+       LAG(s.shirt_number) OVER (PARTITION BY s.player_id ORDER BY s.season_id) AS prev_shirt_number
+FROM squads s
+JOIN players p ON p.player_id = s.player_id
+WHERE s.player_id IN (
+    SELECT player_id FROM (
+        SELECT player_id, shirt_number,
+               LAG(shirt_number) OVER (PARTITION BY player_id ORDER BY season_id) AS prev_num
+        FROM squads
+    ) t WHERE prev_num IS NOT NULL AND shirt_number != prev_num
+)
+ORDER BY p.player_name, s.season_id
+LIMIT 30;</code></pre><p>רמז: חשבו <code>LAG(shirt_number) OVER (PARTITION BY player_id ORDER BY season_id)</code> ואז סננו רק שורות שבהן הערך שונה מהערך הנוכחי (שימוש בתת-שאילתה או ב-CTE נוח כאן, כי אי אפשר לסנן לפי כינוי עמודת חלון ב-WHERE ישירות).</p><p>ה-<code>PARTITION BY player_id</code> מפריד את חלון ה-LAG לכל שחקן בנפרד, כך ש-<code>LAG(shirt_number)</code> מביא תמיד את מספר החולצה של אותו שחקן בעונה שקדמה לה (לפי <code>ORDER BY season_id</code>), ולא של שחקן אחר. מכיוון שאי אפשר לסנן ישירות לפי תוצאה של פונקציית חלון בסעיף <code>WHERE</code> של אותה שאילתה, נבנתה תת-שאילתה שמחשבת קודם את <code>prev_num</code> ורק אז מסננת את השחקנים שאצלם המספר השתנה. טעות נפוצה: לנסות לכתוב <code>WHERE shirt_number != LAG(...)</code> ישירות — SQLite (וכל מנוע SQL רגיל) לא מאפשר זאת באותה רמת שאילתה.</p>
+<h3>מרווח הימים בין שערים עוקבים של ניקו קובלסקי</h3><p>עבור השחקן ניקו קובלסקי (<code>player_id = 49</code>), הציגו את כל השערים שהבקיע (לא כולל שערים עצמיים), ולכל שער את מספר הימים שחלפו מאז השער הקודם שלו.</p><p>החזירו את <code>match_date</code>, <code>minute</code>, תאריך השער הקודם כ-<code>prev_goal_date</code> ומספר הימים מאז השער הקודם כ-<code>days_since_prev_goal</code>, ממוינים לפי <code>match_date</code> ואז לפי <code>minute</code>.</p><p><b>הפלט הצפוי:</b> 15 שורות, 4 עמודות. בשער הראשון של השחקן <code>prev_goal_date</code> ו-<code>days_since_prev_goal</code> יהיו <code>NULL</code>.</p><pre dir="ltr"><code>SELECT m.match_date, g.minute,
+       LAG(m.match_date) OVER (ORDER BY m.match_date, g.minute) AS prev_goal_date,
+       CAST(julianday(m.match_date) - julianday(LAG(m.match_date) OVER (ORDER BY m.match_date, g.minute)) AS INTEGER) AS days_since_prev_goal
+FROM goals g
+JOIN matches m ON m.match_id = g.match_id
+WHERE g.player_id = 49 AND g.is_own_goal = 0
+ORDER BY m.match_date, g.minute;</code></pre><p>רמז: סננו <code>player_id = 49 AND is_own_goal = 0</code>, חברו ל-<code>matches</code> כדי לקבל <code>match_date</code>, והפעילו <code>LAG</code> עם <code>julianday</code>.</p><p>ה-<code>WHERE</code> מסנן רק את שערי השחקן המבוקש ומוציא שערים עצמיים, כנדרש כשסופרים שערים של שחקן. אחרי ה-<code>JOIN</code> ל-<code>matches</code> יש לכל שער תאריך, ו-<code>LAG(match_date) OVER (ORDER BY match_date, minute)</code> מביא את תאריך השער הקודם באותו רצף כרונולוגי. <code>julianday</code> הופך את ההפרש בין שני התאריכים למספר ימים שלם. שער כפול באותו משחק (כמו ב-5.9.2021) ייתן הפרש של 0 ימים — וזה תקין, לא שגיאה. טעות נפוצה: לשכוח את <code>is_own_goal = 0</code> ואז לספור בטעות שער עצמי שהחליק לקבוצה של השחקן.</p>
+<h3>מנצ'סטר סיטי מול המשחק הראשון של העונה</h3><p>עבור מנצ'סטר סיטי (<code>club_id = 1</code>) בעונת <code>2021/22</code> (<code>season_id = 1</code>), הציגו את כל 18 המשחקים של הקבוצה (בית וחוץ), ולכל משחק את מספר השערים שהקבוצה הבקיעה בו לעומת מספר השערים שהבקיעה במשחק הראשון של העונה.</p><p>החזירו את <code>matchday</code>, שם היריבה כ-<code>opponent</code>, <code>goals_for</code> (שערי הקבוצה באותו משחק), <code>first_match_goals</code> (שערי הקבוצה במחזור 1) וההפרש <code>diff_from_first</code>, ממוינים לפי <code>matchday</code>.</p><p><b>הפלט הצפוי:</b> 18 שורות, 5 עמודות.</p><pre dir="ltr"><code>SELECT cm.matchday,
+       c2.club_name AS opponent,
+       cm.goals_for,
+       FIRST_VALUE(cm.goals_for) OVER (ORDER BY cm.matchday ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS first_match_goals,
+       cm.goals_for - FIRST_VALUE(cm.goals_for) OVER (ORDER BY cm.matchday ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS diff_from_first
+FROM (
+    SELECT m.matchday,
+           CASE WHEN m.home_club_id = 1 THEN m.away_club_id ELSE m.home_club_id END AS opponent_id,
+           CASE WHEN m.home_club_id = 1 THEN m.home_goals ELSE m.away_goals END AS goals_for
+    FROM matches m
+    WHERE m.season_id = 1 AND (m.home_club_id = 1 OR m.away_club_id = 1)
+) cm
+JOIN clubs c2 ON c2.club_id = cm.opponent_id
+ORDER BY cm.matchday;</code></pre><p>רמז: בנו תת-שאילתה שממירה כל משחק לשורת "בית/חוץ" מנקודת המבט של הקבוצה (<code>CASE WHEN home_club_id = 1 ...</code>), ואז הפעילו <code>FIRST_VALUE(goals_for) OVER (ORDER BY matchday ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.</p><p>תת-השאילתה הפנימית הופכת כל אחד מ-18 המשחקים של הקבוצה בעונה למשפט אחיד מנקודת המבט שלה, בעזרת <code>CASE</code> שבודק אם היא שיחקה בבית או בחוץ. <code>FIRST_VALUE</code> עם המסגרת המפורשת <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> מחזירה בכל שורה את הערך של השורה הראשונה בחלוקה כולה (מחזור 1), כלומר את שערי הקבוצה במשחק הפתיחה. מכיוון ש-<code>matchday</code> הוא ערך שלם ויחיד לכל שורה בחלוקה, אין כאן הבדל בין <code>ROWS</code> ל-<code>RANGE</code>, אבל כתיבת המסגרת במפורש היא הרגל טוב. טעות נפוצה: לחשוב שצריך <code>PARTITION BY</code> — כאן כל השורות כבר סוננו לקבוצה אחת בעונה אחת, כך שאין צורך בחלוקה נוספת.</p>
+<h3>מספרי החולצות בסגל צ'לסי: הקצה התחתון והעליון</h3><p>עבור סגל צ'לסי (<code>club_id = 5</code>) בעונת <code>2022/23</code> (<code>season_id = 2</code>), הציגו את כל השחקנים ממוינים לפי <code>shirt_number</code> עולה, ולכל שחקן את שם בעל מספר החולצה הנמוך ביותר בסגל ואת שם בעל מספר החולצה הגבוה ביותר בסגל.</p><p>החזירו את <code>shirt_number</code>, <code>player_name</code>, <code>lowest_number_player</code> ו-<code>highest_number_player</code>, ממוינים לפי <code>shirt_number</code>.</p><p><b>הפלט הצפוי:</b> 19 שורות, 4 עמודות. עמודת <code>highest_number_player</code> חייבת להיות זהה בכל השורות.</p><pre dir="ltr"><code>SELECT s.shirt_number,
+       p.player_name,
+       FIRST_VALUE(p.player_name) OVER (
+           ORDER BY s.shirt_number
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS lowest_number_player,
+       LAST_VALUE(p.player_name) OVER (
+           ORDER BY s.shirt_number
+           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+       ) AS highest_number_player
+FROM squads s
+JOIN players p ON p.player_id = s.player_id
+WHERE s.club_id = 5 AND s.season_id = 2
+ORDER BY s.shirt_number;</code></pre><p>רמז: <code>FIRST_VALUE</code> עובדת נכון גם עם המסגרת המשתמעת, אבל <code>LAST_VALUE</code> חייבת מסגרת מפורשת <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> כדי להגיע לשורה עם מספר החולצה הגבוה ביותר.</p><p>שני ביטויי החלון כאן ממוינים לפי אותו סדר (<code>shirt_number</code> עולה) אבל עם מסגרות שונות בכוונה: <code>FIRST_VALUE</code> עם <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> מחזירה תמיד את השם של בעל המספר הנמוך ביותר, כי הוא בהכרח בתחילת הסדר. <code>LAST_VALUE</code>, לעומת זאת, זקוקה למסגרת <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> כדי 'לראות' עד השורה האחרונה (מספר החולצה הגבוה ביותר) מכל שורה בחלוקה — בלי המסגרת המורחבת היא הייתה מחזירה בכל שורה את השם של אותה שורה עצמה. מספר השורות (19 ולא 18) נובע מכך שגודל הסגל בפועל משתנה מעט בין קבוצות ועונות. טעות נפוצה: להניח ש-<code>FIRST_VALUE</code> ו-<code>LAST_VALUE</code> תמיד זקוקות לאותה מסגרת — כפי שרואים כאן, לרוב רק <code>LAST_VALUE</code> חייבת שינוי.</p>
+<h3>כרטיסים לאסטון וילה בשני מחזורים אחרונים</h3><p>עבור אסטון וילה (<code>club_id = 8</code>) בעונת <code>2021/22</code> (<code>season_id = 1</code>), הציגו את כל 18 המחזורים, ולכל מחזור את מספר הכרטיסים שקיבלו שחקני הקבוצה באותו משחק ואת סך הכרטיסים במחזור הנוכחי ובמחזור שלפניו יחד.</p><p>החזירו את <code>matchday</code>, <code>cards_in_match</code> ו-<code>cards_last_2_matchdays</code>, ממוינים לפי <code>matchday</code>.</p><p><b>הפלט הצפוי:</b> 18 שורות, 3 עמודות. במחזור 1 העמודה <code>cards_last_2_matchdays</code> שווה ל-<code>cards_in_match</code>.</p><pre dir="ltr"><code>SELECT cm.matchday,
+       cm.cards_in_match,
+       SUM(cm.cards_in_match) OVER (
+           ORDER BY cm.matchday
+           ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+       ) AS cards_last_2_matchdays
+FROM (
+    SELECT m.matchday, m.match_id,
+           (SELECT COUNT(*) FROM cards cd WHERE cd.match_id = m.match_id AND cd.club_id = 8) AS cards_in_match
+    FROM matches m
+    WHERE m.season_id = 1 AND (m.home_club_id = 8 OR m.away_club_id = 8)
+) cm
+ORDER BY cm.matchday;</code></pre><p>רמז: חשבו קודם, בתת-שאילתה מתואמת, את מספר הכרטיסים של הקבוצה בכל משחק שלה, ואז הפעילו <code>SUM(...) OVER (ORDER BY matchday ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)</code> על התוצאה.</p><p>תת-השאילתה המתואמת (<code>(SELECT COUNT(*) FROM cards cd WHERE cd.match_id = m.match_id AND cd.club_id = 8)</code>) סופרת, לכל אחד מ-18 משחקי אסטון וילה בעונה, כמה כרטיסים קיבלו שחקני הקבוצה עצמה באותו משחק. על התוצאה הזו מופעל <code>SUM</code> עם המסגרת <code>ROWS BETWEEN 1 PRECEDING AND CURRENT ROW</code> — חלון של שתי שורות בלבד: המחזור הנוכחי והמחזור שלפניו — כדי לקבל סכום נע קצר של כרטיסים על פני שני מחזורים אחרונים. במחזור 1 אין שורה קודמת בחלוקה, כך שהחלון מתכווץ לשורה אחת בלבד וה-<code>SUM</code> שווה פשוט לכרטיסים של אותו מחזור. טעות נפוצה: לחשב את הכרטיסים בעזרת <code>JOIN</code> רגיל לטבלת <code>cards</code> במקום תת-שאילתה מתואמת, מה שהיה מכפיל שורות של משחקים עם יותר מכרטיס אחד ומקלקל את הספירה לפני שהחלון בכלל מופעל.</p>
+<h3>החציון האמיתי: חישוב median עם פונקציות חלון</h3><p>חשבו את החציון (median) של <code>rating</code> על פני כל 180 השחקנים, בעזרת פונקציות חלון בלבד (בלי פונקציה מובנית לחציון): מספרו את השחקנים לפי <code>rating</code> עולה עם <code>ROW_NUMBER()</code>, וגם ספרו את סך השחקנים עם <code>COUNT(*) OVER ()</code>, ואז מצאו את הממוצע של השורה/ות האמצעית/ות.</p><p>החזירו עמודה אחת בשם <code>median_rating</code> (מעוגלת ל-2 ספרות).</p><p><b>הפלט הצפוי:</b> שורה אחת, עמודה אחת.</p><pre dir="ltr"><code>WITH ranked AS (
+  SELECT rating,
+         ROW_NUMBER() OVER (ORDER BY rating) AS rn,
+         COUNT(*) OVER () AS cnt
+  FROM players
+)
+SELECT ROUND(AVG(rating), 2) AS median_rating
+FROM ranked
+WHERE rn IN ((cnt+1)/2, (cnt+2)/2);</code></pre><p>רמז: אחרי שממספרים את השורות עם <code>ROW_NUMBER()</code> ומוסיפים את <code>COUNT(*) OVER ()</code> כ-<code>cnt</code>, החציון הוא הממוצע של השורות שבהן <code>rn IN ((cnt+1)/2, (cnt+2)/2)</code> — הביטוי הזה עובד גם כש-<code>cnt</code> זוגי וגם כשהוא אי-זוגי, כי בחלוקת מספרים שלמים ב-SQLite התוצאה מעוגלת כלפי מטה.</p><p>מכיוון של-180 השחקנים יש מספר זוגי של שורות, החציון מוגדר כממוצע של שתי השורות האמצעיות: השורה ה-90 וה-91 לאחר מיון לפי <code>rating</code>. הביטוי <code>(cnt+1)/2, (cnt+2)/2</code> מחזיר בדיוק את שני המספרים האלה כש-<code>cnt = 180</code> (90 ו-91), אבל כש-<code>cnt</code> אי-זוגי שני הביטויים מתלכדים לאותו מספר שלם בזכות חלוקה שלמה, כך שנשארת שורה בודדת — בלי צורך ב-<code>CASE</code> נפרד לכל מקרה. <code>AVG</code> על שורה אחת או שתיים נותן את החציון בשני המקרים. טעות נפוצה: להשתמש ב-<code>AVG(rating)</code> הרגיל ולחשוב שזה חציון — זהו הממוצע החשבוני, שרגיש הרבה יותר לערכי קיצון מאשר החציון האמיתי.</p>
+<h3>אחוזון החומרה: שופטים לפי ממוצע כרטיסים למשחק</h3><p>לכל שופט, חשבו את מספר המשחקים ששפט (<code>matches_officiated</code>) ואת ממוצע סך הכרטיסים (צהובים ואדומים יחד) שחולקו במשחקים שלו (<code>avg_cards</code>, מעוגל ל-2 ספרות) — כולל משחקים שבהם לא חולק אף כרטיס. חשבו גם את <code>PERCENT_RANK()</code> שלו לפי <code>avg_cards</code> בסדר יורד.</p><p>החזירו <code>referee_name</code>, <code>matches_officiated</code>, <code>avg_cards</code> ואת <code>percent_rank</code> (מעוגל ל-3 ספרות), ממוינים לפי <code>avg_cards</code> יורד ואז לפי <code>referee_name</code> עולה.</p><p><b>הפלט הצפוי:</b> 8 שורות, 4 עמודות.</p><pre dir="ltr"><code>WITH r AS (
+  SELECT ref.referee_id, ref.referee_name,
+         COUNT(DISTINCT m.match_id) AS matches_officiated,
+         ROUND(CAST(COUNT(cd.card_id) AS REAL) / COUNT(DISTINCT m.match_id), 2) AS avg_cards
+  FROM matches m
+  JOIN referees ref ON ref.referee_id = m.referee_id
+  LEFT JOIN cards cd ON cd.match_id = m.match_id
+  GROUP BY ref.referee_id
+)
+SELECT referee_name, matches_officiated, avg_cards,
+       ROUND(PERCENT_RANK() OVER (ORDER BY avg_cards DESC), 3) AS percent_rank
+FROM r
+ORDER BY avg_cards DESC, referee_name ASC;</code></pre><p>רמז: השתמשו ב-<code>LEFT JOIN</code> מ-<code>matches</code> אל <code>cards</code> (כדי לא לאבד משחקים ללא כרטיסים), חשבו <code>COUNT(DISTINCT match_id)</code> ו-<code>COUNT(card_id)</code> באותו <code>GROUP BY referee_id</code>, וחלקו אחד בשני.</p><p>ה-<code>LEFT JOIN</code> מ-<code>matches</code> אל <code>cards</code> הכרחי כדי שמשחקים ללא אף כרטיס עדיין ייספרו במכנה (<code>COUNT(DISTINCT match_id)</code>) גם אם אין להם שורה תואמת ב-<code>cards</code> — אם היינו משתמשים ב-<code>JOIN</code> רגיל, משחקים כאלה היו נעלמים לגמרי מהחישוב ומטים את הממוצע כלפי מעלה. <code>COUNT(cd.card_id)</code> סופר רק כרטיסים אמיתיים (לא שורות <code>NULL</code> שנוצרו מה-<code>LEFT JOIN</code>), בעוד <code>COUNT(DISTINCT m.match_id)</code> סופר משחקים ולא כרטיסים — ה-<code>DISTINCT</code> כאן קריטי כי לכל משחק עם כמה כרטיסים יש כמה שורות אחרי ה-<code>JOIN</code>. לבסוף, <code>PERCENT_RANK</code> מדרגת את 8 השופטים לפי חומרת השיפוט הממוצעת שלהם. טעות נפוצה: לחלק ב-<code>COUNT(cd.card_id)</code> (מספר הכרטיסים) במקום ב-<code>COUNT(DISTINCT m.match_id)</code> (מספר המשחקים) כשמחשבים ממוצע למשחק.</p>
+<h3>אחוזי ניצחון של המאמנים לפי תקופת הכהונה</h3><p>בנו CTE בשם <code>manager_matches</code> שמצרף כל כהונת מאמן (<code>club_managers</code>) לכל משחקי הקבוצה שלו (<code>matches</code>) שתאריכם נופל בטווח הכהונה — כלומר <code>match_date &gt;= start_date</code> וגם (<code>end_date IS NULL</code> או <code>match_date &lt;= end_date</code>) — ומחשב לכל משחק אם המאמן ניצח (1) או לא (0). מעל ה-CTE הזה בנו <code>manager_summary</code> שסופר לכל מאמן סך משחקים וניצחונות. בשאילתה החיצונית הציגו רק מאמנים עם 10 משחקים ומעלה, עם אחוז ניצחון מעוגל לספרה עשרונית אחת.</p><p>החזירו <code>manager_name</code>, <code>games</code>, <code>wins</code> ו-<code>win_pct</code>, ממוינים לפי <code>win_pct</code> יורד ואז לפי <code>manager_name</code> עולה.</p><p><b>הפלט הצפוי:</b> 15 שורות, 4 עמודות.</p><pre dir="ltr"><code>WITH manager_matches AS (
+  SELECT cm.manager_id, m.match_id,
+         CASE
+           WHEN m.home_club_id = cm.club_id AND m.home_goals &gt; m.away_goals THEN 1
+           WHEN m.away_club_id = cm.club_id AND m.away_goals &gt; m.home_goals THEN 1
+           ELSE 0
+         END AS is_win
+  FROM club_managers cm
+  JOIN matches m
+    ON (m.home_club_id = cm.club_id OR m.away_club_id = cm.club_id)
+   AND m.match_date &gt;= cm.start_date
+   AND (cm.end_date IS NULL OR m.match_date &lt;= cm.end_date)
+),
+manager_summary AS (
+  SELECT manager_id, COUNT(*) AS games, SUM(is_win) AS wins
+  FROM manager_matches
+  GROUP BY manager_id
+)
+SELECT mg.manager_name, ms.games, ms.wins,
+       ROUND(100.0 * ms.wins / ms.games, 1) AS win_pct
+FROM manager_summary ms
+JOIN managers mg ON mg.manager_id = ms.manager_id
+WHERE ms.games &gt;= 10
+ORDER BY win_pct DESC, mg.manager_name ASC;</code></pre><p>רמז: תנאי ה-<code>JOIN</code> חייב לבדוק גם מי שיחק בבית וגם מי שיחק בחוץ (<code>m.home_club_id = cm.club_id OR m.away_club_id = cm.club_id</code>), וגם שתאריך המשחק בטווח הכהונה — אחרת כל משחקי הקבוצה ייספרו לכל המאמנים שלה אי-פעם.</p><p>שני CTE שרשורים כאן פותרים בעיה עם תלות בזמן: <code>manager_matches</code> משייך כל משחק למאמן הנכון על-ידי בדיקת טווח תאריכים מול <code>club_managers</code> — קבוצה יכולה להחליף מאמן באמצע, ואז המשחקים לפני ואחרי ההחלפה שייכים למאמנים שונים לגמרי. <code>manager_summary</code> אז רק סופר. בלי ה-CTE הראשון היינו צריכים לשלב את תנאי טווח התאריכים בתוך כל צירוף וסיכום בבת אחת — קשה לוודא שהלוגיקה נכונה. שימו לב שרוברטו דה זרבי מוביל עם כ-89% ניצחונות אך רק 18 משחקים — כהונה קצרה יחסית שהחזיקה מעמד בסינון <code>games &gt;= 10</code>. טעות נפוצה: לשכוח את הטיפול ב-<code>end_date IS NULL</code> (מאמן שעדיין מכהן), מה שמשמיט את כל משחקיו האחרונים.</p>
+<h3>האצטדיונים המלאים ביותר: תפוסה ביחס לקיבולת</h3><p>הגדירו CTE בשם <code>stadium_attendance</code> שמחשב לכל אצטדיון את הנוכחות הממוצעת (<code>AVG(attendance)</code>) על פני כל המשחקים שהתקיימו בו (כל שלוש העונות יחד). בשאילתה החיצונית חשבו את אחוז התפוסה (<code>avg_attendance / capacity * 100</code>) ודרגו את האצטדיונים לפיו עם <code>RANK()</code>.</p><p>החזירו <code>stadium_name</code>, <code>capacity</code>, <code>avg_attendance</code> (מעוגל לשלם), <code>occupancy_pct</code> (מעוגל לספרה עשרונית אחת) ו-<code>occupancy_rank</code>, ממוינים לפי <code>occupancy_rank</code> ואז לפי <code>stadium_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 5 עמודות.</p><pre dir="ltr"><code>WITH stadium_attendance AS (
+  SELECT st.stadium_id, st.stadium_name, st.capacity, AVG(m.attendance) AS avg_attendance
+  FROM matches m
+  JOIN stadiums st ON st.stadium_id = m.stadium_id
+  GROUP BY st.stadium_id, st.stadium_name, st.capacity
+)
+SELECT stadium_name, capacity, ROUND(avg_attendance, 0) AS avg_attendance,
+       ROUND(100.0 * avg_attendance / capacity, 1) AS occupancy_pct,
+       RANK() OVER (ORDER BY avg_attendance / capacity DESC) AS occupancy_rank
+FROM stadium_attendance
+ORDER BY occupancy_rank ASC, stadium_name ASC;</code></pre><p>רמז: חשבו את <code>RANK()</code> על הביטוי <code>avg_attendance / capacity</code> ישירות (בלי לעגל קודם), כדי לא לאבד דיוק בדירוג בין אצטדיונים עם תפוסה קרובה מאוד.</p><p>ה-CTE <code>stadium_attendance</code> מבצע את הצירוף וה-<code>GROUP BY</code> הכבדים בין <code>matches</code> ל-<code>stadiums</code> פעם אחת, ומחזיר שורה נקייה לכל אצטדיון. השאילתה החיצונית לוקחת את התוצאה הזו ומוסיפה עליה שני חישובים פשוטים בלבד: אחוז תפוסה ודירוג — הפרדה נוחה בין 'איסוף הנתונים' ל'הצגת התובנה'. שימו לב שגודיסון פארק (39,414 מקומות בלבד) מוביל בתפוסה על פני אולד טראפורד הגדול בהרבה — קיבולת קטנה יותר קל למלא. טעות נפוצה: לדרג לפי <code>avg_attendance</code> הגולמי במקום לפי היחס לקיבולת, מה שהיה מעדיף תמיד את האצטדיונים הגדולים ביותר בלי קשר לתפוסה בפועל.</p>
+<h3>כרטיסים אדומים לברייטון: כמה נדיר וכמה מצטבר</h3><p>בנו CTE רקורסיבי <code>md(matchday)</code> עם המספרים 1 עד 18. עבור ברייטון (<code>club_id = 9</code>) בעונת 2021/22 (<code>season_id = 1</code>), הצטרפו עם <code>LEFT JOIN</code> ל-<code>matches</code> לפי המחזור, ואז <code>LEFT JOIN</code> ל-<code>cards</code> עם <code>club_id = 9</code> וגם <code>card_type = 'R'</code> (בתנאי ה-<code>ON</code>). בשאילתה החיצונית הציגו גם עמודה מצטברת <code>cumulative_red_cards</code> באמצעות <code>SUM(...) OVER (ORDER BY matchday)</code> על ספירת הכרטיסים האדומים.</p><p>החזירו <code>matchday</code>, <code>red_cards</code> ו-<code>cumulative_red_cards</code>, ממוינים לפי <code>matchday</code> עולה.</p><p><b>הפלט הצפוי:</b> 18 שורות, 3 עמודות.</p><pre dir="ltr"><code>WITH RECURSIVE md(matchday) AS (
+  SELECT 1
+  UNION ALL
+  SELECT matchday + 1 FROM md WHERE matchday &lt; 18
+)
+SELECT md.matchday,
+       COALESCE(COUNT(c.card_id), 0) AS red_cards,
+       SUM(COALESCE(COUNT(c.card_id), 0)) OVER (ORDER BY md.matchday) AS cumulative_red_cards
+FROM md
+LEFT JOIN matches m ON m.matchday = md.matchday AND m.season_id = 1
+                    AND (m.home_club_id = 9 OR m.away_club_id = 9)
+LEFT JOIN cards c ON c.match_id = m.match_id AND c.club_id = 9 AND c.card_type = 'R'
+GROUP BY md.matchday
+ORDER BY md.matchday;</code></pre><p>רמז: כתבו קודם את הספירה הרגילה <code>red_cards</code> עם <code>GROUP BY matchday</code>, ורק אז עטפו אותה ב-<code>SUM(...) OVER (ORDER BY matchday)</code> כדי לקבל את המצטבר — חלון שרץ מעל התוצאה המקובצת, לא מעל הנתונים הגולמיים.</p><p>כרטיסים אדומים נדירים — ברוב 18 המחזורים <code>red_cards</code> יהיה 0, ובדיוק בגלל זה חשוב שה-<code>LEFT JOIN</code> ישמור על כל השורות: בלעדיו היינו רואים רק את שני המחזורים שבהם ברייטון קיבלה כרטיס אדום בעונה הזו, ומפספסים את התמונה המלאה. העמודה <code>cumulative_red_cards</code> ממחישה איך <code>SUM() OVER (ORDER BY matchday)</code> יכולה לפעול על תוצאה שכבר עברה <code>GROUP BY</code> — הפונקציה החלונית רצה על 18 השורות שכבר קובצו, לא על שורות ה-<code>cards</code> הגולמיות. טעות נפוצה: לכתוב <code>SUM(c.card_id)</code> במקום לעטוף את הביטוי <code>COUNT(c.card_id)</code> המקובץ — כי בתוך אותו <code>SELECT</code> אפשר להשתמש בפונקציה חלונית מעל תוצאה של פונקציית צבירה אחרת, אבל לא לערבב אותן בלי לחשוב על סדר החישוב.</p>
+<h3>מספרי חולצה פנויים אצל סיטי בעונת 2023/24</h3><p>בעזרת <code>WITH RECURSIVE</code> בנו CTE בשם <code>nums(n)</code> שמייצר את המספרים 1 עד 39 (טווח מספרי החולצות בליגה). בצעו <code>LEFT JOIN</code> ל-<code>squads</code> לפי <code>shirt_number = n</code>, <code>club_id = 1</code> (מנצ'סטר סיטי) ו-<code>season_id = 3</code> (עונת 2023/24), והשאירו רק את המספרים שאין להם שורת <code>squads</code> תואמת (<code>squad_id IS NULL</code>) — כלומר מספרים שאף שחקן בסגל לא לובש.</p><p>החזירו עמודה אחת <code>shirt_number</code>, ממוינת עולה.</p><p><b>הפלט הצפוי:</b> 21 שורות, עמודה 1.</p><pre dir="ltr"><code>WITH RECURSIVE nums(n) AS (
+  SELECT 1
+  UNION ALL
+  SELECT n + 1 FROM nums WHERE n &lt; 39
+)
+SELECT nums.n AS shirt_number
+FROM nums
+LEFT JOIN squads s ON s.shirt_number = nums.n AND s.club_id = 1 AND s.season_id = 3
+WHERE s.squad_id IS NULL
+ORDER BY nums.n;</code></pre><p>רמז: זו טכניקת ה"אנטי-הצטרפות" הקלאסית: מייצרים את כל הטווח האפשרי עם CTE רקורסיבי, מצטרפים אליו עם <code>LEFT JOIN</code> לנתונים בפועל, ואז מחפשים בדיוק את השורות שבהן ה-<code>LEFT JOIN</code> לא מצא התאמה — <code>squad_id IS NULL</code>.</p><p>ה-CTE הרקורסיבי <code>nums</code> מייצר תחילה את כל 39 מספרי החולצה האפשריים, בלי שום קשר לנתונים בפועל. ה-<code>LEFT JOIN</code> ל-<code>squads</code> מנסה למצוא, לכל מספר, שחקן מהסגל של סיטי בעונת 2023/24 שלובש אותו — וכשלא נמצא כזה, <code>s.squad_id</code> (עמודה מטבלת <code>squads</code>) נשאר <code>NULL</code>. הסינון <code>WHERE s.squad_id IS NULL</code> מנצל בדיוק את זה כדי להשאיר רק מספרים פנויים, שהם רוב מוחלט מהטווח כי בסגל יש רק כ-18 שחקנים מתוך 39 מספרים אפשריים. טעות נפוצה: לסנן לפי <code>nums.n IS NULL</code> במקום <code>s.squad_id IS NULL</code> — <code>nums.n</code> לעולם לא יהיה <code>NULL</code> כי הוא מגיע מהצד השמאלי ("הבטוח") של ה-<code>LEFT JOIN</code>, ולכן הסינון חייב להתבסס על עמודה מהטבלה הימנית שיכולה להיות ריקה.</p>
+<h3>משחקים בלי כרטיסים בכלל</h3><p>מצאו את כל המשחקים שבהם לא הוצג אף כרטיס — לא צהוב ולא אדום — לאף אחת מהקבוצות. השתמשו בתת-שאילתה מתואמת עם <code>NOT EXISTS</code> על טבלת <code>cards</code>, כך שעבור כל שורה ב-<code>matches</code> תיבדק קיומה של שורת כרטיס עם אותו <code>match_id</code>.</p><p>החזירו <code>match_id</code> ו-<code>match_date</code>, ממוינים לפי <code>match_id</code> בסדר עולה.</p><p><b>הפלט הצפוי:</b> 7 שורות, 2 עמודות.</p><pre dir="ltr"><code>SELECT m.match_id, m.match_date
+FROM matches m
+WHERE NOT EXISTS (SELECT 1 FROM cards c WHERE c.match_id = m.match_id)
+ORDER BY m.match_id;</code></pre><p>רמז: בתת-השאילתה של <code>NOT EXISTS</code> חברו את <code>c.match_id</code> ל-<code>m.match_id</code> של השורה החיצונית — אין צורך לבדוק את סוג הכרטיס, מספיק שלא קיימת אף שורה.</p><p>עבור כל משחק בטבלה החיצונית <code>m</code>, תת-השאילתה המתואמת בודקת אם קיימת שורה כלשהי ב-<code>cards</code> עם אותו <code>match_id</code>; אם אין אף שורה כזו, <code>NOT EXISTS</code> מחזיר אמת והמשחק נכלל בתוצאה. שימו לב ש-<code>SELECT 1</code> בתוך תת-השאילתה הוא מוסכמה בלבד — ל-<code>EXISTS</code>/<code>NOT EXISTS</code> לא משנה אילו עמודות נבחרות, רק אם יש שורות בכלל. הטעות הנפוצה ביותר היא לנסות לפתור זאת עם <code>LEFT JOIN</code> ל-<code>cards</code> ואז לסנן <code>WHERE card_id IS NULL</code> — זה אמנם עובד, אך אם משחם מסוים היה מקבל כמה כרטיסים, ה-<code>LEFT JOIN</code> הראשוני (לפני הסינון) מייצר שורה כפולה לכל כרטיס, ולפעמים שוכחים להוסיף <code>DISTINCT</code>; <code>NOT EXISTS</code> פשוט לא נתקל בבעיה הזו כי הוא בודק קיום ולא מצטרף בפועל.</p>
+<h3>שחקנים שכובשים מעל הממוצע במועדון שלהם</h3><p>לכל שחקן שכבש שער כלשהו (לא כולל שערים עצמיים) חשבו את סך השערים שלו עבור המועדון שהוא כבש בשבילו (<code>club_id</code> בטבלת <code>goals</code>), והשוו אותו לממוצע השערים של כלל כובשי השערים באותו מועדון — ממוצע שיש לחשב בתת-שאילתה מתואמת בתוך <code>HAVING</code>, המחוברת ל-<code>club_id</code> של השורה החיצונית. השאירו רק שחקנים שסך השערים שלהם גבוה מהממוצע הזה.</p><p>החזירו <code>player_name</code>, <code>club_id</code> ו-<code>goals</code>, ממוינים לפי <code>goals</code> בסדר יורד ואז לפי <code>player_name</code> עולה, 20 השורות הראשונות בלבד.</p><p><b>הפלט הצפוי:</b> 20 שורות, 3 עמודות.</p><pre dir="ltr"><code>SELECT p.player_name, g.club_id AS club_id, COUNT(*) AS goals
+FROM goals g JOIN players p ON p.player_id = g.player_id
+WHERE g.is_own_goal = 0
+GROUP BY g.club_id, g.player_id
+HAVING COUNT(*) &gt; (
+  SELECT AVG(cnt) FROM (
+    SELECT COUNT(*) AS cnt FROM goals g2 WHERE g2.club_id = g.club_id AND g2.is_own_goal = 0 GROUP BY g2.player_id
+  )
+)
+ORDER BY goals DESC, p.player_name
+LIMIT 20;</code></pre><p>רמז: תת-השאילתה בתוך ה-<code>HAVING</code> צריכה טבלה נגזרת (<code>SELECT COUNT(*) ... GROUP BY player_id</code>) שמסננת לפי <code>club_id = g.club_id</code> החיצוני, ורק אז מחשבת <code>AVG</code> על התוצאה הזו.</p><p>ה-<code>GROUP BY g.club_id, g.player_id</code> החיצוני מייצר שורה לכל שחקן-מועדון עם סך השערים שלו; ה-<code>HAVING</code> משווה את <code>COUNT(*)</code> הזה מול ממוצע שמחושב בתת-שאילתה מתואמת — טבלה נגזרת שסופרת שערים לכל שחקן <b>באותו מועדון בלבד</b> (<code>g2.club_id = g.club_id</code>) ואז ממצעת את הספירות הללו. הקורלציה על <code>club_id</code> היא הלב של התרגיל: בלעדיה היינו מקבלים ממוצע אחד גלובלי לכל הליגה, וכל שחקן היה מושווה אליו במקום לממוצע של המועדון שלו. הטעות הנפוצה ביותר היא בדיוק זו — לשכוח את התנאי <code>g2.club_id = g.club_id</code> בתת-השאילתה הפנימית, מה שהופך אותה לממוצע לא-מתואם שמחושב פעם אחת לכל הטבלה ולא מותאם אישית לכל שורה.</p>
+<h3>שחקנים שכבשו נגד כל אחד משאר המועדונים בקריירה</h3><p>זהו התרגיל הקשה ביותר ביחידה: מצאו שחקנים שכבשו (לא כולל שערים עצמיים) לפחות שער אחד בקריירה, ושכבשו נגד <b>כל אחד</b> מהמועדונים האחרים בליגה (מלבד המועדון/ים שהם עצמם שיחקו/כבשו עבורם) לפחות פעם אחת. עבור כל שער יש לחשב את הקבוצה היריבה באותו משחק (המועדון השני מבין <code>home_club_id</code>/<code>away_club_id</code>, זה שאינו <code>club_id</code> של השער). פתרו עם שלילה כפולה מתואמת על <code>clubs</code>.</p><p>החזירו <code>player_name</code> בלבד (ללא כפילויות), ממוין בסדר אלפביתי עולה.</p><p><b>הפלט הצפוי:</b> 2 שורות, עמודה אחת — התוצאה קטנה בכוונה: לכבוש נגד כל אחת מ-9 היריבות בקריירה הוא הישג נדיר.</p><pre dir="ltr"><code>SELECT DISTINCT p.player_name
+FROM players p
+WHERE EXISTS (SELECT 1 FROM goals g WHERE g.player_id = p.player_id AND g.is_own_goal = 0)
+AND NOT EXISTS (
+  SELECT 1 FROM clubs r
+  WHERE r.club_id NOT IN (SELECT g0.club_id FROM goals g0 WHERE g0.player_id = p.player_id AND g0.is_own_goal = 0)
+  AND NOT EXISTS (
+    SELECT 1 FROM goals g JOIN matches m ON m.match_id = g.match_id
+    WHERE g.player_id = p.player_id AND g.is_own_goal = 0
+    AND ((m.home_club_id = g.club_id AND m.away_club_id = r.club_id)
+         OR (m.away_club_id = g.club_id AND m.home_club_id = r.club_id))
+  )
+)
+ORDER BY p.player_name;</code></pre><p>רמז: כדי לקבל את הקבוצה היריבה של שער, השוו את <code>g.club_id</code> מול <code>m.home_club_id</code> ו-<code>m.away_club_id</code> ובחרו את זה שאינו שווה. אפשר לסנן את המועדונים ״שלי״ (שאני משחק/כובש בשבילם) עם <code>NOT IN</code> רגיל — פה זה בטוח כי <code>goals.club_id</code> לעולם לא <code>NULL</code>.</p><p>התת-שאילתה החיצונית עם <code>NOT EXISTS</code> עוברת על כל יריבה אפשרית <code>r</code> שאינה אחד המועדונים שהשחקן עצמו כבש עבורם (מסוננת החוצה עם <code>NOT IN</code> על <code>g0.club_id</code>), ובודקת אם קיים שער של השחקן שבו הקבוצה היריבה במשחק שווה בדיוק ל-<code>r</code>. שימו לב לניגוד המכוון מול תרגילי האסיסטים: כאן <code>NOT IN</code> על <code>g0.club_id</code> בטוח לחלוטין, כי <code>club_id</code> בטבלת <code>goals</code> הוא שדה חובה שלעולם לא <code>NULL</code> — בניגוד ל-<code>assist_player_id</code> שכן יכול להיות <code>NULL</code>. כלומר, <code>NOT IN</code> אינו ״אסור״ באופן גורף; הוא מסוכן <b>רק</b> כשהעמודה שבודקים מולה עשויה להכיל <code>NULL</code>. הטעות הנפוצה ביותר בתרגיל הזה היא לחשב את הקבוצה היריבה הפוך — להשוות את <code>r.club_id</code> ל-<code>g.club_id</code> (קבוצת הכובש) במקום לקבוצה השנייה במשחק, מה שהופך את כל הלוגיקה ללא נכונה.</p>
+<h3>שני שחקנים מאותה קבוצה ואותה אזרחות בעמדות שונות</h3><p>מצאו זוגות שחקנים ששיחקו באותה עונה ובאותה קבוצה, בעלי אותה אזרחות, אך בעמדות משחק שונות (<code>position</code>). בצעו <code>SELF JOIN</code> של <code>squads</code> לעצמה עם <code>sq1.season_id = sq2.season_id AND sq1.club_id = sq2.club_id AND sq1.player_id &lt; sq2.player_id</code>, הצטרפו ל-<code>players</code> פעמיים כדי לבדוק אזרחות ועמדה, וסננו לפי <code>p1.nationality = p2.nationality AND p1.position &lt;&gt; p2.position</code>. הגבילו לעונה 1 בלבד.</p><p>החזירו את מספר העונה, שם הקבוצה, שם השחקן הראשון ועמדתו, שם השחקן השני ועמדתו והאזרחות המשותפת, ממוינים לפי שם הקבוצה ואז לפי שם השחקן הראשון והשני, 20 השורות הראשונות (מתוך 53 זוגות בעונה 1).</p><p><b>הפלט הצפוי:</b> 20 שורות, 7 עמודות.</p><pre dir="ltr"><code>SELECT sq1.season_id, cl.club_name,
+       p1.player_name AS player_a, p1.position AS position_a,
+       p2.player_name AS player_b, p2.position AS position_b,
+       p1.nationality
+FROM squads sq1
+JOIN squads sq2 ON sq1.season_id = sq2.season_id AND sq1.club_id = sq2.club_id AND sq1.player_id &lt; sq2.player_id
+JOIN players p1 ON p1.player_id = sq1.player_id
+JOIN players p2 ON p2.player_id = sq2.player_id
+JOIN clubs cl ON cl.club_id = sq1.club_id
+WHERE p1.nationality = p2.nationality AND p1.position &lt;&gt; p2.position AND sq1.season_id = 1
+ORDER BY cl.club_name, p1.player_name, p2.player_name
+LIMIT 20;</code></pre><p>רמז: ה-<code>SELF JOIN</code> כאן מתבצע על <code>squads</code> (כדי לוודא שהשחקנים היו בקבוצה ובעונה הנכונה), ורק אחר כך מצטרפים ל-<code>players</code> פעמיים כדי לבדוק אזרחות ועמדה.</p><p>שימו לב שה-<code>SELF JOIN</code> מתבצע על טבלת הקישור <code>squads</code> ולא ישירות על <code>players</code>: <code>sq1</code> ו-<code>sq2</code> הם שתי שורות סגל שונות באותה עונה ואותה קבוצה, ורק לאחר מכן מצטרפים פעמיים ל-<code>players</code> (<code>p1</code>, <code>p2</code>) כדי לבדוק את התכונות של השחקן בכל שורה. תנאי <code>sq1.player_id &lt; sq2.player_id</code> נדרש משתי סיבות: הוא מונע זיווג של שחקן עם עצמו, והוא מונע הופעת אותו זוג שחקנים פעמיים (פעם כ-A/B ופעם כ-B/A). דרישת <code>season_id</code> ו-<code>club_id</code> זהים בשני הצדדים היא זו שהופכת את זה לשאלה על 'חברי אותה קבוצה' ולא סתם שאלה כללית על שני שחקנים כלשהם בליגה. הטעות הנפוצה ביותר היא לשכוח שקבוצה יכולה להכיל כמה שחקנים מאותה אזרחות ובאותה עמדה — הם *לא* אמורים להיכלל כאן כי התנאי דורש עמדות *שונות*, ובלעדיו התוצאה הייתה גם כוללת זוגות באותה עמדה בדיוק.</p>
+<h3>שני מחליפים שהוכנסו לאותו משחק ולאותה קבוצה</h3><p>מצאו זוגות שחקנים מחליפים (מי שהוכנסו במהלך המשחק, כלומר <code>subbed_on</code> אינו <code>NULL</code>) שהוכנסו לאותו משחק ולאותה קבוצה. בצעו <code>SELF JOIN</code> של <code>appearances</code> לעצמה עם <code>a1.match_id = a2.match_id AND a1.club_id = a2.club_id AND a1.player_id &lt; a2.player_id</code>, וסננו <code>a1.subbed_on IS NOT NULL AND a2.subbed_on IS NOT NULL</code>.</p><p>החזירו את מזהה המשחק, תאריך המשחק, שם הקבוצה, שם המחליף הראשון ודקת הכניסה שלו, שם המחליף השני ודקת הכניסה שלו, ממוינים לפי מזהה המשחק ואז לפי שם המחליף הראשון והשני, 20 השורות הראשונות.</p><p><b>הפלט הצפוי:</b> 20 שורות, 7 עמודות.</p><pre dir="ltr"><code>SELECT m.match_id, m.match_date, cl.club_name,
+       p1.player_name AS sub_a, a1.subbed_on AS minute_a,
+       p2.player_name AS sub_b, a2.subbed_on AS minute_b
+FROM appearances a1
+JOIN appearances a2 ON a1.match_id = a2.match_id AND a1.club_id = a2.club_id AND a1.player_id &lt; a2.player_id
+JOIN matches m ON m.match_id = a1.match_id
+JOIN clubs cl ON cl.club_id = a1.club_id
+JOIN players p1 ON p1.player_id = a1.player_id
+JOIN players p2 ON p2.player_id = a2.player_id
+WHERE a1.subbed_on IS NOT NULL AND a2.subbed_on IS NOT NULL
+ORDER BY m.match_id, sub_a, sub_b
+LIMIT 20;</code></pre><p>רמז: שחקני הרכב פותח מקבלים <code>NULL</code> בעמודת <code>subbed_on</code> — ודאו שאתם מסננים אותם בשני הצדדים של ה-<code>JOIN</code>, לא רק באחד.</p><p>כל קבוצה משתמשת בדרך כלל בכמה מחליפים בכל משחק, כך שה-<code>SELF JOIN</code> הזה — כרגיל, <code>match_id</code> ו-<code>club_id</code> משותפים עם <code>player_id &lt; player_id</code> למניעת כפילויות — מייצר מספר גדול מאוד של זוגות בכל ליגת המשחקים (יותר מ-1600), ולכן חובה כאן <code>LIMIT</code> כדי לקבל תוצאה שאפשר לבדוק. תנאי <code>subbed_on IS NOT NULL</code> חייב להופיע על *שני* הכינויים, <code>a1</code> ו-<code>a2</code>, כי שחקן ברכב הפותח (שלא הוחלף פנימה) מקבל <code>NULL</code> בעמודה הזאת, ואם נסנן רק צד אחד עלול להיכנס לתוצאה שחקן פותח שלא הוחלף כלל. שימו לב שה-<code>ORDER BY</code> כאן חייב לכלול את <code>match_id</code> (או עמודה נוספת ייחודית) כדי שה-<code>LIMIT</code> יבחר את אותן 20 השורות בכל הרצה. הטעות הנפוצה ביותר היא לסנן <code>subbed_on IS NOT NULL</code> רק ב-<code>a1</code> ולהניח שהתנאי חל אוטומטית גם על <code>a2</code>.</p>
+<h3>קבוצות עם שחקן עילית (דירוג 90+) בעונת 2021/22</h3><p>מצאו קבוצות שהחזיקו בסגל שלהן, בעונה 1, לפחות שחקן אחד עם דירוג (<code>rating</code>) של 90 ומעלה. השתמשו ב-<code>Semi-Join</code>: <code>EXISTS</code> עם תת-שאילתה מתואמת שמצטרפת בין <code>squads</code> ל-<code>players</code> ובודקת <code>s.club_id = c.club_id</code>.</p><p>החזירו את שם הקבוצה, ממוין לפי שם הקבוצה בסדר עולה.</p><p><b>הפלט הצפוי:</b> 3 שורות, עמודה אחת.</p><pre dir="ltr"><code>SELECT c.club_name
+FROM clubs c
+WHERE EXISTS (
+  SELECT 1 FROM squads s JOIN players p ON p.player_id = s.player_id
+  WHERE s.club_id = c.club_id AND s.season_id = 1 AND p.rating &gt;= 90
+)
+ORDER BY c.club_name;</code></pre><p>רמז: תת-השאילתה בתוך ה-<code>EXISTS</code> צריכה שני תנאים: קשר לקבוצה החיצונית (<code>s.club_id = c.club_id</code>) וגם סינון עונה ודירוג.</p><p>ה-<code>EXISTS</code> כאן מתואם דרך <code>s.club_id = c.club_id</code>: עבור כל שורת קבוצה בשאילתה החיצונית, SQLite בודק אם יש ולו שחקן אחד שעונה על התנאים בסגל של אותה קבוצה בלבד. זהו <code>Semi-Join</code> אמיתי — התוצאה מכילה עמודות מ-<code>clubs</code> בלבד, ולא משנה כמה שחקני עילית יש לקבוצה (אחד או חמישה), היא תופיע פעם אחת בדיוק. רק 3 מתוך 10 הקבוצות בליגה מחזיקות בשחקן ברמה כזו בעונה הראשונה — זה משקף עלית קטנה יחסית בליגה מדומה זו. הטעות הנפוצה ביותר היא לשכוח את התנאי <code>s.club_id = c.club_id</code> בתוך ה-<code>EXISTS</code> — בלעדיו התת-שאילתה בודקת האם קיים בכלל שחקן עם דירוג 90+ בעונה 1 (בלי קשר לקבוצה), וכיוון שהתשובה לכך היא 'כן' עבור כל שורה, כל 10 הקבוצות היו חוזרות בתוצאה.</p>
+<h3>קבוצות ששיחקו במשחק ששפט מייקל אוליבר בעונת 2021/22</h3><p>מצאו את כל הקבוצות שהופיעו — כקבוצה ביתית או כקבוצה אורחת — במשחק כלשהו ששפט מייקל אוליבר (<code>referee_id = 1</code>) בעונה 1. השתמשו ב-<code>UNION</code> כדי לאחד את רשימת מזהי הקבוצות הביתיות עם רשימת מזהי הקבוצות האורחות, ללא כפילויות.</p><p>החזירו את שם הקבוצה, ממוין לפי שם הקבוצה בסדר עולה.</p><p><b>הפלט הצפוי:</b> 9 שורות, עמודה אחת.</p><pre dir="ltr"><code>SELECT c.club_name
+FROM clubs c
+WHERE c.club_id IN (
+  SELECT home_club_id FROM matches WHERE referee_id = 1 AND season_id = 1
+  UNION
+  SELECT away_club_id FROM matches WHERE referee_id = 1 AND season_id = 1
+)
+ORDER BY c.club_name;</code></pre><p>רמז: קבוצה שגם אירחה משחק שאוליבר שפט וגם שיחקה בחוץ במשחק כזה תופיע בשני הצדדים של ה-<code>UNION</code> — הוא ידאג שהיא תופיע פעם אחת בלבד בתוצאה הסופית.</p><p>כאן <code>UNION</code> הוא בדיוק הכלי הנכון: המטרה היא רשימה ייחודית של קבוצות, ולא ספירה, ולכן הסרת הכפילויות האוטומטית שלו חוסכת שימוש ב-<code>DISTINCT</code> נפרד. מעניין לשים לב שהתוצאה היא 9 קבוצות מתוך 10 — כלומר קבוצה אחת מהליגה לא נתקלה כלל באוליבר באותה עונה, לא כביתית ולא כאורחת, למרות ששיחקה 18 משחקים. זה ממחיש שהגרלת השופטים אינה אחידה לחלוטין בין הקבוצות. הטעות הנפוצה ביותר היא לשכוח את התנאי <code>season_id = 1</code> באחד משני הצדדים של ה-<code>UNION</code> (או בשניהם) — כך התוצאה הייתה כוללת קבוצות ששיחקו במשחק של אוליבר בעונה אחרת, לא רק בעונה המבוקשת.</p>
+<h3>שערי כל קבוצה, עונה בכל עמודה</h3><p>בנו טבלת ציר (Pivot Table) שבה כל שורה היא קבוצה, וכל עמודה היא עונה: לכל קבוצה, חשבו כמה שערים היא כבשה (כולל שערים עצמיים לזכותה) בעונה 1, בעונה 2 ובעונה 3 — שלוש עמודות נפרדות. השתמשו בשלושה ביטויי <code>SUM(CASE WHEN m.season_id = ... THEN 1 ELSE 0 END)</code>, אחד לכל עונה.</p><p>החזירו את שם הקבוצה, שערי עונה 1 (<code>goals_s1</code>), שערי עונה 2 (<code>goals_s2</code>) ושערי עונה 3 (<code>goals_s3</code>), ממוינים לפי שם הקבוצה בסדר עולה.</p><p><b>הפלט הצפוי:</b> 10 שורות, 4 עמודות.</p><pre dir="ltr"><code>SELECT c.club_name,
+       SUM(CASE WHEN m.season_id = 1 THEN 1 ELSE 0 END) AS goals_s1,
+       SUM(CASE WHEN m.season_id = 2 THEN 1 ELSE 0 END) AS goals_s2,
+       SUM(CASE WHEN m.season_id = 3 THEN 1 ELSE 0 END) AS goals_s3
+FROM clubs c
+JOIN goals g ON g.club_id = c.club_id
+JOIN matches m ON m.match_id = g.match_id
+GROUP BY c.club_id, c.club_name
+ORDER BY c.club_name;</code></pre><p>רמז: אין צורך ב-<code>WHERE</code> על העונה כלל — הסינון לפי עונה קורה בתוך כל <code>CASE</code> בנפרד, כי אתם רוצים את כל שלוש העונות בו-זמנית, כל אחת בעמודה משלה.</p><p>זהו 'טבלת ציר' אמיתית: כל קבוצה מקבלת שורה אחת, וכל עונה הופכת לעמודה נפרדת — בדיוק כמו <code>PIVOT</code> בשפות SQL אחרות, אך מכיוון ש-SQLite לא תומך בפקודה כזו, הפתרון הוא לכתוב עמודת <code>SUM(CASE WHEN ...)</code> נפרדת לכל ערך אפשרי של העמודה שרוצים לפרוס (כאן: <code>season_id</code> עם שלושה ערכים אפשריים, 1 עד 3). ה-<code>GROUP BY</code> היחיד הוא לפי קבוצה — לא לפי עונה — כי העונה כבר 'נספגה' לתוך שלוש העמודות הנפרדות במקום להיות ממד נוסף בשורות. השיטה הזו דורשת לדעת מראש את הערכים האפשריים (כאן, 1, 2, 3) ולכתוב עמודה אחת לכל ערך — היא לא מתאימה כשמספר הערכים גדול או לא ידוע מראש. הטעות הנפוצה ביותר היא להוסיף <code>GROUP BY</code> גם לפי <code>m.season_id</code> — זה היה מחזיר שורה נפרדת לכל צירוף קבוצה-עונה (30 שורות) במקום 10 שורות עם שלוש עמודות, ומאבד את מבנה הציר עצמו.</p>
+<h3>משחקי בית קרובים למלוא הקיבולת, לכל קבוצה</h3><p>לכל קבוצה, בדקו את 9 משחקי הבית שלה בעונה 1 (2021/22): כמה מהם הגיעו לנוכחות (<code>attendance</code>) של 95% מקיבולת האצטדיון (<code>capacity</code>) ומעלה, וכמה לא הגיעו לסף הזה. השתמשו ב-<code>SUM(CASE WHEN m.attendance &gt;= 0.95 * s.capacity ...)</code> אחרי הצטרפות ל-<code>stadiums</code> כדי לקבל את קיבולת האצטדיון הביתי של כל קבוצה.</p><p>החזירו את שם הקבוצה, מספר משחקי הבית הקרובים למלוא הקיבולת (<code>near_capacity_matches</code>) ומספר משחקי הבית שלא הגיעו לכך (<code>below_capacity_matches</code>), ממוינים לפי <code>near_capacity_matches</code> בסדר יורד ואז לפי שם הקבוצה.</p><p><b>הפלט הצפוי:</b> 10 שורות, 3 עמודות, כאשר בכל שורה סכום שתי העמודות הוא 9.</p><pre dir="ltr"><code>SELECT c.club_name,
+       SUM(CASE WHEN m.attendance &gt;= 0.95 * s.capacity THEN 1 ELSE 0 END) AS near_capacity_matches,
+       SUM(CASE WHEN m.attendance &lt; 0.95 * s.capacity THEN 1 ELSE 0 END) AS below_capacity_matches
+FROM clubs c
+JOIN stadiums s ON s.stadium_id = c.stadium_id
+JOIN matches m ON m.home_club_id = c.club_id AND m.season_id = 1
+GROUP BY c.club_id, c.club_name
+ORDER BY near_capacity_matches DESC, c.club_name;</code></pre><p>רמז: כל קבוצה משחקת תמיד באותו אצטדיון בית עם אותה קיבולת קבועה, ולכן <code>s.capacity</code> יהיה זהה בכל 9 שורות של אותה קבוצה — הביטוי <code>0.95 * s.capacity</code> הוא בעצם סף שונה לכל קבוצה, בהתאם לגודל האצטדיון שלה.</p><p>התרגיל מדגים שהתנאי בתוך <code>CASE</code> לא חייב להשוות לקבוע חיצוני — כאן הוא משווה עמודה מ-<code>matches</code> (<code>attendance</code>) לביטוי המבוסס על עמודה מטבלה אחרת שהצטרפה אליה (<code>s.capacity</code>), כך שהסף בפועל שונה לכל קבוצה בהתאם לגודל האצטדיון שלה. זו נקודה חשובה: השוואה מול ה-<b>ממוצע הכללי</b> של כל הליגה הייתה נותנת תוצאה כמעט בינארית לכל קבוצה (קבוצות עם אצטדיון גדול תמיד 'מעל הממוצע'), בעוד השוואה מול קיבולת האצטדיון של אותה קבוצה עצמה בודקת דבר אחר לגמרי — כמה 'מלא' היה כל משחק ביחס לפוטנציאל שלו, ולכן מייצרת פיזור אמיתי בין הקבוצות. שימו לב שה-<code>JOIN</code> ל-<code>matches</code> מוגבל ל-<code>home_club_id = c.club_id</code> בלבד — משחקי חוץ אינם רלוונטיים, כי אנחנו בודקים את הנוכחות באצטדיון הבית של הקבוצה. הטעות הנפוצה ביותר היא לשכוח את ה-<code>JOIN</code> ל-<code>stadiums</code> ולנסות להשוות ישירות <code>m.attendance &gt;= 0.95 * capacity</code> — כי <code>capacity</code> נמצאת בטבלת <code>stadiums</code> ולא ב-<code>matches</code> או ב-<code>clubs</code> ישירות, וללא ה-<code>JOIN</code> השאילתה תיכשל עם שגיאת עמודה לא קיימת.</p>
+<h3>טבלת הליגה המלאה, עונה 2021/22</h3><p>בנו את טבלת הליגה המלאה של עונת <b>2021/22</b> (season_id = 1) ישירות מתוצאות המשחקים בטבלת <code>matches</code>. כדי שכל קבוצה תיספר גם כשהיא משחקת בבית וגם כשהיא משחקת בחוץ, אחדו את שתי נקודות המבט באמצעות <code>UNION ALL</code>: שורה אחת לכל משחק מנקודת המבט של הקבוצה הביתית ושורה נוספת מנקודת המבט של הקבוצה האורחת. עבור כל קבוצה חשבו 3 נקודות על ניצחון, נקודה אחת על תיקו ו-0 על הפסד.</p><p>החזירו את שם הקבוצה (<code>club_name</code>), סך הנקודות (<code>points</code>), שערי זכות (<code>goals_for</code>), שערי חובה (<code>goals_against</code>), הפרש השערים (<code>goal_diff</code>) ומיקומה בטבלה (<code>position</code>), כאשר המיקום מחושב עם <code>RANK()</code> לפי נקודות בסדר יורד, ואז הפרש שערים בסדר יורד, ואז שערי זכות בסדר יורד. מיינו את התוצאה לפי <code>position</code> ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 6 עמודות.</p><pre dir="ltr"><code>WITH team_matches AS (
+  SELECT season_id, home_club_id AS club_id, home_goals AS gf, away_goals AS ga,
+         CASE WHEN home_goals &gt; away_goals THEN 3 WHEN home_goals = away_goals THEN 1 ELSE 0 END AS pts
+  FROM matches
+  UNION ALL
+  SELECT season_id, away_club_id AS club_id, away_goals AS gf, home_goals AS ga,
+         CASE WHEN away_goals &gt; home_goals THEN 3 WHEN away_goals = home_goals THEN 1 ELSE 0 END AS pts
+  FROM matches
+)
+SELECT c.club_name,
+       SUM(tm.pts) AS points,
+       SUM(tm.gf) AS goals_for,
+       SUM(tm.ga) AS goals_against,
+       SUM(tm.gf) - SUM(tm.ga) AS goal_diff,
+       RANK() OVER (ORDER BY SUM(tm.pts) DESC, SUM(tm.gf) - SUM(tm.ga) DESC, SUM(tm.gf) DESC) AS position
+FROM team_matches tm
+JOIN clubs c ON c.club_id = tm.club_id
+WHERE tm.season_id = 1
+GROUP BY c.club_id, c.club_name
+ORDER BY position, c.club_name;</code></pre><p>רמז: בנו קודם טבלת ביניים (CTE) שבה כל משחק מופיע פעמיים באמצעות <code>UNION ALL</code> — פעם עם עמודות הבית ופעם עם עמודות החוץ, ורק לאחר מכן קבצו לפי קבוצה וחשבו נקודות ושערים.</p><p>ה-CTE בשם <code>team_matches</code> 'מפרק' כל משחק לשתי שורות: אחת עבור הקבוצה הביתית ואחת עבור הקבוצה האורחת, כך שלכל קבוצה יש בדיוק 18 שורות (18 מחזורים) בעונה, ללא קשר לצד שבו שיחקה בכל משחק נתון. זהו הרעיון המרכזי בבניית טבלת ליגה מנתוני משחקים גולמיים: במקום לכתוב שתי שאילתות נפרדות לבית ולחוץ ולאחד אותן בהמשך, פשוט הופכים כל משחק לשתי 'תצפיות קבוצה' ואז מצרפים הכול יחד באמצעות <code>GROUP BY</code> ו-<code>SUM</code>. עמודת <code>position</code> משתמשת ב-<code>RANK() OVER (ORDER BY ...)</code> כדי לדרג את הקבוצות לפי נקודות, ובמקרה של שוויון בנקודות היא ממשיכה להשוות הפרש שערים ואז שערי זכות, בדיוק כמו בטבלת ליגה אמיתית. הטעות הנפוצה ביותר היא לחשב נקודות רק מנקודת המבט של הקבוצה הביתית (כלומר להתעלם מהחלק השני של ה-<code>UNION ALL</code>), מה שגורם לכל קבוצה להיראות כאילו שיחקה רק תשעה משחקים בעונה במקום 18.</p>
+<h3>טבלת הליגה כפי שהייתה בתום מחזור 10, עונה 2022/23</h3><p>בנו את טבלת הליגה של עונת <b>2022/23</b> (season_id = 2) כפי שהייתה נראית מיד <b>בתום מחזור 10</b> — כלומר תוך התחשבות רק במשחקים עם <code>matchday &lt;= 10</code>, לא כל 18 המחזורים.</p><p>החזירו את שם הקבוצה (<code>club_name</code>), הנקודות שצברה עד כה (<code>points</code>), הפרש השערים (<code>goal_diff</code>) ומיקומה באותו רגע (<code>position</code>), מחושב עם <code>RANK()</code> לפי נקודות בסדר יורד, ואז הפרש שערים, ואז שערי זכות. מיינו לפי <code>position</code> ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 4 עמודות.</p><pre dir="ltr"><code>WITH team_matches AS (
+  SELECT home_club_id AS club_id, home_goals AS gf, away_goals AS ga,
+         CASE WHEN home_goals &gt; away_goals THEN 3 WHEN home_goals = away_goals THEN 1 ELSE 0 END AS pts
+  FROM matches WHERE season_id = 2 AND matchday &lt;= 10
+  UNION ALL
+  SELECT away_club_id AS club_id, away_goals AS gf, home_goals AS ga,
+         CASE WHEN away_goals &gt; home_goals THEN 3 WHEN away_goals = home_goals THEN 1 ELSE 0 END AS pts
+  FROM matches WHERE season_id = 2 AND matchday &lt;= 10
+)
+SELECT c.club_name,
+       SUM(tm.pts) AS points,
+       SUM(tm.gf) - SUM(tm.ga) AS goal_diff,
+       RANK() OVER (ORDER BY SUM(tm.pts) DESC, SUM(tm.gf) - SUM(tm.ga) DESC, SUM(tm.gf) DESC) AS position
+FROM team_matches tm
+JOIN clubs c ON c.club_id = tm.club_id
+GROUP BY c.club_id, c.club_name
+ORDER BY position, c.club_name;</code></pre><p>רמז: בדיוק כמו טבלת הליגה המלאה עם <code>UNION ALL</code>, אבל עם תנאי נוסף <code>matchday &lt;= 10</code> על שתי חצאי ה-<code>UNION</code> (או בשורת ה-<code>WHERE</code> החיצונית, לאחר שגם עמודת <code>matchday</code> מועברת דרך ה-CTE).</p><p>ההבדל היחיד מטבלת ליגה מלאה הוא תנאי הסינון <code>matchday &lt;= 10</code> בתוך שני חלקי ה-<code>UNION ALL</code>, שמוודא שרק המחזורים הראשונים נכנסים לחישוב — כל קבוצה תורמת בדיוק 10 שורות במקום 18. חשוב להחיל את הסינון בתוך ה-CTE (או על עמודת matchday שמועברת דרכו) ולא רק על התוצאה הסופית, כי אחרת אין כלל דרך לדעת אילו שורות שייכות לאילו מחזורים לאחר הצבירה. תרגיל מסוג זה משמש לבדוק 'תמונת מצב' של הטבלה באמצע העונה — שימושי כדי להשוות בין הטבלה החצי-עונתית לטבלה הסופית ולראות אילו קבוצות עלו או ירדו בהמשך. הטעות הנפוצה ביותר היא להפעיל את הסינון <code>matchday &lt;= 10</code> רק על אחד משני חלקי ה-<code>UNION ALL</code> (למשל רק על משחקי הבית), מה שיוצר טבלה לא מאוזנת שמבוססת על מספר מחזורים שונה לכל צד.</p>
+<h3>כמה מחזורים כל קבוצה עמדה במקום הראשון, עונה 2021/22</h3><p>בעונת <b>2021/22</b> (season_id = 1), חשבו את מיקומה של כל קבוצה בטבלה המצטברת אחרי כל אחד מ-18 המחזורים, ולאחר מכן ספרו לכל קבוצה כמה מחזורים היא עמדה במקום <b>הראשון</b> (position = 1) — כלומר כמה פעמים היא הובילה את הטבלה במהלך העונה.</p><p>החזירו רק קבוצות שהובילו את הטבלה לפחות פעם אחת: שם הקבוצה (<code>club_name</code>) ומספר המחזורים שבהם הובילה (<code>matchdays_as_leader</code>), ממוין לפי <code>matchdays_as_leader</code> בסדר יורד ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 3 שורות, 2 עמודות.</p><pre dir="ltr"><code>WITH team_matches AS (
+  SELECT matchday, home_club_id AS club_id, home_goals AS gf, away_goals AS ga,
+         CASE WHEN home_goals &gt; away_goals THEN 3 WHEN home_goals = away_goals THEN 1 ELSE 0 END AS pts
+  FROM matches WHERE season_id = 1
+  UNION ALL
+  SELECT matchday, away_club_id AS club_id, away_goals AS gf, home_goals AS ga,
+         CASE WHEN away_goals &gt; home_goals THEN 3 WHEN away_goals = home_goals THEN 1 ELSE 0 END AS pts
+  FROM matches WHERE season_id = 1
+),
+cumulative AS (
+  SELECT matchday, club_id,
+         SUM(pts) OVER (PARTITION BY club_id ORDER BY matchday) AS cum_pts,
+         SUM(gf) OVER (PARTITION BY club_id ORDER BY matchday) - SUM(ga) OVER (PARTITION BY club_id ORDER BY matchday) AS cum_gd,
+         SUM(gf) OVER (PARTITION BY club_id ORDER BY matchday) AS cum_gf
+  FROM team_matches
+),
+standings AS (
+  SELECT matchday, club_id,
+         RANK() OVER (PARTITION BY matchday ORDER BY cum_pts DESC, cum_gd DESC, cum_gf DESC) AS position
+  FROM cumulative
+)
+SELECT c.club_name,
+       COUNT(*) AS matchdays_as_leader
+FROM standings st
+JOIN clubs c ON c.club_id = st.club_id
+WHERE st.position = 1
+GROUP BY c.club_id, c.club_name
+ORDER BY matchdays_as_leader DESC, c.club_name;</code></pre><p>רמז: בנו את אותה טבלה מצטברת-לפי-מחזור כמו בתרגיל 'הקפיצה הגדולה' (סכום מצטבר עם <code>SUM() OVER (PARTITION BY club_id ORDER BY matchday)</code> ואז <code>RANK() OVER (PARTITION BY matchday ORDER BY ...)</code>), ורק אז השתמשו ב-<code>COUNT(*)</code> עם <code>GROUP BY club_id</code> על השורות שבהן <code>position = 1</code>.</p><p>שני השלבים הראשונים (<code>cumulative</code> ו-<code>standings</code>) זהים לחלוטין לתרגיל 'הקפיצה הגדולה' — סכום מצטבר לפי קבוצה ואז דירוג לפי מחזור — כי גם כאן הבסיס הוא לדעת את המיקום המדויק של כל קבוצה אחרי כל אחד מ-18 המחזורים. ההבדל הוא בשימוש בתוצאה: כאן פשוט מסננים לשורות שבהן <code>position = 1</code> ומקבצים לפי קבוצה כדי לספור כמה פעמים כל קבוצה הופיעה בראש הטבלה. מכיוון ש-<code>RANK()</code> (ולא <code>ROW_NUMBER()</code>) משמש לדירוג, אם שתי קבוצות מסיימות מחזור מסוים עם אותם נקודות, הפרש שערים ושערי זכות בדיוק — מצב נדיר אך אפשרי — שתיהן ייספרו כמובילות באותו מחזור. בעונת 2021/22 רק שלוש קבוצות הובילו את הטבלה אי-פעם, מה שממחיש שראשות זמנית בטבלה מרוכזת בדרך כלל בין הקבוצות החזקות ביותר, גם אם האלופה הסופית לא הובילה מהמחזור הראשון. הטעות הנפוצה ביותר היא לספור לפי <code>club_id</code> בלבד עם <code>COUNT(club_id)</code> על כל הטבלה בלי הסינון <code>WHERE position = 1</code> קודם — כך כל קבוצה הייתה נספרת 18 פעמים (פעם על כל מחזור) בלי קשר למיקומה בפועל.</p>
+<h3>רצף הניצחונות הארוך ביותר של כל קבוצה, עונה 2022/23</h3><p>לכל אחת מ-10 הקבוצות, מצאו את <b>רצף הניצחונות הרצוף הארוך ביותר</b> שלה בעונת <b>2022/23</b> (season_id = 2).</p><p>השתמשו באותה טכניקה כמו בתרגילי הרצף הבודדים, אך הפעם עם <code>PARTITION BY club_id</code> כדי לחשב את הרצפים בנפרד לכל קבוצה, ובחרו את הרצף הארוך ביותר של כל קבוצה עם <code>ROW_NUMBER()</code> נוסף שממוין לפי אורך הרצף.</p><p>החזירו את שם הקבוצה (<code>club_name</code>), אורך הרצף (<code>streak_length</code>), מחזור ההתחלה (<code>start_matchday</code>) ומחזור הסיום (<code>end_matchday</code>), ממוין לפי <code>streak_length</code> בסדר יורד ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 4 עמודות.</p><pre dir="ltr"><code>WITH team_matches AS (
+  SELECT home_club_id AS club_id, matchday,
+         CASE WHEN home_goals &gt; away_goals THEN 1 ELSE 0 END AS is_win
+  FROM matches WHERE season_id = 2
+  UNION ALL
+  SELECT away_club_id AS club_id, matchday,
+         CASE WHEN away_goals &gt; home_goals THEN 1 ELSE 0 END AS is_win
+  FROM matches WHERE season_id = 2
+),
+wins AS (
+  SELECT club_id, matchday,
+         matchday - ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY matchday) AS grp
+  FROM team_matches
+  WHERE is_win = 1
+),
+islands AS (
+  SELECT club_id, MIN(matchday) AS start_matchday, MAX(matchday) AS end_matchday, COUNT(*) AS streak_length
+  FROM wins
+  GROUP BY club_id, grp
+),
+ranked AS (
+  SELECT club_id, start_matchday, end_matchday, streak_length,
+         ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY streak_length DESC, start_matchday) AS rn
+  FROM islands
+)
+SELECT c.club_name, r.streak_length, r.start_matchday, r.end_matchday
+FROM ranked r
+JOIN clubs c ON c.club_id = r.club_id
+WHERE r.rn = 1
+ORDER BY r.streak_length DESC, c.club_name;</code></pre><p>רמז: בנו את ה-<code>ROW_NUMBER()</code> שמזהה את הרצפים עם <code>PARTITION BY club_id ORDER BY matchday</code>, קבצו לפי <code>club_id</code> וקבוצת הרצף כדי לקבל את כל האיים של כל הקבוצות, ורק אז דרגו כל קבוצה בנפרד (<code>PARTITION BY club_id ORDER BY streak_length DESC</code>) כדי לשלוף את הרצף הארוך ביותר של כל אחת.</p><p>זהו תרגיל 'איים' (islands) מלא כפליים: יש כאן שני שימושים נפרדים בחלונות. השימוש הראשון הוא ה-<code>ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY matchday)</code> בתוך ה-CTE <code>wins</code> — כאן ה-<code>PARTITION BY</code> חיוני, כי בלעדיו הרצפים של קבוצות שונות היו מתערבבים זה בזה (מספרי מחזורים חוזרים על עצמם בין קבוצות). לאחר קיבוץ לפי <code>club_id, grp</code> מתקבלת טבלת <code>islands</code> עם <b>כל</b> רצפי הניצחונות של <b>כל</b> הקבוצות. השימוש השני בחלון הוא ה-<code>ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY streak_length DESC)</code> בשלב <code>ranked</code>, שמדרג את הרצפים של כל קבוצה בנפרד לפי אורכם, כך ש-<code>rn = 1</code> מסמן את הרצף הארוך ביותר של כל קבוצה. שילוב כזה של 'זהה איים ואז דרג בתוך כל קבוצה' הוא דפוס חשוב מאוד בשאילתות מתקדמות. הטעות הנפוצה ביותר היא לשכוח את ה-<code>PARTITION BY club_id</code> בחישוב ה-<code>ROW_NUMBER</code> הראשון, מה שגורם לכך שרצף שמסתיים לקבוצה אחת בדיוק במחזור שבו רצף מתחיל לקבוצה אחרת נחשב בטעות לרצף אחד משותף.</p>
+<h3>הבצורת בכיבוש שערים הארוכה ביותר של כל קבוצה, לאורך שלוש העונות</h3><p>לכל אחת מ-10 הקבוצות, מצאו את <b>הרצף הארוך ביותר של מחזורים עוקבים שבהם לא כבשה אף שער</b> ('בצורת' התקפית), כאשר בודקים את שלוש העונות בנפרד (מבלי לחצות גבול עונה) ובוחרים לכל קבוצה את הבצורת הגרועה (הארוכה) ביותר שלה מבין השלוש.</p><p>השתמשו בטכניקה של <code>PARTITION BY season_id, club_id</code> לזיהוי האיים, ואז דרגו בתוך כל קבוצה (בלי עונה) כדי לבחור את הבצורת הארוכה ביותר שלה.</p><p>החזירו את שם הקבוצה (<code>club_name</code>), שם העונה שבה הייתה הבצורת (<code>best_season</code>), אורך הבצורת (<code>drought_length</code>), מחזור ההתחלה (<code>start_matchday</code>) ומחזור הסיום (<code>end_matchday</code>), ממוין לפי <code>drought_length</code> בסדר יורד ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 5 עמודות.</p><pre dir="ltr"><code>WITH team_matches AS (
+  SELECT season_id, home_club_id AS club_id, matchday, home_goals AS scored
+  FROM matches
+  UNION ALL
+  SELECT season_id, away_club_id AS club_id, matchday, away_goals AS scored
+  FROM matches
+),
+scoreless AS (
+  SELECT season_id, club_id, matchday,
+         matchday - ROW_NUMBER() OVER (PARTITION BY season_id, club_id ORDER BY matchday) AS grp
+  FROM team_matches
+  WHERE scored = 0
+),
+islands AS (
+  SELECT season_id, club_id,
+         MIN(matchday) AS start_matchday, MAX(matchday) AS end_matchday, COUNT(*) AS drought_length
+  FROM scoreless
+  GROUP BY season_id, club_id, grp
+),
+ranked AS (
+  SELECT season_id, club_id, start_matchday, end_matchday, drought_length,
+         ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY drought_length DESC, season_id, start_matchday) AS rn
+  FROM islands
+)
+SELECT c.club_name, s.season_name AS best_season, r.drought_length, r.start_matchday, r.end_matchday
+FROM ranked r
+JOIN clubs c ON c.club_id = r.club_id
+JOIN seasons s ON s.season_id = r.season_id
+WHERE r.rn = 1
+ORDER BY r.drought_length DESC, c.club_name;</code></pre><p>רמז: זהו שילוב של תרגיל 'הרצף שבו קבוצה לא כבשה שער' עם תרגיל 'הרצף הטוב ביותר על פני שלוש עונות' — בנו קודם דגל <code>scored = 0</code> לכל מחזור, זהו איים עם <code>PARTITION BY season_id, club_id</code>, ואז דרגו רק לפי <code>PARTITION BY club_id</code> כדי לבחור את העונה עם הבצורת הכי ארוכה.</p><p>תרגיל זה מאחד שני רעיונות שכבר נלמדו בנפרד: מצד אחד, טכניקת ה'בצורת' (מחזורים שבהם <code>scored = 0</code>) מתרגיל אברטון; ומצד שני, החלוקה הכפולה לפי עונה וקבוצה בשלב זיהוי האיים (<code>PARTITION BY season_id, club_id</code>) יחד עם חלוקה לפי קבוצה בלבד בשלב הדירוג הסופי (<code>PARTITION BY club_id</code>), בדיוק כמו בתרגיל 'רצף הניצחונות הטוב ביותר על פני שלוש עונות'. שילוב כזה של שני דפוסים שנלמדו בנפרד הוא בדיוק סוג המשימה שמאפיין שאלות ברמת מומחה — הוא לא מציג טכניקה חדשה, אלא דורש לזהות אילו שני דפוסים מוכרים צריך להרכיב יחד כדי לפתור בעיה חדשה. שימו לב שהתוצאה עשויה לחשוף שקבוצה חזקה בדרך כלל עברה משבר קצר אך חד בעונה מסוימת, בעוד קבוצה חלשה יותר דווקא לא סבלה מבצורת ארוכה כלל. הטעות הנפוצה ביותר היא לבצע את שני שלבי ה-<code>PARTITION BY</code> באותה חלוקה (למשל <code>season_id, club_id</code> גם בשלב הדירוג), מה שהיה מחזיר 30 שורות (כל צירוף קבוצה-עונה) במקום 10 (רק העונה הטובה ביותר של כל קבוצה).</p>
+<h3>טווח התאריכים ומספר השבוע של כל מחזור, עונת 2021/22</h3><p>בעונת 2021/22 (<code>season_id = 1</code>) כל מחזור (<code>matchday</code>) כולל 5 משחקים שיכולים להיפרש על פני יום אחד עד שלושה ימים שונים (למשל סופ"ש). עבור כל מחזור, מצאו את התאריך המוקדם ביותר (<code>start_date</code>) והמאוחר ביותר (<code>end_date</code>) שבו שוחק אחד ממשחקיו, וכן את מספר השבוע בשנה של תאריך ההתחלה לפי <code>strftime('%W', start_date)</code>.</p><p>החזירו <code>matchday</code>, <code>start_date</code>, <code>end_date</code> ו-<code>week_number</code>, ממוינים לפי <code>matchday</code> בסדר עולה.</p><p><b>הפלט הצפוי:</b> 18 שורות, 4 עמודות.</p><pre dir="ltr"><code>SELECT matchday,
+       MIN(match_date) AS start_date,
+       MAX(match_date) AS end_date,
+       strftime('%W', MIN(match_date)) AS week_number
+FROM matches
+WHERE season_id = 1
+GROUP BY matchday
+ORDER BY matchday;</code></pre><p>רמז: קבצו לפי <code>matchday</code> וחשבו <code>MIN(match_date)</code> ו-<code>MAX(match_date)</code> באותה שאילתה; את מספר השבוע חשבו עם <code>strftime('%W', MIN(match_date))</code> (לא על <code>match_date</code> הגולמי, שאינו מקובץ).</p><p><code>strftime('%W', date)</code> מחזירה את מספר השבוע בשנה (00-53, כאשר יום שני נחשב לתחילת השבוע), ומאפשרת לבדוק בקלות אילו מחזורי ליגה חלים באותו שבוע קלנדרי. כאן חישבנו אותה על <code>MIN(match_date)</code> בתוך אותו <code>SELECT</code> — כלומר על תאריך ההתחלה של כל מחזור לאחר הקיבוץ — ולא על <code>match_date</code> הגולמי, שכן זו עמודה לא-מקובצת ואינה חוקית מחוץ לפונקציית צבירה. שימו לב שרוב המחזורים נפרשים על פני שני ימים סמוכים (למשל שבת-ראשון), אך חלקם (כמו מחזור 3, 5 או 6) נפרשים על שלושה ימים שונים, ולכן <code>start_date</code> ו-<code>end_date</code> אינם תמיד זהים. הטעות הנפוצה היא לחשוב שכל מחזור מתקיים ביום אחד בלבד ולהשתמש ב-<code>match_date</code> ישירות בלי <code>MIN</code>/<code>MAX</code>, מה שהיה מייצר שורה נפרדת לכל תאריך במקום שורה אחת למחזור.</p>
+<h3>התפלגות שנות הלידה של השחקנים</h3><p>חשבו כמה שחקנים (מתוך 180) נולדו בכל שנה, לפי <code>strftime('%Y', birth_date)</code>.</p><p>החזירו <code>birth_year</code> ו-<code>player_count</code>, ממוינים לפי <code>birth_year</code> בסדר עולה.</p><p><b>הפלט הצפוי:</b> 15 שורות, 2 עמודות.</p><pre dir="ltr"><code>SELECT strftime('%Y', birth_date) AS birth_year, COUNT(*) AS player_count
+FROM players
+GROUP BY birth_year
+ORDER BY birth_year;</code></pre><p>רמז: <code>strftime('%Y', birth_date)</code> מחלץ את שנת הלידה כמחרוזת; קבצו לפיה ישירות בלי טבלאות נוספות.</p><p>זהו התרגיל הפשוט ביותר ביחידה, אבל חשוב כבסיס: <code>strftime('%Y', birth_date)</code> מחלץ רק את ארבע ספרות השנה מתוך תאריך הלידה המלא, ומתעלם מהחודש והיום — כך ששני שחקנים שנולדו באותה שנה בחודשים שונים לגמרי מקובצים יחד. הפלט הוא למעשה היסטוגרמת שנות לידה של הליגה, ומאפשר לזהות אילו שנות לידה 'צפופות' יותר בקרב 180 השחקנים במאגר. שימו לב שהמיון הוא לפי <code>birth_year</code> (הטקסט המספרי) ולא לפי <code>player_count</code>, כך שהתוצאה מסודרת כרונולוגית מהמבוגרים ביותר לצעירים ביותר, ולא מהקבוצה הגדולה ביותר לקטנה ביותר. הטעות הנפוצה היא לנסות לחלץ שנה עם <code>substr(birth_date, 1, 4)</code> — זה אמנם עובד כי הפורמט קבוע (<code>YYYY-MM-DD</code>), אך <code>strftime</code> הוא הדרך הנכונה והבטוחה יותר שלא תלויה בהנחות על אורך המחרוזת.</p>
+<h3>מיון שחקנים לפי שם משפחה</h3><p>הציגו את כל השחקנים ממוינים <b>לפי שם המשפחה</b> (ולא לפי השם המלא כפי שהוא מאוחסן), ובמקרה של שוויון בשם המשפחה - מיינו לפי השם הפרטי. שם המשפחה מחושב מ-<code>player_name</code> באמצעות <code>INSTR</code> ו-<code>SUBSTR</code> (כל מה שאחרי הרווח).</p><p>החזירו <code>player_name</code> ו-<code>last_name</code>, ממוינים לפי <code>last_name</code> ואז לפי השם הפרטי, <b>15 השורות הראשונות בלבד</b>.</p><p><b>הפלט הצפוי:</b> 15 שורות, 2 עמודות.</p><pre dir="ltr"><code>SELECT
+  player_name,
+  SUBSTR(player_name, INSTR(player_name, ' ') + 1) AS last_name
+FROM players
+ORDER BY last_name, SUBSTR(player_name, 1, INSTR(player_name, ' ') - 1)
+LIMIT 15;</code></pre><p>רמז: אפשר למיין לפי ביטוי שלא מופיע ב-<code>SELECT</code>: כתבו את אותו ביטוי <code>SUBSTR</code> גם בעמודה וגם ב-<code>ORDER BY</code> (עם ביטוי נוסף לשם הפרטי לצורך שובר השוויון).</p><p>ה-<code>ORDER BY</code> ממיין קודם כל לפי <code>last_name</code> (העמודה שמופיעה ב-<code>SELECT</code>, ולכן אפשר להתייחס אליה בכינוי), ובמקרה של שם משפחה זהה בין כמה שחקנים (למשל כמה שחקנים בשם המשפחה 'Adeyemi') - ממיין לפי השם הפרטי שמחושב שוב באותה שיטת <code>SUBSTR</code>/<code>INSTR</code>, גם אם עמודה זו לא נבחרה ב-<code>SELECT</code>. זה ממחיש עיקרון חשוב: אפשר למיין SQLite לפי כל ביטוי, לא רק לפי עמודות שמופיעות בפלט. הטעות הנפוצה ביותר היא למיין לפי <code>player_name</code> המלא (השם הפרטי) במקום לפי שם המשפחה בלבד - זה נותן סדר אלפביתי שונה לגמרי, כי שני שחקנים עם שמות פרטיים דומים אך שמות משפחה שונים לחלוטין יופיעו סמוכים זה לזה בטעות.</p>
+<h3>קוד עונה מקוצר</h3><p>עבור כל עונה, חלצו "קוד מקוצר" מתוך <code>season_name</code> (שהפורמט שלו הוא 'YYYY/YY', למשל '2021/22') על ידי הסרת שתי הספרות הראשונות של השנה הראשונה - כלומר <code>SUBSTR</code> החל מהתו השלישי ועד סוף המחרוזת. לדוגמה '2021/22' הופך ל-'21/22'.</p><p>החזירו <code>season_id</code>, <code>season_name</code> ו-<code>short_code</code>, ממוינים לפי <code>season_id</code>.</p><p><b>הפלט הצפוי:</b> 3 שורות, 3 עמודות.</p><pre dir="ltr"><code>SELECT season_id, season_name, SUBSTR(season_name, 3) AS short_code
+FROM seasons
+ORDER BY season_id;</code></pre><p>רמז: <code>SUBSTR(season_name, 3)</code> - כשמציינים רק נקודת התחלה בלי אורך שלישי, <code>SUBSTR</code> מחזירה את כל מה שנשאר עד סוף המחרוזת.</p><p><code>SUBSTR(season_name, 3)</code> מתחילה לחתוך מהתו השלישי במחרוזת (בספירה מ-1) - כלומר מדלגת על שני התווים הראשונים ('20') ומחזירה את כל השאר: '21/22'. מכיוון שלא סופק פרמטר שלישי (אורך), <code>SUBSTR</code> ממשיכה עד סוף המחרוזת באופן אוטומטי. הטכניקה הזו עובדת רק כי כל שמות העונות במאגר בנויים באותו פורמט קבוע באורך זהה ('YYYY/YY') - אם הפורמט היה משתנה באורכו, חיתוך לפי מיקום קבוע כמו זה היה שגוי. הטעות הנפוצה היא לספור מ-0 (כמו בשפות תכנות רבות) ולכתוב <code>SUBSTR(season_name, 2)</code>, מה שמשאיר בטעות את הספרה האחרונה של המאה ('021/22' במקום '21/22') - ב-SQL, כמו ב-<code>SUBSTR</code>, האינדקס הראשון הוא 1 ולא 0.</p>
+<h3>שם הבישול או 'ללא בישול' - מחזור 12, ניוקאסל-אברטון</h3><p>עבור המשחק <code>match_id = 239</code> (ניוקאסל נגד אברטון, עונת 2023/24, מחזור 12), הציגו את כל השערים: הדקה, שם הכובש ושם המבשל. עבור שערים ללא בישול (<code>assist_player_id IS NULL</code>) הציגו את המחרוזת <code>'ללא בישול'</code> במקום <code>NULL</code>, בעזרת <code>COALESCE</code>.</p><p>החזירו <code>minute</code>, <code>scorer</code> (שם הכובש) ו-<code>assist_name</code>, ממוינים לפי <code>minute</code> בסדר עולה.</p><p><b>הפלט הצפוי:</b> 7 שורות, 3 עמודות.</p><pre dir="ltr"><code>SELECT g.minute, p.player_name AS scorer,
+       COALESCE(a.player_name, 'ללא בישול') AS assist_name
+FROM goals g
+JOIN players p ON p.player_id = g.player_id
+LEFT JOIN players a ON a.player_id = g.assist_player_id
+WHERE g.match_id = 239
+ORDER BY g.minute;</code></pre><p>רמז: השתמשו ב-<code>LEFT JOIN</code> נוסף לטבלת <code>players</code> על <code>assist_player_id</code> כדי לקבל את שם המבשל (או <code>NULL</code>), ואז עטפו אותו ב-<code>COALESCE(שם, 'ללא בישול')</code>.</p><p>ה-<code>LEFT JOIN</code> השני לטבלת <code>players</code> (בכינוי <code>a</code>) מבוצע על <code>assist_player_id</code>; כאשר עמודה זו היא <code>NULL</code> (פנדל, שער עצמי או שער ללא בישול) גם <code>a.player_name</code> יוצא <code>NULL</code>, כי אין שורה מתאימה בטבלת השחקנים. <code>COALESCE(a.player_name, 'ללא בישול')</code> מחזיר את הערך הראשון שאינו <code>NULL</code> מתוך הרשימה, ולכן במקום תא ריק מתקבלת מחרוזת קריאה. שימו לב שאילו השתמשנו ב-<code>JOIN</code> רגיל (לא <code>LEFT</code>) לטבלת <code>players</code> על <code>assist_player_id</code>, כל שלושת השערים הלא-מבוססים היו נעלמים מהתוצאה לגמרי - זו הטעות הנפוצה ביותר בתרגיל הזה.</p>
+<h3>כמה שחקנים כל קבוצה קנתה - המלכוד של COUNT(*) עם LEFT JOIN</h3><p>עבור כל קבוצה, ספרו כמה שחקנים היא קנתה (מופיעה כ-<code>to_club_id</code> בטבלת <code>transfers</code>) - כולל קבוצות שלא קנו אף שחקן. השתמשו ב-<code>LEFT JOIN</code> מ-<code>clubs</code> אל <code>transfers</code>, וב-<code>COUNT</code> על עמודה מתוך <code>transfers</code> (לא <code>COUNT(*)</code>) כדי לקבל <code>0</code> נכון לקבוצות ללא קנייה.</p><p>החזירו <code>club_name</code> ו-<code>players_bought</code>, ממוינים לפי <code>players_bought</code> בסדר יורד ואז לפי <code>club_name</code>.</p><p><b>הפלט הצפוי:</b> 10 שורות, 2 עמודות.</p><pre dir="ltr"><code>SELECT c.club_name,
+       COUNT(t.transfer_id) AS players_bought
+FROM clubs c
+LEFT JOIN transfers t ON t.to_club_id = c.club_id
+GROUP BY c.club_id
+ORDER BY players_bought DESC, c.club_name;</code></pre><p>רמז: אחרי <code>LEFT JOIN</code>, קבוצה ללא אף עסקה מקבלת שורה אחת עם כל עמודות <code>transfers</code> כ-<code>NULL</code> - לכן <code>COUNT(*)</code> יספור אותה בטעות כ-1, בעוד <code>COUNT(t.transfer_id)</code> יספור נכון 0.</p><p>שלוש קבוצות (מנצ'סטר סיטי, ליברפול וניוקאסל) מעולם לא קנו שחקן בטבלת <code>transfers</code>, ולכן ה-<code>LEFT JOIN</code> משאיר עבורן שורה בודדת שבה כל עמודות <code>transfers</code>, כולל <code>transfer_id</code>, הן <code>NULL</code>. אילו ספרנו עם <code>COUNT(*)</code> היינו מקבלים <code>1</code> עבור קבוצות אלו - כי <code>COUNT(*)</code> סופר שורות פיזיות בלי להתייחס לתוכן, ובכל קבוצה יש בדיוק שורה אחת (גם אם היא כולה <code>NULL</code>). לעומת זאת <code>COUNT(t.transfer_id)</code> סופר רק שורות שבהן <code>transfer_id</code> אינו <code>NULL</code>, ולכן מחזיר נכון <code>0</code>. זהו הסבר מדויק לכלל 'הגדרת COUNT': לעולם השתמשו ב-<code>COUNT(עמודה)</code> ולא ב-<code>COUNT(*)</code> כשמונים דברים דרך <code>LEFT JOIN</code> שעלול להשאיר שורות ריקות.</p>
+<h3>שחקנים שהשער האחרון שלהם היה ללא בישול</h3><p>עבור כל שחקן, מצאו האם השער <b>האחרון</b> שהוא הבקיע (לפי <code>match_date</code> מאוחר ביותר, לא כולל שערים עצמיים) היה ללא בישול (<code>assist_player_id IS NULL</code>). השתמשו בתת-שאילתה מתואמת (correlated subquery) שמוצאת עבור כל שחקן את תאריך המשחק המאוחר ביותר שבו הבקיע, והשוו את השער עצמו לתאריך הזה.</p><p>החזירו <code>player_name</code>, <code>match_date</code> ו-<code>assist_player_id</code>, ממוינים לפי <code>match_date</code> בסדר יורד ואז לפי <code>player_name</code>, <b>15 השורות הראשונות בלבד</b>.</p><p><b>הפלט הצפוי:</b> 15 שורות, 3 עמודות.</p><pre dir="ltr"><code>SELECT p.player_name, m.match_date, g.assist_player_id
+FROM goals g
+JOIN players p ON p.player_id = g.player_id
+JOIN matches m ON m.match_id = g.match_id
+WHERE m.match_date = (
+  SELECT MAX(m2.match_date)
+  FROM goals g2 JOIN matches m2 ON m2.match_id = g2.match_id
+  WHERE g2.player_id = g.player_id AND g2.is_own_goal = 0
+)
+AND g.is_own_goal = 0
+AND g.assist_player_id IS NULL
+ORDER BY m.match_date DESC, p.player_name
+LIMIT 15;</code></pre><p>רמז: בתת-השאילתה המתואמת חשוב לסנן <code>g2.player_id = g.player_id</code> (אותו שחקן) ולהחריג שערים עצמיים (<code>is_own_goal = 0</code>) גם בפנים וגם בחוץ, לפני שמשווים את <code>MAX(match_date)</code> לתאריך המשחק של השורה החיצונית.</p><p>תת-השאילתה המתואמת (correlated subquery) רצה מחדש עבור כל שורה בשאילתה החיצונית, ומחזירה לכל שחקן (<code>g2.player_id = g.player_id</code>) את התאריך המאוחר ביותר שבו הוא הבקיע שער שאינו שער עצמי. השאילתה החיצונית משווה כל שער לתאריך הזה, ומסננת רק שערים שבהם <code>assist_player_id IS NULL</code> - כלומר שחקנים שה'שיא' האחרון שלהם היה בלי סיוע של חבר לקבוצה. חשוב שההשוואה נעשית על <code>match_date</code> ולא על <code>match_id</code>, כי אנחנו מחפשים את המשחק הכרונולוגי האחרון; אם שחקן הבקיע יותר משער אחד באותו יום (תיאורטית), כל השערים שלו מאותו תאריך ייכנסו לתוצאה. הטעות הנפוצה ביותר היא לשכוח את התנאי <code>is_own_goal = 0</code> בתוך תת-השאילתה עצמה (רק בחוץ) - זה עלול לגרום לכך ששער עצמי ייחשב כ'שער אחרון' שגוי של שחקן שכלל לא שלו הוא הקבוצה שהבקיעה.</p>
+<h3>כובש השערים השני בכל קבוצה</h3><p>הפעם לא מחפשים את התותח הראשון אלא את <b>השני</b>: עבור כל קבוצה, מצאו את השחקן שמדורג במקום השני מבחינת מספר שערים (ללא שערים עצמיים) על פני שלוש העונות. כל קבוצות הליגה כוללות לפחות שני כובשים שונים, כך שכל קבוצה תופיע. במקרה של שוויון, בחרו לפי שם השחקן א'-ת'.</p><p>החזירו <code>club_name</code>, <code>player_name</code> ו-<code>goals</code>, שורה אחת לכל קבוצה, ממוינות לפי <code>club_name</code> עולה.</p><p><b>הפלט הצפוי:</b> 10 שורות, 3 עמודות.</p><pre dir="ltr"><code>WITH scorer_totals AS (
+  SELECT g.club_id, g.player_id, COUNT(*) AS goals
+  FROM goals g
+  WHERE g.is_own_goal = 0
+  GROUP BY g.club_id, g.player_id
+),
+ranked AS (
+  SELECT st.club_id, p.player_name, st.goals,
+         ROW_NUMBER() OVER (PARTITION BY st.club_id ORDER BY st.goals DESC, p.player_name ASC) AS rn
+  FROM scorer_totals st
+  JOIN players p ON p.player_id = st.player_id
+)
+SELECT c.club_name, r.player_name, r.goals
+FROM ranked r
+JOIN clubs c ON c.club_id = r.club_id
+WHERE r.rn = 2
+ORDER BY c.club_name;</code></pre><p>רמז: בנו בדיוק את אותו <code>ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY goals DESC, player_name ASC)</code> כמו במלך השערים, אבל הפעם סננו ל-<code>rn = 2</code> ולא <code>rn = 1</code>.</p><p>זהו בדיוק אותו שאילתת דירוג כמו "מלך השערים", עם שינוי אחד: <code>WHERE rn = 2</code> במקום <code>WHERE rn = 1</code>. זה ממחיש למה <code>ROW_NUMBER</code> שימושי הרבה מעבר לחיפוש הראשון - ברגע שיש עמודת דירוג רציפה (1, 2, 3...) לכל קבוצה, אפשר לשלוף כל "מקום" רצוי בלי לשנות שום דבר אחר בשאילתה. שימו לב שאם היינו משתמשים ב-<code>RANK</code> במקום <code>ROW_NUMBER</code>, ותיקו היה קיים בין הכובש הראשון והשני, ייתכן ששניהם היו מקבלים <code>rnk = 1</code> ואף אחד לא <code>rnk = 2</code> - כך שהתוצאה הייתה מדלגת על קבוצה כזו. הטעות הנפוצה: לחשוב ש-<code>OFFSET 1 LIMIT 1</code> על שאילתה ממוינת פותר את זה בלי חלונות - זה לא עובד, כי <code>LIMIT</code>/<code>OFFSET</code> חלים על כל התוצאה ולא מתאפסים בכל קבוצה.</p>
+<h3>המאמן עם הכהונה הארוכה ביותר בכל קבוצה</h3><p>עבור כל קבוצה, מצאו את המאמן עם משך הכהונה הארוך ביותר (במספר ימים שלמים בין <code>start_date</code> ל-<code>end_date</code>). עבור כהונה שעדיין נמשכת (<code>end_date IS NULL</code>) השתמשו בתאריך המשחק המאוחר ביותר במסד הנתונים (<code>MAX(match_date)</code> מתוך <code>matches</code>) כתאריך הסיום לצורך החישוב. עגלו את מספר הימים למספר שלם.</p><p>החזירו <code>club_name</code>, <code>manager_name</code>, <code>start_date</code> ו-<code>days</code> (מספר הימים המעוגל), ממוינות לפי <code>days</code> יורד.</p><p><b>הפלט הצפוי:</b> 10 שורות, 4 עמודות.</p><pre dir="ltr"><code>WITH ref_date AS (
+  SELECT MAX(match_date) AS today FROM matches
+),
+spells AS (
+  SELECT cm.club_id, cm.manager_id, cm.start_date,
+         JULIANDAY(COALESCE(cm.end_date, (SELECT today FROM ref_date))) - JULIANDAY(cm.start_date) AS days
+  FROM club_managers cm
+),
+ranked AS (
+  SELECT s.club_id, mgr.manager_name, s.start_date, ROUND(s.days) AS days,
+         ROW_NUMBER() OVER (PARTITION BY s.club_id ORDER BY s.days DESC) AS rn
+  FROM spells s JOIN managers mgr ON mgr.manager_id = s.manager_id
+)
+SELECT c.club_name, r.manager_name, r.start_date, r.days
+FROM ranked r JOIN clubs c ON c.club_id = r.club_id
+WHERE r.rn = 1
+ORDER BY r.days DESC;</code></pre><p>רמז: חשבו תאריך ייחוס אחיד עם CTE נפרד שמכיל <code>SELECT MAX(match_date) FROM matches</code>, השתמשו ב-<code>JULIANDAY(COALESCE(end_date, תאריך_הייחוס)) - JULIANDAY(start_date)</code> בתוך CTE שני, ואז <code>ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY days DESC)</code>.</p><p>ה-CTE <code>ref_date</code> מחשב תאריך ייחוס אחיד (התאריך האחרון שמופיע בכלל בטבלת <code>matches</code>) שמשמש כתחליף ל"היום" עבור מאמנים שעדיין מכהנים - אלה שבהם <code>end_date IS NULL</code>. <code>COALESCE(end_date, ref_date)</code> בוחר את <code>end_date</code> בפועל אם קיים, ואם לא, נופל לתאריך הייחוס, ורק אז <code>JULIANDAY(...) - JULIANDAY(start_date)</code> מחשב את אורך הכהונה בימים כמספר עשרוני. ה-<code>ROW_NUMBER</code> הסופי בוחר לכל קבוצה את המאמן עם הכהונה הארוכה מכולן, כולל כהונות פעילות שעשויות להיות הארוכות ביותר. הטעות הנפוצה: לחשב <code>JULIANDAY('now') - JULIANDAY(start_date)</code> במקום להשתמש בתאריך ייחוס מתוך הנתונים עצמם - זה גורם לתוצאה להשתנות בכל פעם שמריצים את השאילתה ביום אחר, ולכן לא ניתן לבדוק אותה מול פתרון קבוע.</p>
+<h3>חלקו של שחקן בשערי הקבוצה בעונת 2021/22</h3><p>עבור עונת 2021/22 (<code>season_id = 1</code>) בלבד, מצאו את כל השחקנים שהבקיעו <b>לפחות 3 שערים</b> (ללא שערים עצמיים) וחשבו את אחוז השערים שלהם מתוך סך שערי הקבוצה שלהם באותה עונה: <code>שערי השחקן * 100.0 / סך שערי הקבוצה</code>, מעוגל ל-2 ספרות. הציגו את שם השחקן, שם הקבוצה, מספר השערים של השחקן, סך שערי הקבוצה ואת האחוז. מיינו לפי האחוז בסדר יורד ובמקרה של שוויון לפי שם השחקן, והציגו רק את 15 השורות הראשונות.</p><p><b>הפלט הצפוי:</b> 15 שורות, 5 עמודות (player_name, club_name, player_total, club_total, pct_of_club_goals).</p><pre dir="ltr"><code>WITH club_goals AS (
+  SELECT g.club_id, COUNT(*) AS club_total
+  FROM goals g JOIN matches m ON g.match_id=m.match_id
+  WHERE m.season_id=1 AND g.is_own_goal=0
+  GROUP BY g.club_id
+),
+player_goals AS (
+  SELECT g.club_id, g.player_id, COUNT(*) AS player_total
+  FROM goals g JOIN matches m ON g.match_id=m.match_id
+  WHERE m.season_id=1 AND g.is_own_goal=0
+  GROUP BY g.club_id, g.player_id
+)
+SELECT p.player_name, c.club_name, pg.player_total, cg.club_total,
+  ROUND(pg.player_total*100.0/NULLIF(cg.club_total,0),2) AS pct_of_club_goals
+FROM player_goals pg
+JOIN club_goals cg ON cg.club_id=pg.club_id
+JOIN players p ON p.player_id=pg.player_id
+JOIN clubs c ON c.club_id=pg.club_id
+WHERE pg.player_total &gt;= 3
+ORDER BY pct_of_club_goals DESC, p.player_name
+LIMIT 15;</code></pre><p>רמז: בנו שני CTE: אחד סופר שערים לכל קבוצה בעונה, ואחד סופר שערים לכל שחקן בכל קבוצה באותה עונה, ואז חברו אותם לפי <code>club_id</code>.</p><p>שני ה-CTE מספרים את אותה טבלה בשתי רמות פירוט שונות — לפי קבוצה בלבד, ולפי קבוצה ושחקן יחד — ולכן חייבים לחשב אותם בנפרד ואז לחבר. חלק גבוה מסך השערים של הקבוצה מעיד על תלות של הקבוצה בשחקן בודד, גם אם מספר השערים הגולמי שלו נמוך יחסית לכוכבי הליגה. שחקן מקבוצה חלשה עם 4 שערים מתוך 6 שערי קבוצתו (66.67%) מהווה עבורה נכס קריטי בהרבה משחקן עם 7 שערים בקבוצה שהבקיעה 29 — למרות שיש לו פחות שערים בסך הכול. הטעות הנפוצה היא לשכוח את הסינון <code>is_own_goal=0</code> בשני ה-CTE כאחד.</p>
+<h3>אחוז מילוי ממוצע של האצטדיון הביתי לכל קבוצה</h3><p>לכל קבוצה, חשבו את ממוצע הנוכחות במשחקי הבית שלה לאורך כל שלוש העונות (מעוגל למספר שלם), ואת אחוז המילוי הממוצע של האצטדיון הביתי שלה ביחס לקיבולת: <code>ממוצע נוכחות * 100.0 / קיבולת</code>, מעוגל ל-2 ספרות. הציגו את שם הקבוצה, קיבולת האצטדיון, ממוצע הנוכחות ואחוז המילוי הממוצע. מיינו לפי אחוז המילוי בסדר יורד ובמקרה של שוויון לפי שם הקבוצה.</p><p><b>הפלט הצפוי:</b> 10 שורות, 4 עמודות (club_name, capacity, avg_attendance, avg_fill_pct).</p><pre dir="ltr"><code>WITH home_att AS (
+  SELECT m.home_club_id AS club_id, AVG(m.attendance) AS avg_attendance, COUNT(*) AS home_matches
+  FROM matches m GROUP BY m.home_club_id
+)
+SELECT c.club_name, st.capacity, ROUND(ha.avg_attendance,0) AS avg_attendance,
+  ROUND(ha.avg_attendance*100.0/NULLIF(st.capacity,0),2) AS avg_fill_pct
+FROM home_att ha
+JOIN clubs c ON c.club_id=ha.club_id
+JOIN stadiums st ON st.stadium_id=c.stadium_id
+ORDER BY avg_fill_pct DESC, c.club_name;</code></pre><p>רמז: בנו CTE שמחשב <code>AVG(attendance)</code> על משחקי הבית של כל קבוצה מתוך <code>matches</code>, וחברו אותו ל-<code>clubs</code> ומשם ל-<code>stadiums</code> כדי לקבל את הקיבולת.</p><p>קבוצה עם ממוצע נוכחות גולמי גבוה יכולה לרדת בדירוג לאחר נירמול, וקבוצה עם ממוצע נוכחות נמוך יחסית יכולה לעלות — לדוגמה, קבוצה עם אצטדיון גדול שממלאת אותו רק בחלקו תיראה טוב במונחי נוכחות גולמית אך תדורג נמוך באחוז המילוי, בעוד קבוצה עם אצטדיון קטן שכמעט תמיד מלא תדורג גבוה למרות מספר צופים קטן יותר בפועל — זו בדיוק הסיבה שאחוז מילוי מספר סיפור שונה מנוכחות גולמית. שימו לב שהחיבור ל-<code>stadiums</code> עובר דרך <code>clubs.stadium_id</code> ולא דרך <code>matches.stadium_id</code>, כי אנחנו רוצים את הקיבולת של האצטדיון הביתי הקבוע של הקבוצה. הטעות הנפוצה היא לעגל את <code>avg_attendance</code> לפני החלוקה, מה שמצטבר לשגיאת עיגול קטנה באחוז הסופי.</p>
+<h3>לוח היעילות של הבישולים: שערים ל-90 דקות</h3><p>עבור כל שלוש העונות יחד, חשבו לכל שחקן את סך דקות המשחק שלו (<code>SUM(minutes_played)</code> מתוך <code>appearances</code>) ואת סך השערים שהבקיע (מתוך <code>goals</code>, ללא שערים עצמיים — <code>is_own_goal = 0</code>).</p><p>הביאו בחשבון רק שחקנים עם 900 דקות משחק לפחות, וחשבו לכל אחד מהם קצב הבקעה ל-90 דקות כ-<code>goals_per_90</code> (<code>total_goals * 90.0 / total_minutes</code>, מעוגל לשתי ספרות). דרגו את השחקנים לפי <code>goals_per_90</code> בסדר יורד עם <code>RANK()</code> והציגו רק את 10 המדורגים הראשונים.</p><p>החזירו את שם השחקן כ-<code>player_name</code>, <code>total_minutes</code>, <code>total_goals</code>, <code>goals_per_90</code> ואת הדירוג כ-<code>rnk</code>, ממוינים לפי <code>rnk</code> ואז שם השחקן.</p><p><b>הפלט הצפוי:</b> 10 שורות, 5 עמודות.</p><pre dir="ltr"><code>WITH minutes AS (
+  SELECT player_id, SUM(minutes_played) AS total_minutes
+  FROM appearances
+  GROUP BY player_id
+),
+scored AS (
+  SELECT player_id, COUNT(*) AS total_goals
+  FROM goals
+  WHERE is_own_goal = 0
+  GROUP BY player_id
+),
+combined AS (
+  SELECT m.player_id, m.total_minutes, COALESCE(s.total_goals,0) AS total_goals,
+    ROUND(COALESCE(s.total_goals,0) * 90.0 / m.total_minutes, 2) AS goals_per_90
+  FROM minutes m
+  LEFT JOIN scored s ON s.player_id = m.player_id
+  WHERE m.total_minutes &gt;= 900
+),
+ranked AS (
+  SELECT p.player_name, c.total_minutes, c.total_goals, c.goals_per_90,
+    RANK() OVER (ORDER BY c.goals_per_90 DESC) AS rnk
+  FROM combined c
+  JOIN players p ON p.player_id = c.player_id
+)
+SELECT player_name, total_minutes, total_goals, goals_per_90, rnk
+FROM ranked
+WHERE rnk &lt;= 10
+ORDER BY rnk, player_name;</code></pre><p>רמז: בנו שני CTE נפרדים — אחד לדקות משחק ואחד לשערים — ואחדו אותם עם <code>LEFT JOIN</code> (כדי לא לאבד שחקנים בלי שערים), סננו לפי דקות ורק אז הפעילו את <code>RANK() OVER (ORDER BY goals_per_90 DESC)</code>.</p><p>שני ה-CTE הראשונים מפרידים בין צבירת דקות משחק (מתוך <code>appearances</code>) לצבירת שערים אמיתיים בלבד (בלי שערים עצמיים) מתוך <code>goals</code>, כי שחקן יכול להופיע פעמים רבות בלי להבקיע אף שער ואז לא יופיע כלל ב-CTE השני. ה-<code>LEFT JOIN</code> ב-CTE השלישי שומר על כל השחקנים בעלי מספיק דקות גם אם לא הבקיעו, ו-<code>COALESCE</code> הופך שערים חסרים ל-0 לפני החישוב. פונקציית החלון <code>RANK()</code> מדרגת את כולם לפי הקצב המחושב, ומאפשרת דירוג שוויוני אמיתי (שני שחקנים עם אותו קצב יקבלו אותו מספר). טעות נפוצה היא לחשב את הקצב לפני הסינון לפי דקות מינימום — כך שחקן עם מעט דקות ושער בודד יזנק לראש הטבלה באופן מטעה.</p>
+<h3>ממוצע נע של נוכחות בבתי ליברפול</h3><p>עבור משחקי הבית של ליברפול (<code>club_id = 3</code>) בעונת <code>2022/23</code> (<code>season_id = 2</code>), הציגו לכל משחק את התאריך, שם הקבוצה היריבה, הנוכחות בפועל, ממוצע נע של הנוכחות על פני המשחק הנוכחי ושני המשחקים שקדמו לו (ROWS BETWEEN 2 PRECEDING AND CURRENT ROW, ממוין כרונולוגית) כ-<code>moving_avg_3</code> (מעוגל למספר שלם), ואת דירוג המשחק לפי נוכחות בסדר יורד כ-<code>attendance_rank</code>.</p><p>החזירו את <code>match_date</code>, <code>opponent</code>, <code>attendance</code>, <code>moving_avg_3</code> ו-<code>attendance_rank</code>, ממוינים לפי <code>match_date</code>.</p><p><b>הפלט הצפוי:</b> 9 שורות, 5 עמודות. בשני המשחקים הראשונים <code>moving_avg_3</code> מחושב על פחות משלושה משחקים (רק מה שכבר קיים).</p><pre dir="ltr"><code>WITH home_games AS (
+  SELECT m.match_date, m.match_id, c2.club_name AS opponent, m.attendance
+  FROM matches m
+  JOIN clubs c2 ON c2.club_id = m.away_club_id
+  WHERE m.home_club_id = 3 AND m.season_id = 2
+)
+SELECT match_date, opponent, attendance,
+  ROUND(AVG(attendance) OVER (ORDER BY match_date, match_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS moving_avg_3,
+  RANK() OVER (ORDER BY attendance DESC) AS attendance_rank
+FROM home_games
+ORDER BY match_date;</code></pre><p>רמז: השתמשו ב-<code>AVG(attendance) OVER (ORDER BY match_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code> לממוצע הנע, ובנפרד ב-<code>RANK() OVER (ORDER BY attendance DESC)</code> לדירוג — שתי פונקציות חלון שונות על אותה קבוצת שורות.</p><p>ה-CTE מסנן את משחקי הבית של ליברפול בעונת 2022/23 בלבד ומצרף את שם הקבוצה היריבה. פונקציית החלון הראשונה, <code>AVG(attendance) OVER (ORDER BY match_date, match_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code>, מחשבת בכל שורה את ממוצע הנוכחות של השורה הנוכחית ועד שתי השורות שלפניה בסדר הכרונולוגי — זהו ממוצע נע (moving average) קלאסי, ובתחילת הרצף היא פשוט ממוצעת על פני פחות שורות. פונקציית החלון השנייה, <code>RANK() OVER (ORDER BY attendance DESC)</code>, מדרגת את כל המשחקים ללא תלות בסדר הכרונולוגי — שתי פונקציות חלון שונות פועלות במקביל על אותה קבוצת שורות בלי להפריע זו לזו. טעות נפוצה היא לשכוח <code>ROWS BETWEEN</code> ולהשתמש בברירת המחדל (<code>RANGE UNBOUNDED PRECEDING</code>), שמחשבת ממוצע מצטבר על כל ההיסטוריה במקום ממוצע נע של שלוש נקודות.</p>
+<h2>כל התרגילים בדף (400)</h2>
+<ol><li>עשרת מלכי השערים של הליגה</li><li>השוואת ROW_NUMBER, RANK ו-DENSE_RANK על מלכי השערים</li><li>דירוג האצטדיונים לפי קיבולת</li><li>טבלת הליגה בעונת 2022/23: RANK מול DENSE_RANK</li><li>שלושת השחקנים המדורגים הכי גבוה בכל קבוצה (עונת 2021/22)</li><li>השופטים שהוציאו הכי הרבה כרטיסים</li><li>דירוג שופטים לפי כרטיסים אדומים בלבד</li><li>מובילי הבישולים (אסיסטים) בליגה</li><li>דירוג קבוצות לפי הפרש שערים כולל</li><li>הקבוצות שהבקיעו הכי הרבה שערים</li><li>השחקנים עם הכי הרבה דקות משחק, כולל שובר שוויון</li><li>השחקן המדורג הכי גבוה בכל עמדה</li><li>השחקן הגבוה ביותר בכל עמדה</li><li>מלך השערים של כל קבוצה</li><li>שלושת מלכי השערים המובילים בכל עונה</li><li>האצטדיונים עם הנוכחות הממוצעת הגבוהה ביותר</li><li>ותק המאמנים המכהנים כיום: RANK מול DENSE_RANK</li><li>העברות השחקנים היקרות ביותר</li><li>הקבוצות עם הכי הרבה ניצחונות חוץ</li><li>השחקן עם הכי הרבה כרטיסים צהובים בכל קבוצה</li><li>שלושת המבקיעים המובילים בכל מועדון</li><li>דירוג מועדונים לפי שערים בכל עונה</li><li>חמישיית הדירוג הגבוה ביותר בכל עמדה</li><li>השחקנים הגבוהים ביותר לפי רגל מועדפת</li><li>אחוז מהשערים של הקבוצה</li><li>משחקים עם קהל גבוה מהממוצע באצטדיון</li><li>שלישיית שערים-ובישולים בכל מועדון</li><li>המשחק המבקיע ביותר בכל מחזור</li><li>המשחק עם הקהל הגדול ביותר של כל שופט</li><li>שערים מצטברים של כל מועדון לפי מחזור</li><li>שחקנים שכבשו יותר מהממוצע במועדון שלהם</li><li>דירוג מועדונים לפי כרטיסים צהובים בכל עונה</li><li>מבקיע העל של כל לאום</li><li>שני השחקנים המדורגים הכי גבוה בכל עמדה בכל עונה</li><li>טבלת ליגה לפי הפרש שערים בכל עונה</li><li>השחקן המדורג הכי גבוה בכל עמדה בכל מועדון</li><li>דירוג שופטים לפי מספר משחקים בכל עונה</li><li>המשחק המבקיע ביותר של כל מועדון בעונה</li><li>הופעות חריגות מעל ממוצע הדקות של השחקן</li><li>שני מבשלי השערים המובילים בכל מועדון</li><li>סכום נקודות מצטבר של מנצ'סטר סיטי, עונת 2023/24</li><li>הפרש שערים מצטבר של ארסנל, עונת 2021/22</li><li>ניצחונות מצטברים של ליברפול, עונת 2022/23</li><li>שערים מצטברים של הארי דובואה, עונת 2023/24</li><li>ממוצע נע של קהל ב-3 המשחקים האחרונים — ליברפול בבית, עונת 2023/24</li><li>נתח מצטבר (%) משערי מנצ'סטר סיטי לאורך העונה 2023/24</li><li>ממוצע נע של שערי הליגה למחזור, עונת 2022/23</li><li>כרטיסים צהובים מצטברים של צ'לסי, עונת 2021/22</li><li>ממוצע קהל מצטבר באצטדיון האמירייטס, כל שלוש העונות</li><li>אסיסטים מצטברים של קאי בנט, עונת 2021/22</li><li>קליני שיטס מצטברים של אברטון, עונת 2022/23</li><li>המחזור שבו ארסנל תפסה לראשונה את פסגת הטבלה המצטברת, עונת 2021/22</li><li>ממוצע נע של שערים שספגה מנצ'סטר יונייטד, עונת 2023/24</li><li>ממוצע קהל מצטבר ואחוז תפוסה מצטבר באיתיהד, עונת 2023/24</li><li>סך שערי הליגה המצטבר לפי מחזור, עונת 2021/22</li><li>ממוצע נע מול ממוצע מצטבר: קצב ההבקעות של הארי דובואה, עונת 2023/24</li><li>נקודות מצטברות של אלופת עונת 2022/23</li><li>נתח מצטבר (%) של שערי בית מתוך סך שערי הליגה, עונת 2023/24</li><li>ממוצע נע של ממוצע הקהל היומי בליגה, עונת 2021/22</li><li>אחוז ניצחונות מצטבר של בְּרייטון תחת מאוריסיו פוצ'טינו</li><li>שינוי בנוכחות הקהל במשחקי הבית של מנצ'סטר סיטי</li><li>שינוי בשערי החוץ של ליברפול ממשחק חוץ למשחק חוץ</li><li>מספרי חולצה ששונו בין עונה לעונה</li><li>הפרש דמי ההעברה בין עסקאות עוקבות בליגה</li><li>הפער בשנות ההקמה בין קבוצות הליגה</li><li>פער הקיבולת בין אצטדיונים עוקבים בגודלם</li><li>הפער בימים בין תאריכי הלידה של המאמנים</li><li>שינוי במספר השערים הכולל בין מחזורים עוקבים</li><li>הפער בימים בין תום כהונת מאמן לתחילת כהונת מחליפו</li><li>שינוי במספר הכרטיסים של טוטנהאם ממשחק למשחק</li><li>הפרש הדקות בין חילופים עוקבים באותו משחק</li><li>מרווח הימים בין שערים עוקבים של ניקו קובלסקי</li><li>מרווח הימים בין בישולים עוקבים של ניקו נובאק</li><li>מרווח הימים בין משחקים עוקבים ששפט אנתוני טיילור</li><li>פער הדירוג בין שחקן לשחקן הבא אחריו בסגל</li><li>שינוי בשערי צ'לסי ממשחק למשחק, בית וחוץ יחד</li><li>מגמת הנקודות של ארסנל ממשחק למשחק</li><li>הפער הגדול ביותר בדקות בין שערים עוקבים במשחקים עתירי שערים</li><li>מרווח הימים בין שערים נקיים עוקבים של מנצ'סטר סיטי</li><li>המחזור עם השינוי הגדול ביותר בנוכחות הקהל הכוללת</li><li>מנצ'סטר סיטי מול המשחק הראשון של העונה</li><li>ארסנל מול המשחק האחרון של העונה — המלכודת של LAST_VALUE</li><li>המשחק השני של כל קבוצה בעונה</li><li>ממוצע נע של נוכחות במשחקי הבית של ליברפול</li><li>סכום נע של שערי מנצ'סטר יונייטד לאורך שלושה מחזורים</li><li>RANGE מול ROWS: כמה שחקנים שיחקו 90 דקות מלאות</li><li>כרטיס הענישה הראשון של כל קבוצה במשחק מלא כרטיסים</li><li>מרחק כל שער ממועד השער האחרון במשחק הפרוע</li><li>פערי דירוג מהחלוץ המדורג ביותר</li><li>מספרי החולצות בסגל צ'לסי: הקצה התחתון והעליון</li><li>העברת השחקנים הכי יקרה והכי זולה בליגה</li><li>המאמן המייסד והמאמן הנוכחי של כל קבוצה</li><li>הנוכחות השלישית בגובהה במשחקי הבית של טוטנהאם</li><li>החילוף הראשון בכל משחק במחזור</li><li>כמה שערים נותרו לניוקאסל להבקיע עד סוף העונה</li><li>הכרטיס הראשון במשחק ניוקאסל–ברייטון</li><li>דקות המשחק של יוגו אנדרסון: המשחק הראשון מול האחרון</li><li>כל שערי לוקה ג'ונס ביחס לשער הפתיחה של עונתו</li><li>כרטיסים לאסטון וילה בשני מחזורים אחרונים</li><li>הדירוג הממוצע של השחקנים המדורגים מעל כל שחקן בברייטון</li><li>רבעון הכוכבים: NTILE על דירוג השחקנים</li><li>אחוזון ההתקפה: PERCENT_RANK של קבוצות לפי שערים</li><li>העשירון התחתון: משחקים עם הקהל הדליל ביותר</li><li>רבעוני שוק ההעברות</li><li>אחוזון הבקיע: PERCENT_RANK של כובשי השערים</li><li>רבעוני גודל האצטדיונים</li><li>רבעון הדירוג בפוזיציה: חלוצים בלבד</li><li>החציון האמיתי: חישוב median עם פונקציות חלון</li><li>שליש כהונת המאמנים</li><li>העשירון הנמוך: השחקנים הנמוכים ביותר בליגה</li><li>הרבעון המשעמם: המשחקים הדלים בשערים</li><li>האחוזון הפנימי: דירוג שחקני מנצ'סטר סיטי בתוך הקבוצה</li><li>רבעוני קהל הבית</li><li>חציון הנוכחות בכל עונה</li><li>האחוזון המצטבר של המשמעת</li><li>רבעוני הגיל בין השוערים</li><li>אחוזון החומרה: שופטים לפי ממוצע כרטיסים למשחק</li><li>עשירוני הנוכחות: איפה נופלים משחקי הבית של ליברפול</li><li>חציון הדירוג לקבוצה ודירוגן זו מול זו</li><li>NTILE מול PERCENT_RANK: שני מבטים על אותם כובשים</li><li>טבלת המכות של 2021/22: שערי הקבוצות ודירוגן</li><li>האלופים של הדשא: השחקנים העמוסים ביותר</li><li>מהפכים בקריירה: שחקנים ששיפרו את תפוקת השערים</li><li>בניית טבלת הליגה מאפס: תוצאות, ניקוד ומיקום</li><li>אחוזי ניצחון של המאמנים לפי תקופת הכהונה</li><li>יתרון הבית: השוואת אחוזי ניצחון בית מול חוץ</li><li>מלך השערים של כל קבוצה — תרגיל 127</li><li>מי הוציאה הכי הרבה בשוק ההעברות?</li><li>הזדקנות הסגלים: גיל ממוצע ב-2021/22 מול 2023/24</li><li>המחזורים החגיגיים: מעל הממוצע בשערים</li><li>מעורבים בהתקפה: שחקנים שגם כובשים וגם מבייתים</li><li>שערים נקיים: דירוג ההגנות בכל עונה</li><li>משמעת ליחידת זמן: כרטיסים ל-90 דקות משחק</li><li>האצטדיונים המלאים ביותר: תפוסה ביחס לקיבולת</li><li>קריירה בשתי חולצות: כובשים שעברו קבוצה</li><li>החמרה או הקלה: שופטים משתי העונות הקיצוניות</li><li>שערים עצמיים: כמה הם תורמים לקבוצה?</li><li>הצמד הקטלני: השילוב כובש-מבייל הפורה ביותר</li><li>מחצית העונה מול השנייה: מי התאושש בעונת 2023/24</li><li>האלופה של כל עונה: מצעד בשלושה שלבים</li><li>18 מחזורים בלי חורים: שערי סיטי לפי מחזור</li><li>כרטיסים צהובים של ארסנל, מחזור אחר מחזור</li><li>כרטיסים אדומים לברייטון: כמה נדיר וכמה מצטבר</li><li>ליברפול בחוץ בלבד: שערי חוץ לפי מחזור</li><li>טוטנהאם עונה שלמה: שערים, נקודות ומצטבר בטבלה אחת</li><li>יומן פתיחת העונה: כמה משחקים בכל תאריך</li><li>21 הימים הראשונים: כמה שערים נכבשו בכל יום בליגה</li><li>מתאריך משחק לתאריך משחק: הקפיצות בין ימי הפעולה</li><li>פענוח רשימת קודי מועדונים מופרדת בפסיקים</li><li>חמישה מזהי שחקנים ברשימה: כמה שערים כבש כל אחד</li><li>רשימת 15 מזהי שחקנים: דירוג הכובשים שבתוכה</li><li>מספרי חולצה פנויים אצל סיטי בעונת 2023/24</li><li>כל שער בקריירה: מספור השערים של קאי סטון</li><li>כמה שערים יש במשחק? התפלגות תוצאות מלאה</li><li>שרשרת המעברים של ברייטון: לאילו מועדונים זה מגיע בסוף</li><li>שרשרת מעברים לפי סדר זמנים: מי מכר אחרי מי</li><li>שרשרת המעברים היקרה ביותר: עד 4 עסקאות ברצף</li><li>מצטבר שערים: מנצ'סטר יונייטד לאורך עונת 2021/22</li><li>מצטבר נקודות: המסע של אסטון וילה בעונת 2022/23</li><li>הפרש שערים מצטבר: המסע של אברטון בעונת 2023/24</li><li>משחקים בלי כרטיסים בכלל</li><li>מועדונים שספגו כרטיס אדום</li><li>כובשים שמעולם לא בעטו פנדל</li><li>שופטים שניהלו משחק בהפרש של 3 שערים ומעלה</li><li>אצטדיונים עם נוכחות מעל 60,000 צופים</li><li>שחקנים שמעולם לא פתחו במשחק</li><li>שחקנים שמעולם לא בישלו שער</li><li>מועדונים שמעולם לא הפסידו בבית לארסנל</li><li>שחקנים בעונת 2023/24 בלי אף אסיסט אחד</li><li>שחקנים שכובשים מעל הממוצע במועדון שלהם</li><li>מאמנים בלי הפסד בית משמעותי בתקופת כהונתם</li><li>מועדונים שסיימו עונה בלי הפסד בית אחד</li><li>שחקנים שכבשו שער במשחק שבו גם קיבלו כרטיס</li><li>מלך השערים הבלתי מעורער של כל מועדון</li><li>מועדונים שניצחו את כל היריבות שלהם לפחות פעם אחת</li><li>שחקנים שכבשו בכל אחת משלוש העונות</li><li>שחקנים שהופיעו בכל אחד מ-18 מחזורי עונת 2022/23</li><li>שופטים ששפטו משחק מול כל אחד מ-10 המועדונים</li><li>שחקנים שכבשו נגד כל אחד משאר המועדונים בקריירה</li><li>משחקים ״נקיים״ עם יותר שערים מהממוצע העונתי</li><li>זוגות קבוצות מאותה עיר</li><li>קבוצות שנוסדו בפער שנים קטן</li><li>איצטדיונים דומים בקיבולת</li><li>המשחק וההצמדה ההפוכה שלו</li><li>קבוצה שניצחה גדול גם בבית וגם בחוץ</li><li>אותה הצמדה, שינוי גדול בכמות השערים בין שתי עונות עוקבות</li><li>הצמדה שהתהפכה: אותן קבוצות, ניצחון הפוך בעונה הבאה</li><li>שני שחקנים מאותה קבוצה ואותה אזרחות בעמדות שונות</li><li>פערי דירוג גדולים בין שני שחקנים באותה קבוצה</li><li>שחקנים בדירוג זהה באותה עמדה</li><li>שני שחקנים שנולדו באותו תאריך בדיוק</li><li>הפער בין תום כהונת מאמן לתחילת כהונת הבא</li><li>מאמנים פעילים כיום מאותה אזרחות</li><li>שחקנים שכבשו שני שערים באותו משחק</li><li>שני שחקנים שונים מאותה קבוצה שכבשו באותו משחק</li><li>שחקן שקיבל כרטיס צהוב ואז אדום באותו משחק</li><li>שני מחליפים שהוכנסו לאותו משחק ולאותה קבוצה</li><li>אותו שופט, פער נוכחות ענק בין שני משחקים באותה עונה</li><li>שתי קבוצות שמכרו שחקן לאותה קבוצה קונה</li><li>דרבי: משחקים בין קבוצות מאותה עיר</li><li>שחקנים שמעולם לא כבשו שער</li><li>שחקנים שהורחקו לפחות פעם אחת בקריירה</li><li>מחליפים קבועים: ירדו מהספסל אך מעולם לא התחילו משחק</li><li>שופטים שמעולם לא שפטו באנפילד בעונת 2021/22</li><li>קבוצות עם שחקן עילית (דירוג 90+) בעונת 2021/22</li><li>שופטים ששפטו משחק עם הפרש שערים ענק</li><li>כבשו בעונת 2021/22 אך לא חזרו על כך בעונת 2022/23</li><li>כבשו גם בעונת 2021/22 וגם בעונת 2022/23</li><li>שחקנים שעזבו את הקבוצה בין עונה 1 לעונה 2</li><li>הגרעין הקבוע של ליברפול: שחקנים שנשארו שלוש עונות ברציפות</li><li>מעורבות בשערים בעונת 2021/22: כובשים ומבצעי בישולים יחד</li><li>שחקנים שמעולם לא היו מעורבים בשער כלשהו</li><li>כל קבוצה שיחקה בדיוק 18 משחקים בעונת 2021/22</li><li>קבוצות ששיחקו במשחק ששפט מייקל אוליבר בעונת 2021/22</li><li>שפטו את מנצ'סטר סיטי אך מעולם לא את מנצ'סטר יונייטד בעונת 2023/24</li><li>שפטו גם את ליברפול וגם את אברטון בעונת 2021/22</li><li>קבוצה שלא הפסידה אף משחק בית בעונת 2021/22</li><li>בישלו שער לחבר לקבוצה, אך מעולם לא כבשו בעצמם</li><li>קבוצות שכל שחקן בסגלן (עונת 2021/22) דורג לפחות 65</li><li>קבוצות ששיחקו עונה שלמה (2021/22) בלי כרטיס אדום אחד</li><li>שערים בבית מול שערים בחוץ, לכל קבוצה</li><li>כרטיסים צהובים מול אדומים, לכל קבוצה</li><li>שערי כל קבוצה, עונה בכל עמודה</li><li>ניצחונות, תיקו והפסדים, לכל קבוצה</li><li>תוצאות משחקי הבית בלבד, עם FILTER</li><li>שערים לפי מחצית, לכל קבוצה</li><li>כובשים מובילים: שערים לפני ואחרי המחצית, עם FILTER</li><li>ניצחונות בית מול ניצחונות חוץ, על פני שלוש עונות</li><li>שערי פנדל מול שערים מהמשחק הפתוח, לכל קבוצה</li><li>בועטי פנדלים: פנדלים מול שערי משחק פתוח, עם FILTER</li><li>שערים עצמיים מול שערים רגילים, לזכות כל קבוצה</li><li>משחקי בית קרובים למלוא הקיבולת, לכל קבוצה</li><li>כרטיסים לפי עמדת שחקן, צהוב מול אדום</li><li>כרטיסים צהובים מול אדומים בעונת 2021/22, עם FILTER</li><li>נקודות ליגה של כל קבוצה, עונה בכל עמודה</li><li>ניצחון בית, תיקו או ניצחון חוץ, לכל שופט</li><li>משחקי בית לפי מספר שערים שהובקעו, לכל קבוצה</li><li>שערים שספגה כל קבוצה, עונה בכל עמודה, עם FILTER</li><li>כרטיסים לפי פרק זמן במשחק, צהוב מול אדום</li><li>ניצחונות ׳בשער נקי׳ מול ניצחונות עם גביה, עם FILTER</li><li>טבלת הליגה המלאה, עונה 2021/22</li><li>ניצחונות, תיקו והפסדים לכל קבוצה, עונה 2023/24</li><li>סך הנקודות של כל קבוצה בשלוש העונות יחד</li><li>מספר הקבוצות במאזן שערים חיובי, לכל עונה</li><li>הפער בנקודות בין האלופה לתחתית הטבלה, לכל עונה</li><li>טבלת המתקפה: דירוג הקבוצות לפי שערי זכות בלבד, עונה 2022/23</li><li>אחוז המשחקים שהסתיימו בתיקו לכל קבוצה, עונה 2021/22</li><li>טבלת הבית בלבד, עונה 2021/22</li><li>טבלת החוץ בלבד, עונה 2021/22</li><li>טבלת הליגה כפי שהייתה בתום מחזור 10, עונה 2022/23</li><li>טבלת הליגה כפי שהייתה בתום מחזור 8, עונה 2023/24</li><li>מיקומה של צ'לסי בטבלה בסיום כל אחת משלוש העונות</li><li>הפער בין מיקום הבית למיקום החוץ של כל קבוצה, עונה 2021/22</li><li>טבלת פורמה: חמשת המחזורים האחרונים של עונה 2023/24</li><li>קבוצות ששיפרו את מיקומן בין עונת 2021/22 לעונת 2023/24</li><li>האלופה בשיטת בונוס: נקודת תוספת לניצחון בהפרש 3 שערים ומעלה, עונה 2022/23</li><li>טבלת הליגה לפי שיטת הניקוד הישנה (ניצחון = 2 נקודות), עונה 2022/23</li><li>הקפיצה הגדולה ביותר בטבלה בין שני מחזורים עוקבים, עונה 2022/23</li><li>כמה מחזורים כל קבוצה עמדה במקום הראשון, עונה 2021/22</li><li>אלופת הנקודות מול אלופת הפרש השערים בלבד, לכל עונה</li><li>רצף הניצחונות הארוך ביותר של מנצ'סטר סיטי, עונה 2021/22</li><li>רצף המשחקים הארוך ביותר ללא הפסד של ליברפול, עונה 2022/23</li><li>רצף השערים הנקיים הארוך ביותר של ארסנל, עונה 2021/22</li><li>כל רצפי הניצחונות של צ'לסי (לפחות שני מחזורים ברצף), עונה 2021/22</li><li>רצף ההפסדים הארוך ביותר של מנצ'סטר יונייטד, עונה 2021/22</li><li>הרצף הארוך ביותר שבו טוטנהאם כבשה שער בכל משחק, עונה 2022/23</li><li>כל הרצפים שבהם אברטון נכשלה לכבוש שער (לפחות שני מחזורים), עונה 2021/22</li><li>רצף הניצחונות הארוך ביותר של כל קבוצה, עונה 2022/23</li><li>רצף המשחקים הארוך ביותר ללא הפסד של כל קבוצה, עונה 2023/24</li><li>רצף הניצחונות הטוב ביותר של כל קבוצה, לאורך שלוש העונות</li><li>רצף כיבוש השערים הארוך ביותר של מלך השערים, עונה 2022/23</li><li>הרצף הארוך ביותר ללא כרטיס לאברטון, עונה 2022/23</li><li>הרצף הארוך ביותר של מחזורים ללא כרטיס אדום בליגה כולה, עונה 2022/23</li><li>רצף השערים הנקיים הארוך ביותר של כל קבוצה, עונה 2022/23</li><li>כל הפערים בהופעות של Gabriel Clarke, אסטון וילה, עונה 2021/22</li><li>הרצף הארוך ביותר ללא הפסד בתולדות הליגה, על פני כל שלוש העונות</li><li>הבצורת בכיבוש שערים הארוכה ביותר של כל קבוצה, לאורך שלוש העונות</li><li>הרצף הארוך ביותר שבו Gabriel Stone הופיע בכל משחק, ליברפול עונה 2022/23</li><li>הרצף הפעיל ללא הפסד בסיום העונה, לכל קבוצה, עונה 2023/24</li><li>הרצף הארוך ביותר של כל שופט בלי כרטיס אדום, על פני כל המשחקים שניהל</li><li>משחקים לפי יום בשבוע</li><li>התפלגות המשחקים לפי חודש קלנדרי</li><li>משחקים לפי שנה קלנדרית</li><li>אורך כל עונה בימים</li><li>טווח התאריכים ומספר השבוע של כל מחזור, עונת 2021/22</li><li>הפער בימים בין מחזור למחזור, בכל שלוש העונות</li><li>מרווח הימים בין משחקים עוקבים של ברייטון</li><li>הפער הגדול ביותר בין שני משחקים עוקבים, לכל קבוצה — עונת 2021/22</li><li>היום העמוס בשבוע — עונת 2022/23</li><li>גיל השחקנים במשחק הפתיחה של העונה</li><li>גיל מלך השערים של עונת 2022/23 בכל שער בקריירה שלו</li><li>גיל המאמנים בתחילת כהונתם</li><li>אורך הכהונה של כל מאמן, כולל המכהנים כיום</li><li>התפלגות שנות הלידה של השחקנים</li><li>אחוז הניצחונות (בית וחוץ יחד) לפי יום בשבוע</li><li>ימי המשחקים העמוסים ביותר בכל הליגה</li><li>מספרי השבוע שבהם מתחילה ומסתיימת כל עונה</li><li>ממוצע ימי המנוחה בין משחקים לכל קבוצה — עונת 2022/23</li><li>הפער בימים בין סוף עונה לתחילת העונה הבאה, לכל קבוצה</li><li>משחקי סוף שבוע מול משחקי אמצע שבוע, לכל עונה</li><li>פיצול שם לשם פרטי ושם משפחה - הרכב ארסנל</li><li>רשימת שופטים עם ראשי תיבות</li><li>מיון שחקנים לפי שם משפחה</li><li>פורמט תוצאה של מחזור - עונת 2022/23, מחזור 15</li><li>רשימת הרכב מלאה בשורה אחת לכל קבוצה</li><li>קבוצות ששם העיר שלהן מופיע בשם הקבוצה</li><li>אצטדיונים שבשמם לא מופיעה המילה stadium</li><li>יצירת slug מקוצר לשם הקבוצה</li><li>שחקנים ששם המשפחה שלהם ארוך משמעותית משם הפרטי</li><li>חיפוש עם LIKE ותו בריחה - שמות משפחה שמתחילים ב-D</li><li>שחקנים ששם הפרטי שלהם באורך 3 תווים</li><li>קוד עונה מקוצר</li><li>פירוק שם העונה לשתי שנים ואימות מול end_year</li><li>תקופת כהונה של מאמנים מכהנים</li><li>לאומיות ייחודיות בכל קבוצה - עונת 2021/22</li><li>ניצחונות גדולים - עונת 2021/22 (פער 3 שערים ומעלה)</li><li>שחקנים עם אותיות פתיחה זהות בשם הפרטי ובשם המשפחה</li><li>כרטיסים צהובים ואדומים לכל קבוצה - עונת 2021/22</li><li>דוח כרטיסים אדומים בכל העונות</li><li>שחקנים עם שם ארוך - ראשי תיבות, שם משפחה ואורך השם</li><li>שם הבישול או 'ללא בישול' - מחזור 12, ניוקאסל-אברטון</li><li>דקת כניסה מהספסל - מחזור 12, מגן ניוקאסל</li><li>המאמנים המכהנים כיום בכל מועדון</li><li>עשרת מבשלי השערים המובילים</li><li>יחס שערי בית-חוץ במחזור 4, עונת 2021/22</li><li>שערים עם ובלי בישול לכל קבוצה, עונת 2021/22</li><li>מיון קדנציות מאמנים לפי תאריך סיום - איפה ה-NULL נעלם</li><li>שחקנים שמעולם לא בישלו שער - הפתרון הנכון ל-NOT IN</li><li>זוגות שערים באותו משחק עם אותו סטטוס בישול</li><li>כמה שחקנים כל קבוצה קנתה - המלכוד של COUNT(*) עם LEFT JOIN</li><li>סיווג הופעות אברסנל בעונת 2023/24 לפי שילוב NULL</li><li>אורך קדנציה בימים, כולל מאמנים מכהנים - COALESCE ותאריכים</li><li>דקת הכניסה הממוצעת מהספסל לכל קבוצה - AVG מדלג על NULL</li><li>רשימת מבשלים למחזור - GROUP_CONCAT מדלגת על NULL בשקט</li><li>דקות כניסה מהספסל למנצ'סטר סיטי 21/22, עם NULLS LAST</li><li>שערים שלא בישל שחקן מסוים - המלכוד של != מול NULL</li><li>האם המאמן הוחלף - LEAD מול קדנציה נוכחית</li><li>אחוז השערים המבוססים לכל קבוצה ועונה, לפחות 5 שערים</li><li>שחקנים שהשער האחרון שלהם היה ללא בישול</li><li>מאמנים שאינם מכהנים כיום באף מועדון</li><li>מלך השערים של כל קבוצה — תרגיל 341</li><li>מלך השערים של כל קבוצה בכל עונה</li><li>שלושת השחקנים המדורגים הכי גבוה בכל עמדה</li><li>הניצחון הביתי הגדול ביותר של כל קבוצה</li><li>הניצחון החוץ הגדול ביותר של כל קבוצה</li><li>השחקן עם הכי הרבה כרטיסים בכל קבוצה ובכל עונה</li><li>משחק הנוכחות הגבוהה ביותר בכל אצטדיון</li><li>כובש השערים השני בכל קבוצה</li><li>שני מבשלי השערים המובילים בכל קבוצה</li><li>התבוסה הגדולה ביותר בחוץ של כל קבוצה</li><li>המשחק עם הכי הרבה שערים בכל עונה</li><li>המשחק עם הפרש השערים הגדול ביותר של כל שופט</li><li>השחקן עם הכי הרבה הרכבים פותחים בכל קבוצה</li><li>שלושת השחקנים עם הכי הרבה דקות משחק בכל עמדה</li><li>משחק הנוכחות הנמוכה ביותר בכל אצטדיון</li><li>כובש השערים המוביל בין הבלמים בכל קבוצה</li><li>המאמן עם הכהונה הארוכה ביותר בכל קבוצה</li><li>השחקן המדורג הכי גבוה בכל אזרחות (5+ שחקנים)</li><li>הקציר הגדול ביותר של שערים במשחק בודד לכל קבוצה</li><li>שלושת השחקנים הגבוהים ביותר בכל עמדה</li><li>שערים ל-90 דקות במונדיאל 2022/23</li><li>נקודות למשחק לכל קבוצה בכל עונה</li><li>כרטיסים למשחק לכל שופט</li><li>אחוז מילוי אצטדיון לפי קיבולת</li><li>חלקו של שחקן בשערי הקבוצה בעונת 2021/22</li><li>חלקן של נקודות הבית מתוך סך הנקודות לכל קבוצה</li><li>שערים למופע לכל שחקן</li><li>שערים למשחק לכל אצטדיון</li><li>יתרון הבית: הפרש אחוזי ניצחון בית מול חוץ</li><li>קצב כרטיסים אדומים למשחק לכל שופט</li><li>אחוז ניצחונות של מאמן במהלך תקופת כהונתו</li><li>כרטיסים למופע לכל שחקן</li><li>אחוז שערי הפנדל מתוך סך שערי הקבוצה</li><li>אחוז מילוי ממוצע של האצטדיון הביתי לכל קבוצה</li><li>אחוז תיקו מתוך משחקי כל קבוצה</li><li>אחוז השערים עם בישול לכל קבוצה</li><li>אחוז שערי הקבוצה שהובקעו על-ידי מחליפים</li><li>ממוצע שערים למשחק לכל מחזור</li><li>אחוז דקות המשחק שקיבלו שחקנים בני 30 ומעלה</li><li>יחס המרה: שערים למופע לפי עמדת משחק</li><li>השחקן המתחלף המוביל בכל מועדון</li><li>מירוץ האליפות: הטבלה במחזורים 6, 12 ו-18</li><li>לוח היעילות של הבישולים: שערים ל-90 דקות</li><li>דוח משמעת לפי שופט מול הממוצע הליגתי</li><li>שני מלכי השערים המובילים בכל מועדון</li><li>אחוז הניצחונות של מאמנים בתקופת כהונתם</li><li>רצף הניצחונות הארוך ביותר של כל קבוצה</li><li>יעילות השוערים: שערים שספגו במשחקים מלאים</li><li>תרומת המחליפים לשערי הקבוצה</li><li>צמדי בישול-כובש הפוריים ביותר</li><li>פילוח גילאים ותרומת שחקני הגיל האידיאלי לשערים</li><li>ממוצע נע של נוכחות בבתי ליברפול</li><li>השחקן המדורג הכי גבוה בכל מועדון ותפקיד</li><li>השפעת מעברי שחקנים על קצב הבקעת השערים</li><li>מחזור ההשעיה: הכרטיס הצהוב החמישי בעונה</li><li>יתרון הבית: פער בין אחוז ניצחון בית לחוץ</li><li>המחזור הכי פורה בכל עונה</li><li>ניצול הקיבולת המרבי בכל אצטדיון</li><li>מגמת ההחמרה של השופטים בין העונות</li><li>הניצחונות הגדולים ביותר בכל עונה ומצב הנקודות של המנצחת</li></ol>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script src="assets/data/sql-advanced-400-06769d96a3.js"></script>
 
 <script>

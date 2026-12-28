@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DAX Functions Guide — 122 Functions | Eliran Grossman</title>
@@ -944,6 +949,413 @@ ul.pts.warn li::before{background:var(--bad)}
 
 <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>DAX Functions Guide — 122 Functions</h2>
+<p>A complete DAX reference: syntax, every parameter, copy-ready code examples, use-case scenarios and common pitfalls. 122 functions with instant search.</p>
+<h2>aggregation</h2>
+<h3>SUM</h3><p>Adds all the values in a column into a single number. Returns: A single number. Empty cells are skipped.</p><pre dir="ltr"><code>SUM ( &lt;column&gt; )
+
+Total Sales = SUM ( Sales[Sales Amount] )
+
+Total Cost = SUM ( Sales[Total Product Cost] )</code></pre><p>Need to calculate an expression within the row, like quantity × price? SUM won't know how — you need SUMX. Trying to pass it an expression like quantity×price will throw an error — you need SUMX. Using it on a numeric key column (ProductKey) returns a meaningless number.</p>
+<h3>AVERAGE</h3><p>Returns the arithmetic mean of a numeric column. Returns: A single number: the sum divided by the number of non-empty cells.</p><pre dir="ltr"><code>AVERAGE ( &lt;column&gt; )
+
+Avg Line = AVERAGE ( Sales[Sales Amount] )
+
+Avg Unit Price = AVERAGE ( Sales[Unit Price] )</code></pre><p>Empty cells aren't counted in the denominator — a point that surprises many and skews the average upward. The average is at the row level, not at the customer or order level — phrase the name accordingly. Empty cells aren't counted in the denominator and skew the result upward.</p>
+<h3>MIN</h3><p>Returns the lowest value in the column. Returns: The lowest value.</p><pre dir="ltr"><code>MIN ( &lt;column&gt; )
+
+First Order = MIN ( 'Date'[Date] )
+
+Cheapest = MIN ( Product[List Price] )</code></pre><p>There's also a form with two arguments — MIN ( a, b ) — that compares two individual values. On a text column it will return the first one alphabetically — usually not what you wanted.</p>
+<h3>MAX</h3><p>Returns the highest value in the column. Returns: The highest value.</p><pre dir="ltr"><code>MAX ( &lt;column&gt; )
+
+Biggest Line = MAX ( Sales[Sales Amount] )
+
+Last Order = MAX ( Sales[Order Date] )</code></pre><p>also works on dates and returns the latest date — very useful for the most recent update date. in the Total row will return the maximum of all the data, not the maximum of the displayed rows.</p>
+<h3>COUNT</h3><p>Counts how many non-empty cells are in the column. Returns: An integer.</p><pre dir="ltr"><code>COUNT ( &lt;column&gt; )
+
+Filled Cells = COUNT ( Sales[Sales Amount] )</code></pre><p>For a text column you need COUNTA. To count rows regardless of column — COUNTROWS. Doesn't work on text — you need COUNTA. For counting rows, COUNTROWS is preferred.</p>
+<h3>COUNTA</h3><p>Counts non-empty cells in a column of any type, including text and boolean. Returns: An integer.</p><pre dir="ltr"><code>COUNTA ( &lt;column&gt; )
+
+Named Products = COUNTA ( Product[Model] )</code></pre><p>The only difference from COUNT is that it also accepts text. A null value and an empty string are not the same thing.</p>
+<h3>COUNTBLANK</h3><p>Counts how many <b>empty</b> cells are in the column. Returns: an integer. If there are no empty cells — returns 0.</p><pre dir="ltr"><code>COUNTBLANK ( &lt;column&gt; )
+
+Missing Colors = COUNTBLANK ( Product[Color] )</code></pre><p>An excellent data quality checking tool: one measure reveals how many gaps there are in a column. Returns 0 and not Blank when there are no gaps — pay attention in conditions.</p>
+<h3>COUNTROWS</h3><p>Counts how many rows are in the table. Returns: The number of rows remaining after the active filters.</p><pre dir="ltr"><code>COUNTROWS ( [&lt;table&gt;] )
+
+Total Lines = COUNTROWS ( Sales )
+
+Big Customers = COUNTROWS ( FILTER ( Customer, [Total Sales] &gt; 5000 ) )</code></pre><p>the safest function for counting transactions — doesn't depend on any column and isn't affected by empty cells. Takes a table and not a column — the most common syntax mistake.</p>
+<h3>DISTINCTCOUNT</h3><p>Counts how many <b>distinct</b> values are in the column. Returns: The number of unique values. A blank value is counted as a value just like any other.</p><pre dir="ltr"><code>DISTINCTCOUNT ( &lt;column&gt; )
+
+Total Customers = DISTINCTCOUNT ( Sales[CustomerKey] )</code></pre><p>For the question "how many customers?" this is always the answer. Watch out for technical keys like -1 that get counted too. Technical keys like -1 are counted too. heavy on columns with very high cardinality.</p>
+<h3>DISTINCTCOUNTNOBLANK</h3><p>Like DISTINCTCOUNT, but without counting the blank value. Returns: The number of unique values, excluding Blank.</p><pre dir="ltr"><code>DISTINCTCOUNTNOBLANK ( &lt;column&gt; )
+
+Real Customers = DISTINCTCOUNTNOBLANK ( Sales[CustomerKey] )</code></pre><p>Added in 2020. Before it, people used to write DISTINCTCOUNT ( … ) - 1 — a fragile solution. not supported in very old versions of Analysis Services.</p>
+<h3>MEDIAN</h3><p>Returns the median — the value below which half the values fall. Returns: A single number.</p><pre dir="ltr"><code>MEDIAN ( &lt;column&gt; )
+
+Median Line = MEDIAN ( Sales[Sales Amount] )</code></pre><p>resistant to outliers, so it usually represents the data better than the average when there are a few huge transactions. heavier than AVERAGE on large tables.</p>
+<h3>PERCENTILE.INC</h3><p>Returns the value at the requested percentile, inclusive of the edges. Returns: A single number.</p><pre dir="ltr"><code>PERCENTILE.INC ( &lt;column&gt;, &lt;k&gt; )
+
+P90 = PERCENTILE.INC ( Sales[Sales Amount], 0.9 )</code></pre><p>The EXC version doesn't include the edges and requires k to be between 0 and 1, exclusive. The parameter k is a fraction between 0 and 1, not a percent — 0.9, not 90.</p>
+<h3>PRODUCT</h3><p>Multiplies all the values in the column together. Returns: A single number.</p><pre dir="ltr"><code>PRODUCT ( &lt;column&gt; )
+
+Growth Factor = PRODUCT ( Rates[Factor] )</code></pre><p>Mainly useful for compound interest and cumulative return calculations. A single 0 value zeroes out the entire result.</p>
+<h3>STDEV.P</h3><p>Standard deviation of an entire population. Returns: A single number.</p><pre dir="ltr"><code>STDEV.P ( &lt;column&gt; )
+
+Sales StDev = STDEV.P ( Sales[Sales Amount] )</code></pre><p>For the sample version there's STDEV.S. If the data is a sample and not the whole population — choose it. If the data is a sample and not the entire population — you need STDEV.S.</p>
+<h2>Iterators</h2>
+<h3>SUMX</h3><p>Calculates an expression on every row of a table, and then sums the results. Returns: A single number: the sum of all results.</p><pre dir="ltr"><code>SUMX ( &lt;table&gt;, &lt;expression&gt; )
+
+Revenue Before Discount =
+
+Weighted = SUMX ( Sales, Sales[Amount] * RELATED ( Rates[Rate] ) )</code></pre><p>This is the only solution for multiplying two columns in the same row. SUM only accepts a single column. Running on a huge fact table with a heavy expression — hurts performance. Confusion in argument order: table first, then the expression.</p>
+<h3>AVERAGEX</h3><p>The average of an expression calculated for each row. Returns: A single number. Rows that return Blank are not counted in the denominator.</p><pre dir="ltr"><code>AVERAGEX ( &lt;table&gt;, &lt;expression&gt; )
+
+Avg Order = AVERAGEX ( VALUES ( Sales[SalesOrderNumber] ), [Total Sales] )
+
+Avg Per Customer = AVERAGEX ( VALUES ( Sales[CustomerKey] ), [Total Sales] )</code></pre><p>The powerful pattern: iterating over VALUES of a key, to get an average at the order or customer level rather than the row level. Iterating over the fact table instead of over VALUES of the key gives an average at the wrong level.</p>
+<h3>MAXX</h3><p>The highest value of an expression calculated for each row. Returns: The highest value among the results.</p><pre dir="ltr"><code>MAXX ( &lt;table&gt;, &lt;expression&gt; )
+
+Best Customer Sales = MAXX ( VALUES ( Sales[CustomerKey] ), [Total Sales] )</code></pre><p>The way to find "who's the biggest" by a measure rather than a raw column. Returns the value, not the name. For the name you need TOPN or FIRSTNONBLANKVALUE.</p>
+<h3>MINX</h3><p>The lowest value of an expression calculated for each row. Returns: The lowest value among the results.</p><pre dir="ltr"><code>MINX ( &lt;table&gt;, &lt;expression&gt; )
+
+Worst Month = MINX ( VALUES ( 'Date'[Month] ), [Total Sales] )</code></pre><p>The exact same syntax as MAXX. Rows that return Blank are skipped — they don't become the minimum.</p>
+<h3>COUNTX</h3><p>Counts in how many rows the expression returned a non-blank value. Returns: An integer.</p><pre dir="ltr"><code>COUNTX ( &lt;table&gt;, &lt;expression&gt; )
+
+Profitable Lines = COUNTX ( Sales, IF ( Sales[Profit] &gt; 0, 1 ) )</code></pre><p>Usually COUNTROWS with FILTER is more readable and faster. In most cases COUNTROWS with FILTER is more readable and faster.</p>
+<h3>PRODUCTX</h3><p>Multiplies the expression results from all the rows. Returns: A single number.</p><pre dir="ltr"><code>PRODUCTX ( &lt;table&gt;, &lt;expression&gt; )
+
+Compound = PRODUCTX ( Rates, 1 + Rates[Rate] )</code></pre><p>The classic pattern for cumulative return over periods. Very sensitive to 0 values and blank values.</p>
+<h3>CONCATENATEX</h3><p>Concatenates values from multiple rows into a single string. Returns: One string.</p><pre dir="ltr"><code>CONCATENATEX ( &lt;table&gt;, &lt;expression&gt;, [&lt;delimiter&gt;], [&lt;orderBy&gt;], [&lt;order&gt;] )
+
+Selected Colors =
+
+Top 3 = CONCATENATEX ( TOPN ( 3, VALUES ( Product[Model] ), [Total Sales] ),</code></pre><p>The key tool for dynamic titles: "Showing for: red, blue, black". Without ORDER BY the order isn't guaranteed. On a long list the result is unreadable — limit it with TOPN.</p>
+<h3>RANKX</h3><p>Ranks a value against all the values in the table, by comparison. Returns: An integer — the rank position.</p><pre dir="ltr"><code>RANKX ( &lt;table&gt;, &lt;expression&gt;, [&lt;value&gt;], [&lt;order&gt;], [&lt;ties&gt;] )
+
+Country Rank = RANKX ( ALL ( SalesTerritory[Country] ), [Total Sales] )
+
+Rank In Cat = RANKX ( ALLSELECTED ( Product[Model] ), [Total Sales] )</code></pre><p>The default is DESC — the opposite of window functions' ORDERBY, where the default is ASC. It works at every level, both on a card and in the Total row. Raw SUM instead of a measure in parentheses — no context transition, so everyone gets place 2. Without ALL, every row ranks itself against itself and gets 1.</p>
+<h2>Filtering and context</h2>
+<h3>CALCULATE</h3><p>Runs an expression after changing the filter context. The most important function in DAX. Returns: a single value, calculated within the new filter context.</p><pre dir="ltr"><code>CALCULATE ( &lt;expression&gt;, [&lt;filter1&gt;], [&lt;filter2&gt;], … )
+
+Bikes Sales = CALCULATE ( [Total Sales],
+
+US FY2020 = CALCULATE ( [Total Sales],</code></pre><p>A comma between conditions = automatic AND. A condition on a column <b>overrides</b> an existing filter on that same column — unless wrapped in KEEPFILTERS. A condition on a column overrides an existing filter — for an intersection you need KEEPFILTERS. A column without a table name is read as a measure and throws an error. A condition based on a measure requires FILTER — a boolean won't work.</p>
+<h3>CALCULATETABLE</h3><p>Like CALCULATE, but returns a table instead of a value. Returns: table.</p><pre dir="ltr"><code>CALCULATETABLE ( &lt;table&gt;, [&lt;filter1&gt;], … )
+
+Bike Rows = CALCULATETABLE ( Sales, Product[Category] = "Bikes" )</code></pre><p>Useful in calculated tables and inside variables. Usually faster than FILTER for the same task. Returns a table — it can't be displayed directly in a card.</p>
+<h3>FILTER</h3><p>Goes row by row through a table and returns only the rows that answered TRUE. Returns: A table with the sub-rows only.</p><pre dir="ltr"><code>FILTER ( &lt;table&gt;, &lt;condition&gt; )
+
+Premium Sales = CALCULATE ( [Total Sales],
+
+Loss Rows = COUNTROWS ( FILTER ( Sales,</code></pre><p>Required when the condition is based on a measure. It's a loop — run it on the smallest table possible. Running on the fact table instead of the dimension table — very slow. Forgetting ALL inside when you want to ignore the slicer.</p>
+<h3>ALL</h3><p>Removes all filters from a table or from specified columns. Returns: A table without the removed filters. Used as a filter — it clears the context.</p><pre dir="ltr"><code>ALL ( [&lt;table&gt; | &lt;column&gt;[, &lt;column&gt;]…] )
+
+All Sales = CALCULATE ( [Total Sales], ALL ( Sales ) )
+
+% of Total = DIVIDE ( [Total Sales],</code></pre><p>ALL alone clears filters, it doesn't select. To both clear and select — you put it inside FILTER. ALL alone clears rather than selects. ALL on an entire table also erases filters you wanted to keep.</p>
+<h3>ALLEXCEPT</h3><p>Clears all filters from a table, except the specified columns. Returns: A table with only the filters you saved.</p><pre dir="ltr"><code>ALLEXCEPT ( &lt;table&gt;, &lt;column&gt;[, &lt;column&gt;]… )
+
+Group Total = CALCULATE ( [Total Sales],</code></pre><p>The "percent of my group" pattern. Note the order: the table first, then the columns. The order of the arguments is counter-intuitive — the table comes first. The columns must be from the same table that was specified.</p>
+<h3>ALLSELECTED</h3><p>Removes the row's filtering, but leaves what the user selected in the report. Returns: A table reflecting the user's outer selection.</p><pre dir="ltr"><code>ALLSELECTED ( [&lt;table&gt; | &lt;column&gt;] )
+
+% of Selected = DIVIDE ( [Total Sales],</code></pre><p>"Percent of total business" ← ALL · "Percent of what I'm looking at" ← ALLSELECTED. its behavior in hierarchies and nested tables is complex and not always intuitive.</p>
+<h3>REMOVEFILTERS</h3><p>Removes filters — a more readable name for ALL when used as a filter. Returns: Used only as a filter argument inside CALCULATE.</p><pre dir="ltr"><code>REMOVEFILTERS ( [&lt;table&gt; | &lt;column&gt;]… )
+
+All Sales = CALCULATE ( [Total Sales], REMOVEFILTERS () )</code></pre><p>Functionally identical to ALL, but the intent is clearer when reading it. Added in 2019. Used only as a filter inside CALCULATE — not as a standalone expression.</p>
+<h3>KEEPFILTERS</h3><p>causes the filter to intersect with the existing one instead of overriding it. Returns: Changes how the filter is applied inside CALCULATE.</p><pre dir="ltr"><code>KEEPFILTERS ( &lt;expression&gt; )
+
+Blue Intersect = CALCULATE ( [Total Sales],</code></pre><p>Wraps the <b>filter</b>, not the calculated expression. With a red slicer active, the result will be empty — because no product is both red and blue. Wrap the filter with it, not the calculated expression. An empty result is often a correct answer — the intersection really is empty.</p>
+<h3>VALUES</h3><p>Returns the unique values of a column in the current context. Returns: table. If there's an empty row due to referential integrity — it is included.</p><pre dir="ltr"><code>VALUES ( &lt;column&gt; | &lt;table&gt; )
+
+Countries = COUNTROWS ( VALUES ( SalesTerritory[Country] ) )</code></pre><p>The basis for key-level iteration: AVERAGEX ( VALUES ( … ), [measure] ). Includes an empty row when there's a referential integrity violation — that's what DISTINCT is for.</p>
+<h3>DISTINCT</h3><p>Unique values in the column, without the blank row for referential integrity. Returns: A table of unique values.</p><pre dir="ltr"><code>DISTINCT ( &lt;column&gt; | &lt;table&gt; )
+
+Real Colors = COUNTROWS ( DISTINCT ( Product[Color] ) )</code></pre><p>The only difference from VALUES is the blank row. In a valid model without integrity violations — the result is identical. In a model with referential integrity violations the result differs from VALUES — a quiet, dangerous difference.</p>
+<h3>RELATED</h3><p>Pulls a value from the table on the '1' side of the relationship to the current row. Returns: The value matching the current row.</p><pre dir="ltr"><code>RELATED ( &lt;column&gt; )
+
+Category = RELATED ( Product[Category] )</code></pre><p>The VLOOKUP of DAX. Requires Row Context — that is, a calculated column or an iterator. Works only from the * side toward the 1 side. doesn't work in a regular measure — requires Row Context. Only works from the * side to the 1 side.</p>
+<h3>RELATEDTABLE</h3><p>Returns all the related rows on the * side of the relationship. Returns: A table of the related rows.</p><pre dir="ltr"><code>RELATEDTABLE ( &lt;table&gt; )
+
+Orders Count = COUNTROWS ( RELATEDTABLE ( Sales ) )</code></pre><p>The reverse direction of RELATED. Useful in a calculated column on a dimension table: "how many sales did this product have". In large tables this is a column that's very expensive to calculate.</p>
+<h3>LOOKUPVALUE</h3><p>Retrieves a value by matching one or more columns — without a relationship in the model. Returns: A single value.</p><pre dir="ltr"><code>LOOKUPVALUE ( &lt;result&gt;, &lt;search1&gt;, &lt;value1&gt;[, &lt;search2&gt;, &lt;value2&gt;]…, [&lt;alternate&gt;] )
+
+Rate = LOOKUPVALUE ( Rates[Rate], Rates[Currency], Sales[Currency] )</code></pre><p>Slower than RELATED. If a relationship exists — RELATED is preferable. Slow — if there's a relationship, RELATED is preferable. Two or more matches return an error, unless you specified a fallback value.</p>
+<h3>EARLIER</h3><p>Returns a value from an outer row context, when there are nested row contexts. Returns: The value of the row from the outer context.</p><pre dir="ltr"><code>EARLIER ( &lt;column&gt;, [&lt;number&gt;] )
+
+Rank In Category = COUNTROWS ( FILTER ( Product,</code></pre><p>Since variables were introduced it's almost never necessary — you write VAR and use the variable. Important to know because it's in every piece of code written before 2015. The common mistake: thinking it's "the previous row" — it's the outer context. In new code, VAR is preferred.</p>
+<h3>USERELATIONSHIP</h3><p>Activates an inactive relationship for the calculation. Returns: Used only as a filter argument inside CALCULATE.</p><pre dir="ltr"><code>USERELATIONSHIP ( &lt;column1&gt;, &lt;column2&gt; )
+
+Sales By Ship Date = CALCULATE ( [Total Sales],</code></pre><p>The relationship must already exist in the model, defined as inactive. The function does not create a new relationship. The relationship must be defined in the model as inactive. Must sit inside CALCULATE.</p>
+<h3>CROSSFILTER</h3><p>Temporarily changes the filter direction of an existing relationship. Returns: Used only as a filter argument inside CALCULATE.</p><pre dir="ltr"><code>CROSSFILTER ( &lt;column1&gt;, &lt;column2&gt;, &lt;direction&gt; )
+
+Products Sold = CALCULATE ( DISTINCTCOUNT ( Product[ProductKey] ),</code></pre><p>The measured alternative to global bidirectional filtering, which hurts performance and can create ambiguity. Bidirectional filtering can create ambiguity and hurt performance — use it in moderation.</p>
+<h3>TREATAS</h3><p>Applies a table's values as a filter on columns — a virtual relationship without a physical one. Returns: Filter table.</p><pre dir="ltr"><code>TREATAS ( &lt;tableExpression&gt;, &lt;column&gt;[, &lt;column&gt;]… )
+
+Apparel = CALCULATE ( [Total Sales],</code></pre><p>The way to connect a targets table or a parameters table without building a relationship in the model. The column order must match the order in the virtual table.</p>
+<h3>SELECTEDVALUE</h3><p>Returns the single selected value, or a default if there's more than one. Returns: A single value or the default.</p><pre dir="ltr"><code>SELECTEDVALUE ( &lt;column&gt;, [&lt;alternate&gt;] )
+
+Report Title = "Sales · " &amp;</code></pre><p>Replaces the old pattern IF ( HASONEVALUE ( … ), VALUES ( … ) ). when two values are selected you get the default — not the first one.</p>
+<h3>HASONEVALUE</h3><p>Checks whether the context is narrowed to a single value in the column. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>HASONEVALUE ( &lt;column&gt; )
+
+Is Single = HASONEVALUE ( Product[Category] )</code></pre><p>In most cases SELECTEDVALUE is shorter and more readable. SELECTEDVALUE is usually shorter and does the same thing.</p>
+<h3>ISINSCOPE</h3><p>Checks whether the column is at the current calculation level in the hierarchy. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>ISINSCOPE ( &lt;column&gt; )
+
+Level = SWITCH ( TRUE (),</code></pre><p>The tool for writing a measure that behaves differently in a detail row, a summary row, and a Total row. Different from HASONEVALUE: it checks the hierarchy, not filtering.</p>
+<h3>ISFILTERED</h3><p>Checks whether a direct filter is applied to the column. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>ISFILTERED ( &lt;column&gt; | &lt;table&gt; )
+
+Has Filter = ISFILTERED ( Product[Category] )</code></pre><p><b>Direct</b> filtering only. For filtering that arrived through a relationship there's ISCROSSFILTERED. Catches only direct filtering — for filtering through a relationship you need ISCROSSFILTERED.</p>
+<h3>ISCROSSFILTERED</h3><p>Checks whether the column is filtered directly or through a relationship. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>ISCROSSFILTERED ( &lt;column&gt; | &lt;table&gt; )
+
+Affected = ISCROSSFILTERED ( Product[Category] )</code></pre><p>Broader than ISFILTERED: also catches filtering that came from another table. very broad — almost always TRUE in a well-connected model.</p>
+<h2>Table functions</h2>
+<h3>ADDCOLUMNS</h3><p>Adds calculated columns to an existing table. Returns: The original table with the added columns.</p><pre dir="ltr"><code>ADDCOLUMNS ( &lt;table&gt;, &lt;name&gt;, &lt;expression&gt;[, &lt;name&gt;, &lt;expression&gt;]… )
+
+Summary = ADDCOLUMNS ( VALUES ( Product[Category] ),</code></pre><p>Column names in double quotes, and pairs separated by commas. Works in Row Context, so a measure inside it undergoes Context Transition. A measure inside it undergoes Context Transition — watch out for performance.</p>
+<h3>SELECTCOLUMNS</h3><p>Builds a new table only from the columns you specified. Returns: A new table with only the columns that were defined.</p><pre dir="ltr"><code>SELECTCOLUMNS ( &lt;table&gt;, &lt;name&gt;, &lt;expression&gt;[, &lt;name&gt;, &lt;expression&gt;]… )
+
+Slim = SELECTCOLUMNS ( Product,</code></pre><p>The difference from ADDCOLUMNS: here you start from a blank page, there you add to what exists. Column names in the output must be unique.</p>
+<h3>SUMMARIZE</h3><p>Groups a table by columns. Returns: A grouped table.</p><pre dir="ltr"><code>SUMMARIZE ( &lt;table&gt;, &lt;groupBy&gt;[, &lt;groupBy&gt;]… )
+
+By Cat = SUMMARIZE ( Sales, Product[Category] )</code></pre><p><b>Warning:</b> adding calculated columns inside SUMMARIZE is now considered an incorrect pattern. To combine grouping and calculation — wrap with ADDCOLUMNS, or use SUMMARIZECOLUMNS. Adding calculated columns inside it — a wrong pattern that causes incorrect results.</p>
+<h3>SUMMARIZECOLUMNS</h3><p>The modern aggregation: groups, filters, and calculates in one call. Returns: A summarized table, without empty joins.</p><pre dir="ltr"><code>SUMMARIZECOLUMNS ( &lt;groupBy&gt;…, [&lt;filterTable&gt;]…, [&lt;name&gt;, &lt;expression&gt;]… )
+
+EVALUATE</code></pre><p>handles Context Transition on its own and is optimized for VertiPaq. It’s the function behind almost every visual. A query function — it’s not written as a regular measure. It can't always be used inside CALCULATE with external filters.</p>
+<h3>ROLLUPADDISSUBTOTAL</h3><p>Adds automatic summary rows inside SUMMARIZECOLUMNS. Returns: Grouping columns with Subtotal and Total rows, and a boolean flag column for every level.</p><pre dir="ltr"><code>ROLLUPADDISSUBTOTAL ( &lt;groupBy&gt;, &lt;name&gt;[, &lt;groupBy&gt;, &lt;name&gt;]… )
+
+SUMMARIZECOLUMNS (</code></pre><p>Written <b>instead of</b> the grouping columns, not as an additional argument. written in place of the grouping columns and not as an extra argument.</p>
+<h3>GROUPBY</h3><p>Groups a table and allows aggregation over the group with CURRENTGROUP. Returns: A grouped table.</p><pre dir="ltr"><code>GROUPBY ( &lt;table&gt;, [&lt;groupBy&gt;]…, [&lt;name&gt;, &lt;expression&gt;]… )
+
+G = GROUPBY ( Sales, Product[Category],</code></pre><p>Doesn't perform Context Transition, so you can't call a regular measure inside it. There's no Context Transition — you can't call a regular measure inside it.</p>
+<h3>TOPN</h3><p>Returns the top N rows by a sort expression. Returns: A table with N rows — or more, in case of a tie.</p><pre dir="ltr"><code>TOPN ( &lt;n&gt;, &lt;table&gt;, [&lt;orderBy&gt;], [&lt;order&gt;]… )
+
+Top 3 = CALCULATE ( [Total Sales],</code></pre><p>Doesn't break ties: if places 3 and 4 are equal — four rows will be returned. doesn't break ties and might return more than N rows.</p>
+<h3>GENERATE</h3><p>Controlled Cross Join: re-evaluates the second table for every row in the first. Returns: A combined table.</p><pre dir="ltr"><code>GENERATE ( &lt;table1&gt;, &lt;table2&gt; )
+
+Top3PerCat = GENERATE ( VALUES ( Product[Category] ),</code></pre><p>Rows for which the second table returned blanks — get dropped. GENERATEALL keeps them. very expensive — the second table is re-evaluated for every row.</p>
+<h3>CROSSJOIN</h3><p>Cartesian product: every row against every row. Returns: A table with all the joins.</p><pre dir="ltr"><code>CROSSJOIN ( &lt;table&gt;, &lt;table&gt;[, &lt;table&gt;]… )
+
+Matrix = CROSSJOIN ( VALUES ( Product[Category] ), VALUES ( 'Date'[Fiscal Year] ) )</code></pre><p>Notice the size: 100 × 100 = 10,000 rows. The result size is a product — it's very easy to blow up memory.</p>
+<h3>UNION</h3><p>Concatenates tables one below the other. Returns: A combined table, <b>with</b> duplicates.</p><pre dir="ltr"><code>UNION ( &lt;table&gt;, &lt;table&gt;[, &lt;table&gt;]… )
+
+All Keys = UNION ( VALUES ( Sales[CustomerKey] ), VALUES ( Returns[CustomerKey] ) )</code></pre><p>To remove duplicates, wrap with DISTINCT. Columns are matched by position, not by name. The matching is by column position, not by name. Doesn't remove duplicates.</p>
+<h3>INTERSECT</h3><p>Returns only the rows that exist in both tables. Returns: The intersection table.</p><pre dir="ltr"><code>INTERSECT ( &lt;table1&gt;, &lt;table2&gt; )
+
+Repeat = INTERSECT ( [Buyers This Year], [Buyers Last Year] )</code></pre><p>The basis for repeat-customer analysis. The column order must be identical in both tables.</p>
+<h3>EXCEPT</h3><p>What's in the first table and not in the second. Returns: table, without duplicates.</p><pre dir="ltr"><code>EXCEPT ( &lt;table1&gt;, &lt;table2&gt; )
+
+Churned = EXCEPT ( [Buyers Last Year], [Buyers This Year] )</code></pre><p>The classic Churn pattern: who bought last year and didn't buy this year. Direction matters — EXCEPT(A,B) differs from EXCEPT(B,A).</p>
+<h3>DATATABLE</h3><p>Defines a static table directly in DAX code. Returns: A new table that doesn't depend on any source.</p><pre dir="ltr"><code>DATATABLE ( &lt;name&gt;, &lt;type&gt;[, &lt;name&gt;, &lt;type&gt;]…, { { &lt;value&gt;… }… } )
+
+Targets = DATATABLE (</code></pre><p>The curly braces are doubled: outer for the whole collection, inner for each row. Combines great with TREATAS. Double curly braces — a common syntax mistake. Doesn't refresh: a change requires editing code.</p>
+<h3>ROW</h3><p>Creates a single-row table from name-value pairs. Returns: A single-row table.</p><pre dir="ltr"><code>ROW ( &lt;name&gt;, &lt;expression&gt;[, &lt;name&gt;, &lt;expression&gt;]… )
+
+R = ROW ( "Sales", [Total Sales], "Profit", [Total Profit] )</code></pre><p>Useful in test queries: return several measures in a single row. Not intended for use as a table in the model.</p>
+<h3>NATURALINNERJOIN</h3><p>Joins two tables by columns that share the same name. Returns: an attached table, only rows for which a match was found.</p><pre dir="ltr"><code>NATURALINNERJOIN ( &lt;leftTable&gt;, &lt;rightTable&gt; )
+
+J = NATURALINNERJOIN ( TableA, TableB )</code></pre><p>The join is by <b>column name</b>, not by position. To keep all rows from the left — NATURALLEFTOUTERJOIN. The join by column name — renaming silently breaks the code.</p>
+<h3>CONTAINSROW</h3><p>Checks whether a combination of values exists in the table. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>CONTAINSROW ( &lt;table&gt;, &lt;value&gt;[, &lt;value&gt;]… )
+
+Is Apparel = CONTAINSROW ( { "Clothing", "Accessories" },</code></pre><p>The IN operator is exactly syntactic sugar for this function. The order of values must match the order of the columns in the table.</p>
+<h3>EVALUATE</h3><p>The keyword that opens a DAX query. Returns: table.</p><pre dir="ltr"><code>EVALUATE &lt;table&gt; [ORDER BY &lt;column&gt; [ASC|DESC]] [START AT …]
+
+EVALUATE</code></pre><p>It's not written in-Power BI Desktop regular — but rather in-DAX Studio, in-Performance Analyzer and in-DAX query view. isn't written in the formula bar of Power BI Desktop.</p>
+<h2>Window functions</h2>
+<h3>ORDERBY</h3><p>Determines what the ranking row is ordered by. A helper only — doesn't stand alone. Returns: Defining sort order inside a window function.</p><pre dir="ltr"><code>ORDERBY ( &lt;expression&gt;[, &lt;order&gt;][, &lt;expression&gt;, &lt;order&gt;]… )
+
+ORDERBY ( [Total Sales], DESC )</code></pre><p><b>The default is ASC</b> — the opposite of RANKX. Always write the direction explicitly. A raw SUM inside it doesn’t get row context, so every row comes out identical. The default ASC — the opposite of what's expected when ranking sales. A raw SUM inside it doesn't undergo context transition and every row comes out identical.</p>
+<h3>PARTITIONBY</h3><p>Breaks the ranking row into separate leagues. Determines where the count resets. Returns: Defining partitioning inside a window function.</p><pre dir="ltr"><code>PARTITIONBY ( &lt;column&gt;[, &lt;column&gt;]… )
+
+PARTITIONBY ( SalesTerritory[Group] )</code></pre><p>The grouping column must also appear <b>inside the ALL</b> of the same function. The visual must show both levels. The column must also appear in the ALL. The visual must display both levels, otherwise blank is returned.</p>
+<h3>ROWNUMBER</h3><p>A unique sequential number for each row in the ordering row. Returns: An integer, necessarily unique.</p><pre dir="ltr"><code>ROWNUMBER ( [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Row By Sales = ROWNUMBER (</code></pre><p>In an exact tie, the engine can't decide. RANK, on the other hand, knows how to split the rank. In the Total row it returns blank. In an exact tie the engine won't be able to decide. In the Total row it returns blank — it's recommended to turn off Totals.</p>
+<h3>RANK</h3><p>the position in the competition. In a tie — two rows share the position. Returns: An integer — the place.</p><pre dir="ltr"><code>RANK ( [&lt;ties&gt;], [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Country Rank = RANK (</code></pre><p>The tie-breaker is the <b>first</b> parameter — in RANKX it's the fifth. It only responds at the list level; in a card and the Total row it returns blank. The tiebreaker is the first parameter — different from RANKX. on the card and in the Total row returns blank.</p>
+<h3>INDEX</h3><p>Retrieves the row sitting in position N of the ordering. Returns: A single-row table.</p><pre dir="ltr"><code>INDEX ( &lt;position&gt;, [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Leader Sales = CALCULATE ( [Total Sales],</code></pre><p>On its own it only returns a row. Wrapping it in CALCULATE is what moves the calculation there. The basis for all "comparison to leader" measures. Without CALCULATE around it, nothing will happen. The position is the first argument.</p>
+<h3>OFFSET</h3><p>moves a relative distance from me — one neighbor above or below. Returns: A single-row table, or blank at the edge of the window.</p><pre dir="ltr"><code>OFFSET ( &lt;delta&gt;, [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+One Above = CALCULATE ( [Total Sales],</code></pre><p>The first row has no "above it" so an empty value is returned — that's the edge of the window, not a bug. In the first row, blank is returned — that's the edge of the window, not a glitch.</p>
+<h3>WINDOW</h3><p>Returns a slice of rows — from a starting point to an ending point. Returns: A table with all the rows in range.</p><pre dir="ltr"><code>WINDOW ( &lt;from&gt;, &lt;fromType&gt;, &lt;to&gt;, &lt;toType&gt;, [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Running Total = CALCULATE ( [Total Sales],</code></pre><p>The three combinations to remember: 1,ABS→0,REL = = running total · 1,ABS→3,ABS = = fixed top · 1-,REL→0,REL = = me and my neighbor. Mixing the order of the numbers and the types — each end is a matched pair. REL instead of ABS turns a fixed window into a sliding window.</p>
+<h2>Time Intelligence</h2>
+<h3>CALENDAR</h3><p>Creates a continuous date table between two dates. Returns: A single-column table named Date.</p><pre dir="ltr"><code>CALENDAR ( &lt;startDate&gt;, &lt;endDate&gt; )
+
+Dates = CALENDAR ( DATE ( 2017, 7, 1 ), DATE ( 2021, 6, 30 ) )</code></pre><p>The basis for a date table in DAX. After it you add columns with ADDCOLUMNS and mark it as Mark as date table. Without Mark as date table, Time Intelligence functions won't work correctly.</p>
+<h3>CALENDARAUTO</h3><p>Creates a date table that automatically covers all the dates in the model. Returns: A single-column table named Date.</p><pre dir="ltr"><code>CALENDARAUTO ( [&lt;fiscalYearEndMonth&gt;] )
+
+Dates = CALENDARAUTO ( 6 )</code></pre><p>Scans all the date columns in the model. Convenient — but one unrelated date column can stretch the range to extra years. One stray date column stretches the range by decades unnecessarily.</p>
+<h3>DATEADD</h3><p>Shifts all the dates in the context forward or backward. Returns: A shifted date table.</p><pre dir="ltr"><code>DATEADD ( &lt;dates&gt;, &lt;numberOfIntervals&gt;, &lt;interval&gt; )
+
+PY Sales = CALCULATE ( [Total Sales],</code></pre><p>requires a continuous, marked date table. More flexible than SAMEPERIODLASTYEAR, which is a special case of it. Requires a continuous, marked date table. In partial periods it returns only the corresponding days.</p>
+<h3>SAMEPERIODLASTYEAR</h3><p>The exact same period, one year back. Returns: A date table for last year.</p><pre dir="ltr"><code>SAMEPERIODLASTYEAR ( &lt;dates&gt; )
+
+PY = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )</code></pre><p>equivalent to DATEADD ( … , -1, YEAR ) — just more readable. In a leap year the behavior on 2/29 requires checking.</p>
+<h3>TOTALYTD</h3><p>A running total from the start of the year to the date in context. Returns: Cumulative value.</p><pre dir="ltr"><code>TOTALYTD ( &lt;expression&gt;, &lt;dates&gt;, [&lt;filter&gt;], [&lt;yearEndDate&gt;] )
+
+YTD = TOTALYTD ( [Total Sales], 'Date'[Date], "6/30" )</code></pre><p>For a fiscal year that doesn't end in December — you must specify the last parameter. For a fiscal year that isn't December — the last parameter must be specified.</p>
+<h3>DATESYTD</h3><p>Returns all the dates from the start of the year to the current context. Returns: A date table.</p><pre dir="ltr"><code>DATESYTD ( &lt;dates&gt;, [&lt;yearEndDate&gt;] )
+
+YTD = CALCULATE ( [Total Sales], DATESYTD ( 'Date'[Date], "6/30" ) )</code></pre><p>The tabular version of TOTALYTD. More flexible because you can combine it with additional filters. Returns a table — needs to be wrapped in CALCULATE.</p>
+<h3>DATESBETWEEN</h3><p>All dates between two explicit dates. Returns: A date table.</p><pre dir="ltr"><code>DATESBETWEEN ( &lt;dates&gt;, &lt;startDate&gt;, &lt;endDate&gt; )
+
+Range = CALCULATE ( [Total Sales],</code></pre><p>An empty argument opens the edge: an empty start date = from the beginning of time. The dates must come from the date table, not the fact table.</p>
+<h3>DATESINPERIOD</h3><p>A fixed-length date range from a start date. Returns: A date table.</p><pre dir="ltr"><code>DATESINPERIOD ( &lt;dates&gt;, &lt;startDate&gt;, &lt;numberOfIntervals&gt;, &lt;interval&gt; )
+
+Rolling 12M = CALCULATE ( [Total Sales],</code></pre><p>The key function for a moving average and a trailing 12-month window. The starting point is usually the MAX of the date in context, not TODAY.</p>
+<h3>PARALLELPERIOD</h3><p>Shifts a whole period, and always returns the period in full. Returns: A date table for the full period.</p><pre dir="ltr"><code>PARALLELPERIOD ( &lt;dates&gt;, &lt;numberOfIntervals&gt;, &lt;interval&gt; )
+
+PY Full = CALCULATE ( [Total Sales],</code></pre><p>The difference from DATEADD: if the context is March only, DATEADD returns last March, whereas PARALLELPERIOD returns the entire previous year. Always returns a full period — not always what you want.</p>
+<h3>FIRSTDATE</h3><p>The first date in the current context. Returns: A one-row table with the earliest date.</p><pre dir="ltr"><code>FIRSTDATE ( &lt;dates&gt; )
+
+Start = FIRSTDATE ( 'Date'[Date] )</code></pre><p>Returns a table, not a value — unlike MIN. In a context that requires a value, DAX converts it automatically. Returns a table, not a value — different from MIN.</p>
+<h3>LASTDATE</h3><p>The last date in the current context. Returns: A one-row table with the latest date.</p><pre dir="ltr"><code>LASTDATE ( &lt;dates&gt; )
+
+End = LASTDATE ( 'Date'[Date] )</code></pre><p>For the last value of a measure there's LASTNONBLANK — useful for inventory and balances. For the last value of a measure you need LASTNONBLANK, not LASTDATE.</p>
+<h3>ENDOFMONTH</h3><p>The last day of the month in context. Returns: A single-row table.</p><pre dir="ltr"><code>ENDOFMONTH ( &lt;dates&gt; )
+
+EOM = ENDOFMONTH ( 'Date'[Date] )</code></pre><p>STARTOFMONTH, ENDOFQUARTER, ENDOFYEAR and their counterparts also belong to the family. Returns a single-row table.</p>
+<h3>PREVIOUSMONTH</h3><p>All the dates of the previous month. Returns: A date table.</p><pre dir="ltr"><code>PREVIOUSMONTH ( &lt;dates&gt; )
+
+PM = CALCULATE ( [Total Sales], PREVIOUSMONTH ( 'Date'[Date] ) )</code></pre><p>The family includes PREVIOUSDAY, PREVIOUSQUARTER, PREVIOUSYEAR, as well as NEXTMONTH and its counterparts. Returns the entire month, even if the context is a single day.</p>
+<h2>Logic and information</h2>
+<h3>IF</h3><p>Checks a condition and returns one value if it holds, another if not. Returns: One of the two values.</p><pre dir="ltr"><code>IF ( &lt;condition&gt;, &lt;resultIfTrue&gt;[, &lt;resultIfFalse&gt;] )
+
+Deal Size = IF ( Sales[Sales Amount] &gt; 5000, "Large", "Regular" )</code></pre><p>The third argument is optional. For a long condition chain — SWITCH ( TRUE (), … ) is far more readable. Chaining IF-inside-IF quickly becomes unreadable — switch to SWITCH.</p>
+<h3>SWITCH</h3><p>Compares an expression against a list of values and returns the first match. Returns: The result of the first match, or the default.</p><pre dir="ltr"><code>SWITCH ( &lt;expression&gt;, &lt;value&gt;, &lt;result&gt;[, &lt;value&gt;, &lt;result&gt;]…[, &lt;else&gt;] )
+
+Deal Tier = SWITCH ( TRUE (),</code></pre><p>The cascade rule: the first condition that's met wins. Always order from strictest to loosest, otherwise the top tier will never trigger. The order of conditions is critical — the first one that's met wins. Forgetting the parentheses in TRUE().</p>
+<h3>TRUE</h3><p>Returns the logical value true. Returns: TRUE.</p><pre dir="ltr"><code>TRUE ()
+
+SWITCH ( TRUE (), … )</code></pre><p>The empty parentheses are mandatory. SWITCH ( TRUE, … ) without parentheses will throw an error. Without empty parentheses — a syntax error.</p>
+<h3>NOT</h3><p>Inverts a boolean value. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>NOT ( &lt;logical&gt; )
+
+Not Bikes = NOT ( Product[Category] = "Bikes" )</code></pre><p>Usually the operator &lt;&gt; is more readable. &lt;&gt; is usually more readable.</p>
+<h3>AND</h3><p>Returns TRUE only if both conditions hold. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>AND ( &lt;logical1&gt;, &lt;logical2&gt; )
+
+Both = AND ( [Total Sales] &gt; 1000, [Margin %] &gt; 0.1 )</code></pre><p>Limited to two arguments. For longer concatenation, you use the &amp;&amp;. limited to two arguments.</p>
+<h3>OR</h3><p>Returns TRUE if at least one of the conditions holds. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>OR ( &lt;logical1&gt;, &lt;logical2&gt; )
+
+Either = OR ( [Total Sales] &gt; 1000, [Units] &gt; 50 )</code></pre><p>It's also limited to two. The || operator accepts as many as you want. limited to two arguments — &amp;&amp; and || are more flexible.</p>
+<h3>IN</h3><p>Checks if a value is in the list. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>&lt;value&gt; IN { &lt;value1&gt;, &lt;value2&gt;, … }
+
+Apparel = CALCULATE ( [Total Sales],</code></pre><p>Curly braces, not parentheses — the list is actually an anonymous table. Syntactic sugar for CONTAINSROW. Curly braces, not parentheses.</p>
+<h3>IFERROR</h3><p>Returns an alternative value if the expression caused an error. Returns: The value, or the alternative.</p><pre dir="ltr"><code>IFERROR ( &lt;value&gt;, &lt;valueIfError&gt; )
+
+Safe = IFERROR ( [A] / [B], 0 )</code></pre><p>For division, DIVIDE is preferable — it's faster and doesn't require error handling. hides real problems in the data — it's better to fix them at the source.</p>
+<h3>COALESCE</h3><p>Returns the first expression that isn't blank. Returns: The first value that isn't Blank.</p><pre dir="ltr"><code>COALESCE ( &lt;expression&gt;, &lt;expression&gt;[, &lt;expression&gt;]… )
+
+Sales Or Zero = COALESCE ( [Total Sales], 0 )</code></pre><p>Preferable to IF ( ISBLANK ( X ), 0, X ) because the expression is computed only once. Turning blank into zero changes averages and counts — consider whether that's desired.</p>
+<h3>ISBLANK</h3><p>Checks whether a value is empty. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>ISBLANK ( &lt;value&gt; )
+
+Missing = ISBLANK ( [Total Sales] )</code></pre><p>Note: blank is not zero. In a numeric comparison DAX treats blank as zero, but ISBLANK distinguishes between them. Blank isn't zero, but in a numeric comparison DAX treats it as zero.</p>
+<h3>ISERROR</h3><p>Checks whether the expression returns an error. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>ISERROR ( &lt;value&gt; )
+
+Bad = ISERROR ( VALUE ( Product[Code] ) )</code></pre><p>Mostly useful for cleaning up text-to-number conversions. IFERROR is usually shorter.</p>
+<h3>USERPRINCIPALNAME</h3><p>Returns the email address of the logged-in user. Returns: string.</p><pre dir="ltr"><code>USERPRINCIPALNAME ()
+
+UserSecurity[Email] = USERPRINCIPALNAME ()</code></pre><p>The basis for dynamic row-level security. In Desktop it returns the local user — test it with View as roles. In Desktop it returns the local user — check with View as roles.</p>
+<h3>PATH</h3><p>Unfolds a parent-child hierarchy into a path string. Returns: A string with IDs separated by a vertical bar, for example "1|12|47".</p><pre dir="ltr"><code>PATH ( &lt;ID_column&gt;, &lt;parentID_column&gt; )
+
+Mgmt Path = PATH ( Employee[EmployeeKey], Employee[ManagerKey] )</code></pre><p>The order is critical: the ID first, the parent second. Reverse order will silently give a wrong result. reversing the argument order silently gives a wrong result.</p>
+<h3>PATHITEM</h3><p>Extracts a specific level from a path string. Returns: The value at the same level, or Blank if there isn't one.</p><pre dir="ltr"><code>PATHITEM ( &lt;path&gt;, &lt;position&gt;[, &lt;type&gt;] )
+
+Level 2 = PATHITEM ( [Mgmt Path], 2, INTEGER )</code></pre><p>For counting from the end there's PATHITEMREVERSE. For the path's depth — PATHLENGTH. The default is TEXT — for a numeric comparison, specify INTEGER.</p>
+<h3>PATHLENGTH</h3><p>how many levels are in the track. Returns: An integer.</p><pre dir="ltr"><code>PATHLENGTH ( &lt;path&gt; )
+
+Depth = PATHLENGTH ( [Mgmt Path] )</code></pre><p>Useful for building a column for each level in a hierarchy of variable depth. On an empty path returns Blank.</p>
+<h3>VAR</h3><p>Defines a variable that's computed once and stored. Returns: The result of the RETURN expression.</p><pre dir="ltr"><code>VAR &lt;name&gt; = &lt;expression&gt; [VAR &lt;name&gt; = &lt;expression&gt;]… RETURN &lt;result&gt;
+
+Margin =</code></pre><p>No commas between definitions. A variable is computed only once — even if you used it five times. Replaces EARLIER. A variable is captured at the moment it's defined and doesn't change later even if the context changes. Only one RETURN, and always last.</p>
+<h2>text</h2>
+<h3>CONCATENATE</h3><p>Concatenates two strings. Returns: One string.</p><pre dir="ltr"><code>CONCATENATE ( &lt;text1&gt;, &lt;text2&gt; )
+
+Full = CONCATENATE ( Customer[First], Customer[Last] )</code></pre><p>is limited to two. The operator &amp; accepts as many as you want and is more readable. Limited to two — &amp; is more flexible.</p>
+<h3>COMBINEVALUES</h3><p>Concatenates values into a string with a guaranteed separator — for a composite key. Returns: One string.</p><pre dir="ltr"><code>COMBINEVALUES ( &lt;delimiter&gt;, &lt;expression&gt;, &lt;expression&gt;[, &lt;expression&gt;]… )
+
+Key = COMBINEVALUES ( "|", SalesTerritory[Country], SalesTerritory[Region] )</code></pre><p>The first delimiter — counterintuitive if you're used to Excel. Safer than concatenating with &amp; for building keys for RLS and virtual relationships. The separator is the first argument.</p>
+<h3>LEFT</h3><p>Returns characters from the start of the string. Returns: string.</p><pre dir="ltr"><code>LEFT ( &lt;text&gt;, [&lt;numChars&gt;] )
+
+Prefix = LEFT ( Product[Code], 3 )</code></pre><p>Its counterparts: RIGHT from the end, and MID from the middle. A 1-based index, not 0.</p>
+<h3>MID</h3><p>Returns characters from the middle of the string. Returns: string.</p><pre dir="ltr"><code>MID ( &lt;text&gt;, &lt;start&gt;, &lt;numChars&gt; )
+
+Middle = MID ( Product[Code], 4, 2 )</code></pre><p>Counting starts from 1, not from 0. The first character is 1.</p>
+<h3>LEN</h3><p>The length of the string in characters. Returns: An integer.</p><pre dir="ltr"><code>LEN ( &lt;text&gt; )
+
+Code Length = LEN ( Product[Code] )</code></pre><p>Spaces are counted. To clean up extra spaces — TRIM. Spaces are counted — clean with TRIM first.</p>
+<h3>TRIM</h3><p>Removes extra spaces from the start and end of the string. Returns: A clean string.</p><pre dir="ltr"><code>TRIM ( &lt;text&gt; )
+
+Clean = TRIM ( Customer[Name] )</code></pre><p>Also removes double spaces within the text, leaving a single space. It's better to clean in Power Query — there it runs only once.</p>
+<h3>SUBSTITUTE</h3><p>Replaces certain text with other text. Returns: string.</p><pre dir="ltr"><code>SUBSTITUTE ( &lt;text&gt;, &lt;oldText&gt;, &lt;newText&gt;[, &lt;instanceNumber&gt;] )
+
+Clean = SUBSTITUTE ( Product[Name], "-", " " )</code></pre><p>Case-sensitive — unlike most of DAX. For position-based replacement there's REPLACE. Case-sensitive — unlike most of DAX.</p>
+<h3>SEARCH</h3><p>Finds the position of text within text, without case sensitivity. Returns: The position number, or the notFound value.</p><pre dir="ltr"><code>SEARCH ( &lt;findText&gt;, &lt;withinText&gt;[, &lt;start&gt;][, &lt;notFound&gt;] )
+
+Pos = SEARCH ( "Road", Product[Model], 1, 0 )</code></pre><p>Always specify the fourth parameter — otherwise you get an error instead of an answer. FIND is the case-sensitive version. Without the fourth parameter you get an error instead of an answer.</p>
+<h3>FORMAT</h3><p>Converts a value to a string according to a display format. Returns: string.</p><pre dir="ltr"><code>FORMAT ( &lt;value&gt;, &lt;formatString&gt;[, &lt;locale&gt;] )
+
+Label = FORMAT ( [Total Sales], "#,##0" )</code></pre><p><b>Note:</b> the result is text. A measure that has gone through FORMAT will lose correct sorting and won't display correctly in charts. The result is text — a formatted measure loses sorting and doesn't plot correctly in a chart.</p>
+<h3>VALUE</h3><p>Converts text to a number. Returns: number.</p><pre dir="ltr"><code>VALUE ( &lt;text&gt; )
+
+Num = VALUE ( Product[CodeText] )</code></pre><p>throws an error if the conversion fails. Wrap it in IFERROR or clean the data in Power Query beforehand. Throws an error on a non-numeric value.</p>
+<h3>CONTAINSSTRING</h3><p>Checks whether a string contains certain text. Returns: TRUE or FALSE.</p><pre dir="ltr"><code>CONTAINSSTRING ( &lt;withinText&gt;, &lt;findText&gt; )
+
+Is Road = CONTAINSSTRING ( Product[Model], "Road" )</code></pre><p>Case-insensitive and supports wildcards. The case-sensitive version: CONTAINSSTRINGEXACT. not case-sensitive — for the case-sensitive version there's CONTAINSSTRINGEXACT.</p>
+<h2>mathematics</h2>
+<h3>DIVIDE</h3><p>Safe division — without crashing when the denominator is zero. Returns: a number, or the fallback value.</p><pre dir="ltr"><code>DIVIDE ( &lt;numerator&gt;, &lt;denominator&gt;[, &lt;alternateResult&gt;] )
+
+Margin % = DIVIDE ( [Total Profit], [Total Sales] )</code></pre><p>In professional measures you never use a slash. One cell with a zero denominator brings down an entire visual. Using a slash instead crashes the visual on division by zero.</p>
+<h3>ROUND</h3><p>Rounds a number to a requested number of digits. Returns: A rounded number.</p><pre dir="ltr"><code>ROUND ( &lt;number&gt;, &lt;numDigits&gt; )
+
+R = ROUND ( [Total Sales], 0 )</code></pre><p>ROUNDUP and ROUNDDOWN force a direction. MROUND rounds to a multiple. Rounding in a measure changes the grand total — it's better to round in the display format.</p>
+<h3>INT</h3><p>Rounds down to an integer. Returns: An integer.</p><pre dir="ltr"><code>INT ( &lt;number&gt; )
+
+Whole = INT ( 4.9 )</code></pre><p>For negative numbers, INT rounds <b>down</b> (4.1- ← 5-), while TRUNC simply truncates (4-). behaves differently from TRUNC on negative numbers.</p>
+<h3>ABS</h3><p>The absolute value — without a sign. Returns: A non-negative number.</p><pre dir="ltr"><code>ABS ( &lt;number&gt; )
+
+Gap = ABS ( [This Year] - [Last Year] )</code></pre><p>Useful for showing gaps without direction. hides the direction of change — keep it separate.</p>
+<h3>MOD</h3><p>The remainder of the division. Returns: the remainder.</p><pre dir="ltr"><code>MOD ( &lt;number&gt;, &lt;divisor&gt; )
+
+Is Even = MOD ( Sales[Order Quantity], 2 ) = 0</code></pre><p>Useful for splitting into groups and coloring rows alternately. Behavior with negative numbers.</p>
+<h3>POWER</h3><p>Raises a number to a power. Returns: number.</p><pre dir="ltr"><code>POWER ( &lt;number&gt;, &lt;power&gt; )
+
+Squared = POWER ( [Total Sales], 2 )</code></pre><p>For square root there's SQRT, which is equivalent to POWER ( x, 0.5 ). A negative base to a fractional power returns an error.</p>
+<h3>CEILING</h3><p>Rounds up to the nearest multiple. Returns: A number rounded up.</p><pre dir="ltr"><code>CEILING ( &lt;number&gt;, &lt;significance&gt; )
+
+Bucket = CEILING ( Sales[Sales Amount], 100 )</code></pre><p>FLOOR is the opposite. Both are very useful for splitting into price categories. CEILING rounds up even for negative numbers.</p>
+<h2>Date and time</h2>
+<h3>DATE</h3><p>Builds a date from year, month, and day. Returns: date.</p><pre dir="ltr"><code>DATE ( &lt;year&gt;, &lt;month&gt;, &lt;day&gt; )
+
+Start = DATE ( 2020, 7, 1 )</code></pre><p>Preferable to writing a date as text, which depends on regional settings. A date as text depends on regional settings — use DATE.</p>
+<h3>TODAY</h3><p>Today's date, without the time. Returns: date.</p><pre dir="ltr"><code>TODAY ()
+
+Days Open = DATEDIFF ( Sales[Order Date], TODAY (), DAY )</code></pre><p>Updates on refresh, not in real time. NOW also returns the time. Updates only on refresh, not in real time.</p>
+<h3>DATEDIFF</h3><p>The number of units between two dates. Returns: An integer.</p><pre dir="ltr"><code>DATEDIFF ( &lt;startDate&gt;, &lt;endDate&gt;, &lt;interval&gt; )
+
+Ship Days = DATEDIFF ( Sales[Order Date], Sales[Ship Date], DAY )</code></pre><p>Counts boundary crossings, not full periods: from 31.12 to 1.1 that's one year. Counts boundary crossings: from 12/31 to 1/1 is one year.</p>
+<h3>EOMONTH</h3><p>The last day of the month, several months out. Returns: date.</p><pre dir="ltr"><code>EOMONTH ( &lt;startDate&gt;, &lt;months&gt; )
+
+Month End = EOMONTH ( 'Date'[Date], 0 )</code></pre><p>Useful for building columns in a date table and for end-of-month balance calculations. The second parameter is required — 0 for the current month.</p>
+<h3>YEAR</h3><p>Extracts the year from a date. Returns: An integer.</p><pre dir="ltr"><code>YEAR ( &lt;date&gt; )
+
+Yr = YEAR ( 'Date'[Date] )</code></pre><p>MONTH, DAY, HOUR, MINUTE, SECOND belong to the family — all with the same syntax. on a text column will throw an error — convert first.</p>
+<h3>WEEKNUM</h3><p>The week number of the year. Returns: A number between 1 and 54.</p><pre dir="ltr"><code>WEEKNUM ( &lt;date&gt;[, &lt;returnType&gt;] )
+
+Wk = WEEKNUM ( 'Date'[Date], 2 )</code></pre><p>Week-counting methods vary between countries — specify the parameter explicitly. Different counting methods between countries — note the type.</p>
+<h3>WEEKDAY</h3><p>The day number of the week. Returns: An integer.</p><pre dir="ltr"><code>WEEKDAY ( &lt;date&gt;[, &lt;returnType&gt;] )
+
+Is Weekend = WEEKDAY ( 'Date'[Date], 1 ) IN { 6, 7 }</code></pre><p>In Israel the weekend is Friday-Saturday — make sure to pick the right type. In Israel the weekend is Friday-Saturday — choose the appropriate type.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 (function(){
   "use strict";

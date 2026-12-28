@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CKNNVS2HVB"></script>
 <script>
@@ -812,6 +817,79 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:
 
 <div class="main" id="mainContent"></div>
 
+<!-- prerender:start -->
+<div class="prerender" dir="ltr">
+<h2>SQL Job Interview Questions — Online Quiz</h2>
+<p>An SQL quiz to prepare for job interviews: multiple-choice questions at every level with explanations, from basic SELECT to JOIN, GROUP BY and Window Functions. Free.</p>
+<h2>CASE WHEN + JOIN</h2>
+<h3>Which query will display the film's title, the full name of the language, and a length classification (Long/Medium/Short)?</h3><p><strong>Answer:</strong> SELECT f.title, l.name, CASE WHEN f.length &gt; 120 THEN 'Long' WHEN f.length &gt; 60 THEN 'Medium' ELSE 'Short' END FROM film f JOIN language l ON f.language_id = l.language_id</p><p>Correct use of <strong>CASE WHEN</strong> for ranges (&gt; 120, &gt; 60) and joining the languages table via language_id.</p>
+<h2>CASE WHEN</h2>
+<h3>How do we show the customer's name and the branch name ('Downtown' for branch 1, 'Uptown' for branch 2)?</h3><p><strong>Answer:</strong> SELECT first_name, store_id, CASE WHEN store_id = 1 THEN 'Downtown' ELSE 'Uptown' END FROM customer</p><p>The <strong>CASE WHEN</strong> structure is standard in MySQL. DECODE belongs to Oracle, and IF/SWITCH aren't valid syntax in this form.</p>
+<h2>IS NULL</h2>
+<h3>How do we identify movies that haven't been returned yet (where return_date is null)?</h3><p><strong>Answer:</strong> SELECT rental_id, CASE WHEN return_date IS NULL THEN 'Still Out' ELSE 'Returned' END FROM rental</p><p>Correctly checking <strong>NULL</strong> values is always done with <strong>IS NULL</strong>, not with = 0 or = space.</p>
+<h2>CASE WHEN</h2>
+<h3>Which query classifies a price below 2 as 'Budget' and above 4 as 'Premium'?</h3><p><strong>Answer:</strong> SELECT title, CASE WHEN rental_rate &lt; 2 THEN 'Budget' WHEN rental_rate &gt; 4 THEN 'Premium' ELSE 'Standard' END FROM film</p><p>Correct use of comparison operators (&lt; &gt;) and quoted strings inside the CASE. In answer 3, quotes are missing around Budget/Premium.</p>
+<h2>Triple JOIN</h2>
+<h3>Which query joins a customer to their city and shows 'Active' if the value in active is 1?</h3><p><strong>Answer:</strong> SELECT c.first_name, ci.city, CASE WHEN c.active = 1 THEN 'Active' ELSE 'Inactive' END FROM customer c JOIN address a ON c.address_id = a.address_id JOIN city ci ON a.city_id = ci.city_id</p><p>Requires a <strong>triple JOIN</strong>: customer → address → city. There's no direct relationship between customer and city.</p>
+<h2>GROUP BY + CASE</h2>
+<h3>Which query will show the employee name, total revenue, and a 'Top Performer' classification above 35,000?</h3><p><strong>Answer:</strong> SELECT s.first_name, SUM(p.amount), CASE WHEN SUM(p.amount) &gt; 35000 THEN 'Top Performer' ELSE 'Standard' END FROM staff s JOIN payment p ON s.staff_id = p.staff_id GROUP BY s.staff_id</p><p>You must use <strong>GROUP BY</strong> so SUM is calculated separately for each employee. In answer 4, you can't use an Alias inside WHERE.</p>
+<h2>COUNT + CASE</h2>
+<h3>How do we classify categories with more than 70 movies as 'Popular'?</h3><p><strong>Answer:</strong> SELECT c.name, COUNT(fc.film_id), CASE WHEN COUNT(fc.film_id) &gt; 70 THEN 'Popular' ELSE 'Niche' END FROM category c JOIN film_category fc ON c.category_id = fc.category_id GROUP BY c.name</p><p>Using <strong>COUNT inside CASE</strong> with GROUP BY. In answer 2 you cannot use COUNT inside WHERE.</p>
+<h2>LEFT JOIN</h2>
+<h3>Which query will show 'Out of Stock' if there are no copies of a movie at a given branch?</h3><p><strong>Answer:</strong> SELECT f.title, i.store_id, CASE WHEN COUNT(i.inventory_id) = 0 THEN 'Out of Stock' ELSE 'In Stock' END FROM film f LEFT JOIN inventory i ON f.film_id = i.film_id GROUP BY f.title, i.store_id</p><p><strong>LEFT JOIN</strong> is critical to see films with 0 copies. With INNER JOIN, films with no inventory won't appear at all.</p>
+<h2>CASE fixed values</h2>
+<h3>How do we convert the code 'R' to the word 'Restricted'?</h3><p><strong>Answer:</strong> SELECT title, CASE rating WHEN 'R' THEN 'Restricted' WHEN 'G' THEN 'General' ELSE 'Other' END FROM film</p><p>This is the simple form of <strong>CASE</strong> for replacing fixed values — CASE column WHEN value THEN result.</p>
+<h2>JOIN four tables</h2>
+<h3>Which query classifies customers from the USA and Canada as 'North America'?</h3><p><strong>Answer:</strong> SELECT c.first_name, co.country, CASE WHEN co.country IN ('United States', 'Canada') THEN 'North America' ELSE 'Other' END FROM customer c JOIN address a ON c.address_id = a.address_id JOIN city ci ON a.city_id = ci.city_id JOIN country co ON ci.country_id = co.country_id</p><p>requires the whole chain of JOINs: customer → address → city → country. <strong>IN</strong> is used to check several values.</p>
+<h2>DATEDIFF + JOIN</h2>
+<h3>Which query checks whether the actual rental duration (DATEDIFF) is greater than what's defined for the movie (rental_duration)?</h3><p><strong>Answer:</strong> SELECT f.title, CASE WHEN DATEDIFF(r.return_date, r.rental_date) &gt; f.rental_duration THEN 'Late' ELSE 'On Time' END FROM rental r JOIN inventory i ON r.inventory_id = i.inventory_id JOIN film f ON i.film_id = f.film_id</p><p>Correct use of <strong>DATEDIFF(return_date, rental_date)</strong> and comparison to rental_duration from the film table via a two-stage JOIN.</p>
+<h2>Subquery inside CASE</h2>
+<h3>Which query classifies a customer as 'High Spender' if their total payments are above the average of all customers?</h3><p><strong>Answer:</strong> SELECT first_name, SUM(amount), CASE WHEN SUM(amount) &gt; (SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM payment GROUP BY customer_id) AS sub) THEN 'High Spender' ELSE 'Regular' END FROM customer JOIN payment USING (customer_id) GROUP BY customer_id</p><p>A combination of <strong>a subquery inside CASE</strong> — the overall average is calculated separately inside the parentheses, and then compared to each customer's total.</p>
+<h2>COUNT + GROUP BY</h2>
+<h3>How do we classify a player with over 30 movies as a 'Superstar'?</h3><p><strong>Answer:</strong> SELECT a.first_name, COUNT(fa.film_id), CASE WHEN COUNT(fa.film_id) &gt; 30 THEN 'Superstar' ELSE 'Veteran' END FROM actor a JOIN film_actor fa ON a.actor_id = fa.actor_id GROUP BY a.actor_id</p><p>Counting and classifying inside an aggregate query. <strong>GROUP BY a.actor_id</strong> lets you count movies per actor.</p>
+<h2>Window Function LAG</h2>
+<h3>Which query compares monthly revenue and records 'Growth' if the current month is higher than the previous one (LAG)?</h3><p><strong>Answer:</strong> SELECT month, current_rev, CASE WHEN current_rev &gt; LAG(current_rev) OVER (ORDER BY month) THEN 'Growth' ELSE 'Decline' END FROM (SELECT DATE_FORMAT(payment_date, '%Y-%m') AS month, SUM(amount) AS current_rev FROM payment GROUP BY month) AS t</p><p>Using <strong>Window Function LAG()</strong> to access the previous row, inside a CTE/subquery that calculates monthly revenue.</p>
+<h2>Calculation inside CASE</h2>
+<h3>Which query will raise the rental price by 20% for movies rented more than 30 times?</h3><p><strong>Answer:</strong> SELECT f.title, COUNT(r.rental_id), CASE WHEN COUNT(r.rental_id) &gt; 30 THEN f.rental_rate * 1.2 ELSE f.rental_rate END AS New_Price FROM film f JOIN inventory i ON f.film_id = i.film_id JOIN rental r ON i.inventory_id = r.inventory_id GROUP BY f.film_id</p><p>Math (<strong>rental_rate * 1.2</strong>) inside the CASE, based on aggregated data from a triple JOIN through inventory.</p>
+<h2>Subquery · Sakila</h2>
+<h3>Which query shows the names of films whose length is greater than average?</h3><p><strong>Answer:</strong> SELECT title FROM film WHERE length &gt; (SELECT AVG(length) FROM film);</p><p>You can't use <strong>AVG()</strong> directly in WHERE. You need a subquery: WHERE length &gt; (SELECT AVG(length) FROM film).</p>
+<h2>IN + Subquery · Sakila</h2>
+<h3>How do we retrieve the names of customers that appear in the payments table using a subquery?</h3><p><strong>Answer:</strong> SELECT first_name FROM customer WHERE customer_id IN (SELECT customer_id FROM payment);</p><p><strong>IN</strong> with a subquery — returns customers whose ID appears in the payment table. Answer B is wrong because EXISTS with no correlation condition will always return TRUE.</p>
+<h2>Single-Value Subquery · Sakila</h2>
+<h3>How do we pull movies whose language is English without using JOIN?</h3><p><strong>Answer:</strong> SELECT title FROM film WHERE language_id = (SELECT language_id FROM language WHERE name = 'English');</p><p>A subquery that returns a <strong>single value</strong> (language_id) — perfect for use with =. Answer A is wrong because language_id is a number, not text.</p>
+<h2>NOT IN + Subquery · Sakila</h2>
+<h3>Which query finds films that don't appear in the inventory table?</h3><p><strong>Answer:</strong> SELECT title FROM film WHERE film_id NOT IN (SELECT film_id FROM inventory);</p><p><strong>NOT IN</strong> with a subquery finds rows whose ID doesn't appear in the result. Answer D is wrong because = with a subquery that returns multiple rows will fail.</p>
+<h2>IN + Subquery · Sakila</h2>
+<h3>How do we display the names of players who played in the film where film_id = 1?</h3><p><strong>Answer:</strong> SELECT first_name FROM actor WHERE actor_id IN (SELECT actor_id FROM film_actor WHERE film_id = 1);</p><p><strong>IN</strong> is necessary here because the subquery returns <strong>multiple players</strong>. = will fail when there's more than one row.</p>
+<h2>Subquery · SQL Server</h2>
+<h3>Which query will display the product name and its price, if its price is higher than the overall average?</h3><p><strong>Answer:</strong> SELECT StockItemName, UnitPrice FROM Warehouse.StockItems WHERE UnitPrice &gt; (SELECT AVG(UnitPrice) FROM Warehouse.StockItems);</p><p><strong>AVG() doesn't work directly in WHERE</strong> — you need a subquery. Answer D is also technically correct but less readable.</p>
+<h2>Correlated Subquery · SQL Server</h2>
+<h3>How do we show the customer's name and the date of their last order using a correlated subquery?</h3><p><strong>Answer:</strong> SELECT c.CustomerName, (SELECT MAX(OrderDate) FROM Sales.Orders o WHERE o.CustomerID = c.CustomerID) AS LastOrderDate FROM Sales.Customers c;</p><p><strong>Correlated Subquery</strong> — the subquery refers to c.CustomerID from the outer query. Recalculated for each customer.</p>
+<h2>Derived Table · SQL Server</h2>
+<h3>How do we calculate the average of order totals (pre-computed in a subquery)?</h3><p><strong>Answer:</strong> SELECT AVG(Total) FROM (SELECT OrderID, SUM(Quantity * UnitPrice) AS Total FROM Sales.OrderLines GROUP BY OrderID) AS Sub;</p><p><strong>Derived Table</strong> — a subquery in FROM that computes a sum for each order, then AVG over the results.</p>
+<h2>TOP + Subquery · SQL Server</h2>
+<h3>Which query will find the name of the employee with the highest number of orders?</h3><p><strong>Answer:</strong> SELECT FullName FROM Application.People WHERE PersonID = (SELECT TOP 1 SalespersonPersonID FROM Sales.Orders GROUP BY SalespersonPersonID ORDER BY COUNT(*) DESC);</p><p><strong>TOP 1</strong> with ORDER BY COUNT(*) DESC returns the employee with the most orders. In SQL Server, TOP is used instead of LIMIT.</p>
+<h2>NOT IN + JOIN · SQL Server</h2>
+<h3>How do we find products that weren't ordered in 2016?</h3><p><strong>Answer:</strong> SELECT StockItemName FROM Warehouse.StockItems WHERE StockItemID NOT IN (SELECT StockItemID FROM Sales.OrderLines ol JOIN Sales.Orders o ON ol.OrderID = o.OrderID WHERE YEAR(o.OrderDate) = 2016);</p><p><strong>NOT IN</strong> with a subquery that filters orders from 2016 only. Answer C finds products that were never ordered at all, not just not in 2016.</p>
+<h2>INNER JOIN · SQL Server</h2>
+<h3>Which query correctly joins a product to its supplier?</h3><p><strong>Answer:</strong> SELECT si.StockItemName, s.SupplierName FROM Warehouse.StockItems si JOIN Purchasing.Suppliers s ON si.SupplierID = s.SupplierID;</p><p><strong>JOIN on SupplierID</strong> — the correct key to join on. Answer B creates a Cartesian Product, answer C joins the wrong fields.</p>
+<h2>LEFT JOIN · SQL Server</h2>
+<h3>How do we show all customers, including those who never placed an order?</h3><p><strong>Answer:</strong> SELECT c.CustomerName, o.OrderID FROM Sales.Customers c LEFT JOIN Sales.Orders o ON c.CustomerID = o.CustomerID;</p><p><strong>LEFT JOIN</strong> from the Customers table — keeps all customers. Customers with no orders will get NULL in the Orders columns.</p>
+<h2>JOIN five tables · SQL Server</h2>
+<h3>To display order, customer, employee, product and quantity — what's the correct join order?</h3><p><strong>Answer:</strong> Orders → Customers → People (Salesperson) → OrderLines → StockItems</p><p>The logical order: <strong>Orders</strong> (center) → Customers (who ordered) → People (who sold) → OrderLines (line details) → StockItems (product name).</p>
+<h2>Self JOIN · SQL Server</h2>
+<h3>The customers table has a BillToCustomerID column. How do we show the customer's name alongside the name of the customer who's paying for them?</h3><p><strong>Answer:</strong> SELECT c.CustomerName, b.CustomerName FROM Sales.Customers c JOIN Sales.Customers b ON c.BillToCustomerID = b.CustomerID;</p><p><strong>Self JOIN</strong> — joining a table to itself with two different aliases (c and b). c is the customer, b is who pays for them.</p>
+<h2>LEFT JOIN + IS NULL · SQL Server</h2>
+<h3>How do we find a product that doesn't appear in the order lines table (OrderLines)?</h3><p><strong>Answer:</strong> SELECT si.StockItemName FROM Warehouse.StockItems si LEFT JOIN Sales.OrderLines ol ON si.StockItemID = ol.StockItemID WHERE ol.OrderLineID IS NULL;</p><p><strong>LEFT JOIN + WHERE IS NULL</strong> — the classic trick: join, then filter only rows that found no match (NULL).</p>
+<h2>CASE + DATEDIFF · Sakila</h2>
+<h3>How do we check if a movie was returned late?</h3><p><strong>Answer:</strong> CASE WHEN DATEDIFF(return_date, rental_date) &gt; rental_duration THEN 'Late' ELSE 'On Time' END</p><p><strong>DATEDIFF(return_date, rental_date)</strong> calculates the actual number of days and compares it to rental_duration. Answer B compares a date to a number of days — wrong.</p>
+<h2>CASE + Subquery · Sakila</h2>
+<h3>How do we classify a customer as 'High Spender' if they're above the overall average?</h3><p><strong>Answer:</strong> CASE WHEN SUM(amount) &gt; (SELECT AVG(total) FROM (SELECT SUM(amount) AS total FROM payment GROUP BY customer_id) AS sub) THEN 'High Spender' ELSE 'Regular' END</p><p><strong>Subquery inside CASE</strong> — the average of the amounts is computed separately (average of sums, not of individual payments).</p>
+<h2>CASE Dynamic Calculation · Sakila</h2>
+<h3>How do we raise the price by 20% only for movies rented more than 30 times?</h3><p><strong>Answer:</strong> CASE WHEN COUNT(rental_id) &gt; 30 THEN rental_rate * 1.2 ELSE rental_rate END</p><p><strong>Math inside a CASE</strong> — rental_rate * 1.2 raises it by 20%. Answer B is wrong because + 20% isn't valid syntax.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 const questions = [
   {

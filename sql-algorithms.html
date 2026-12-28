@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 
 <meta charset="UTF-8">
@@ -1599,58 +1604,39 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 
 
 
-<!-- about:start -->
-<style id="about-css">.about-page{max-width:900px;margin:2.5rem auto 0;padding:1.75rem 1.25rem 5rem;border-top:1px solid rgba(127,127,127,.35);line-height:1.8;font-size:15px;text-align:right;overflow-wrap:anywhere;box-sizing:border-box;width:100%}.about-page h2{font-size:1.35rem;margin:0 0 .6rem;line-height:1.4}.about-page h3{font-size:1.08rem;margin:1.5rem 0 .4rem}.about-page h4{font-size:1rem;margin:1.2rem 0 .3rem}.about-page p{margin:.4rem 0}.about-page ul,.about-page ol{margin:.4rem 0;padding-inline-start:1.4rem}.about-page li{margin:.3rem 0}.about-page a{color:inherit;text-decoration:underline}.about-page pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:.8rem 1rem;margin:.5rem 0;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:13px;line-height:1.6;background:rgba(127,127,127,.1);white-space:pre}.about-page pre code{white-space:pre-wrap;overflow-wrap:break-word;display:block;font-size:inherit;padding:0;border:0}.about-page code{font-family:"IBM Plex Mono",Consolas,monospace;color:inherit;background:none}.about-page .about-meta{font-size:13px;opacity:.8}</style>
-<section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
-<h2 id="about-h">אתגרי SQL מתקדמים עם פתרונות</h2>
-<p>400 אתגרי SQL בעברית: 37 קלים, 148 בינוניים ו-215 קשים. בכל אתגר יש מבנה טבלאות, נתונים לדוגמה, הסבר לדרך הפתרון ושאילתה מלאה. הכול חינם, בלי הרשמה ובלי התקנה.</p>
-<p class="about-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
-<h3>אתגרים לדוגמה עם פתרון</h3><h4>אורחים נאמנים במלונות</h4><p>Hotels, Rooms, Bookings, Guests, Reviews: מצא אורחים שהזמינו לפחות 3 מלונות שונים, כתבו ביקורת חיובית (&gt;= 4) לכולם. הצג: שם אורח, מספר מלונות, ממוצע ציון, סך הוצאה.</p><pre dir="ltr"><code>SELECT 
-  g.name AS guest,
-  COUNT(DISTINCT h.id) AS hotels_count,
-  ROUND(AVG(r.rating), 2) AS avg_rating,
-  SUM(b.total_paid) AS total_spent
-FROM Guests g
-JOIN Bookings b ON b.guest_id = g.id
-JOIN Rooms rm ON rm.id = b.room_id
-JOIN Hotels h ON h.id = rm.hotel_id
-JOIN Reviews r ON r.booking_id = b.id
-GROUP BY g.id, g.name
-HAVING COUNT(DISTINCT h.id) &gt;= 3 AND MIN(r.rating) &gt;= 4
-ORDER BY total_spent DESC;</code></pre><h4>זיהוי מובילי דעה</h4><p>Users, Posts, Comments, Likes, Followers: מצא משתמשים שהם "מובילים": - לפחות 4 עוקבים - ממוצע לייקים לפוסט &gt;= 3 - לפחות 4 פוסטים  ב-30 יום אחרונים הצג: שם, עוקבים, ממוצע לייקים, פוסטים אחרונים.</p><pre dir="ltr"><code>WITH follower_count AS (
-  SELECT followee_id, COUNT(*) AS followers
-  FROM Followers GROUP BY followee_id
-),
-recent_posts AS (
-  SELECT user_id, COUNT(*) AS post_count
-  FROM Posts
-  WHERE JULIANDAY('2026-06-01') - JULIANDAY(posted_at) &lt;= 30
-  GROUP BY user_id
-),
-post_likes AS (
-  SELECT p.user_id, p.id AS post_id, COUNT(l.id) AS likes
-  FROM Posts p
-  LEFT JOIN Likes l ON l.post_id = p.id
-  WHERE JULIANDAY('2026-06-01') - JULIANDAY(p.posted_at) &lt;= 30
-  GROUP BY p.user_id, p.id
-),
-avg_likes AS (
-  SELECT user_id, AVG(likes) AS avg_likes_per_post
-  FROM post_likes GROUP BY user_id
-)
-SELECT 
-  u.username,
-  fc.followers,
-  ROUND(al.avg_likes_per_post, 1) AS avg_likes,
-  rp.post_count AS recent_posts
-FROM Users u
-JOIN follower_count fc ON fc.followee_id = u.id
-JOIN recent_posts rp ON rp.user_id = u.id
-JOIN avg_likes al ON al.user_id = u.id
-WHERE fc.followers &gt;= 4
-  AND al.avg_likes_per_post &gt;= 3
-  AND rp.post_count &gt;= 4
-ORDER BY fc.followers DESC;</code></pre><h4>זיהוי פעילות חשודה בחשבונות</h4><p>Customers, Accounts, Cards, Transactions, Branches: מצא לקוחות חשודים: לפחות 5 עסקאות מעל $1000 בתוך 7 ימים באותו חודש, מסניפים שונים (לפחות 2). הצג: שם לקוח, מספר עסקאות, סך הכל, מספר סניפים.</p><pre dir="ltr"><code>WITH big_tx AS (
+
+
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>אתגרי SQL מתקדמים בעברית — 400 שאלות בסגנון LeetCode</h2>
+<p>מאגר של 400 אתגרי SQL מורכבים בעברית, כל אחד עם כמה טבלאות, רמזים מדורגים ופתרון מלא. עורך מקצועי שרץ בדפדפן, סינון לפי תגיות ומעקב פתרון אישי. חינם.</p>
+<h3>5 הקטגוריות עם הכי הרבה הכנסות</h3><p>בהינתן מערכת מסחר עם Customers, Orders, OrderItems, Products, Categories - 
+מצא את 5 הקטגוריות עם הכי הרבה הכנסות ב-2024.
+הצג: שם קטגוריה, מספר הזמנות, מספר לקוחות ייחודיים, הכנסה כוללת.
+שורות בשם הקטגוריה.</p><pre dir="ltr"><code>SELECT 
+  c.name AS category,
+  COUNT(DISTINCT o.id) AS order_count,
+  COUNT(DISTINCT o.customer_id) AS customer_count,
+  SUM(oi.quantity * oi.unit_price) AS revenue
+FROM Categories c
+JOIN Products p ON p.category_id = c.id
+JOIN OrderItems oi ON oi.product_id = p.id
+JOIN Orders o ON o.id = oi.order_id
+WHERE o.status = 'completed' 
+  AND STRFTIME('%Y', o.order_date) = '2024'
+GROUP BY c.id, c.name
+ORDER BY revenue DESC
+LIMIT 5;</code></pre><p><b>שלבים:</b>
+1. JOIN 4 טבלאות: OrderItems → Products → Categories + Orders + Customers
+2. סנן: רק הזמנות שהושלמו ב-2024
+3. GROUP BY קטגוריה
+4. אגרגציות: COUNT(DISTINCT order_id), COUNT(DISTINCT customer_id), SUM(quantity × unit_price)
+5. ORDER BY הכנסה DESC, LIMIT 5
+
+<b>חשוב:</b> DISTINCT על orders ולקוחות - אחרת תכפול בגלל OrderItems.</p>
+<h3>זיהוי פעילות חשודה בחשבונות</h3><p>Customers, Accounts, Cards, Transactions, Branches:
+מצא לקוחות חשודים: לפחות 5 עסקאות מעל $1000 בתוך 7 ימים באותו חודש,
+מסניפים שונים (לפחות 2). הצג: שם לקוח, מספר עסקאות, סך הכל, מספר סניפים.</p><pre dir="ltr"><code>WITH big_tx AS (
   SELECT 
     c.id AS customer_id,
     c.name,
@@ -1686,9 +1672,2548 @@ SELECT DISTINCT
   MAX(total) AS total_amount,
   MAX(branches) AS branches_used
 FROM windows
-GROUP BY customer_id, name;</code></pre>
-<h3>להמשך לימוד</h3>
-<ul><li><a href="sql-window-functions.html">מדריך פונקציות חלון</a></li><li><a href="sql-interview-questions.html">שאלות ראיון SQL</a></li><li><a href="sql-advanced-400.html">400 תרגילי SQL למתקדמים</a></li></ul>
+GROUP BY customer_id, name;</code></pre><p><b>אתגר רב-שכבתי:</b>
+1. JOIN 5 טבלאות
+2. סנן עסקאות &gt;= $1000
+3. לכל עסקה - ספור עסקאות ב-7 ימים שאחרי (window)
+4. בדוק לפחות 2 סניפים שונים
+
+<b>שילוב:</b> Self-JOIN עם תנאי טווח תאריכים + COUNT(DISTINCT).</p>
+<h3>זיהוי מובילי דעה</h3><p>Users, Posts, Comments, Likes, Followers:
+מצא משתמשים שהם "מובילים":
+- לפחות 4 עוקבים
+- ממוצע לייקים לפוסט &gt;= 3
+- לפחות 4 פוסטים  ב-30 יום אחרונים
+הצג: שם, עוקבים, ממוצע לייקים, פוסטים אחרונים.</p><pre dir="ltr"><code>WITH follower_count AS (
+  SELECT followee_id, COUNT(*) AS followers
+  FROM Followers GROUP BY followee_id
+),
+recent_posts AS (
+  SELECT user_id, COUNT(*) AS post_count
+  FROM Posts
+  WHERE JULIANDAY('2026-06-01') - JULIANDAY(posted_at) &lt;= 30
+  GROUP BY user_id
+),
+post_likes AS (
+  SELECT p.user_id, p.id AS post_id, COUNT(l.id) AS likes
+  FROM Posts p
+  LEFT JOIN Likes l ON l.post_id = p.id
+  WHERE JULIANDAY('2026-06-01') - JULIANDAY(p.posted_at) &lt;= 30
+  GROUP BY p.user_id, p.id
+),
+avg_likes AS (
+  SELECT user_id, AVG(likes) AS avg_likes_per_post
+  FROM post_likes GROUP BY user_id
+)
+SELECT 
+  u.username,
+  fc.followers,
+  ROUND(al.avg_likes_per_post, 1) AS avg_likes,
+  rp.post_count AS recent_posts
+FROM Users u
+JOIN follower_count fc ON fc.followee_id = u.id
+JOIN recent_posts rp ON rp.user_id = u.id
+JOIN avg_likes al ON al.user_id = u.id
+WHERE fc.followers &gt;= 4
+  AND al.avg_likes_per_post &gt;= 3
+  AND rp.post_count &gt;= 4
+ORDER BY fc.followers DESC;</code></pre><p><b>מורכבות:</b>
+1. JOIN 5 טבלאות (חלק LEFT, חלק INNER)
+2. 3 אגרגציות שונות: followers, likes, posts
+3. סינון זמן: רק 30 ימים אחרונים
+
+<b>אתגר:</b> כל אגרגציה מצריכה קבוצה שונה - אפשר ב-CTE או subqueries.</p>
+<h3>אנליזת מנות במסעדות</h3><p>Restaurants, Menus, Dishes, Orders, OrderItems:
+לכל מסעדה - הצג את 3 המנות הכי נמכרות, הכנסה מהן, ואחוז מסך ההכנסות.</p><pre dir="ltr"><code>WITH dish_revenue AS (
+  SELECT 
+    r.id AS rest_id, r.name AS rest_name,
+    d.name AS dish_name,
+    SUM(oi.quantity * d.price) AS revenue
+  FROM Restaurants r
+  JOIN Menus m ON m.restaurant_id = r.id
+  JOIN Dishes d ON d.menu_id = m.id
+  JOIN OrderItems oi ON oi.dish_id = d.id
+  JOIN Orders o ON o.id = oi.order_id AND o.restaurant_id = r.id
+  GROUP BY r.id, r.name, d.id, d.name
+),
+ranked AS (
+  SELECT *,
+    RANK() OVER (PARTITION BY rest_id ORDER BY revenue DESC) AS rk,
+    SUM(revenue) OVER (PARTITION BY rest_id) AS total_revenue
+  FROM dish_revenue
+)
+SELECT 
+  rest_name AS restaurant,
+  dish_name,
+  revenue,
+  ROUND(100.0 * revenue / total_revenue, 1) AS pct_of_total
+FROM ranked
+WHERE rk &lt;= 3
+ORDER BY rest_name, rk;</code></pre><p><b>אתגר ראשי:</b>
+1. חישוב הכנסה לכל מנה
+2. Window: RANK לפי הכנסה בכל מסעדה
+3. סינון Top 3
+4. חישוב % מסך מסעדה
+
+<b>טכניקה:</b> שני window functions:
+- RANK BY revenue DESC
+- SUM OVER (PARTITION BY) לסך מסעדה</p>
+<h3>אנליזת תעבורת חברת תעופה</h3><p>Airlines, Aircraft, Flights, Passengers, Bookings:
+מצא קווים רווחיים: לפחות 2 טיסות בחודש, יחס תפוסה &gt;= 50%, ממוצע מחיר &gt;= $300.
+הצג: מקור, יעד, טיסות, תפוסה ממוצעת, ממוצע מחיר.</p><pre dir="ltr"><code>WITH flight_occupancy AS (
+  SELECT 
+    f.id AS flight_id,
+    f.origin, f.destination,
+    ac.capacity,
+    COUNT(b.id) AS booked,
+    AVG(b.price) AS avg_price
+  FROM Flights f
+  JOIN Aircraft ac ON ac.id = f.aircraft_id
+  LEFT JOIN Bookings b ON b.flight_id = f.id
+  GROUP BY f.id
+),
+route_stats AS (
+  SELECT 
+    origin, destination,
+    COUNT(*) AS flights,
+    AVG(CAST(booked AS REAL) / capacity) AS avg_occupancy,
+    AVG(avg_price) AS avg_price
+  FROM flight_occupancy
+  GROUP BY origin, destination
+)
+SELECT 
+  origin,
+  destination,
+  flights,
+  ROUND(avg_occupancy * 100, 1) AS occupancy_pct,
+  ROUND(avg_price, 0) AS avg_price
+FROM route_stats
+WHERE flights &gt;= 2
+  AND avg_occupancy &gt;= 0.5
+  AND avg_price &gt;= 300
+ORDER BY occupancy_pct DESC;</code></pre><p><b>מורכבות:</b>
+1. לכל טיסה: ספור מקומות (מ-Bookings) / capacity (מ-Aircraft) = תפוסה
+2. GROUP BY מקור+יעד
+3. 3 תנאים מקבילים
+
+<b>שלבים:</b>
+1. CTE per flight - תפוסה
+2. CTE per route - ממוצעים
+3. פילטר סופי</p>
+<h3>זיהוי תוכן ויראלי</h3><p>Users, Posts, Likes, Shares, Comments:
+מצא פוסטים ויראליים: לפחות 100 לייקים, יחס שיתופים/לייקים &gt;= 0.3, ולפחות 50 תגובות.
+הצג: כותרת, מחבר, לייקים, שיתופים, תגובות, ציון ויראלי.</p><pre dir="ltr"><code>WITH likes_count AS (
+  SELECT post_id, COUNT(*) AS likes FROM Likes GROUP BY post_id
+),
+shares_count AS (
+  SELECT post_id, COUNT(*) AS shares FROM Shares GROUP BY post_id
+),
+comments_count AS (
+  SELECT post_id, COUNT(*) AS comments FROM Comments GROUP BY post_id
+)
+SELECT 
+  p.title,
+  u.username AS author,
+  lc.likes,
+  sc.shares,
+  cc.comments,
+  ROUND(lc.likes + sc.shares * 2.0 + cc.comments * 1.5, 0) AS viral_score
+FROM Posts p
+JOIN Users u ON u.id = p.user_id
+JOIN likes_count lc ON lc.post_id = p.id
+JOIN shares_count sc ON sc.post_id = p.id
+JOIN comments_count cc ON cc.post_id = p.id
+WHERE lc.likes &gt;= 100
+  AND CAST(sc.shares AS REAL) / lc.likes &gt;= 0.3
+  AND cc.comments &gt;= 50
+ORDER BY viral_score DESC;</code></pre><p><b>שילוב 3 מטריקות + יחס:</b>
+1. COUNT בנפרד לכל מטריקה (CTE)
+2. יחס שיתופים/לייקים = shares.count / likes.count
+3. HAVING עם 3 תנאים
+4. ציון ויראלי = likes + shares*2 + comments*1.5</p>
+<h3>ניתוח טריידרים ברווחי - בקריפטו</h3><p>Traders, Wallets, Coins, Trades, Holdings:
+מצא טריידרים רווחיים: רווח כולל &gt; $10K, יחס מנצחים &gt;= 70%, סוחרים ב-3+ מטבעות.</p><pre dir="ltr"><code>SELECT 
+  t.username AS trader,
+  ROUND(SUM(tr.profit_loss), 2) AS total_profit,
+  ROUND(100.0 * SUM(CASE WHEN tr.profit_loss &gt; 0 THEN 1.0 ELSE 0 END) / COUNT(*), 1) AS win_rate_pct,
+  COUNT(DISTINCT tr.coin_id) AS coins_traded
+FROM Traders t
+JOIN Trades tr ON tr.trader_id = t.id
+GROUP BY t.id, t.username
+HAVING SUM(tr.profit_loss) &gt; 10000
+   AND 100.0 * SUM(CASE WHEN tr.profit_loss &gt; 0 THEN 1.0 ELSE 0 END) / COUNT(*) &gt;= 70
+   AND COUNT(DISTINCT tr.coin_id) &gt;= 3
+ORDER BY total_profit DESC;</code></pre><p><b>3 מטריקות:</b>
+1. רווח כולל = SUM(profit_loss)
+2. אחוז מנצחים = טרייד מנצח / סך טריידים
+3. מגוון מטבעות = COUNT DISTINCT coin_id
+
+HAVING עם 3 תנאים.</p>
+<h3>זיהוי איומים באבטחת מידע</h3><p>Users, Devices, Events, Alerts, Threats:
+מצא משתמשים חשודים: 10+ אירועים בעוצמה גבוהה בתוך 24 שעות, מ-3+ מכשירים שונים, עם 2+ איומים שזוהו.</p><pre dir="ltr"><code>WITH high_events AS (
+  SELECT 
+    user_id,
+    COUNT(*) AS event_count,
+    COUNT(DISTINCT device_id) AS devices_used
+  FROM Events
+  WHERE severity &gt;= 7
+    AND event_time &gt;= '2024-09-15 00:00'
+    AND event_time &lt; '2024-09-16 00:00'
+  GROUP BY user_id
+),
+user_threats AS (
+  SELECT user_id, COUNT(*) AS threat_count
+  FROM Threats
+  WHERE detected_at &gt;= '2024-09-15 00:00'
+  GROUP BY user_id
+)
+SELECT 
+  u.username AS user,
+  u.department,
+  he.event_count AS high_severity_events,
+  he.devices_used,
+  ut.threat_count AS threats
+FROM Users u
+JOIN high_events he ON he.user_id = u.id
+JOIN user_threats ut ON ut.user_id = u.id
+WHERE he.event_count &gt;= 10
+  AND he.devices_used &gt;= 3
+  AND ut.threat_count &gt;= 2
+ORDER BY he.event_count DESC;</code></pre><p><b>3 תנאים מקבילים:</b>
+1. אירועים עם severity &gt;= 7 בחלון 24 שעות
+2. מ-3+ מכשירים שונים
+3. 2+ איומים שזוהו
+
+צריך מספר CTEs כי מטריקות ממקורות שונים.</p>
+<h3>ניתוח מכירות רוקחות</h3><p>Stores, Pharmacists, Drugs, Prescriptions, Sales:
+מצא סניפים עם ביצועים גבוהים: לפחות 100 מכירות בחודש, ערך ממוצע מכירה &gt; 200, לפחות 3 רוקחים פעילים.</p><pre dir="ltr"><code>WITH sales_stats AS (
+  SELECT 
+    store_id,
+    COUNT(*) AS sale_count,
+    AVG(total_amount) AS avg_value
+  FROM Sales
+  WHERE STRFTIME('%Y-%m', sold_at) = '2024-09'
+  GROUP BY store_id
+),
+active_pharmacists AS (
+  SELECT 
+    s.store_id,
+    COUNT(DISTINCT s.pharmacist_id) AS active_count
+  FROM Sales s
+  WHERE STRFTIME('%Y-%m', s.sold_at) = '2024-09'
+  GROUP BY s.store_id
+)
+SELECT 
+  st.branch_name AS store,
+  st.city,
+  ss.sale_count,
+  ROUND(ss.avg_value, 2) AS avg_sale_value,
+  ap.active_count AS active_pharmacists
+FROM Stores st
+JOIN sales_stats ss ON ss.store_id = st.id
+JOIN active_pharmacists ap ON ap.store_id = st.id
+WHERE ss.sale_count &gt;= 5
+  AND ss.avg_value &gt; 150
+  AND ap.active_count &gt;= 3
+ORDER BY ss.sale_count DESC;</code></pre><p><b>3 תנאים על סניף:</b>
+1. מכירות בחודש &gt;= 100 (נמוך לדוגמה)
+2. ממוצע ערך מכירה &gt; 200
+3. רוקחים פעילים &gt;= 3
+
+CTE 1 לסטטיסטיקות מכירה, CTE 2 לרוקחים פעילים, JOIN.</p>
+<h3>ניתוח תביעות ביטוח רכב</h3><p>Customers, Vehicles, Policies, Claims, Payments:
+מצא לקוחות שתבעו יותר מהפרמיה ששילמו: תביעות מאושרות &gt; תשלומי פרמיה, לפחות 2 רכבים, לפחות 3 תביעות.</p><pre dir="ltr"><code>WITH customer_claims AS (
+  SELECT 
+    v.customer_id,
+    COUNT(DISTINCT c.id) AS claim_count,
+    COUNT(DISTINCT v.id) AS vehicle_count,
+    SUM(c.amount) AS total_claims
+  FROM Vehicles v
+  JOIN Policies p ON p.vehicle_id = v.id
+  JOIN Claims c ON c.policy_id = p.id
+  WHERE c.status = 'approved'
+  GROUP BY v.customer_id
+),
+customer_payments AS (
+  SELECT v.customer_id, SUM(pay.amount) AS total_paid
+  FROM Vehicles v
+  JOIN Policies p ON p.vehicle_id = v.id
+  JOIN Payments pay ON pay.policy_id = p.id
+  GROUP BY v.customer_id
+)
+SELECT 
+  c.name AS customer,
+  cc.vehicle_count,
+  cc.claim_count,
+  cc.total_claims,
+  cp.total_paid
+FROM Customers c
+JOIN customer_claims cc ON cc.customer_id = c.id
+JOIN customer_payments cp ON cp.customer_id = c.id
+WHERE cc.total_claims &gt; cp.total_paid
+  AND cc.vehicle_count &gt;= 2
+  AND cc.claim_count &gt;= 3
+ORDER BY cc.total_claims DESC;</code></pre><p><b>אתגר בכפל טבלאות:</b>
+1. סה"כ תביעות מאושרות ללקוח
+2. סה"כ פרמיות ששילם
+3. COUNT(DISTINCT vehicle), COUNT(claims)
+4. השווה: claims &gt; payments</p>
+<h3>ניתוח שחקני NBA</h3><p>Teams, Players, Games, Stats, Awards:
+מצא שחקנים MVP candidates: ממוצע 25+ נקודות, ממוצע 7+ ריבאונדים, יחס ניצחונות &gt;= 60% בקבוצה שלהם.</p><pre dir="ltr"><code>WITH player_avg AS (
+  SELECT 
+    s.player_id,
+    AVG(s.points) AS avg_pts,
+    AVG(s.rebounds) AS avg_reb
+  FROM Stats s
+  GROUP BY s.player_id
+),
+team_record AS (
+  SELECT 
+    t.id AS team_id,
+    SUM(CASE 
+      WHEN g.home_team_id = t.id AND g.home_score &gt; g.away_score THEN 1
+      WHEN g.away_team_id = t.id AND g.away_score &gt; g.home_score THEN 1
+      ELSE 0 END) AS wins,
+    COUNT(*) AS games
+  FROM Teams t
+  JOIN Games g ON g.home_team_id = t.id OR g.away_team_id = t.id
+  GROUP BY t.id
+)
+SELECT 
+  p.name AS player,
+  t.name AS team,
+  ROUND(pa.avg_pts, 1) AS avg_points,
+  ROUND(pa.avg_reb, 1) AS avg_rebounds,
+  ROUND(100.0 * tr.wins / tr.games, 1) AS team_win_pct
+FROM Players p
+JOIN Teams t ON t.id = p.team_id
+JOIN player_avg pa ON pa.player_id = p.id
+JOIN team_record tr ON tr.team_id = t.id
+WHERE pa.avg_pts &gt;= 25
+  AND pa.avg_reb &gt;= 7
+  AND 100.0 * tr.wins / tr.games &gt;= 60
+ORDER BY pa.avg_pts DESC;</code></pre><p><b>אתגר:</b>
+1. ממוצעי נקודות + ריבאונדים מ-Stats
+2. ניצחונות הקבוצה = ספירת Games שהקבוצה ניצחה
+3. יחס = ניצחונות / סך משחקים
+
+אגרגציה על שני כיוונים: שחקן וקבוצה.</p>
+<h3>ניתוח הגשת בקשות שירות ציבורי</h3><p>Departments, Citizens, Requests, Documents, Decisions:
+מצא מחלקות יעילות: 500+ בקשות, זמן ממוצע לתשובה &lt;= 14 ימים, שיעור אישור &gt;= 70%.</p><pre dir="ltr"><code>SELECT 
+  d.name AS department,
+  COUNT(DISTINCT r.id) AS total_requests,
+  ROUND(AVG(JULIANDAY(dc.decided_at) - JULIANDAY(r.submitted_at)), 1) AS avg_days,
+  ROUND(100.0 * SUM(CASE WHEN dc.decision = 'approved' THEN 1.0 ELSE 0 END) / COUNT(*), 1) AS approval_pct
+FROM Departments d
+JOIN Requests r ON r.dept_id = d.id
+JOIN Decisions dc ON dc.request_id = r.id
+GROUP BY d.id, d.name
+HAVING COUNT(DISTINCT r.id) &gt;= 2
+  AND AVG(JULIANDAY(dc.decided_at) - JULIANDAY(r.submitted_at)) &lt;= 14
+  AND 100.0 * SUM(CASE WHEN dc.decision = 'approved' THEN 1.0 ELSE 0 END) / COUNT(*) &gt;= 70
+ORDER BY approval_pct DESC;</code></pre><p><b>אתגר:</b>
+1. בקשות למחלקה  
+2. ממוצע זמן תשובה: JULIANDAY(decision) - JULIANDAY(request)
+3. שיעור אישור: approved / total</p>
+<h3>ניתוח תרומות לעמותות</h3><p>Donors, Organizations, Campaigns, Donations, Recipients:
+מצא עמותות יעילות: 50+ תורמים ייחודיים, ממוצע תרומה &gt; $100, 60%+ עוברים לנהנים.</p><pre dir="ltr"><code>WITH org_stats AS (
+  SELECT 
+    c.org_id,
+    COUNT(DISTINCT d.donor_id) AS unique_donors,
+    AVG(d.amount) AS avg_donation,
+    SUM(d.amount) AS total_donated
+  FROM Campaigns c
+  JOIN Donations d ON d.campaign_id = c.id
+  GROUP BY c.org_id
+),
+org_distributed AS (
+  SELECT 
+    c.org_id,
+    SUM(r.amount_distributed) AS distributed
+  FROM Campaigns c
+  JOIN Recipients r ON r.campaign_id = c.id
+  GROUP BY c.org_id
+)
+SELECT 
+  o.name AS organization,
+  os.unique_donors,
+  ROUND(os.avg_donation, 1) AS avg_donation,
+  os.total_donated,
+  od.distributed,
+  ROUND(100.0 * od.distributed / os.total_donated, 1) AS distribution_pct
+FROM Organizations o
+JOIN org_stats os ON os.org_id = o.id
+JOIN org_distributed od ON od.org_id = o.id
+WHERE os.unique_donors &gt;= 3
+  AND os.avg_donation &gt; 100
+  AND 100.0 * od.distributed / os.total_donated &gt;= 60
+ORDER BY distribution_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT DISTINCT donors לעמותה
+2. AVG תרומה
+3. יחס: distributed / donated &gt;= 60%</p>
+<h3>ניתוח שימוש בענן</h3><p>Customers, Services, Instances, UsageRecords, Bills:
+מצא לקוחות בסיכון hyper-scaling: שימוש עולה &gt;= 50% לחודש, 10+ instances, 3+ שירותים.</p><pre dir="ltr"><code>WITH customer_inst AS (
+  SELECT 
+    customer_id,
+    COUNT(*) AS instance_count,
+    COUNT(DISTINCT service_id) AS service_count
+  FROM Instances
+  GROUP BY customer_id
+),
+customer_growth AS (
+  SELECT 
+    customer_id,
+    MAX(CASE WHEN month = '2024-08' THEN amount END) AS aug_bill,
+    MAX(CASE WHEN month = '2024-09' THEN amount END) AS sep_bill
+  FROM Bills GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  ci.instance_count,
+  ci.service_count,
+  cg.aug_bill,
+  cg.sep_bill,
+  ROUND((cg.sep_bill - cg.aug_bill) * 100.0 / cg.aug_bill, 1) AS growth_pct
+FROM Customers c
+JOIN customer_inst ci ON ci.customer_id = c.id
+JOIN customer_growth cg ON cg.customer_id = c.id
+WHERE ci.instance_count &gt;= 10
+  AND ci.service_count &gt;= 3
+  AND (cg.sep_bill - cg.aug_bill) * 100.0 / cg.aug_bill &gt;= 50
+ORDER BY growth_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT(instances) ולקוח
+2. COUNT DISTINCT(services)
+3. עלייה: (sep_bill - aug_bill) / aug_bill * 100</p>
+<h3>ניתוח שירות מנוי חודשי</h3><p>Customers, Products, Subscriptions, Shipments, Cancellations:
+מצא מוצרים עם churn rate גבוה: 30+ מנויים בעבר, יחס cancellation &gt;= 25%, ממוצע ותק &lt; 60 ימים.</p><pre dir="ltr"><code>WITH product_subs AS (
+  SELECT 
+    product_id,
+    COUNT(*) AS total_subs,
+    SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancellations
+  FROM Subscriptions
+  GROUP BY product_id
+),
+product_lifetime AS (
+  SELECT 
+    s.product_id,
+    AVG(JULIANDAY(c.cancelled_at) - JULIANDAY(s.started_at)) AS avg_lifetime
+  FROM Subscriptions s
+  JOIN Cancellations c ON c.subscription_id = s.id
+  GROUP BY s.product_id
+)
+SELECT 
+  p.name AS product,
+  ps.total_subs,
+  ps.cancellations,
+  ROUND(100.0 * ps.cancellations / ps.total_subs, 1) AS churn_pct,
+  ROUND(pl.avg_lifetime, 1) AS avg_days_subscribed
+FROM Products p
+JOIN product_subs ps ON ps.product_id = p.id
+JOIN product_lifetime pl ON pl.product_id = p.id
+WHERE ps.total_subs &gt;= 3
+  AND 100.0 * ps.cancellations / ps.total_subs &gt;= 25
+  AND pl.avg_lifetime &lt; 60
+ORDER BY churn_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT subs למוצר
+2. COUNT cancellations
+3. יחס cancellation = cancelled / total * 100
+4. ממוצע ימי מנוי: JULIANDAY(cancelled) - JULIANDAY(started)</p>
+<h3>ניתוח שיעורים פרטיים</h3><p>Tutors, Subjects, Students, Lessons, Payments:
+מצא מורים פופולריים: 30+ שיעורים בחודש, 10+ תלמידים שונים, הכנסה &gt; 5K, ב-2+ מקצועות.</p><pre dir="ltr"><code>SELECT 
+  t.name AS tutor,
+  COUNT(l.id) AS lessons,
+  COUNT(DISTINCT l.student_id) AS unique_students,
+  SUM(p.amount) AS revenue,
+  COUNT(DISTINCT l.subject_id) AS subjects
+FROM Tutors t
+JOIN Lessons l ON l.tutor_id = t.id
+JOIN Payments p ON p.lesson_id = l.id
+WHERE STRFTIME('%Y-%m', l.lesson_date) = '2024-09'
+GROUP BY t.id, t.name
+HAVING COUNT(l.id) &gt;= 10
+   AND COUNT(DISTINCT l.student_id) &gt;= 8
+   AND SUM(p.amount) &gt; 2000
+   AND COUNT(DISTINCT l.subject_id) &gt;= 2
+ORDER BY revenue DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT lessons בחודש
+2. COUNT DISTINCT students
+3. SUM amount
+4. COUNT DISTINCT subjects</p>
+<h3>ניתוח תחבורה ציבורית</h3><p>Routes, Stops, Buses, Trips, Passengers:
+מצא קווים עמוסים: 1000+ נוסעים ביום, 30+ נסיעות, ממוצע &gt; 50 נוסע לנסיעה.</p><pre dir="ltr"><code>SELECT 
+  r.number AS route,
+  r.origin || ' → ' || r.destination AS journey,
+  COUNT(DISTINCT t.id) AS trips,
+  SUM(p.boarded_count) AS total_passengers,
+  ROUND(AVG(CAST(p.boarded_count AS REAL)), 1) AS avg_passengers_per_trip
+FROM Routes r
+JOIN Buses b ON b.route_id = r.id
+JOIN Trips t ON t.bus_id = b.id
+JOIN Passengers p ON p.trip_id = t.id
+WHERE t.trip_date = '2024-09-01'
+GROUP BY r.id, r.number
+HAVING SUM(p.boarded_count) &gt;= 500
+   AND COUNT(DISTINCT t.id) &gt;= 15
+   AND AVG(CAST(p.boarded_count AS REAL)) &gt; 50
+ORDER BY total_passengers DESC;</code></pre><p><b>אתגר:</b>
+1. סך נוסעים לקו (JOIN עמוק: passengers→trips→buses→routes)
+2. COUNT trips
+3. ממוצע נוסעים = סך / מספר טריפים</p>
+<h3>זיהוי דיוג בדוא"ל</h3><p>Domains, Emails, Recipients, Links, Reports:
+מצא דומיינים חשודים: 50+ מיילים נשלחו, יותר מ-20% דווחו כדיוג, מכילים 3+ לינקים חשודים בממוצע.</p><pre dir="ltr"><code>WITH domain_emails AS (
+  SELECT domain_id, COUNT(*) AS email_count
+  FROM Emails GROUP BY domain_id
+),
+domain_recipients AS (
+  SELECT e.domain_id, COUNT(r.id) AS recipient_count
+  FROM Emails e JOIN Recipients r ON r.email_id = e.id
+  GROUP BY e.domain_id
+),
+domain_reports AS (
+  SELECT e.domain_id, COUNT(rp.id) AS phishing_reports
+  FROM Emails e JOIN Reports rp ON rp.email_id = e.id
+  WHERE rp.report_type = 'phishing'
+  GROUP BY e.domain_id
+),
+domain_susp_links AS (
+  SELECT 
+    e.domain_id,
+    AVG(susp_count) AS avg_susp_links
+  FROM Emails e
+  JOIN (
+    SELECT email_id, COUNT(*) AS susp_count
+    FROM Links WHERE suspicious = 1
+    GROUP BY email_id
+  ) sl ON sl.email_id = e.id
+  GROUP BY e.domain_id
+)
+SELECT 
+  d.name AS domain,
+  de.email_count,
+  dr.recipient_count,
+  COALESCE(drep.phishing_reports, 0) AS reports,
+  ROUND(100.0 * COALESCE(drep.phishing_reports, 0) / de.email_count, 1) AS report_pct,
+  ROUND(dsl.avg_susp_links, 1) AS avg_susp_links
+FROM Domains d
+JOIN domain_emails de ON de.domain_id = d.id
+JOIN domain_recipients dr ON dr.domain_id = d.id
+LEFT JOIN domain_reports drep ON drep.domain_id = d.id
+LEFT JOIN domain_susp_links dsl ON dsl.domain_id = d.id
+WHERE de.email_count &gt;= 5
+  AND 100.0 * COALESCE(drep.phishing_reports, 0) / de.email_count &gt;= 20
+  AND dsl.avg_susp_links &gt;= 3
+ORDER BY report_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT(emails) לדומיין
+2. COUNT reports מסוג phishing
+3. AVG לינקים חשודים לאימייל
+4. אחוז דיווחים</p>
+<h3>ניתוח מטופלים בטיפול נמרץ</h3><p>Hospitals, Doctors, Patients, VitalSigns, Medications:
+מצא מטופלים בסיכון גבוה: לפחות 3 מדדים חריגים ב-24 שעות, 5+ תרופות פעילות, טופלו ע"י 2+ רופאים.</p><pre dir="ltr"><code>WITH patient_abnormal AS (
+  SELECT patient_id, COUNT(*) AS abnormal_count
+  FROM VitalSigns
+  WHERE is_abnormal = 1
+    AND JULIANDAY('2024-09-26') - JULIANDAY(recorded_at) &lt;= 1
+  GROUP BY patient_id
+),
+patient_meds AS (
+  SELECT patient_id, COUNT(*) AS active_meds, COUNT(DISTINCT doctor_id) AS doctors_count
+  FROM Medications WHERE active = 1
+  GROUP BY patient_id
+)
+SELECT 
+  p.name AS patient,
+  h.name AS hospital,
+  pa.abnormal_count,
+  pm.active_meds,
+  pm.doctors_count
+FROM Patients p
+JOIN Hospitals h ON h.id = p.hospital_id
+JOIN patient_abnormal pa ON pa.patient_id = p.id
+JOIN patient_meds pm ON pm.patient_id = p.id
+WHERE pa.abnormal_count &gt;= 3
+  AND pm.active_meds &gt;= 5
+  AND pm.doctors_count &gt;= 2
+ORDER BY pa.abnormal_count DESC;</code></pre><p><b>אתגר טיפולי:</b>
+1. מדדים חריגים ב-24 שעות (WHERE date &gt; yesterday)
+2. COUNT תרופות active
+3. COUNT DISTINCT רופאים שטיפלו</p>
+<h3>ניתוח שיחות רפואיות מרחוק</h3><p>Patients, Providers, Specialties, Consultations, Prescriptions:
+מצא מומחים פעילים: 30+ ייעוצים בחודש, ממוצע שיחה &gt; 15 דקות, מתן מרשמים ב-60%+ מהמקרים.</p><pre dir="ltr"><code>SELECT 
+  p.name AS provider,
+  s.name AS specialty,
+  COUNT(c.id) AS consultations,
+  ROUND(AVG(c.duration_min), 1) AS avg_minutes,
+  COUNT(rx.id) AS prescriptions,
+  ROUND(100.0 * COUNT(rx.id) / COUNT(c.id), 1) AS rx_rate_pct
+FROM Providers p
+JOIN Specialties s ON s.id = p.specialty_id
+JOIN Consultations c ON c.provider_id = p.id
+LEFT JOIN Prescriptions rx ON rx.consultation_id = c.id
+WHERE STRFTIME('%Y-%m', c.consulted_at) = '2024-09'
+GROUP BY p.id, p.name, s.name
+HAVING COUNT(c.id) &gt;= 10
+   AND AVG(c.duration_min) &gt; 15
+   AND 100.0 * COUNT(rx.id) / COUNT(c.id) &gt;= 60
+ORDER BY consultations DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT consultations לספק
+2. AVG duration
+3. יחס מרשמים = COUNT prescriptions / COUNT consultations</p>
+<h3>ניתוח מנויי כושר</h3><p>Gyms, Members, Classes, Attendance, PersonalTrainers:
+מצא מנויים פעילים: 8+ ביקורים בחודש, 3+ סוגי שיעורים, עבדו עם 2+ מאמנים אישיים.</p><pre dir="ltr"><code>WITH member_attendance AS (
+  SELECT 
+    a.member_id,
+    COUNT(*) AS visits,
+    COUNT(DISTINCT c.category) AS class_types
+  FROM Attendance a
+  JOIN Classes c ON c.id = a.class_id
+  WHERE STRFTIME('%Y-%m', a.attended_at) = '2024-09'
+  GROUP BY a.member_id
+),
+member_trainers AS (
+  SELECT member_id, COUNT(DISTINCT trainer_id) AS trainer_count
+  FROM TrainerSessions
+  WHERE STRFTIME('%Y-%m', session_date) = '2024-09'
+  GROUP BY member_id
+)
+SELECT 
+  m.name AS member,
+  ma.visits,
+  ma.class_types,
+  mt.trainer_count
+FROM Members m
+JOIN member_attendance ma ON ma.member_id = m.id
+JOIN member_trainers mt ON mt.member_id = m.id
+WHERE ma.visits &gt;= 8
+  AND ma.class_types &gt;= 3
+  AND mt.trainer_count &gt;= 2
+ORDER BY ma.visits DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT attendance עם DISTINCT date
+2. COUNT DISTINCT class type
+3. COUNT DISTINCT מאמנים (מטבלה אחרת)</p>
+<h3>פעילות בנקאות אונליין</h3><p>Customers, Accounts, OnlineLogins, BillPayments, Transfers:
+מצא לקוחות פעילים-דיגיטליים: 20+ כניסות בחודש, 5+ העברות, 3+ תשלומי חשבונות, 2+ חשבונות פעילים.</p><pre dir="ltr"><code>WITH customer_logins AS (
+  SELECT customer_id, COUNT(*) AS logins
+  FROM OnlineLogins
+  WHERE STRFTIME('%Y-%m', login_at) = '2024-09'
+  GROUP BY customer_id
+),
+customer_transfers AS (
+  SELECT a.customer_id, COUNT(t.id) AS transfers
+  FROM Accounts a
+  JOIN Transfers t ON t.from_account_id = a.id
+  WHERE STRFTIME('%Y-%m', t.transfer_date) = '2024-09'
+  GROUP BY a.customer_id
+),
+customer_bills AS (
+  SELECT a.customer_id, COUNT(b.id) AS bills
+  FROM Accounts a
+  JOIN BillPayments b ON b.account_id = a.id
+  WHERE STRFTIME('%Y-%m', b.paid_at) = '2024-09'
+  GROUP BY a.customer_id
+),
+customer_accounts AS (
+  SELECT customer_id, COUNT(*) AS account_count
+  FROM Accounts GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  cl.logins,
+  ct.transfers,
+  cb.bills,
+  ca.account_count AS accounts
+FROM Customers c
+JOIN customer_logins cl ON cl.customer_id = c.id
+JOIN customer_transfers ct ON ct.customer_id = c.id
+JOIN customer_bills cb ON cb.customer_id = c.id
+JOIN customer_accounts ca ON ca.customer_id = c.id
+WHERE cl.logins &gt;= 15
+  AND ct.transfers &gt;= 3
+  AND cb.bills &gt;= 2
+  AND ca.account_count &gt;= 2
+ORDER BY cl.logins DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT logins ב-month
+2. COUNT transfers (JOIN accounts לבעלים)
+3. COUNT bill payments
+4. COUNT DISTINCT active accounts</p>
+<h3>אכלוס מלונות וביטולים</h3><p>Chains, Hotels, Reservations, Cancellations, Refunds:
+מצא רשתות עם נטייה לביטולים: 100+ הזמנות, שיעור ביטולים &gt; 15%, סכום החזרים &gt; $50K.</p><pre dir="ltr"><code>WITH chain_res AS (
+  SELECT 
+    h.chain_id,
+    COUNT(r.id) AS total_res,
+    SUM(CASE WHEN r.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+  FROM Hotels h
+  JOIN Reservations r ON r.hotel_id = h.id
+  GROUP BY h.chain_id
+),
+chain_refunds AS (
+  SELECT 
+    h.chain_id,
+    SUM(rf.refund_amount) AS total_refund
+  FROM Hotels h
+  JOIN Reservations r ON r.hotel_id = h.id
+  JOIN Cancellations c ON c.reservation_id = r.id
+  JOIN Refunds rf ON rf.cancellation_id = c.id
+  GROUP BY h.chain_id
+)
+SELECT 
+  c.name AS chain,
+  cr.total_res,
+  cr.cancelled,
+  ROUND(100.0 * cr.cancelled / cr.total_res, 1) AS cancel_rate,
+  COALESCE(crf.total_refund, 0) AS refunds
+FROM Chains c
+JOIN chain_res cr ON cr.chain_id = c.id
+LEFT JOIN chain_refunds crf ON crf.chain_id = c.id
+WHERE cr.total_res &gt;= 20
+  AND 100.0 * cr.cancelled / cr.total_res &gt;= 15
+ORDER BY cancel_rate DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT reservations
+2. שיעור ביטולים = cancelled / total
+3. SUM refunds</p>
+<h3>שיווק משפיענים</h3><p>Brands, Influencers, Platforms, Campaigns, Engagements:
+מצא שותפויות מצליחות: 10K+ לייקים בקמפיין, יחס תגובות/לייקים &gt; 5%, ב-2+ פלטפורמות.</p><pre dir="ltr"><code>SELECT 
+  c.name AS campaign,
+  i.name AS influencer,
+  SUM(e.likes) AS total_likes,
+  SUM(e.comments) AS total_comments,
+  ROUND(100.0 * SUM(e.comments) / SUM(e.likes), 2) AS comment_rate,
+  COUNT(DISTINCT e.platform_id) AS platforms
+FROM Campaigns c
+JOIN Influencers i ON i.id = c.influencer_id
+JOIN Engagements e ON e.campaign_id = c.id
+GROUP BY c.id, c.name, i.name
+HAVING SUM(e.likes) &gt;= 10000
+   AND 100.0 * SUM(e.comments) / SUM(e.likes) &gt; 4
+   AND COUNT(DISTINCT e.platform_id) &gt;= 2
+ORDER BY total_likes DESC;</code></pre><p><b>אתגר:</b>
+1. SUM likes לקמפיין (אג"ר פלטפורמות)
+2. SUM comments
+3. COUNT DISTINCT platforms</p>
+<h3>ניתוח עסקאות כספומט</h3><p>Banks, ATMs, Cards, Transactions, Errors:
+מצא כספומטים בעייתיים: 500+ עסקאות, שיעור שגיאות &gt; 3%, זמן ממוצע לעסקה &gt; 2 דקות.</p><pre dir="ltr"><code>SELECT 
+  a.location AS atm,
+  COUNT(t.id) AS transactions,
+  COUNT(e.id) AS errors,
+  ROUND(100.0 * COUNT(e.id) / COUNT(t.id), 2) AS error_rate,
+  ROUND(AVG(t.duration_sec), 1) AS avg_duration_sec
+FROM ATMs a
+JOIN Transactions t ON t.atm_id = a.id
+LEFT JOIN Errors e ON e.transaction_id = t.id
+GROUP BY a.id, a.location
+HAVING COUNT(t.id) &gt;= 50
+   AND 100.0 * COUNT(e.id) / COUNT(t.id) &gt; 3
+   AND AVG(t.duration_sec) &gt; 100
+ORDER BY error_rate DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT transactions
+2. שיעור שגיאות = errors / transactions
+3. AVG duration</p>
+<h3>ניתוח משלוחי רחפנים</h3><p>Drones, Hubs, Orders, Flights, BatteryLogs:
+מצא רחפנים יעילים: 30+ טיסות בחודש, ממוצע סוללה נצרכת &lt; 60%, 0 תקלות.</p><pre dir="ltr"><code>SELECT 
+  d.model AS drone,
+  COUNT(f.id) AS flights,
+  ROUND(AVG(b.battery_used_pct), 1) AS avg_battery_used,
+  SUM(CASE WHEN f.status = 'failed' THEN 1 ELSE 0 END) AS failures
+FROM Drones d
+JOIN Flights f ON f.drone_id = d.id
+JOIN BatteryLogs b ON b.flight_id = f.id
+WHERE STRFTIME('%Y-%m', f.flight_date) = '2024-09'
+GROUP BY d.id, d.model
+HAVING COUNT(f.id) &gt;= 20
+   AND AVG(b.battery_used_pct) &lt; 60
+   AND SUM(CASE WHEN f.status = 'failed' THEN 1 ELSE 0 END) = 0
+ORDER BY flights DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT flights
+2. AVG battery
+3. COUNT failures</p>
+<h3>ניתוח אפליקציית היכרויות</h3><p>Users, Profiles, Matches, Messages, Dates:
+מצא משתמשים פעילים: 20+ התאמות, 50+ הודעות נשלחו, הגיעו ל-3+ פגישות.</p><pre dir="ltr"><code>WITH user_matches AS (
+  SELECT u.id AS user_id,
+    COUNT(DISTINCT m.id) AS match_count
+  FROM Users u
+  JOIN Matches m ON m.user_a = u.id OR m.user_b = u.id
+  GROUP BY u.id
+),
+user_messages AS (
+  SELECT sender_id AS user_id, COUNT(*) AS msg_count
+  FROM Messages GROUP BY sender_id
+),
+user_dates AS (
+  SELECT u.id AS user_id, COUNT(DISTINCT d.id) AS date_count
+  FROM Users u
+  JOIN Matches m ON m.user_a = u.id OR m.user_b = u.id
+  JOIN Dates d ON d.match_id = m.id
+  GROUP BY u.id
+)
+SELECT 
+  u.name AS user,
+  um.match_count,
+  COALESCE(umsg.msg_count, 0) AS msg_count,
+  COALESCE(ud.date_count, 0) AS date_count
+FROM Users u
+JOIN user_matches um ON um.user_id = u.id
+LEFT JOIN user_messages umsg ON umsg.user_id = u.id
+LEFT JOIN user_dates ud ON ud.user_id = u.id
+WHERE um.match_count &gt;= 10
+  AND COALESCE(umsg.msg_count, 0) &gt;= 30
+  AND COALESCE(ud.date_count, 0) &gt;= 2
+ORDER BY um.match_count DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT matches (user is user_a OR user_b)
+2. COUNT messages sent
+3. COUNT dates</p>
+<h3>ניתוח הפקות סרטים</h3><p>Studios, Films, Actors, Crew, BoxOffice:
+מצא סרטים רווחיים: הכנסות &gt; 2× תקציב, 5+ שחקנים מובילים, 50+ צוות.</p><pre dir="ltr"><code>SELECT 
+  f.title AS film,
+  s.name AS studio,
+  f.budget,
+  SUM(b.revenue) AS total_revenue,
+  ROUND(SUM(b.revenue) / f.budget, 2) AS roi,
+  COUNT(DISTINCT a.id) AS actors,
+  COUNT(DISTINCT cr.id) AS crew
+FROM Films f
+JOIN Studios s ON s.id = f.studio_id
+JOIN BoxOffice b ON b.film_id = f.id
+JOIN Actors a ON a.film_id = f.id
+JOIN Crew cr ON cr.film_id = f.id
+GROUP BY f.id, f.title, s.name, f.budget
+HAVING SUM(b.revenue) &gt; 2 * f.budget
+   AND COUNT(DISTINCT a.id) &gt;= 5
+   AND COUNT(DISTINCT cr.id) &gt;= 30
+ORDER BY roi DESC;</code></pre><p><b>אתגר:</b>
+1. SUM revenue מ-BoxOffice
+2. COUNT actors
+3. COUNT crew</p>
+<h3>ניתוח קזינו אונליין</h3><p>Players, Games, Sessions, Bets, Withdrawals:
+מצא שחקנים VIP: 100+ סשנים, ממוצע הימור &gt; $50, סך משיכות &gt; $10K, שיחקו ב-3+ משחקים.</p><pre dir="ltr"><code>WITH player_sessions AS (
+  SELECT 
+    s.player_id,
+    COUNT(DISTINCT s.id) AS session_count,
+    COUNT(DISTINCT s.game_id) AS game_variety,
+    AVG(b.amount) AS avg_bet
+  FROM Sessions s
+  JOIN Bets b ON b.session_id = s.id
+  GROUP BY s.player_id
+),
+player_withdrawals AS (
+  SELECT player_id, SUM(amount) AS total_withdrawn
+  FROM Withdrawals GROUP BY player_id
+)
+SELECT 
+  p.name AS player,
+  ps.session_count,
+  ROUND(ps.avg_bet, 1) AS avg_bet,
+  pw.total_withdrawn,
+  ps.game_variety
+FROM Players p
+JOIN player_sessions ps ON ps.player_id = p.id
+JOIN player_withdrawals pw ON pw.player_id = p.id
+WHERE ps.session_count &gt;= 50
+  AND ps.avg_bet &gt; 50
+  AND pw.total_withdrawn &gt; 10000
+  AND ps.game_variety &gt;= 3
+ORDER BY pw.total_withdrawn DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT sessions
+2. AVG bet
+3. SUM withdrawals
+4. COUNT DISTINCT games</p>
+<h3>ניתוח ספנות</h3><p>Ships, Ports, Cargo, Voyages, FuelLogs:
+מצא ספינות יעילות: 10+ מסעות, ממוצע דלק &lt; 5 טון ליום, ב-3+ נמלים שונים.</p><pre dir="ltr"><code>SELECT 
+  s.name AS ship,
+  COUNT(DISTINCT v.id) AS voyages,
+  ROUND(AVG(CAST(f.fuel_tons AS REAL) / v.days), 2) AS avg_fuel_per_day,
+  COUNT(DISTINCT v.dest_port_id) AS ports_visited
+FROM Ships s
+JOIN Voyages v ON v.ship_id = s.id
+JOIN FuelLogs f ON f.voyage_id = v.id
+GROUP BY s.id, s.name
+HAVING COUNT(DISTINCT v.id) &gt;= 10
+   AND AVG(CAST(f.fuel_tons AS REAL) / v.days) &lt; 5
+   AND COUNT(DISTINCT v.dest_port_id) &gt;= 3
+ORDER BY avg_fuel_per_day ASC;</code></pre><p><b>אתגר:</b>
+1. COUNT voyages
+2. AVG fuel/day
+3. COUNT DISTINCT ports</p>
+<h3>ניתוח גן חיות</h3><p>Zoos, Enclosures, Animals, Veterinarians, MedicalRecords:
+מצא גני חיות עם רפואה איכותית: 30+ חיות, ממוצע 2+ בדיקות לחיה בשנה, שיעור הצלחה בטיפול &gt; 90%.</p><pre dir="ltr"><code>WITH zoo_stats AS (
+  SELECT 
+    e.zoo_id,
+    COUNT(DISTINCT a.id) AS animals
+  FROM Enclosures e
+  JOIN Animals a ON a.enclosure_id = e.id
+  GROUP BY e.zoo_id
+),
+zoo_records AS (
+  SELECT 
+    e.zoo_id,
+    COUNT(mr.id) AS total_records,
+    SUM(CASE WHEN mr.outcome = 'success' THEN 1 ELSE 0 END) AS successes
+  FROM Enclosures e
+  JOIN Animals a ON a.enclosure_id = e.id
+  JOIN MedicalRecords mr ON mr.animal_id = a.id
+  GROUP BY e.zoo_id
+)
+SELECT 
+  z.name AS zoo,
+  zs.animals,
+  ROUND(CAST(zr.total_records AS REAL) / zs.animals, 1) AS avg_records,
+  ROUND(100.0 * zr.successes / zr.total_records, 1) AS success_rate
+FROM Zoos z
+JOIN zoo_stats zs ON zs.zoo_id = z.id
+JOIN zoo_records zr ON zr.zoo_id = z.id
+WHERE zs.animals &gt;= 10
+  AND CAST(zr.total_records AS REAL) / zs.animals &gt;= 1
+  AND 100.0 * zr.successes / zr.total_records &gt; 80
+ORDER BY success_rate DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT animals
+2. AVG records per animal
+3. שיעור הצלחה</p>
+<h3>ניתוח שוק עתיקות</h3><p>Categories, Antiques, Dealers, Auctions, Authentications:
+מצא סוחרים מצליחים: 20+ פריטים מאומתים, מחיר ממוצע &gt; 5K, שיעור מכירה &gt; 70%.</p><pre dir="ltr"><code>SELECT 
+  d.name AS dealer,
+  COUNT(DISTINCT a.id) AS antiques,
+  ROUND(AVG(a.price), 0) AS avg_price,
+  ROUND(100.0 * SUM(au.sold) / COUNT(au.id), 1) AS sold_pct
+FROM Dealers d
+JOIN Antiques a ON a.dealer_id = d.id
+JOIN Authentications ath ON ath.antique_id = a.id
+JOIN Auctions au ON au.antique_id = a.id
+WHERE ath.authenticated = 1
+GROUP BY d.id, d.name
+HAVING COUNT(DISTINCT a.id) &gt;= 10
+   AND AVG(a.price) &gt; 4000
+   AND 100.0 * SUM(au.sold) / COUNT(au.id) &gt; 65
+ORDER BY sold_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT authenticated
+2. AVG price
+3. שיעור מכירה</p>
+<h3>אורווה ורכיבה</h3><p>Stables, Horses, Riders, Lessons, Competitions:
+מצא סוסים מצטיינים: 20+ שיעורים, 5+ תחרויות, 70%+ מקומות ב-3 הראשונים.</p><pre dir="ltr"><code>SELECT 
+  h.name AS horse,
+  COUNT(DISTINCT l.id) AS lessons,
+  COUNT(DISTINCT c.id) AS competitions,
+  ROUND(100.0 * SUM(CASE WHEN c.position &lt;= 3 THEN 1 ELSE 0 END) / COUNT(c.id), 1) AS top3_pct
+FROM Horses h
+JOIN Lessons l ON l.horse_id = h.id
+JOIN Competitions c ON c.horse_id = h.id
+GROUP BY h.id, h.name
+HAVING COUNT(DISTINCT l.id) &gt;= 10
+   AND COUNT(DISTINCT c.id) &gt;= 3
+   AND 100.0 * SUM(CASE WHEN c.position &lt;= 3 THEN 1 ELSE 0 END) / COUNT(c.id) &gt;= 60
+ORDER BY top3_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT lessons
+2. COUNT competitions
+3. אחוז טופ-3</p>
+<h3>סוכנות כישרונות</h3><p>Agents, Talents, Auditions, Contracts, Earnings:
+מצא סוכנים מצליחים: 10+ כישרונות, ממוצע רווח לכישרון &gt; $50K, 80%+ אודישנים בחוזה.</p><pre dir="ltr"><code>WITH agent_talents AS (
+  SELECT 
+    t.agent_id,
+    COUNT(DISTINCT t.id) AS talents,
+    AVG((SELECT SUM(amount) FROM Earnings WHERE talent_id = t.id)) AS avg_earnings
+  FROM Talents t
+  GROUP BY t.agent_id
+),
+agent_contracts AS (
+  SELECT 
+    t.agent_id,
+    COUNT(c.id) AS auditions,
+    SUM(c.signed) AS signed
+  FROM Talents t
+  JOIN Auditions a ON a.talent_id = t.id
+  JOIN Contracts c ON c.audition_id = a.id
+  GROUP BY t.agent_id
+)
+SELECT 
+  a.name AS agent,
+  at.talents,
+  ROUND(at.avg_earnings, 0) AS avg_earnings_per_talent,
+  ROUND(100.0 * ac.signed / ac.auditions, 1) AS contract_rate
+FROM Agents a
+JOIN agent_talents at ON at.agent_id = a.id
+JOIN agent_contracts ac ON ac.agent_id = a.id
+WHERE at.talents &gt;= 5
+  AND at.avg_earnings &gt; 50000
+  AND 100.0 * ac.signed / ac.auditions &gt;= 70
+ORDER BY avg_earnings_per_talent DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT talents
+2. AVG earnings/talent
+3. שיעור חוזים</p>
+<h3>זיהוי הונאות ביטוח</h3><p>Customers, Policies, Claims, RedFlags, Investigations:
+מצא לקוחות חשודים: 5+ תביעות בשנה, 2+ Red Flags, סכום ממוצע לתביעה &gt; פוליסה שנתית.</p><pre dir="ltr"><code>WITH customer_claims AS (
+  SELECT 
+    p.customer_id,
+    COUNT(c.id) AS claim_count,
+    AVG(c.amount) AS avg_claim,
+    AVG(p.annual_premium) AS avg_premium
+  FROM Policies p
+  JOIN Claims c ON c.policy_id = p.id
+  WHERE STRFTIME('%Y', c.claim_date) = '2024'
+  GROUP BY p.customer_id
+),
+customer_flags AS (
+  SELECT customer_id, COUNT(*) AS flag_count
+  FROM RedFlags GROUP BY customer_id
+)
+SELECT 
+  c.name AS customer,
+  cc.claim_count,
+  ROUND(cc.avg_claim, 0) AS avg_claim,
+  ROUND(cc.avg_premium, 0) AS avg_premium,
+  cf.flag_count
+FROM Customers c
+JOIN customer_claims cc ON cc.customer_id = c.id
+JOIN customer_flags cf ON cf.customer_id = c.id
+WHERE cc.claim_count &gt;= 5
+  AND cc.avg_claim &gt; cc.avg_premium
+  AND cf.flag_count &gt;= 2
+ORDER BY cc.avg_claim DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT claims ב-2024
+2. COUNT red flags
+3. AVG claim &gt; policy.annual_premium</p>
+<h3>קמעונאות ציוד ספורט</h3><p>Brands, Stores, Products, Sales, Returns:
+מצא מותגים פופולריים: 500+ מכירות, שיעור החזרות &lt; 5%, מחיר ממוצע &gt; 200.</p><pre dir="ltr"><code>SELECT 
+  b.name AS brand,
+  COUNT(s.id) AS sales,
+  COUNT(r.id) AS returns,
+  ROUND(100.0 * COUNT(r.id) / COUNT(s.id), 2) AS return_rate,
+  ROUND(AVG(p.price), 0) AS avg_price
+FROM Brands b
+JOIN Products p ON p.brand_id = b.id
+JOIN Sales s ON s.product_id = p.id
+LEFT JOIN Returns r ON r.sale_id = s.id
+GROUP BY b.id, b.name
+HAVING COUNT(s.id) &gt;= 50
+   AND 100.0 * COUNT(r.id) / COUNT(s.id) &lt; 10
+   AND AVG(p.price) &gt; 200
+ORDER BY sales DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT sales
+2. שיעור החזרות
+3. AVG price</p>
+<h3>מרכז SOC - ניטור אבטחה</h3><p>Networks, Endpoints, Threats, Alerts, Resolutions:
+מצא רשתות בסיכון: 50+ איומים פעילים, MTTR &lt; 4 שעות, לפחות 3 איומים בעוצמה גבוהה.</p><pre dir="ltr"><code>SELECT 
+  n.name AS network,
+  COUNT(DISTINCT t.id) AS threats,
+  ROUND(AVG((JULIANDAY(r.resolved_at) - JULIANDAY(t.detected_at)) * 24), 2) AS mttr_hours,
+  SUM(CASE WHEN t.severity &gt;= 8 THEN 1 ELSE 0 END) AS high_severity
+FROM Networks n
+JOIN Endpoints e ON e.network_id = n.id
+JOIN Threats t ON t.endpoint_id = e.id
+JOIN Resolutions r ON r.threat_id = t.id
+GROUP BY n.id, n.name
+HAVING COUNT(DISTINCT t.id) &gt;= 20
+   AND AVG((JULIANDAY(r.resolved_at) - JULIANDAY(t.detected_at)) * 24) &lt; 4
+   AND SUM(CASE WHEN t.severity &gt;= 8 THEN 1 ELSE 0 END) &gt;= 2
+ORDER BY mttr_hours ASC;</code></pre><p><b>אתגר:</b>
+1. COUNT threats
+2. MTTR = AVG(resolved - detected)
+3. High severity count</p>
+<h3>זיהוי הונאות בנקים</h3><p>Customers, Accounts, Cards, Transactions, FraudAlerts:
+מצא לקוחות בסיכון: 3+ אזהרות, עסקה ממוצעת &gt; $500, 2+ חשבונות, מ-2+ מדינות.</p><pre dir="ltr"><code>SELECT 
+  c.name AS customer,
+  COUNT(DISTINCT fa.id) AS alert_count,
+  ROUND(AVG(t.amount), 0) AS avg_tx,
+  COUNT(DISTINCT a.id) AS accounts,
+  COUNT(DISTINCT t.country) AS countries
+FROM Customers c
+JOIN Accounts a ON a.customer_id = c.id
+JOIN Cards cd ON cd.account_id = a.id
+JOIN Transactions t ON t.card_id = cd.id
+JOIN FraudAlerts fa ON fa.transaction_id = t.id
+GROUP BY c.id, c.name
+HAVING COUNT(DISTINCT fa.id) &gt;= 2
+   AND AVG(t.amount) &gt; 500
+   AND COUNT(DISTINCT a.id) &gt;= 2
+   AND COUNT(DISTINCT t.country) &gt;= 2
+ORDER BY alert_count DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT alerts ללקוח (JOIN עמוק)
+2. AVG transaction amount
+3. מדינות שונות</p>
+<h3>רשת מסעדות</h3><p>Chains, Branches, MenuItems, Orders, Reviews:
+מצא סניפים מובילים ברשת: 500+ הזמנות, דירוג &gt;= 4.5, סל ממוצע &gt; 100.</p><pre dir="ltr"><code>SELECT 
+  c.name AS chain,
+  b.location AS branch,
+  COUNT(DISTINCT o.id) AS orders,
+  ROUND(AVG(o.total), 1) AS avg_basket,
+  ROUND(AVG(r.rating), 2) AS avg_rating
+FROM Chains c
+JOIN Branches b ON b.chain_id = c.id
+JOIN Orders o ON o.branch_id = b.id
+LEFT JOIN Reviews r ON r.order_id = o.id
+GROUP BY b.id, b.location, c.name
+HAVING COUNT(DISTINCT o.id) &gt;= 50
+   AND AVG(o.total) &gt; 80
+   AND AVG(r.rating) &gt;= 4
+ORDER BY avg_basket DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT orders
+2. AVG total (סל ממוצע)
+3. AVG rating</p>
+<h3>תביעות ביטוח בריאות</h3><p>Insurers, Doctors, Patients, Claims, Approvals:
+מצא רופאים בעייתיים: 50+ תביעות, שיעור אישור &lt; 60%, סכום ממוצע לתביעה &gt; $500.</p><pre dir="ltr"><code>SELECT 
+  d.name AS doctor,
+  COUNT(c.id) AS claims,
+  ROUND(100.0 * SUM(CASE WHEN a.status = 'approved' THEN 1 ELSE 0 END) / COUNT(c.id), 1) AS approval_rate,
+  ROUND(AVG(c.amount), 0) AS avg_claim
+FROM Doctors d
+JOIN Claims c ON c.doctor_id = d.id
+JOIN Approvals a ON a.claim_id = c.id
+GROUP BY d.id, d.name
+HAVING COUNT(c.id) &gt;= 30
+   AND 100.0 * SUM(CASE WHEN a.status = 'approved' THEN 1 ELSE 0 END) / COUNT(c.id) &lt; 70
+   AND AVG(c.amount) &gt; 400
+ORDER BY approval_rate ASC;</code></pre><p><b>אתגר:</b>
+1. COUNT claims לרופא
+2. שיעור אישור
+3. AVG amount</p>
+<h3>תחנות כוח</h3><p>Plants, Generators, FuelTypes, Production, Emissions:
+מצא תחנות ירוקות: הפקה &gt; 100K MWh, פליטות &lt; 0.5 טון/MWh, ב-3+ סוגי דלק.</p><pre dir="ltr"><code>WITH plant_stats AS (
+  SELECT 
+    g.plant_id,
+    SUM(p.mwh_produced) AS total_mwh,
+    SUM(e.tons_co2) AS total_emissions,
+    COUNT(DISTINCT g.fuel_type_id) AS fuel_variety
+  FROM Generators g
+  JOIN Production p ON p.generator_id = g.id
+  JOIN Emissions e ON e.generator_id = g.id
+  GROUP BY g.plant_id
+)
+SELECT 
+  p.name AS plant,
+  ps.total_mwh,
+  ps.total_emissions,
+  ROUND(CAST(ps.total_emissions AS REAL) / ps.total_mwh, 3) AS emissions_per_mwh,
+  ps.fuel_variety
+FROM Plants p
+JOIN plant_stats ps ON ps.plant_id = p.id
+WHERE ps.total_mwh &gt; 50000
+  AND CAST(ps.total_emissions AS REAL) / ps.total_mwh &lt; 0.5
+  AND ps.fuel_variety &gt;= 3
+ORDER BY emissions_per_mwh ASC;</code></pre><p><b>אתגר:</b>
+1. SUM mwh לתחנה
+2. SUM emissions / SUM mwh
+3. COUNT DISTINCT fuels</p>
+<h3>חוות סולאריות</h3><p>Farms, Sections, Panels, EnergyProduction, Faults:
+מצא חוות יעילות: 1MW+ הספק מותקן, 100+ פאנלים, ממוצע הפקה &gt; 80% מקסימום.</p><pre dir="ltr"><code>WITH farm_panels AS (
+  SELECT 
+    s.farm_id,
+    COUNT(DISTINCT p.id) AS panel_count,
+    AVG(ep.kwh_produced / p.max_kw) AS efficiency
+  FROM Sections s
+  JOIN Panels p ON p.section_id = s.id
+  JOIN EnergyProduction ep ON ep.panel_id = p.id
+  GROUP BY s.farm_id
+)
+SELECT 
+  f.name AS farm,
+  f.total_capacity_kw,
+  fp.panel_count,
+  ROUND(fp.efficiency * 100, 1) AS efficiency_pct
+FROM Farms f
+JOIN farm_panels fp ON fp.farm_id = f.id
+WHERE f.total_capacity_kw &gt;= 500
+  AND fp.panel_count &gt;= 50
+  AND fp.efficiency &gt;= 0.7
+ORDER BY efficiency_pct DESC;</code></pre><p><b>אתגר:</b>
+1. COUNT panels לחוה
+2. AVG production מול max
+3. capacity &gt;= 1000</p>
+<h3>אתגר מסטר: מערכת אנליטיקה רב-תחומית</h3><p>Companies, Employees, Departments, Projects, Performance:
+האתגר הסופי! מצא עובדי-עילית: הובילו פרויקטים ב-3+ מחלקות, ממוצע ציון &gt;= 90, עברו 2+ קידומים, לפחות 3 שנות ותק.</p><pre dir="ltr"><code>WITH emp_depts AS (
+  SELECT lead_id AS emp_id, COUNT(DISTINCT dept_id) AS depts_led
+  FROM Projects GROUP BY lead_id
+),
+emp_performance AS (
+  SELECT 
+    employee_id,
+    AVG(score) AS avg_score,
+    SUM(promoted) AS promotions
+  FROM Performance GROUP BY employee_id
+)
+SELECT 
+  e.name AS employee,
+  ed.depts_led,
+  ROUND(ep.avg_score, 1) AS avg_score,
+  ep.promotions,
+  ROUND((JULIANDAY('2024-10-01') - JULIANDAY(e.hired_at)) / 365.0, 1) AS years_tenure
+FROM Employees e
+JOIN emp_depts ed ON ed.emp_id = e.id
+JOIN emp_performance ep ON ep.employee_id = e.id
+WHERE ed.depts_led &gt;= 3
+  AND ep.avg_score &gt;= 90
+  AND ep.promotions &gt;= 2
+  AND JULIANDAY('2024-10-01') - JULIANDAY(e.hired_at) &gt;= 1095
+ORDER BY ep.avg_score DESC;</code></pre><p><b>אתגר סופי - 4 תנאים שונים:</b>
+1. פרויקטים ב-3+ מחלקות
+2. AVG ציון &gt;= 90
+3. מספר קידומים
+4. ותק &gt;= 3 שנים</p>
+<h3>חיזוי נטישה ב-Telecom - מודל סיכון רב-ממדי</h3><p>8 טבלאות Telecom: Customers, Lines, Plans, Calls, SMS, DataUsage, Bills, Payments.
+זהה לקוחות בסיכון גבוה לנטישה: (1) ירידה של 30%+ בשימוש (calls+sms+data) ב-3 חודשים אחרונים, (2) פיגור 2+ חודשים בתשלום, (3) שירות לקוחות פנה אליהם 5+ פעמים, (4) הם בתוכנית עליונה אבל שימוש נמוך מ-25% מהקצאה. דרג לפי ציון סיכון.</p><pre dir="ltr"><code>WITH usage_by_month AS (
+  SELECT l.customer_id, strftime('%Y-%m', x.dt) AS ym, SUM(x.units) AS total_usage
+  FROM Lines l
+  JOIN (
+    SELECT line_id, call_at AS dt, duration AS units FROM Calls
+    UNION ALL SELECT line_id, sms_at, 1 FROM SMS
+    UNION ALL SELECT line_id, day_at, mb_used FROM DataUsage
+  ) x ON x.line_id = l.id
+  GROUP BY l.customer_id, ym
+),
+usage_trend AS (
+  SELECT customer_id,
+         (SUM(CASE WHEN ym &gt;= strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END) * 1.0) /
+         NULLIF(SUM(CASE WHEN ym &lt; strftime('%Y-%m', date('now','-3 months')) THEN total_usage ELSE 0 END), 0) AS recent_ratio
+  FROM usage_by_month GROUP BY customer_id
+),
+overdue AS (
+  SELECT b.customer_id, COUNT(*) AS overdue_count
+  FROM Bills b LEFT JOIN Payments p ON p.bill_id = b.id
+  WHERE p.id IS NULL OR p.paid_at &gt; b.due_at
+  GROUP BY b.customer_id
+  HAVING COUNT(*) &gt;= 2
+),
+plan_usage AS (
+  SELECT l.customer_id, l.plan_id, pl.calls_quota,
+         SUM(c.duration) AS used_calls,
+         1.0 * SUM(c.duration) / pl.calls_quota AS usage_ratio
+  FROM Lines l JOIN Plans pl ON pl.id = l.plan_id
+  LEFT JOIN Calls c ON c.line_id = l.id
+  GROUP BY l.customer_id, l.plan_id
+  HAVING 1.0 * SUM(c.duration) / pl.calls_quota &lt; 0.25 AND pl.monthly_fee &gt;= 200
+)
+SELECT c.name,
+       ROUND(ut.recent_ratio, 2) AS usage_ratio,
+       o.overdue_count,
+       ROUND(pu.usage_ratio, 2) AS plan_usage,
+       (CASE WHEN ut.recent_ratio &lt; 0.7 THEN 30 ELSE 0 END +
+        CASE WHEN o.overdue_count &gt;= 2 THEN 25 ELSE 0 END +
+        CASE WHEN pu.usage_ratio &lt; 0.25 THEN 25 ELSE 0 END) AS risk_score
+FROM Customers c
+JOIN usage_trend ut ON ut.customer_id = c.id
+JOIN overdue o ON o.customer_id = c.id
+JOIN plan_usage pu ON pu.customer_id = c.id
+WHERE ut.recent_ratio &lt; 0.7
+ORDER BY risk_score DESC;</code></pre><p><b>4 תנאי סיכון + ציון משולב.</b> ירידה% בין periods, פיגורי תשלום, יחס שימוש לקיבולת.</p>
+<h3>ניתוח חולים בסיכון - מערכת בריאות</h3><p>8 טבלאות: Patients, Doctors, Appointments, Prescriptions, Diagnoses, Hospitals, InsuranceClaims, LabTests. מצא חולים בסיכון: (1) 3+ אבחנות כרוניות, (2) 5+ מרשמים פעילים, (3) ביקרו 4+ רופאים שונים ב-90 יום, (4) בדיקה חריגה בחודש האחרון, (5) תביעה ב-3 בתי חולים שונים השנה.</p><pre dir="ltr"><code>WITH chronic AS (
+  SELECT patient_id, COUNT(*) AS chronic_count
+  FROM Diagnoses WHERE is_chronic = 1
+  GROUP BY patient_id HAVING COUNT(*) &gt;= 3
+),
+active_rx AS (
+  SELECT patient_id, COUNT(*) AS rx_count
+  FROM Prescriptions WHERE status = 'active'
+  GROUP BY patient_id HAVING COUNT(*) &gt;= 5
+),
+many_docs AS (
+  SELECT patient_id, COUNT(DISTINCT doctor_id) AS doc_count
+  FROM Appointments
+  WHERE julianday('now') - julianday(visit_at) &lt;= 90
+  GROUP BY patient_id HAVING COUNT(DISTINCT doctor_id) &gt;= 4
+),
+abnormal AS (
+  SELECT DISTINCT patient_id FROM LabTests
+  WHERE (value &lt; normal_low OR value &gt; normal_high)
+    AND julianday('now') - julianday(test_at) &lt;= 30
+),
+multi_hosp AS (
+  SELECT patient_id, COUNT(DISTINCT hospital_id) AS hosp_count
+  FROM InsuranceClaims
+  WHERE strftime('%Y', claim_at) = strftime('%Y', 'now')
+  GROUP BY patient_id HAVING COUNT(DISTINCT hospital_id) &gt;= 3
+)
+SELECT p.name, c.chronic_count, r.rx_count, m.doc_count, mh.hosp_count
+FROM Patients p
+JOIN chronic c ON c.patient_id = p.id
+JOIN active_rx r ON r.patient_id = p.id
+JOIN many_docs m ON m.patient_id = p.id
+JOIN abnormal a ON a.patient_id = p.id
+JOIN multi_hosp mh ON mh.patient_id = p.id
+ORDER BY c.chronic_count + r.rx_count DESC;</code></pre><p><b>5 קריטריוני סיכון - 5 CTEs.</b> Date math לחישוב 90 יום, BETWEEN לבדיקות חריגות.</p>
+<h3>ניתוח מחסור ויעילות מלאי</h3><p>8 טבלאות retail: Stores, Products, Inventory, Sales, Customers, Suppliers, Categories, Returns. מצא חנויות+מוצרים בעייתיים: (1) פדיון/מלאי &gt; 5 (מחסור), (2) שיעור החזרות &gt; 10%, (3) ספק יחיד למוצר, (4) קטגוריה בירידה Q-o-Q, (5) פערים בין מלאי תיאורטי לפיזי.</p><pre dir="ltr"><code>WITH velocity AS (
+  SELECT s.store_id, s.product_id, SUM(s.qty) AS units_sold, AVG(i.qty_logical) AS avg_inv
+  FROM Sales s JOIN Inventory i ON i.store_id = s.store_id AND i.product_id = s.product_id
+  GROUP BY s.store_id, s.product_id
+  HAVING 1.0 * SUM(s.qty) / AVG(i.qty_logical) &gt; 5
+),
+return_rate AS (
+  SELECT s.store_id, s.product_id,
+         1.0 * COUNT(r.id) / COUNT(s.id) AS ret_pct
+  FROM Sales s LEFT JOIN Returns r ON r.sale_id = s.id
+  GROUP BY s.store_id, s.product_id
+  HAVING COUNT(r.id) * 1.0 / COUNT(s.id) &gt; 0.10
+),
+single_supplier AS (
+  SELECT p.id AS product_id FROM Products p
+  GROUP BY p.id HAVING COUNT(DISTINCT p.supplier_id) = 1
+),
+shrinkage AS (
+  SELECT store_id, product_id, qty_logical - qty_physical AS shrink
+  FROM Inventory WHERE qty_logical &gt; qty_physical
+)
+SELECT st.name AS store, p.name AS product,
+       v.units_sold, ROUND(rr.ret_pct * 100, 1) AS return_pct,
+       sh.shrink AS missing_units
+FROM velocity v
+JOIN Stores st ON st.id = v.store_id
+JOIN Products p ON p.id = v.product_id
+JOIN return_rate rr ON rr.store_id = v.store_id AND rr.product_id = v.product_id
+JOIN single_supplier ss ON ss.product_id = v.product_id
+LEFT JOIN shrinkage sh ON sh.store_id = v.store_id AND sh.product_id = v.product_id
+ORDER BY v.units_sold DESC;</code></pre><p><b>Multi-criteria + shrinkage analysis.</b> Returns / Sales ratio, single supplier count.</p>
+<h3>ניתוח רווחיות מסעדה</h3><p>8 טבלאות מסעדה: Restaurants, Menus, Items, Orders, Customers, Waiters, Tables, Payments. דרג מלצרים: (1) ממוצע טיפ %, (2) ערך הזמנה ממוצע, (3) זמן שולחן ממוצע, (4) שיעור tip &gt; 15%, (5) הזמנות חוזרות של אותו לקוח.</p><pre dir="ltr"><code>WITH waiter_perf AS (
+  SELECT w.id, w.name,
+         AVG(p.amount) AS avg_order,
+         AVG(1.0 * p.tip / p.amount) AS avg_tip_pct,
+         AVG((julianday(o.closed_at) - julianday(o.opened_at)) * 24 * 60) AS avg_minutes,
+         1.0 * SUM(CASE WHEN p.tip / p.amount &gt; 0.15 THEN 1 ELSE 0 END) / COUNT(*) AS high_tip_rate,
+         COUNT(DISTINCT o.customer_id) AS unique_custs,
+         COUNT(*) AS total_orders
+  FROM Waiters w
+  JOIN Orders o ON o.waiter_id = w.id
+  JOIN Payments p ON p.order_id = o.id
+  GROUP BY w.id, w.name
+)
+SELECT name,
+       ROUND(avg_order, 1) AS avg_order_value,
+       ROUND(avg_tip_pct * 100, 1) AS avg_tip_pct,
+       ROUND(avg_minutes, 0) AS avg_table_minutes,
+       ROUND(high_tip_rate * 100, 1) AS high_tip_rate_pct,
+       total_orders,
+       unique_custs,
+       (total_orders - unique_custs) AS repeat_visits
+FROM waiter_perf
+ORDER BY avg_tip_pct DESC;</code></pre><p><b>Waiter performance: tips, ticket size, table time, repeat customers.</b></p>
+<h3>ניתוח שוק נדל"ן רב-משתני</h3><p>8 טבלאות נדל"ן: Properties, Agents, Buyers, Sellers, Listings, Offers, Closings, Mortgages. דרג סוכנים: (1) ערך עסקאות סגורות, (2) ימים ממוצעים על השוק, (3) שיעור הצעות → סגירות, (4) מספר קונים unique, (5) פיצול לפי אזור גיאוגרפי.</p><pre dir="ltr"><code>WITH agent_stats AS (
+  SELECT a.id, a.name,
+         COUNT(DISTINCT cl.id) AS deals_closed,
+         SUM(cl.final_price) AS total_value,
+         AVG(julianday(cl.closed_at) - julianday(l.listed_at)) AS avg_dom,
+         1.0 * COUNT(DISTINCT cl.id) / COUNT(DISTINCT o.id) AS close_rate,
+         COUNT(DISTINCT o.buyer_id) AS unique_buyers
+  FROM Agents a
+  JOIN Listings l ON l.agent_id = a.id
+  LEFT JOIN Offers o ON o.listing_id = l.id
+  LEFT JOIN Closings cl ON cl.offer_id = o.id
+  GROUP BY a.id, a.name
+)
+SELECT name,
+       deals_closed,
+       total_value,
+       ROUND(avg_dom, 1) AS avg_days_on_market,
+       ROUND(close_rate * 100, 1) AS close_rate_pct,
+       unique_buyers
+FROM agent_stats
+WHERE deals_closed &gt; 0
+ORDER BY total_value DESC;</code></pre><p><b>Real estate agent KPIs.</b> Closing value, DOM (days on market), close rate.</p>
+<h3>ניתוח בחירות רב-מחוזי</h3><p>8 טבלאות בחירות: Candidates, Votes, Voters, PollingStations, Districts, Parties, Results, Observers. מצא: לכל מחוז את המועמד המנצח, ההפרש מהמועמד הבא, אחוז הצבעה, מספר מחוזות שבהם המפלגה ניצחה, פערים ימינה/שמאלה.</p><pre dir="ltr"><code>WITH district_ranks AS (
+  SELECT r.district_id, r.candidate_id, r.vote_count,
+         ROW_NUMBER() OVER (PARTITION BY r.district_id ORDER BY r.vote_count DESC) AS rank,
+         LEAD(r.vote_count) OVER (PARTITION BY r.district_id ORDER BY r.vote_count DESC) AS next_count,
+         SUM(r.vote_count) OVER (PARTITION BY r.district_id) AS total_votes
+  FROM Results r
+)
+SELECT d.name AS district,
+       c.name AS winner,
+       p.name AS party,
+       p.side,
+       dr.vote_count,
+       dr.vote_count - COALESCE(dr.next_count, 0) AS margin,
+       ROUND(100.0 * dr.total_votes / d.eligible_voters, 1) AS turnout_pct
+FROM district_ranks dr
+JOIN Districts d ON d.id = dr.district_id
+JOIN Candidates c ON c.id = dr.candidate_id
+JOIN Parties p ON p.id = c.party_id
+WHERE dr.rank = 1
+ORDER BY margin DESC;</code></pre><p><b>Per-district winner + margin via Window functions.</b></p>
+<h3>מודל סיכון אשראי מתקדם - 10 טבלאות</h3><p>10 טבלאות בנקאיות מלאות: Customers, Accounts, Loans, Payments, Collateral, CreditScores, Transactions, Branches, Officers, RiskFlags. חשב Credit Risk Score ללקוחות: (1) DTI ratio (חוב/הכנסה) &gt; 40%, (2) 3+ פיגורי תשלום ב-6 חודשים, (3) דירוג אשראי ירד ב-50+ נקודות שנה, (4) ביטחונות בערך נמוך מההלוואה, (5) 2+ דגלי סיכון פעילים, (6) עברו לסניף חדש פעמיים. דרג top-N עם score משוקלל.</p><pre dir="ltr"><code>WITH dti AS (
+  SELECT l.customer_id, SUM(l.principal) AS total_debt, c.annual_income,
+         1.0 * SUM(l.principal) / NULLIF(c.annual_income, 0) AS dti_ratio
+  FROM Loans l JOIN Customers c ON c.id = l.customer_id
+  WHERE l.status = 'active'
+  GROUP BY l.customer_id, c.annual_income
+  HAVING 1.0 * SUM(l.principal) / NULLIF(c.annual_income, 0) &gt; 0.4
+),
+late_payments AS (
+  SELECT l.customer_id, COUNT(*) AS late_count
+  FROM Payments p JOIN Loans l ON l.id = p.loan_id
+  WHERE (p.paid_at IS NULL OR julianday(p.paid_at) - julianday(p.due_at) &gt; 7)
+    AND julianday('now') - julianday(p.due_at) &lt;= 180
+  GROUP BY l.customer_id
+  HAVING COUNT(*) &gt;= 3
+),
+credit_drop AS (
+  SELECT customer_id,
+         MAX(score) - MIN(score) AS drop_amount
+  FROM CreditScores
+  WHERE julianday('now') - julianday(recorded_at) &lt;= 365
+  GROUP BY customer_id
+  HAVING MAX(score) - MIN(score) &gt;= 50
+),
+under_collat AS (
+  SELECT l.customer_id
+  FROM Loans l LEFT JOIN Collateral c ON c.loan_id = l.id
+  GROUP BY l.customer_id, l.id
+  HAVING SUM(COALESCE(c.value, 0)) &lt; l.principal
+),
+active_flags AS (
+  SELECT customer_id FROM RiskFlags WHERE status = 'active'
+  GROUP BY customer_id HAVING COUNT(*) &gt;= 2
+),
+branch_changes AS (
+  SELECT customer_id, COUNT(DISTINCT branch_id) AS branch_count
+  FROM Accounts
+  GROUP BY customer_id
+  HAVING COUNT(DISTINCT branch_id) &gt;= 2
+)
+SELECT c.name,
+       ROUND(d.dti_ratio * 100, 1) AS dti_pct,
+       lp.late_count,
+       cd.drop_amount AS credit_drop,
+       af.customer_id IS NOT NULL AS has_flags,
+       (CASE WHEN d.dti_ratio &gt; 0.4 THEN 20 ELSE 0 END +
+        CASE WHEN lp.late_count &gt;= 3 THEN 20 ELSE 0 END +
+        CASE WHEN cd.drop_amount &gt;= 50 THEN 20 ELSE 0 END +
+        CASE WHEN uc.customer_id IS NOT NULL THEN 15 ELSE 0 END +
+        CASE WHEN af.customer_id IS NOT NULL THEN 15 ELSE 0 END +
+        CASE WHEN bc.branch_count &gt;= 2 THEN 10 ELSE 0 END) AS risk_score
+FROM Customers c
+JOIN dti d ON d.customer_id = c.id
+JOIN late_payments lp ON lp.customer_id = c.id
+JOIN credit_drop cd ON cd.customer_id = c.id
+LEFT JOIN under_collat uc ON uc.customer_id = c.id
+LEFT JOIN active_flags af ON af.customer_id = c.id
+LEFT JOIN branch_changes bc ON bc.customer_id = c.id
+ORDER BY risk_score DESC;</code></pre><p><b>6 קריטריוני סיכון + ציון משוקלל.</b> 6 CTEs מורכבים. DTI = SUM(loans) / income. Credit drop = current - previous via LAG window.</p>
+<h3>אופטימיזציית שרשרת אספקה - 10 טבלאות</h3><p>10 טבלאות supply chain: Suppliers, Products, RawMaterials, Factories, Warehouses, Shipments, Orders, Customers, Routes, QualityChecks. נתח: (1) ספקים אמינים (on-time &gt;= 95%), (2) חומרי גלם עם איכות נמוכה, (3) מפעלים עם yield &gt; 95%, (4) מסלולי שילוח עם עיכובים, (5) מלאי בסיכון (מתחת מינימום), (6) Cost per unit לפי שרשרת.</p><pre dir="ltr"><code>WITH supplier_perf AS (
+  SELECT s.id, s.name,
+         COUNT(sh.id) AS total_shipments,
+         1.0 * SUM(CASE WHEN sh.arrived_at &lt;= sh.expected_at THEN 1 ELSE 0 END) / COUNT(*) AS on_time_rate
+  FROM Suppliers s LEFT JOIN Shipments sh ON sh.supplier_id = s.id
+  GROUP BY s.id, s.name
+),
+quality_stats AS (
+  SELECT sh.supplier_id, AVG(qc.defect_rate) AS avg_defect
+  FROM Shipments sh JOIN QualityChecks qc ON qc.shipment_id = sh.id
+  GROUP BY sh.supplier_id
+),
+route_delays AS (
+  SELECT r.id, r.avg_days,
+         AVG(julianday(sh.arrived_at) - julianday(sh.expected_at)) AS avg_delay
+  FROM Routes r LEFT JOIN Shipments sh ON sh.route_id = r.id
+  GROUP BY r.id, r.avg_days
+)
+SELECT sp.name AS supplier,
+       sp.total_shipments,
+       ROUND(sp.on_time_rate * 100, 1) AS on_time_pct,
+       ROUND(qs.avg_defect * 100, 2) AS avg_defect_pct,
+       CASE 
+         WHEN sp.on_time_rate &gt;= 0.95 AND qs.avg_defect &lt; 0.05 THEN 'reliable'
+         WHEN sp.on_time_rate &gt;= 0.80 THEN 'acceptable'
+         ELSE 'problematic'
+       END AS rating
+FROM supplier_perf sp
+LEFT JOIN quality_stats qs ON qs.supplier_id = sp.id
+ORDER BY sp.on_time_rate DESC;</code></pre><p><b>Supply chain KPIs: reliability, quality, cost.</b> Multi-CTE על 10 טבלאות.</p>
+<h3>מערכת חינוך מקיפה - 10 טבלאות</h3><p>10 טבלאות: Schools, Students, Teachers, Classes, Subjects, Enrollments, Grades, Assignments, Submissions, Attendance. נתח: (1) מורים עם תוצאות חזקות (AVG ציון &gt; 85), (2) Top 10% תלמידים, (3) מקצועות בעייתיים (כשלון &gt; 20%), (4) שיעור הגשת מטלות לתלמיד, (5) קורלציה בין נוכחות לציון, (6) דירוג בתי ספר.</p><pre dir="ltr"><code>WITH teacher_perf AS (
+  SELECT t.id, t.name AS teacher,
+         s.name AS subject,
+         AVG(g.final_grade) AS avg_class_grade,
+         COUNT(DISTINCT g.student_id) AS students_count
+  FROM Teachers t
+  JOIN Classes cl ON cl.teacher_id = t.id
+  JOIN Subjects s ON s.id = t.subject_id
+  JOIN Enrollments e ON e.class_id = cl.id
+  JOIN Grades g ON g.student_id = e.student_id AND g.subject_id = s.id
+  GROUP BY t.id, t.name, s.name
+),
+student_overall AS (
+  SELECT st.id, st.name,
+         AVG(g.final_grade) AS gpa,
+         1.0 * SUM(att.present_count) / SUM(att.total_count) AS attendance_pct,
+         COUNT(sb.id) AS submitted_count
+  FROM Students st
+  LEFT JOIN Grades g ON g.student_id = st.id
+  LEFT JOIN Enrollments e ON e.student_id = st.id
+  LEFT JOIN Attendance att ON att.student_id = st.id AND att.class_id = e.class_id
+  LEFT JOIN Submissions sb ON sb.student_id = st.id
+  GROUP BY st.id, st.name
+),
+subject_difficulty AS (
+  SELECT s.name AS subject,
+         AVG(g.final_grade) AS avg_grade,
+         1.0 * SUM(CASE WHEN g.final_grade &lt; 60 THEN 1 ELSE 0 END) / COUNT(*) AS failure_rate
+  FROM Subjects s JOIN Grades g ON g.subject_id = s.id
+  GROUP BY s.name
+)
+SELECT 'student' AS row_type, so.name AS entity,
+       ROUND(so.gpa, 1) AS metric1,
+       ROUND(so.attendance_pct * 100, 1) AS metric2,
+       so.submitted_count AS metric3
+FROM student_overall so
+UNION ALL
+SELECT 'teacher', tp.teacher,
+       ROUND(tp.avg_class_grade, 1),
+       NULL, tp.students_count
+FROM teacher_perf tp
+ORDER BY row_type, metric1 DESC;</code></pre><p><b>Multi-metric education KPIs.</b> Teacher avg, student percentile, attendance correlation.</p>
+<h3>ניתוח תפעולי תעופה מלא - 10 טבלאות</h3><p>10 טבלאות חברת תעופה: Airlines, Airports, Aircraft, Flights, Crew, Passengers, Bookings, Tickets, Baggage, Incidents. נתח: (1) Load Factor לטיסה, (2) זמן on-time performance (OTP), (3) דירוג שביעות רצון נוסע, (4) צוות עם הכי הרבה תקלות, (5) ROI לכלי טיס.</p><pre dir="ltr"><code>WITH flight_stats AS (
+  SELECT f.id,
+         a.code AS from_code,
+         a2.code AS to_code,
+         f.scheduled_at,
+         (julianday(f.actual_at) - julianday(f.scheduled_at)) * 24 * 60 AS delay_minutes,
+         1.0 * COUNT(b.id) / ac.seats AS load_factor,
+         AVG(b.rating) AS avg_satisfaction,
+         SUM(t.price) AS revenue
+  FROM Flights f
+  JOIN Aircraft ac ON ac.id = f.aircraft_id
+  JOIN Airports a ON a.id = f.from_id
+  JOIN Airports a2 ON a2.id = f.to_id
+  LEFT JOIN Bookings b ON b.flight_id = f.id
+  LEFT JOIN Tickets t ON t.booking_id = b.id
+  GROUP BY f.id, a.code, a2.code, f.scheduled_at, f.actual_at, ac.seats
+),
+crew_incidents AS (
+  SELECT c.id, c.name, c.role,
+         COUNT(i.id) AS incident_count,
+         AVG(i.severity) AS avg_severity
+  FROM Crew c LEFT JOIN Incidents i ON i.crew_id = c.id
+  GROUP BY c.id, c.name, c.role
+)
+SELECT fs.from_code || '→' || fs.to_code AS route,
+       ROUND(fs.load_factor * 100, 1) AS load_pct,
+       ROUND(fs.delay_minutes, 0) AS delay_min,
+       CASE WHEN fs.delay_minutes &lt;= 15 THEN 'on_time' ELSE 'delayed' END AS otp_status,
+       ROUND(fs.avg_satisfaction, 2) AS satisfaction,
+       fs.revenue
+FROM flight_stats fs
+ORDER BY fs.revenue DESC;</code></pre><p><b>Aviation operations KPIs.</b> Load factor, OTP, satisfaction, aircraft ROI.</p>
+<h3>ניתוח רווחיות מסחר קריפטו - LIFO/FIFO</h3><p>8 טבלאות crypto: Users, Wallets, Coins, Orders, Trades, Deposits, Withdrawals, Fees. חשב running balance של כל מטבע, ויזהה משתמשים עם רווח מצטבר &gt; $10K מעסקת מטבע בודד. דורש Window Functions עם UNBOUNDED PRECEDING.</p><pre dir="ltr"><code>WITH coin_flows AS (
+  SELECT o.user_id, o.coin_id, t.traded_at,
+         CASE WHEN o.side='BUY' THEN t.qty ELSE -t.qty END AS qty_change,
+         CASE WHEN o.side='SELL' THEN t.qty * t.price ELSE -t.qty * t.price END AS cash_flow,
+         f.fee
+  FROM Orders o JOIN Trades t ON t.order_id = o.id
+  LEFT JOIN Fees f ON f.trade_id = t.id
+),
+running_pnl AS (
+  SELECT user_id, coin_id, traded_at,
+         SUM(qty_change) OVER (PARTITION BY user_id, coin_id ORDER BY traded_at
+                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cum_qty,
+         SUM(cash_flow - fee) OVER (PARTITION BY user_id, coin_id ORDER BY traded_at
+                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cum_pnl
+  FROM coin_flows
+)
+SELECT u.name, c.ticker, rp.traded_at,
+       ROUND(rp.cum_qty, 4) AS position,
+       ROUND(rp.cum_pnl, 2) AS realized_pnl
+FROM running_pnl rp
+JOIN Users u ON u.id = rp.user_id
+JOIN Coins c ON c.id = rp.coin_id
+WHERE rp.cum_pnl &gt; 0
+ORDER BY rp.cum_pnl DESC;</code></pre><p><b>Running balance per coin.</b> SUM() OVER (ORDER BY traded_at) for cumulative position.</p>
+<h3>חישוב חציון שכר לפי מחלקה</h3><p>8 טבלאות: Companies, Departments, Employees, Salaries, Roles, SalaryBands, Bonuses, Reviews. חשב חציון שכר לפי מחלקה (median, לא AVG). דרוש Window Functions עם NTILE או PERCENT_RANK.</p><pre dir="ltr"><code>WITH ranked_salaries AS (
+  SELECT e.dept_id, s.amount,
+         ROW_NUMBER() OVER (PARTITION BY e.dept_id ORDER BY s.amount) AS rn,
+         COUNT(*) OVER (PARTITION BY e.dept_id) AS cnt
+  FROM Employees e JOIN Salaries s ON s.employee_id = e.id
+),
+medians AS (
+  SELECT dept_id, AVG(amount) AS median_salary
+  FROM ranked_salaries
+  WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2)
+  GROUP BY dept_id
+)
+SELECT d.name AS department,
+       ROUND(m.median_salary, 0) AS median_salary,
+       (SELECT COUNT(*) FROM Employees WHERE dept_id = d.id) AS emp_count
+FROM medians m JOIN Departments d ON d.id = m.dept_id
+ORDER BY m.median_salary DESC;</code></pre><p><b>Median = middle value.</b> ROW_NUMBER + COUNT to find middle row(s).</p>
+<h3>תנועה גבוהה באצטדיון - 3+ ימים רצופים</h3><p>8 טבלאות אירועים: Stadiums, Events, Tickets, Attendees, Sections, Sponsors, Concessions, Staff. מצא 3+ ימים רצופים עם תפוסה &gt;= 80%. Window functions + Gaps &amp; Islands.</p><pre dir="ltr"><code>WITH daily_occupancy AS (
+  SELECT date(e.event_at) AS day, e.stadium_id,
+         COUNT(t.id) AS tickets_sold,
+         s.capacity,
+         1.0 * COUNT(t.id) / s.capacity AS occupancy_rate
+  FROM Events e
+  JOIN Tickets t ON t.event_id = e.id
+  JOIN Stadiums s ON s.id = e.stadium_id
+  GROUP BY date(e.event_at), e.stadium_id, s.capacity
+),
+high_traffic AS (
+  SELECT day, occupancy_rate,
+         ROW_NUMBER() OVER (ORDER BY day) AS rn,
+         date(julianday(day) - ROW_NUMBER() OVER (ORDER BY day)) AS grp
+  FROM daily_occupancy
+  WHERE occupancy_rate &gt;= 0.0008
+)
+SELECT grp AS streak_id, MIN(day) AS streak_start, MAX(day) AS streak_end,
+       COUNT(*) AS streak_days
+FROM high_traffic
+GROUP BY grp
+HAVING COUNT(*) &gt;= 3
+ORDER BY streak_days DESC;</code></pre><p><b>Daily occupancy + consecutive identification via Gaps &amp; Islands.</b></p>
+<h3>ניתוח שעות שיא לאופניים שיתופיים</h3><p>8 טבלאות bike sharing: Bikes, Stations, Users, Rides, Memberships, Maintenance, Issues, Payments. מצא תחנות עם 80%+ ניצולת בשעות 7-9 בבוקר.</p><pre dir="ltr"><code>WITH peak_hour_rides AS (
+  SELECT from_station, COUNT(*) AS peak_rides
+  FROM Rides
+  WHERE CAST(strftime('%H', started_at) AS INTEGER) BETWEEN 7 AND 9
+  GROUP BY from_station
+),
+station_utilization AS (
+  SELECT s.id, s.name, s.dock_count, 
+         COALESCE(phr.peak_rides, 0) AS peak_rides,
+         1.0 * COALESCE(phr.peak_rides, 0) / s.dock_count AS utilization
+  FROM Stations s LEFT JOIN peak_hour_rides phr ON phr.from_station = s.id
+)
+SELECT name, dock_count, peak_rides, ROUND(utilization * 100, 1) AS util_pct
+FROM station_utilization
+WHERE utilization &gt;= 0.1
+ORDER BY utilization DESC;</code></pre><p><b>Filter by hour + aggregate per station.</b></p>
+<h3>חישוב מס פרוגרסיבי - מדרגות</h3><p>8 טבלאות מס: Taxpayers, Incomes, Deductions, TaxBrackets, Filings, Payments, Refunds, Audits. חשב מס פרוגרסיבי לפי מדרגות. דורש מדרגות מס מטבלה ו-CASE לוגי.</p><pre dir="ltr"><code>WITH taxable_income AS (
+  SELECT t.id, t.name, t.year,
+         (SELECT SUM(amount) FROM Incomes WHERE taxpayer_id = t.id) -
+         COALESCE((SELECT SUM(amount) FROM Deductions WHERE taxpayer_id = t.id), 0) AS net_income
+  FROM Taxpayers t
+),
+tax_per_bracket AS (
+  SELECT ti.id, ti.name, ti.net_income,
+         tb.min_income, tb.max_income, tb.rate,
+         CASE
+           WHEN ti.net_income &lt;= tb.min_income THEN 0
+           WHEN ti.net_income &lt; tb.max_income THEN (ti.net_income - tb.min_income) * tb.rate
+           ELSE (tb.max_income - tb.min_income) * tb.rate
+         END AS tax_owed
+  FROM taxable_income ti
+  CROSS JOIN TaxBrackets tb
+  WHERE tb.year = ti.year
+)
+SELECT name, net_income, ROUND(SUM(tax_owed), 0) AS total_tax,
+       ROUND(100.0 * SUM(tax_owed) / net_income, 1) AS effective_rate_pct
+FROM tax_per_bracket
+GROUP BY id, name, net_income
+ORDER BY total_tax DESC;</code></pre><p><b>Progressive tax = sum of (income in bracket × rate) for each bracket.</b></p>
+<h3>N-th הגבוה ביותר בכל מחלקה</h3><p>8 טבלאות: Companies, Departments, Employees, Salaries, Bonuses, Stocks, Benefits, Reviews. מצא את העובד שמשלב את ה-3 הגבוה ביותר בכל מחלקה (שכר+בונוס+מניות). השתמש ב-window functions.</p><pre dir="ltr"><code>WITH total_comp AS (
+  SELECT e.id, e.name, e.dept_id,
+         COALESCE(s.amount, 0) + COALESCE(b.amount, 0) + COALESCE(st.value, 0) AS total_comp
+  FROM Employees e
+  LEFT JOIN Salaries s ON s.employee_id = e.id
+  LEFT JOIN Bonuses b ON b.employee_id = e.id
+  LEFT JOIN Stocks st ON st.employee_id = e.id
+),
+ranked AS (
+  SELECT tc.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY total_comp DESC) AS rk
+  FROM total_comp tc
+)
+SELECT d.name AS department, r.name AS employee, r.total_comp, r.rk
+FROM ranked r JOIN Departments d ON d.id = r.dept_id
+WHERE r.rk = 3
+ORDER BY r.total_comp DESC;</code></pre><p><b>Total comp = salary + bonus + stocks. DENSE_RANK per dept.</b></p>
+<h3>ניתוח Stock Options - vesting schedule</h3><p>8 טבלאות: Employees, Grants, VestingSchedules, Exercises, Stocks, StockPrices, Departures, Distributions. חשב כמה אופציות vested לכל עובד היום + שווי נוכחי + רווח פוטנציאלי.</p><pre dir="ltr"><code>WITH vested_options AS (
+  SELECT g.id AS grant_id, g.employee_id, g.total_options, g.strike_price, g.stock_id,
+         SUM(vs.vest_pct) AS vested_pct
+  FROM Grants g
+  LEFT JOIN VestingSchedules vs ON vs.grant_id = g.id AND vs.vest_at &lt;= date('now')
+  GROUP BY g.id, g.employee_id, g.total_options, g.strike_price, g.stock_id
+),
+exercised AS (
+  SELECT grant_id, SUM(qty) AS exercised_qty FROM Exercises GROUP BY grant_id
+),
+current_prices AS (
+  SELECT stock_id, price FROM StockPrices
+  WHERE (stock_id, price_at) IN (SELECT stock_id, MAX(price_at) FROM StockPrices GROUP BY stock_id)
+)
+SELECT e.name,
+       v.total_options,
+       CAST(v.total_options * v.vested_pct AS INTEGER) AS vested,
+       COALESCE(ex.exercised_qty, 0) AS exercised,
+       CAST(v.total_options * v.vested_pct AS INTEGER) - COALESCE(ex.exercised_qty, 0) AS exercisable,
+       ROUND((cp.price - v.strike_price) * (CAST(v.total_options * v.vested_pct AS INTEGER) - COALESCE(ex.exercised_qty, 0)), 0) AS potential_value
+FROM Employees e
+JOIN vested_options v ON v.employee_id = e.id
+LEFT JOIN exercised ex ON ex.grant_id = v.grant_id
+JOIN current_prices cp ON cp.stock_id = v.stock_id
+ORDER BY potential_value DESC;</code></pre><p><b>Vested = SUM(vest_pct WHERE vest_at &lt;= today) × total_options.</b></p>
+<h3>ניתוח התקפות סייבר - תבניות חריגות</h3><p>8 טבלאות: Users, Logins, Devices, IPs, Locations, Alerts, Sessions, Activities. זהה לוגינים חשודים: (1) משתמש נכנס מ-3+ מדינות ביום, (2) 5+ failed logins תוך 10 דקות.</p><pre dir="ltr"><code>WITH multi_country AS (
+  SELECT l.user_id, date(l.logged_at) AS day,
+         COUNT(DISTINCT loc.country) AS country_count
+  FROM Logins l 
+  JOIN IPs ip ON ip.id = l.ip_id
+  JOIN Locations loc ON loc.id = ip.location_id
+  WHERE l.status = 'success'
+  GROUP BY l.user_id, date(l.logged_at)
+  HAVING COUNT(DISTINCT loc.country) &gt;= 3
+),
+brute_force AS (
+  SELECT l.user_id, MIN(l.logged_at) AS attack_start, COUNT(*) AS failed_count
+  FROM Logins l
+  WHERE l.status = 'failed'
+  GROUP BY l.user_id, strftime('%Y-%m-%d %H', l.logged_at), CAST(strftime('%M', l.logged_at) AS INTEGER) / 10
+  HAVING COUNT(*) &gt;= 5
+)
+SELECT u.name,
+       (SELECT day FROM multi_country WHERE user_id = u.id) AS multi_country_day,
+       (SELECT country_count FROM multi_country WHERE user_id = u.id) AS countries,
+       (SELECT failed_count FROM brute_force WHERE user_id = u.id) AS failed_logins
+FROM Users u
+WHERE u.id IN (SELECT user_id FROM multi_country)
+   OR u.id IN (SELECT user_id FROM brute_force)
+ORDER BY u.id;</code></pre><p><b>Multi-country logins + brute force detection.</b></p>
+<h3>ניתוח סקרים - הצלבת תשובות</h3><p>8 טבלאות: Surveys, Questions, Options, Respondents, Responses, Demographics, Channels, Segments. PIVOT - הראה התפלגות תשובות לשאלה לפי גיל וחתך מגדרי.</p><pre dir="ltr"><code>SELECT
+  CASE 
+    WHEN r.age &lt; 30 THEN '18-29'
+    WHEN r.age &lt; 50 THEN '30-49'
+    ELSE '50+'
+  END AS age_group,
+  r.gender,
+  COUNT(*) AS respondents,
+  SUM(CASE WHEN o.value = 'חיובי' THEN 1 ELSE 0 END) AS positive,
+  SUM(CASE WHEN o.value = 'שלילי' THEN 1 ELSE 0 END) AS negative,
+  SUM(CASE WHEN o.value = 'ניטרלי' THEN 1 ELSE 0 END) AS neutral
+FROM Respondents r
+JOIN Responses res ON res.respondent_id = r.id
+JOIN Options o ON o.id = res.option_id
+GROUP BY age_group, r.gender
+ORDER BY age_group, r.gender;</code></pre><p><b>PIVOT manually with CASE WHEN.</b></p>
+<h3>ניתוח חזיון YouTube - שעות שיא ובוסטים</h3><p>8 טבלאות video: Channels, Videos, Views, Watchers, Subscriptions, Likes, Comments, Recommendations. מצא וידאו שהגיע ל-Trending: 10K+ צפיות תוך 24 שעות, וצמיחה של 200% בין יומיים.</p><pre dir="ltr"><code>WITH daily_views AS (
+  SELECT v.id AS video_id, v.title, date(vw.watched_at) AS day,
+         COUNT(*) AS daily_count
+  FROM Videos v JOIN Views vw ON vw.video_id = v.id
+  GROUP BY v.id, v.title, date(vw.watched_at)
+),
+with_lag AS (
+  SELECT video_id, title, day, daily_count,
+         LAG(daily_count) OVER (PARTITION BY video_id ORDER BY day) AS prev_day,
+         1.0 * (daily_count - LAG(daily_count) OVER (PARTITION BY video_id ORDER BY day)) /
+              NULLIF(LAG(daily_count) OVER (PARTITION BY video_id ORDER BY day), 0) AS growth_pct
+  FROM daily_views
+)
+SELECT title, day, daily_count, prev_day,
+       ROUND(growth_pct * 100, 1) AS growth_pct
+FROM with_lag
+WHERE growth_pct &gt; 1.0
+ORDER BY growth_pct DESC;</code></pre><p><b>Day-over-day growth using LAG.</b></p>
+<h3>אופטימיזציית מסלול ליקוט במחסן</h3><p>8 טבלאות: Warehouses, Zones, Aisles, Shelves, Products, Inventory, Orders, OrderLines. מצא הזמנות שהפריטים בהן ב-5+ מסדרונות שונים - אלה הקשות לליקוט.</p><pre dir="ltr"><code>WITH order_aisles AS (
+  SELECT o.id AS order_id,
+         COUNT(DISTINCT a.id) AS unique_aisles,
+         COUNT(ol.id) AS total_items
+  FROM Orders o
+  JOIN OrderLines ol ON ol.order_id = o.id
+  JOIN Inventory inv ON inv.product_id = ol.product_id
+  JOIN Shelves sh ON sh.id = inv.shelf_id
+  JOIN Aisles a ON a.id = sh.aisle_id
+  GROUP BY o.id
+)
+SELECT order_id, total_items, unique_aisles,
+       ROUND(1.0 * unique_aisles / total_items, 2) AS spread_ratio,
+       CASE WHEN unique_aisles &gt;= 5 THEN 'complex'
+            WHEN unique_aisles &gt;= 3 THEN 'medium'
+            ELSE 'simple' END AS pick_difficulty
+FROM order_aisles
+ORDER BY unique_aisles DESC;</code></pre><p><b>Count distinct aisles per order via JOIN chain.</b></p>
+<h3>ניתוח חדר מיון - זמני המתנה לפי דחיפות</h3><p>8 טבלאות: Hospitals, ERDepts, Patients, Visits, Triages, Treatments, Doctors, Outcomes. חשב לכל רמת דחיפות (1-5) את זמן המתנה הממוצע, ומצא חריגות מ-SLA.</p><pre dir="ltr"><code>WITH wait_times AS (
+  SELECT v.id, v.patient_id, t.urgency,
+         (julianday(tr.started_at) - julianday(v.arrived_at)) * 24 * 60 AS wait_minutes,
+         CASE t.urgency
+           WHEN 1 THEN 5     -- immediate
+           WHEN 2 THEN 15
+           WHEN 3 THEN 30
+           WHEN 4 THEN 60
+           WHEN 5 THEN 120
+         END AS sla_minutes
+  FROM Visits v
+  JOIN Triages t ON t.visit_id = v.id
+  JOIN Treatments tr ON tr.visit_id = v.id
+)
+SELECT urgency,
+       COUNT(*) AS patients,
+       ROUND(AVG(wait_minutes), 1) AS avg_wait,
+       MAX(sla_minutes) AS sla,
+       SUM(CASE WHEN wait_minutes &gt; sla_minutes THEN 1 ELSE 0 END) AS sla_breached,
+       ROUND(100.0 * SUM(CASE WHEN wait_minutes &gt; sla_minutes THEN 1 ELSE 0 END) / COUNT(*), 1) AS breach_pct
+FROM wait_times
+GROUP BY urgency
+ORDER BY urgency;</code></pre><p><b>Wait time = treatment_started - arrived. Compare to SLA per urgency.</b></p>
+<h3>תכנון חתונה - אופטימיזציית ספקים</h3><p>8 טבלאות: Weddings, Vendors, Services, Bookings, Reviews, Budgets, Categories, Quotes. לכל חתונה - מצא את חבילת הספקים הזולה ביותר תוך עמידה בתקציב לכל קטגוריה.</p><pre dir="ltr"><code>WITH ranked_quotes AS (
+  SELECT q.wedding_id, q.vendor_id, v.name AS vendor, v.category_id, q.price,
+         b.max_amount AS budget_for_category,
+         ROW_NUMBER() OVER (PARTITION BY q.wedding_id, v.category_id ORDER BY q.price) AS price_rank,
+         AVG(r.stars) AS avg_rating
+  FROM Quotes q
+  JOIN Vendors v ON v.id = q.vendor_id
+  JOIN Budgets b ON b.wedding_id = q.wedding_id AND b.category_id = v.category_id
+  LEFT JOIN Reviews r ON r.vendor_id = v.id
+  WHERE q.price &lt;= b.max_amount
+  GROUP BY q.wedding_id, q.vendor_id, v.name, v.category_id, q.price, b.max_amount
+)
+SELECT w.couple,
+       c.name AS category,
+       rq.vendor AS recommended_vendor,
+       rq.price,
+       rq.budget_for_category,
+       ROUND(rq.avg_rating, 2) AS rating
+FROM ranked_quotes rq
+JOIN Weddings w ON w.id = rq.wedding_id
+JOIN Categories c ON c.id = rq.category_id
+WHERE rq.price_rank = 1
+ORDER BY rq.price DESC;</code></pre><p><b>For each category - cheapest vendor within budget. Window functions.</b></p>
+<h3>ניתוח רב-מכר בהוצאות לאור</h3><p>8 טבלאות: Publishers, Authors, Books, Editions, Sales, Royalties, Reviews, Reprints. מצא ספרים שהמכירות שלהם עלו ב-50%+ אחרי ביקורת חיובית. דורש זמני חיתוך.</p><pre dir="ltr"><code>WITH review_dates AS (
+  SELECT book_id, MIN(reviewed_at) AS first_review_at
+  FROM Reviews WHERE stars &gt;= 4
+  GROUP BY book_id
+),
+sales_before_after AS (
+  SELECT b.id, b.title, rd.first_review_at,
+         SUM(CASE WHEN s.sold_at &lt; rd.first_review_at THEN s.qty ELSE 0 END) AS sales_before,
+         SUM(CASE WHEN s.sold_at &gt;= rd.first_review_at THEN s.qty ELSE 0 END) AS sales_after
+  FROM Books b
+  JOIN review_dates rd ON rd.book_id = b.id
+  JOIN Sales s ON s.book_id = b.id
+  GROUP BY b.id, b.title, rd.first_review_at
+)
+SELECT title, first_review_at, sales_before, sales_after,
+       ROUND(100.0 * (sales_after - sales_before) / NULLIF(sales_before, 0), 1) AS growth_pct
+FROM sales_before_after
+WHERE 1.0 * (sales_after - sales_before) / NULLIF(sales_before, 0) &gt;= 0.5
+ORDER BY growth_pct DESC;</code></pre><p><b>Pre/post review sales comparison.</b></p>
+<h3>מכירות אומנות - זיהוי מגמות לפי תקופה</h3><p>8 טבלאות: Artists, Artworks, Auctions, Bids, Buyers, Sales, Provenance, Appraisals. מצא אומנים שערך עבודותיהם עלה ב-100%+ ב-5 שנים. השתמש ב-Window functions.</p><pre dir="ltr"><code>WITH artist_prices AS (
+  SELECT ar.id, ar.name,
+         AVG(CASE WHEN strftime('%Y', s.sold_at) &lt;= '2020' THEN s.final_price END) AS avg_old,
+         AVG(CASE WHEN strftime('%Y', s.sold_at) &gt;= '2023' THEN s.final_price END) AS avg_recent,
+         COUNT(s.id) AS total_sales
+  FROM Artists ar
+  JOIN Artworks aw ON aw.artist_id = ar.id
+  JOIN Sales s ON s.artwork_id = aw.id
+  GROUP BY ar.id, ar.name
+)
+SELECT name,
+       ROUND(avg_old, 0) AS avg_old_price,
+       ROUND(avg_recent, 0) AS avg_recent_price,
+       ROUND(100.0 * (avg_recent - avg_old) / NULLIF(avg_old, 0), 1) AS growth_pct,
+       total_sales
+FROM artist_prices
+WHERE 1.0 * (avg_recent - avg_old) / NULLIF(avg_old, 0) &gt;= 1.0
+ORDER BY growth_pct DESC;</code></pre><p><b>Avg price by artist over time periods.</b></p>
+<h3>סוכנות רכב - אינדקס תקופת מכירה</h3><p>8 טבלאות: Dealerships, Cars, Models, Customers, Sales, TestDrives, FinancingDeals, Services. חשב Days on Lot ממוצע, ומצא דגמים שצריך לתת להם הנחה.</p><pre dir="ltr"><code>WITH car_status AS (
+  SELECT m.make || ' ' || m.model_name AS model,
+         c.vin, c.arrived_at,
+         s.sold_at,
+         CASE 
+           WHEN s.sold_at IS NULL THEN julianday('now') - julianday(c.arrived_at)
+           ELSE julianday(s.sold_at) - julianday(c.arrived_at)
+         END AS days_on_lot,
+         CASE WHEN s.sold_at IS NULL THEN 'in_stock' ELSE 'sold' END AS status
+  FROM Cars c
+  JOIN Models m ON m.id = c.model_id
+  LEFT JOIN Sales s ON s.car_id = c.id
+)
+SELECT model,
+       COUNT(*) AS total_cars,
+       SUM(CASE WHEN status = 'sold' THEN 1 ELSE 0 END) AS sold,
+       SUM(CASE WHEN status = 'in_stock' THEN 1 ELSE 0 END) AS in_stock,
+       ROUND(AVG(days_on_lot), 1) AS avg_days_on_lot,
+       CASE
+         WHEN AVG(days_on_lot) &gt; 60 THEN 'discount_recommended'
+         WHEN AVG(days_on_lot) &gt; 30 THEN 'monitor'
+         ELSE 'fast_mover'
+       END AS recommendation
+FROM car_status
+GROUP BY model
+ORDER BY avg_days_on_lot DESC;</code></pre><p><b>Days on lot = sold_at - arrived_at. Identify slow movers.</b></p>
+<h3>טורנירי E-sports - מודל דירוג Elo</h3><p>8 טבלאות: Tournaments, Teams, Players, Matches, Maps, Rounds, Sponsors, Prizes. דרג קבוצות לפי ה-Elo Score המעודכן אחרי כל משחק.</p><pre dir="ltr"><code>WITH team_results AS (
+  SELECT team_id, 
+         SUM(CASE WHEN won = 1 THEN 1 ELSE 0 END) AS wins,
+         SUM(CASE WHEN won = 0 THEN 1 ELSE 0 END) AS losses
+  FROM (
+    SELECT team_a AS team_id, CASE WHEN winner = team_a THEN 1 ELSE 0 END AS won FROM Matches
+    UNION ALL
+    SELECT team_b, CASE WHEN winner = team_b THEN 1 ELSE 0 END FROM Matches
+  )
+  GROUP BY team_id
+)
+SELECT t.name,
+       COALESCE(tr.wins, 0) AS wins,
+       COALESCE(tr.losses, 0) AS losses,
+       t.base_elo + COALESCE(tr.wins, 0) * 30 - COALESCE(tr.losses, 0) * 30 AS updated_elo,
+       RANK() OVER (ORDER BY t.base_elo + COALESCE(tr.wins, 0) * 30 - COALESCE(tr.losses, 0) * 30 DESC) AS rank
+FROM Teams t LEFT JOIN team_results tr ON tr.team_id = t.id
+ORDER BY rank;</code></pre><p><b>Win/loss aggregation + Elo-like score.</b></p>
+<h3>שירות שליחויות - חישוב נתיב אופטימלי</h3><p>8 טבלאות: Couriers, Vehicles, Packages, Pickups, Deliveries, Routes, Customers, ServiceLevels. מצא שליחים יעילים: יחס חבילה לק"מ גבוה, on-time &gt; 95%.</p><pre dir="ltr"><code>WITH delivery_stats AS (
+  SELECT c.id AS courier_id, c.name,
+         COUNT(d.id) AS packages_delivered,
+         SUM(d.km_driven) AS total_km,
+         SUM(CASE 
+           WHEN (julianday(d.delivered_at) - julianday(pk.picked_at)) * 24 &lt;= sl.max_hours THEN 1
+           ELSE 0
+         END) AS on_time_count
+  FROM Couriers c
+  JOIN Deliveries d ON d.courier_id = c.id
+  JOIN Packages p ON p.id = d.package_id
+  JOIN ServiceLevels sl ON sl.id = p.service_id
+  JOIN Pickups pk ON pk.package_id = p.id
+  GROUP BY c.id, c.name
+)
+SELECT name,
+       packages_delivered,
+       ROUND(total_km, 1) AS total_km,
+       ROUND(1.0 * packages_delivered / NULLIF(total_km, 0), 2) AS packages_per_km,
+       on_time_count,
+       ROUND(100.0 * on_time_count / packages_delivered, 1) AS on_time_pct
+FROM delivery_stats
+ORDER BY packages_per_km DESC;</code></pre><p><b>Efficiency: packages per km, on-time %.</b></p>
+<h3>מעקב חיות בר - דפוסי הגירה</h3><p>8 טבלאות: Species, Animals, Habitats, Trackings, Sightings, Researchers, Migrations, WeatherData. מצא חיות שעברו 3+ aboveats שונים בשנה - הגרים פעילים.</p><pre dir="ltr"><code>WITH animal_movements AS (
+  SELECT a.id, a.tag_id, s.name AS species,
+         COUNT(DISTINCT t.habitat_id) AS habitats_visited,
+         MIN(t.tracked_at) AS first_sighting,
+         MAX(t.tracked_at) AS last_sighting,
+         COUNT(t.id) AS total_trackings
+  FROM Animals a
+  JOIN Species s ON s.id = a.species_id
+  JOIN Trackings t ON t.animal_id = a.id
+  WHERE strftime('%Y', t.tracked_at) = '2024'
+  GROUP BY a.id, a.tag_id, s.name
+)
+SELECT tag_id, species, habitats_visited, total_trackings,
+       first_sighting, last_sighting,
+       CAST(julianday(last_sighting) - julianday(first_sighting) AS INTEGER) AS travel_span_days,
+       CASE WHEN habitats_visited &gt;= 3 THEN 'active_migrator' ELSE 'resident' END AS status
+FROM animal_movements
+ORDER BY habitats_visited DESC;</code></pre><p><b>Count distinct habitats per animal in a year.</b></p>
+<h3>מסחר מטבעות - זיהוי Pairs רווחיים</h3><p>8 טבלאות: Traders, Accounts, Currencies, Pairs, Rates, Trades, Stops, Profits. חשב Win Rate, רווח ממוצע, Risk/Reward לכל סוחר.</p><pre dir="ltr"><code>WITH trader_perf AS (
+  SELECT t.id, t.name,
+         COUNT(tr.id) AS total_trades,
+         SUM(CASE WHEN pr.profit &gt; 0 THEN 1 ELSE 0 END) AS wins,
+         SUM(CASE WHEN pr.profit &lt; 0 THEN 1 ELSE 0 END) AS losses,
+         AVG(CASE WHEN pr.profit &gt; 0 THEN pr.profit END) AS avg_win,
+         AVG(CASE WHEN pr.profit &lt; 0 THEN ABS(pr.profit) END) AS avg_loss,
+         SUM(pr.profit) AS net_pnl
+  FROM Traders t
+  JOIN Accounts a ON a.trader_id = t.id
+  JOIN Trades tr ON tr.account_id = a.id
+  JOIN Profits pr ON pr.trade_id = tr.id
+  GROUP BY t.id, t.name
+)
+SELECT name, total_trades, wins, losses,
+       ROUND(100.0 * wins / total_trades, 1) AS win_rate_pct,
+       ROUND(avg_win, 1) AS avg_win,
+       ROUND(avg_loss, 1) AS avg_loss,
+       ROUND(avg_win / NULLIF(avg_loss, 0), 2) AS risk_reward_ratio,
+       net_pnl
+FROM trader_perf
+ORDER BY net_pnl DESC;</code></pre><p><b>Per trader: win rate, avg profit/loss, R/R.</b></p>
+<h3>Coursera - שיעור השלמת קורסים לפי מסלול</h3><p>8 טבלאות: Courses, Modules, Students, Enrollments, Progress, Quizzes, Submissions, Certificates. חשב Funnel: enrolled→started→completed→certified. דרך drop-off לכל שלב.</p><pre dir="ltr"><code>WITH course_funnel AS (
+  SELECT c.id, c.title,
+         COUNT(DISTINCT e.id) AS enrolled,
+         COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM Progress WHERE enrollment_id = e.id) THEN e.id END) AS started,
+         COUNT(DISTINCT CASE WHEN (SELECT COUNT(*) FROM Progress WHERE enrollment_id = e.id) &gt;= 
+                              (SELECT COUNT(*) FROM Modules WHERE course_id = c.id) / 2 THEN e.id END) AS halfway,
+         COUNT(DISTINCT CASE WHEN (SELECT COUNT(*) FROM Progress WHERE enrollment_id = e.id) &gt;= 
+                              (SELECT COUNT(*) FROM Modules WHERE course_id = c.id) THEN e.id END) AS completed,
+         COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM Certificates WHERE enrollment_id = e.id) THEN e.id END) AS certified
+  FROM Courses c JOIN Enrollments e ON e.course_id = c.id
+  GROUP BY c.id, c.title
+)
+SELECT title, enrolled, started, halfway, completed, certified,
+       ROUND(100.0 * started / enrolled, 1) AS start_pct,
+       ROUND(100.0 * completed / enrolled, 1) AS completion_pct,
+       ROUND(100.0 * certified / enrolled, 1) AS cert_pct
+FROM course_funnel;</code></pre><p><b>Funnel: enrolled → started → halfway → completed → certified.</b></p>
+<h3>עמותה - ניתוח תורמים ויעילות מסעות</h3><p>8 טבלאות: Charities, Donors, Donations, Campaigns, Beneficiaries, Grants, Events, Expenses. דרג קמפיינים לפי יחס תרומות/הוצאות (ROI), זהה תורמים גדולים שעצרו לתרום.</p><pre dir="ltr"><code>WITH campaign_roi AS (
+  SELECT c.id, c.name,
+         SUM(d.amount) AS donations,
+         (SELECT SUM(amount) FROM Expenses WHERE campaign_id = c.id) AS expenses,
+         SUM(d.amount) - COALESCE((SELECT SUM(amount) FROM Expenses WHERE campaign_id = c.id), 0) AS net
+  FROM Campaigns c LEFT JOIN Donations d ON d.campaign_id = c.id
+  GROUP BY c.id, c.name
+),
+lapsed_donors AS (
+  SELECT d.id, d.name,
+         SUM(don.amount) AS lifetime_giving,
+         MAX(don.donated_at) AS last_donation,
+         julianday('now') - julianday(MAX(don.donated_at)) AS days_since_last
+  FROM Donors d JOIN Donations don ON don.donor_id = d.id
+  GROUP BY d.id, d.name
+  HAVING julianday('now') - julianday(MAX(don.donated_at)) &gt; 180 AND SUM(don.amount) &gt;= 5000
+)
+SELECT 'campaign' AS type, cr.name, cr.donations, cr.expenses, cr.net AS metric
+FROM campaign_roi cr
+UNION ALL
+SELECT 'lapsed_donor', ld.name, ld.lifetime_giving, NULL, ld.days_since_last
+FROM lapsed_donors ld
+ORDER BY type, metric DESC;</code></pre><p><b>Campaign ROI + lapsed donor detection.</b></p>
+<h3>אישור הלוואות - מודל החלטה אוטומטי</h3><p>8 טבלאות: Applicants, Applications, IncomeProofs, Debts, CreditHistory, Properties, Approvals, Conditions. בנה מודל החלטה: אישור אוטומטי לפי 5 קריטריונים.</p><pre dir="ltr"><code>WITH applicant_metrics AS (
+  SELECT a.id, a.name,
+         app.amount,
+         ip.monthly_income,
+         COALESCE(d.monthly_payment, 0) AS debt_payment,
+         1.0 * (COALESCE(d.monthly_payment, 0) + app.amount/240) / ip.monthly_income AS dti,
+         ch.score AS credit_score,
+         COALESCE(p.value, 0) AS collateral
+  FROM Applicants a
+  JOIN Applications app ON app.applicant_id = a.id
+  JOIN IncomeProofs ip ON ip.applicant_id = a.id
+  LEFT JOIN Debts d ON d.applicant_id = a.id
+  JOIN CreditHistory ch ON ch.applicant_id = a.id
+  LEFT JOIN Properties p ON p.applicant_id = a.id
+)
+SELECT name, amount,
+       monthly_income,
+       ROUND(dti, 2) AS dti_ratio,
+       credit_score,
+       collateral,
+       CASE 
+         WHEN credit_score &gt;= 650 AND dti &lt; 0.4 AND collateral &gt;= amount / 2 THEN 'auto_approve'
+         WHEN credit_score &gt;= 600 AND dti &lt; 0.5 THEN 'manual_review'
+         ELSE 'reject'
+       END AS decision
+FROM applicant_metrics
+ORDER BY decision;</code></pre><p><b>5 conditions: income, DTI, credit, age, collateral.</b></p>
+<h3>מכירה פומבית - מחיר שני (Second-Price)</h3><p>8 טבלאות: Auctions, Items, Bidders, Bids, Wins, Categories, Payments, Reserves. חשב לכל פריט את ההצעה הזוכה והשנייה - מודל second-price.</p><pre dir="ltr"><code>WITH ranked_bids AS (
+  SELECT i.id AS item_id, i.title, b.bidder_id, b.amount,
+         ROW_NUMBER() OVER (PARTITION BY i.id ORDER BY b.amount DESC) AS rk
+  FROM Items i JOIN Bids b ON b.item_id = i.id
+)
+SELECT title,
+       MAX(CASE WHEN rk = 1 THEN amount END) AS winning_bid,
+       MAX(CASE WHEN rk = 2 THEN amount END) AS second_price,
+       MAX(CASE WHEN rk = 1 THEN amount END) - MAX(CASE WHEN rk = 2 THEN amount END) AS spread
+FROM ranked_bids
+WHERE rk &lt;= 2
+GROUP BY title;</code></pre><p><b>Window function: top 2 bids per item.</b></p>
+<h3>ניתוח שליחויות - יעילות שעות שיא</h3><p>8 טבלאות: Cities, Drivers, Orders, Deliveries, Items, Vehicles, Routes, Payments. השווה זמני משלוח בשעות שיא (12-14, 18-20) vs רגילות.</p><pre dir="ltr"><code>SELECT
+  CASE WHEN CAST(strftime('%H', o.placed_at) AS INTEGER) IN (12,13,14,18,19,20) THEN 'peak' ELSE 'off_peak' END AS time_slot,
+  COUNT(*) AS orders,
+  ROUND(AVG((julianday(d.delivered_at) - julianday(o.placed_at)) * 24 * 60), 1) AS avg_delivery_min
+FROM Orders o JOIN Deliveries d ON d.order_id = o.id
+GROUP BY time_slot
+ORDER BY time_slot;</code></pre><p><b>Peak vs off-peak delivery times.</b></p>
+<h3>Cohort עונתי - מכירות גלידה לפי טמפ'</h3><p>8 טבלאות: Stores, Products, Sales, Weather, Customers, Receipts, Categories, Inventory. מצא קורלציה בין טמפ' למכירות.</p><pre dir="ltr"><code>SELECT 
+  CASE 
+    WHEN w.temp_c &lt; 20 THEN 'cold'
+    WHEN w.temp_c &lt; 28 THEN 'mild'
+    ELSE 'hot'
+  END AS temp_range,
+  COUNT(*) AS days,
+  ROUND(AVG(s.qty), 1) AS avg_sales
+FROM Sales s JOIN Weather w ON w.weather_at = s.sold_at
+GROUP BY temp_range
+ORDER BY avg_sales DESC;</code></pre><p><b>Bin temps, calc avg sales.</b></p>
+<h3>Email Funnel - Sent→Opened→Clicked→Converted</h3><p>8 טבלאות: Subscribers, Lists, Campaigns, Emails, Opens, Clicks, Unsubscribes, Conversions. חשב funnel: שלח→פתח→לחץ→המיר.</p><pre dir="ltr"><code>SELECT c.name,
+  COUNT(DISTINCT e.id) AS sent,
+  COUNT(DISTINCT o.email_id) AS opened,
+  COUNT(DISTINCT cl.email_id) AS clicked,
+  COUNT(DISTINCT con.email_id) AS converted,
+  ROUND(100.0 * COUNT(DISTINCT o.email_id) / COUNT(DISTINCT e.id), 1) AS open_rate,
+  ROUND(100.0 * COUNT(DISTINCT cl.email_id) / COUNT(DISTINCT o.email_id), 1) AS ctr,
+  ROUND(100.0 * COUNT(DISTINCT con.email_id) / COUNT(DISTINCT cl.email_id), 1) AS conv_rate
+FROM Campaigns c
+JOIN Emails e ON e.campaign_id = c.id
+LEFT JOIN Opens o ON o.email_id = e.id
+LEFT JOIN Clicks cl ON cl.email_id = e.id
+LEFT JOIN Conversions con ON con.email_id = e.id
+GROUP BY c.id, c.name;</code></pre><p><b>Email funnel metrics.</b></p>
+<h3>תוכנית הפניות - ROI מצטבר</h3><p>8 טבלאות: Users, Referrals, Rewards, Orders, Conversions, Channels, Bonuses, Campaigns. חשב Lifetime Value של משתמשים שהופנו לעומת אורגניים.</p><pre dir="ltr"><code>SELECT c.name AS channel,
+  COUNT(DISTINCT u.id) AS users,
+  ROUND(SUM(o.total) / COUNT(DISTINCT u.id), 1) AS avg_ltv,
+  SUM(o.total) AS total_revenue
+FROM Channels c
+JOIN Users u ON u.channel_id = c.id
+JOIN Orders o ON o.user_id = u.id
+GROUP BY c.id, c.name
+ORDER BY avg_ltv DESC;</code></pre><p><b>LTV comparison: referred vs organic.</b></p>
+<h3>אחוז חזרה אחרי שחרור (Readmission)</h3><p>8 טבלאות: Patients, Admissions, Discharges, Diagnoses, Doctors, Wards, Medications, Followups. מצא דיאגנוזות עם 30%+ readmission תוך 30 יום.</p><pre dir="ltr"><code>WITH readmits AS (
+  SELECT a1.patient_id, d1.discharged_at, a2.admitted_at,
+    julianday(a2.admitted_at) - julianday(d1.discharged_at) AS days_to_readmit,
+    (SELECT icd_code FROM Diagnoses WHERE admission_id = a1.id LIMIT 1) AS initial_dx
+  FROM Admissions a1
+  JOIN Discharges d1 ON d1.admission_id = a1.id
+  JOIN Admissions a2 ON a2.patient_id = a1.patient_id AND a2.admitted_at &gt; d1.discharged_at
+  WHERE julianday(a2.admitted_at) - julianday(d1.discharged_at) &lt;= 30
+)
+SELECT initial_dx,
+  COUNT(*) AS readmissions,
+  (SELECT COUNT(*) FROM Admissions a JOIN Diagnoses d ON d.admission_id = a.id WHERE d.icd_code = readmits.initial_dx) AS total_admissions,
+  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM Admissions a JOIN Diagnoses d ON d.admission_id = a.id WHERE d.icd_code = readmits.initial_dx), 1) AS readmit_pct
+FROM readmits
+GROUP BY initial_dx
+ORDER BY readmit_pct DESC;</code></pre><p><b>Readmission within 30 days of discharge.</b></p>
+<h3>Newsletter - ניתוח אי-הסכמה</h3><p>8 טבלאות: Subscribers, Lists, Sends, Opens, Unsubscribes, Replies, Tags, Segments. מצא קמפיינים עם שיעור unsubscribe &gt; 2%.</p><pre dir="ltr"><code>SELECT subject AS campaign,
+  COUNT(*) AS sent,
+  (SELECT COUNT(*) FROM Unsubscribes WHERE send_id IN (SELECT id FROM Sends WHERE subject = s.subject)) AS unsubs,
+  ROUND(100.0 * (SELECT COUNT(*) FROM Unsubscribes WHERE send_id IN (SELECT id FROM Sends WHERE subject = s.subject)) / COUNT(*), 1) AS unsub_pct
+FROM Sends s
+GROUP BY subject
+HAVING 100.0 * (SELECT COUNT(*) FROM Unsubscribes WHERE send_id IN (SELECT id FROM Sends WHERE subject = s.subject)) / COUNT(*) &gt; 2
+ORDER BY unsub_pct DESC;</code></pre><p><b>Unsubscribe rate per campaign.</b></p>
+<h3>ספרייה - ניתוח פיגורים והפסדים</h3><p>8 טבלאות: Books, Members, Loans, Returns, Fines, Reservations, Branches, Inventory. מצא ספרים שעוברים פיגור הכי הרבה.</p><pre dir="ltr"><code>SELECT b.title,
+  COUNT(l.id) AS loans,
+  SUM(CASE WHEN r.returned_at &gt; l.due_at THEN 1 ELSE 0 END) AS late_returns,
+  ROUND(AVG(CASE WHEN r.returned_at &gt; l.due_at THEN julianday(r.returned_at) - julianday(l.due_at) END), 1) AS avg_days_late,
+  SUM(COALESCE(f.amount, 0)) AS total_fines
+FROM Books b
+JOIN Loans l ON l.book_id = b.id
+LEFT JOIN Returns r ON r.loan_id = l.id
+LEFT JOIN Fines f ON f.loan_id = l.id
+GROUP BY b.id, b.title
+HAVING SUM(CASE WHEN r.returned_at &gt; l.due_at THEN 1 ELSE 0 END) &gt; 0
+ORDER BY avg_days_late DESC;</code></pre><p><b>Days late per loan, aggregated per book.</b></p>
+<h3>מערכת רישוי - זמני המתנה למסמכים</h3><p>8 טבלאות: Citizens, Applications, Documents, Reviewers, Statuses, Appointments, Approvals, Fees. חשב זמני עיבוד ממוצעים לפי סוג מסמך.</p><pre dir="ltr"><code>SELECT d.dtype,
+  COUNT(a.id) AS applications,
+  ROUND(AVG(julianday(ap.approved_at) - julianday(a.submitted_at)), 1) AS avg_days,
+  MIN(julianday(ap.approved_at) - julianday(a.submitted_at)) AS min_days,
+  MAX(julianday(ap.approved_at) - julianday(a.submitted_at)) AS max_days
+FROM Documents d
+JOIN Applications a ON a.doc_id = d.id
+JOIN Approvals ap ON ap.application_id = a.id
+GROUP BY d.id, d.dtype
+ORDER BY avg_days DESC;</code></pre><p><b>Days from submission to approval per doc type.</b></p>
+<h3>שוק שכירויות - ניתוח מחירים לפי שכונה</h3><p>8 טבלאות: Properties, Neighborhoods, Listings, Tenants, Leases, Payments, Inspections, Owners. חשב מחיר שכירות חציוני לפי שכונה.</p><pre dir="ltr"><code>WITH ranked AS (
+  SELECT n.id, n.name, l.rent_price,
+    ROW_NUMBER() OVER (PARTITION BY n.id ORDER BY l.rent_price) AS rn,
+    COUNT(*) OVER (PARTITION BY n.id) AS cnt
+  FROM Neighborhoods n
+  JOIN Properties p ON p.neighborhood_id = n.id
+  JOIN Listings l ON l.property_id = p.id
+)
+SELECT name AS neighborhood,
+  cnt AS listings,
+  ROUND(AVG(rent_price), 0) AS avg_rent,
+  ROUND(AVG(CASE WHEN rn IN ((cnt+1)/2, (cnt+2)/2) THEN rent_price END), 0) AS median_rent
+FROM ranked
+GROUP BY id, name, cnt
+ORDER BY median_rent DESC;</code></pre><p><b>Median price per neighborhood.</b></p>
+<h3>מערכת Escrow - אישור עסקאות</h3><p>8 טבלאות: Users, Escrows, Deposits, Releases, Disputes, Conditions, Verifications, Fees. מצא עסקאות שמוחזקות &gt; 30 ימים ללא שחרור.</p><pre dir="ltr"><code>SELECT e.id, e.amount, e.created_at,
+  julianday('now') - julianday(e.created_at) AS days_held,
+  (SELECT 1 FROM Disputes WHERE escrow_id = e.id) AS has_dispute,
+  CASE WHEN julianday('now') - julianday(e.created_at) &gt; 30 THEN 'overdue' ELSE 'ok' END AS status
+FROM Escrows e
+LEFT JOIN Releases r ON r.escrow_id = e.id
+WHERE r.id IS NULL
+ORDER BY days_held DESC;</code></pre><p><b>Held escrows without release.</b></p>
+<h3>DRM - זיהוי שיתוף סיסמאות</h3><p>8 טבלאות: Accounts, Profiles, Devices, Sessions, Locations, Streams, Plans, Alerts. זהה חשבונות עם sessions מ-3+ ערים שונות באותו יום.</p><pre dir="ltr"><code>SELECT a.email,
+  date(s.started_at) AS day,
+  COUNT(DISTINCT s.location_id) AS unique_cities,
+  COUNT(s.id) AS sessions
+FROM Accounts a
+JOIN Sessions s ON s.account_id = a.id
+GROUP BY a.id, a.email, date(s.started_at)
+HAVING COUNT(DISTINCT s.location_id) &gt;= 3
+ORDER BY unique_cities DESC;</code></pre><p><b>Distinct locations per account per day.</b></p>
+<h3>אולמות חתונה - תפוסה והכנסה</h3><p>8 טבלאות: Venues, Halls, Bookings, Events, Packages, Caterers, Payments, Reviews. דרג אולמות לפי הכנסה וניצולת.</p><pre dir="ltr"><code>SELECT v.name, h.id AS hall, h.capacity,
+  COUNT(b.id) AS events,
+  SUM(p.amount) AS revenue,
+  ROUND(AVG(1.0 * e.guest_count / h.capacity), 2) AS avg_utilization,
+  ROUND(AVG(r.stars), 1) AS avg_rating
+FROM Venues v
+JOIN Halls h ON h.venue_id = v.id
+JOIN Bookings b ON b.hall_id = h.id
+JOIN Events e ON e.booking_id = b.id
+JOIN Payments p ON p.booking_id = b.id
+LEFT JOIN Reviews r ON r.booking_id = b.id
+GROUP BY v.id, v.name, h.id, h.capacity
+ORDER BY revenue DESC;</code></pre><p><b>Revenue + utilization per hall.</b></p>
+<h3>מוניות - ניתוח רישיון לפי רווחיות</h3><p>8 טבלאות: Medallions, Drivers, Trips, Fares, Tips, Expenses, Maintenance, Loans. חשב ROI לכל רישיון מונית.</p><pre dir="ltr"><code>SELECT m.number,
+  m.purchase_price,
+  COALESCE((SELECT SUM(amount) FROM Fares WHERE trip_id IN (SELECT id FROM Trips WHERE driver_id IN (SELECT id FROM Drivers WHERE medallion_id = m.id))), 0) AS fare_revenue,
+  COALESCE((SELECT SUM(amount) FROM Tips WHERE trip_id IN (SELECT id FROM Trips WHERE driver_id IN (SELECT id FROM Drivers WHERE medallion_id = m.id))), 0) AS tip_revenue,
+  COALESCE((SELECT SUM(amount) FROM Expenses WHERE medallion_id = m.id), 0) AS total_expenses,
+  COALESCE((SELECT SUM(cost) FROM Maintenance WHERE medallion_id = m.id), 0) AS maintenance_costs
+FROM Medallions m
+ORDER BY fare_revenue DESC;</code></pre><p><b>Revenue - expenses per medallion.</b></p>
+<h3>ניתוח השקעות - דיוורסיפיקציה תיקים</h3><p>8 טבלאות: Investors, Portfolios, Holdings, Stocks, Sectors, Prices, Trades, Performance. חשב יחס concentration לכל תיק - כמה מטריקות סקטור.</p><pre dir="ltr"><code>WITH portfolio_sectors AS (
+  SELECT p.id AS pf_id, s.name AS sector,
+    SUM(h.qty * pr.price) AS sector_value
+  FROM Portfolios p
+  JOIN Holdings h ON h.portfolio_id = p.id
+  JOIN Stocks st ON st.id = h.stock_id
+  JOIN Sectors s ON s.id = st.sector_id
+  JOIN Prices pr ON pr.stock_id = st.id
+  GROUP BY p.id, s.name
+),
+totals AS (
+  SELECT pf_id, SUM(sector_value) AS total
+  FROM portfolio_sectors GROUP BY pf_id
+),
+ranked AS (
+  SELECT ps.pf_id, ps.sector, ps.sector_value, t.total,
+    ROW_NUMBER() OVER (PARTITION BY ps.pf_id ORDER BY ps.sector_value DESC) AS rk
+  FROM portfolio_sectors ps JOIN totals t ON t.pf_id = ps.pf_id
+)
+SELECT i.name AS investor, r.sector AS top_sector,
+  ROUND(100.0 * r.sector_value / r.total, 1) AS concentration_pct,
+  CASE WHEN r.sector_value / r.total &gt; 0.7 THEN 'concentrated' ELSE 'diversified' END AS status
+FROM ranked r
+JOIN Portfolios p ON p.id = r.pf_id
+JOIN Investors i ON i.id = p.investor_id
+WHERE r.rk = 1
+ORDER BY concentration_pct DESC;</code></pre><p><b>Sector concentration: top sector / total value.</b></p>
+<h3>ביטוח חיים - חישוב פרמיה לפי גיל וסיכון</h3><p>8 טבלאות: Customers, Policies, Riders, Beneficiaries, Premiums, Claims, MedicalHistory, RiskFactors. חשב פרמיה לפי טבלת תמותה.</p><pre dir="ltr"><code>SELECT c.name,
+  2024 - c.birth_year AS age,
+  c.gender,
+  COALESCE((SELECT COUNT(*) FROM MedicalHistory WHERE customer_id = c.id), 0) AS health_issues,
+  COALESCE((SELECT COUNT(*) FROM RiskFactors WHERE customer_id = c.id), 0) AS risk_factors,
+  p.coverage,
+  ROUND(p.coverage * 0.0001 * (2024 - c.birth_year) * 
+        CASE c.gender WHEN 'M' THEN 1.1 ELSE 1.0 END *
+        (1 + 0.5 * COALESCE((SELECT COUNT(*) FROM MedicalHistory WHERE customer_id = c.id), 0)) *
+        (1 + 0.3 * COALESCE((SELECT COUNT(*) FROM RiskFactors WHERE customer_id = c.id), 0)), 0) AS calculated_premium,
+  pr.monthly AS current_premium
+FROM Customers c
+JOIN Policies p ON p.customer_id = c.id
+JOIN Premiums pr ON pr.policy_id = p.id
+ORDER BY calculated_premium DESC;</code></pre><p><b>Premium calc: base + age + gender + risk factors.</b></p>
+<h3>אטרקציות תיירות - דירוג לפי טווח גילים</h3><p>8 טבלאות: Attractions, Visitors, Visits, Tickets, Reviews, Photos, Tags, Cities. מצא אטרקציות פופולריות בכל קבוצת גיל.</p><pre dir="ltr"><code>WITH age_groups AS (
+  SELECT v.id AS visitor_id, a.id AS attraction_id, a.name,
+    CASE WHEN v.age &lt; 18 THEN 'child'
+         WHEN v.age &lt; 40 THEN 'adult' ELSE 'senior' END AS age_group
+  FROM Visitors v JOIN Visits vis ON vis.visitor_id=v.id
+  JOIN Attractions a ON a.id = vis.attraction_id
+),
+ranked AS (
+  SELECT age_group, name, COUNT(*) AS visits,
+    DENSE_RANK() OVER (PARTITION BY age_group ORDER BY COUNT(*) DESC) AS rk
+  FROM age_groups GROUP BY age_group, name
+)
+SELECT age_group, name, visits FROM ranked WHERE rk = 1 ORDER BY age_group;</code></pre><p><b>Top attraction per age group via DENSE_RANK.</b></p>
+<h3>מערכת שעות - זיהוי קונפליקטים</h3><p>8 טבלאות: Schools, Teachers, Subjects, Classes, Rooms, Schedules, Students, Enrollments. זהה התנגשויות - אותה שעה, אותו מורה/חדר.</p><pre dir="ltr"><code>SELECT t.name AS teacher, s1.day_of_week, s1.hour,
+  COUNT(*) AS conflict_count,
+  GROUP_CONCAT(s1.class_id) AS class_ids
+FROM Schedules s1
+JOIN Teachers t ON t.id = s1.teacher_id
+GROUP BY s1.teacher_id, s1.day_of_week, s1.hour
+HAVING COUNT(*) &gt; 1
+UNION
+SELECT 'ROOM_' || r.name, s1.day_of_week, s1.hour,
+  COUNT(*),
+  GROUP_CONCAT(s1.class_id)
+FROM Schedules s1
+JOIN Rooms r ON r.id = s1.room_id
+GROUP BY s1.room_id, s1.day_of_week, s1.hour
+HAVING COUNT(*) &gt; 1;</code></pre><p><b>Find teacher/room booked twice same time.</b></p>
+<h3>Live Concert - ניתוח שביעות רצון</h3><p>8 טבלאות: Artists, Concerts, Venues, Tickets, Buyers, Reviews, Setlists, MerchSales. מצא קונצרטים עם NPS גבוה (promoters - detractors).</p><pre dir="ltr"><code>SELECT c.concert_at,
+  COUNT(r.id) AS responses,
+  SUM(CASE WHEN r.score &gt;= 9 THEN 1 ELSE 0 END) AS promoters,
+  SUM(CASE WHEN r.score &lt;= 6 THEN 1 ELSE 0 END) AS detractors,
+  ROUND(100.0 * (SUM(CASE WHEN r.score &gt;= 9 THEN 1 ELSE 0 END) - 
+                  SUM(CASE WHEN r.score &lt;= 6 THEN 1 ELSE 0 END)) / COUNT(r.id), 1) AS nps
+FROM Concerts c JOIN Reviews r ON r.concert_id = c.id
+GROUP BY c.id, c.concert_at
+ORDER BY nps DESC;</code></pre><p><b>NPS = % promoters (9-10) - % detractors (0-6).</b></p>
+<h3>תביעות ביטוח רפואי - חריגות חיוב</h3><p>8 טבלאות: Patients, Policies, Providers, Visits, Claims, Codes, Payments, Audits. מצא חיובים גבוהים מ-3σ של אותו קוד CPT.</p><pre dir="ltr"><code>WITH code_stats AS (
+  SELECT code_id, AVG(amount) AS avg_amt,
+    AVG(amount * amount) - AVG(amount) * AVG(amount) AS variance
+  FROM Claims GROUP BY code_id
+)
+SELECT cd.code, c.amount, cs.avg_amt,
+  ROUND(cs.avg_amt + 3 * (cs.variance * 1.0), 1) AS upper_threshold,
+  CASE WHEN c.amount &gt; cs.avg_amt * 2 THEN 'outlier' ELSE 'normal' END AS status
+FROM Claims c
+JOIN Codes cd ON cd.id = c.code_id
+JOIN code_stats cs ON cs.code_id = c.code_id
+WHERE c.amount &gt; cs.avg_amt * 2
+ORDER BY c.amount DESC;</code></pre><p><b>Outliers via avg + 3*stddev.</b></p>
+<h3>אימון אישי - חישוב מדדי התקדמות</h3><p>8 טבלאות: Clients, Coaches, Workouts, Sessions, Measurements, Goals, Equipment, Programs. חשב % שיפור במשקל, BMI, ופעימות לבן.</p><pre dir="ltr"><code>WITH first_last AS (
+  SELECT client_id,
+    (SELECT weight FROM Measurements WHERE client_id = m.client_id ORDER BY measured_at LIMIT 1) AS first_weight,
+    (SELECT weight FROM Measurements WHERE client_id = m.client_id ORDER BY measured_at DESC LIMIT 1) AS last_weight,
+    (SELECT bmi FROM Measurements WHERE client_id = m.client_id ORDER BY measured_at LIMIT 1) AS first_bmi,
+    (SELECT bmi FROM Measurements WHERE client_id = m.client_id ORDER BY measured_at DESC LIMIT 1) AS last_bmi
+  FROM Measurements m GROUP BY client_id
+)
+SELECT c.name,
+  fl.first_weight, fl.last_weight,
+  ROUND(100.0 * (fl.last_weight - fl.first_weight) / fl.first_weight, 1) AS weight_change_pct,
+  fl.first_bmi, fl.last_bmi,
+  ROUND(fl.last_bmi - fl.first_bmi, 1) AS bmi_change
+FROM Clients c JOIN first_last fl ON fl.client_id = c.id
+ORDER BY weight_change_pct;</code></pre><p><b>First vs latest measurement % change.</b></p>
+<h3>ניתוח 5G - תפוסת תאים לפי שעה</h3><p>8 טבלאות: Cells, Sectors, Sites, Users, Traffic, Bandwidth, Handovers, Alarms. זהה שעות שיא לפי תא ועומס &gt; 80%.</p><pre dir="ltr"><code>SELECT c.id AS cell_id, strftime('%H', t.traffic_at) AS hour,
+  SUM(t.mb_used) AS total_mb,
+  c.capacity_mb,
+  ROUND(100.0 * SUM(t.mb_used) / c.capacity_mb, 1) AS utilization
+FROM Cells c JOIN Traffic t ON t.cell_id = c.id
+GROUP BY c.id, c.capacity_mb, strftime('%H', t.traffic_at)
+HAVING SUM(t.mb_used) * 1.0 / c.capacity_mb &gt; 0.4
+ORDER BY utilization DESC;</code></pre><p><b>Hour utilization &gt; 80%.</b></p>
+<h3>ניתוח מבוססת תפקיד - עלות מול תפוקה</h3><p>8 טבלאות: Employees, Roles, Salaries, Tasks, Performance, Projects, TimeEntries, Bonuses. חשב Cost/Output Ratio לכל תפקיד.</p><pre dir="ltr"><code>SELECT r.title,
+  COUNT(DISTINCT e.id) AS employees,
+  SUM(s.amount) AS total_salary,
+  SUM(t.hours * p.value / 200) AS contribution,
+  ROUND(SUM(t.hours * p.value / 200) / SUM(s.amount), 2) AS output_per_dollar
+FROM Roles r
+JOIN Employees e ON e.role_id = r.id
+JOIN Salaries s ON s.employee_id = e.id
+JOIN Tasks t ON t.employee_id = e.id
+JOIN Projects p ON p.id = t.project_id
+GROUP BY r.id, r.title
+ORDER BY output_per_dollar DESC;</code></pre><p><b>Project value / total salary cost per role.</b></p>
+<h3>Cart Abandonment - שלבי נטישה</h3><p>8 טבלאות: Users, Sessions, Carts, CartItems, Checkouts, Payments, Abandonments, Reminders. זהה את השלב שלקוחות עוזבים הכי הרבה.</p><pre dir="ltr"><code>SELECT stage,
+  COUNT(*) AS abandonments,
+  ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM Carts), 1) AS pct_of_carts
+FROM Abandonments
+GROUP BY stage
+ORDER BY abandonments DESC;</code></pre><p><b>Count abandonments by stage.</b></p>
+<h3>פלאש סייל - מהירות מכירה</h3><p>8 טבלאות: Sales_Events, Products, Inventory, Orders, Items, Discounts, Customers, Notifications. מצא flash-sales שנמכרו תוך פחות משעה.</p><pre dir="ltr"><code>SELECT se.name,
+  se.started_at,
+  MAX(o.ordered_at) AS last_order,
+  (SELECT SUM(qty) FROM Items i JOIN Orders o2 ON o2.id = i.order_id WHERE o2.event_id = se.id) AS sold,
+  (SELECT qty FROM Inventory WHERE event_id = se.id LIMIT 1) AS allocated,
+  ROUND((julianday(MAX(o.ordered_at)) - julianday(se.started_at)) * 24 * 60, 1) AS sold_in_minutes
+FROM Sales_Events se JOIN Orders o ON o.event_id = se.id
+GROUP BY se.id, se.name, se.started_at;</code></pre><p><b>Sold out time vs event start.</b></p>
+<h3>Game Balance - דרגות שמובילות לחזרה</h3><p>8 טבלאות: Players, Levels, Sessions, Deaths, PowerUps, Quests, Achievements, Difficulty. זהה רמות עם churn rate &gt; 50%.</p><pre dir="ltr"><code>WITH level_stats AS (
+  SELECT l.num,
+    COUNT(DISTINCT s.player_id) AS attempted,
+    COUNT(DISTINCT (SELECT s2.player_id FROM Sessions s2 JOIN Levels l2 ON l2.id = s2.level_id WHERE l2.num = l.num + 1 AND s2.player_id = s.player_id)) AS completed
+  FROM Levels l JOIN Sessions s ON s.level_id = l.id
+  GROUP BY l.id, l.num
+)
+SELECT num AS level,
+  attempted, completed,
+  ROUND(100.0 * (attempted - completed) / attempted, 1) AS churn_pct
+FROM level_stats
+WHERE 1.0 * (attempted - completed) / attempted &gt; 0.5
+ORDER BY churn_pct DESC;</code></pre><p><b>Players started level vs reached next level.</b></p>
+<h3>OEE - Overall Equipment Effectiveness</h3><p>8 טבלאות: Plants, Machines, Shifts, Production, Downtime, Quality, Operators, Standards. חשב OEE = Availability × Performance × Quality.</p><pre dir="ltr"><code>SELECT m.name,
+  ROUND(1.0 * SUM(s.actual_minutes) / SUM(s.planned_minutes), 3) AS availability,
+  ROUND(1.0 * SUM(p.units) / SUM(p.standard_rate), 3) AS performance,
+  ROUND(1.0 * SUM(q.good_units) / SUM(q.total_units), 3) AS quality,
+  ROUND(
+    (1.0 * SUM(s.actual_minutes) / SUM(s.planned_minutes)) *
+    (1.0 * SUM(p.units) / SUM(p.standard_rate)) *
+    (1.0 * SUM(q.good_units) / SUM(q.total_units)), 3) AS oee
+FROM Machines m
+JOIN Shifts s ON s.machine_id = m.id
+JOIN Production p ON p.shift_id = s.id
+JOIN Quality q ON q.production_id = p.id
+GROUP BY m.id, m.name;</code></pre><p><b>OEE = (actual/planned) * (units/ideal) * (good/total).</b></p>
+<h3>ביטוח בריאות - תביעות מתואמות</h3><p>8 טבלאות: Policies, Members, Claims, Providers, Diagnoses, Treatments, Bills, Approvals. מצא תביעות זהות מ-2 מבטחים = הונאה אפשרית.</p><pre dir="ltr"><code>SELECT m.name AS member, c1.service_at,
+  t.name AS treatment, COUNT(DISTINCT c1.policy_id) AS policies_claimed
+FROM Claims c1
+JOIN Policies p ON p.id = c1.policy_id
+JOIN Members m ON m.id = p.member_id
+JOIN Treatments t ON t.id = c1.treatment_id
+GROUP BY m.id, m.name, c1.service_at, t.name, c1.treatment_id
+HAVING COUNT(DISTINCT c1.policy_id) &gt; 1
+ORDER BY policies_claimed DESC;</code></pre><p><b>Same member + service date + treatment, 2+ policies.</b></p>
+<h3>מועד ב' - תלמידים שכשלו ב-2+ קורסים</h3><p>8 טבלאות: Students, Courses, Enrollments, Exams, Grades, Resits, Schedules, Tutoring. מצא תלמידים שצריכים מועד ב' ב-2+ קורסים.</p><pre dir="ltr"><code>WITH failed AS (
+  SELECT e.student_id, COUNT(*) AS fail_count, GROUP_CONCAT(c.name) AS failed_courses
+  FROM Enrollments e JOIN Grades g ON g.enrollment_id = e.id
+  JOIN Courses c ON c.id = e.course_id
+  WHERE g.grade &lt; 60
+  GROUP BY e.student_id
+)
+SELECT s.name, f.fail_count, f.failed_courses
+FROM Students s JOIN failed f ON f.student_id = s.id
+WHERE f.fail_count &gt;= 2
+ORDER BY f.fail_count DESC;</code></pre><p><b>Students with 2+ failed courses (grade &lt; 60).</b></p>
+<h3>פוקר - דירוג שחקנים לפי Hand Win Rate</h3><p>8 טבלאות: Players, Tables, Sessions, Hands, Bets, Showdowns, Tournaments, Cashouts. דרג שחקנים לפי % Hands שזכו.</p><pre dir="ltr"><code>SELECT p.name,
+  COUNT(h.id) AS hands_played,
+  SUM(h.won) AS hands_won,
+  ROUND(100.0 * SUM(h.won) / COUNT(h.id), 1) AS win_rate,
+  SUM(h.amount) AS net_profit
+FROM Players p
+JOIN Sessions s ON s.player_id = p.id
+JOIN Hands h ON h.session_id = s.id
+GROUP BY p.id, p.name
+ORDER BY win_rate DESC;</code></pre><p><b>Win % per player.</b></p>
+<h3>אתגר מסכם - 315 שאלות SQL בעברית!</h3><p>8 טבלאות: Categories, Questions, Tags, Difficulties, Topics, Solvers, Submissions, Achievements. חשב סטטיסטיקות סופיות של האתר.</p><pre dir="ltr"><code>SELECT 
+  (SELECT COUNT(*) FROM Questions) AS total_questions,
+  (SELECT COUNT(DISTINCT category_id) FROM Questions) AS categories,
+  (SELECT AVG(tables_count) FROM Questions) AS avg_tables,
+  (SELECT COUNT(*) FROM Questions WHERE difficulty_id = 3) AS hard_questions,
+  (SELECT COUNT(*) FROM Topics) AS topic_types,
+  'מזל טוב על הגעה ל-315 שאלות!' AS message;</code></pre><p><b>Final statistics dashboard.</b></p>
+<h3>לקוחות הכי מבוזבזים</h3><p>3 טבלאות: Customers, Orders, Items. דרג Top 5 לקוחות לפי סכום הזמנות.</p><pre dir="ltr"><code>SELECT c.name, SUM(o.total) AS total_spent
+FROM Customers c
+JOIN Orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name
+ORDER BY total_spent DESC
+LIMIT 5;</code></pre><p><b>SUM + ORDER BY DESC + LIMIT.</b></p>
+<h3>חשבונות עם יתרה נמוכה</h3><p>3 טבלאות: Customers, Accounts, Transactions. מצא חשבונות עם יתרה &lt; 1000.</p><pre dir="ltr"><code>SELECT c.name, a.balance
+FROM Customers c
+JOIN Accounts a ON a.customer_id = c.id
+WHERE a.balance &lt; 1000
+ORDER BY a.balance;</code></pre><p><b>WHERE + JOIN.</b></p>
+<h3>משתמשים פעילים לתוכנית</h3><p>3 טבלאות: Users, Plans, Subscriptions. ספור משתמשים פעילים לכל תוכנית.</p><pre dir="ltr"><code>SELECT p.name, COUNT(s.id) AS active_users
+FROM Plans p
+LEFT JOIN Subscriptions s ON s.plan_id = p.id AND s.status = 'active'
+GROUP BY p.id, p.name
+ORDER BY active_users DESC;</code></pre><p><b>COUNT with WHERE.</b></p>
+<h3>אמנים פופולריים</h3><p>3 טבלאות: Artists, Songs, Plays. מצא אמנים עם 100+ השמעות.</p><pre dir="ltr"><code>SELECT a.name, COUNT(p.id) AS total_plays
+FROM Artists a
+JOIN Songs s ON s.artist_id = a.id
+LEFT JOIN Plays p ON p.song_id = s.id
+GROUP BY a.id, a.name
+ORDER BY total_plays DESC;</code></pre><p><b>COUNT + HAVING.</b></p>
+<h3>טיסות לפי יעד</h3><p>3 טבלאות: Airports, Flights, Bookings. ספור טיסות ליעד.</p><pre dir="ltr"><code>SELECT a.code, COUNT(DISTINCT f.id) AS flights_count, COUNT(b.id) AS bookings
+FROM Airports a
+LEFT JOIN Flights f ON f.dest_id = a.id
+LEFT JOIN Bookings b ON b.flight_id = f.id
+GROUP BY a.id, a.code
+ORDER BY bookings DESC;</code></pre><p><b>COUNT + ORDER BY.</b></p>
+<h3>שחקנים גולים</h3><p>3 טבלאות: Teams, Players, Goals. דרג שחקנים לפי גולים.</p><pre dir="ltr"><code>SELECT p.name, t.name AS team, COUNT(g.id) AS goals
+FROM Players p
+JOIN Teams t ON t.id = p.team_id
+LEFT JOIN Goals g ON g.player_id = p.id
+GROUP BY p.id, p.name, t.name
+ORDER BY goals DESC;</code></pre><p><b>COUNT + ORDER.</b></p>
+<h3>חיות מחמד לפי בעלים</h3><p>4 טבלאות: Owners, Pets, Vaccines, Visits. ספור חיות מחמד וביקורים לכל בעלים.</p><pre dir="ltr"><code>SELECT o.name, COUNT(DISTINCT p.id) AS pets, COUNT(DISTINCT v.id) AS visits
+FROM Owners o
+JOIN Pets p ON p.owner_id = o.id
+LEFT JOIN Visits v ON v.pet_id = p.id
+GROUP BY o.id, o.name;</code></pre><p><b>COUNT DISTINCT.</b></p>
+<h3>אימונים בשבוע</h3><p>3 טבלאות: Members, Workouts, Sessions. מצא חברים עם 3+ אימונים השבוע.</p><pre dir="ltr"><code>SELECT m.name, COUNT(s.id) AS workouts_this_week
+FROM Members m
+JOIN Sessions s ON s.member_id = m.id
+WHERE julianday('now') - julianday(s.started_at) &lt;= 7
+GROUP BY m.id, m.name
+HAVING COUNT(s.id) &gt;= 3;</code></pre><p><b>Date filter + HAVING.</b></p>
+<h3>מוצרים פופולריים בבית קפה</h3><p>3 טבלאות: Items, Orders, OrderItems. דרג מוצרים לפי מכירות.</p><pre dir="ltr"><code>SELECT i.name, SUM(oi.qty) AS units_sold, SUM(oi.qty * i.price) AS revenue
+FROM Items i
+JOIN OrderItems oi ON oi.item_id = i.id
+GROUP BY i.id, i.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM(qty) + price.</b></p>
+<h3>תוצאות סקר</h3><p>3 טבלאות: Surveys, Questions, Responses. ספור תגובות לכל שאלה.</p><pre dir="ltr"><code>SELECT q.text, COUNT(r.id) AS response_count
+FROM Questions q
+LEFT JOIN Responses r ON r.question_id = q.id
+GROUP BY q.id, q.text
+ORDER BY response_count DESC;</code></pre><p><b>COUNT per question.</b></p>
+<h3>תפוסת קולנוע</h3><p>3 טבלאות: Theaters, Screenings, Tickets. ספור כרטיסים לכל אולם.</p><pre dir="ltr"><code>SELECT t.name, COUNT(ti.id) AS tickets_sold, t.capacity,
+  ROUND(100.0 * COUNT(ti.id) / t.capacity, 1) AS occupancy_pct
+FROM Theaters t
+JOIN Screenings s ON s.theater_id = t.id
+JOIN Tickets ti ON ti.screening_id = s.id
+GROUP BY t.id, t.name, t.capacity
+ORDER BY occupancy_pct DESC;</code></pre><p><b>COUNT + capacity %.</b></p>
+<h3>טיפולים החודש</h3><p>3 טבלאות: Pets, Treatments, Vets. ספור טיפולים החודש לכל וטרינר.</p><pre dir="ltr"><code>SELECT v.name, COUNT(t.id) AS treatments_this_month
+FROM Vets v
+LEFT JOIN Treatments t ON t.vet_id = v.id AND julianday('now') - julianday(t.treated_at) &lt;= 30
+GROUP BY v.id, v.name
+ORDER BY treatments_this_month DESC;</code></pre><p><b>Date filter.</b></p>
+<h3>ארנקים פעילים</h3><p>3 טבלאות: Wallets, Coins, Transactions. מצא ארנקים עם 5+ עסקאות.</p><pre dir="ltr"><code>SELECT w.address, COUNT(t.id) AS txn_count
+FROM Wallets w
+JOIN Transactions t ON t.wallet_id = w.id
+GROUP BY w.id, w.address
+HAVING COUNT(t.id) &gt;= 5
+ORDER BY txn_count DESC;</code></pre><p><b>HAVING.</b></p>
+<h3>אימונים פופולריים</h3><p>3 טבלאות: Classes, Trainers, Bookings. דרג שיעורים לפי הרשמות.</p><pre dir="ltr"><code>SELECT c.name, t.name AS trainer, COUNT(b.id) AS bookings
+FROM Classes c
+JOIN Trainers t ON t.id = c.trainer_id
+LEFT JOIN Bookings b ON b.class_id = c.id
+GROUP BY c.id, c.name, t.name
+ORDER BY bookings DESC;</code></pre><p><b>COUNT + ORDER BY.</b></p>
+<h3>ציונים לפי קטגוריה</h3><p>3 טבלאות: Categories, Questions, Answers. חשב % נכון לפי קטגוריה.</p><pre dir="ltr"><code>SELECT c.name, COUNT(a.id) AS total_answers,
+  SUM(a.correct) AS correct,
+  ROUND(100.0 * SUM(a.correct) / COUNT(a.id), 1) AS accuracy_pct
+FROM Categories c
+JOIN Questions q ON q.category_id = c.id
+JOIN Answers a ON a.question_id = q.id
+GROUP BY c.id, c.name
+ORDER BY accuracy_pct DESC;</code></pre><p><b>Percentage correct.</b></p>
+<h3>צלמים לפי הזמנות</h3><p>3 טבלאות: Photographers, Sessions, Photos. דרג צלמים לפי מספר תמונות.</p><pre dir="ltr"><code>SELECT p.name, COUNT(DISTINCT s.id) AS sessions, COUNT(ph.id) AS photos
+FROM Photographers p
+JOIN Sessions s ON s.photographer_id = p.id
+JOIN Photos ph ON ph.session_id = s.id
+GROUP BY p.id, p.name
+ORDER BY photos DESC;</code></pre><p><b>COUNT through chain.</b></p>
+<h3>מותגים מובילים</h3><p>3 טבלאות: Brands, Products, Sales. דרג מותגים לפי הכנסה.</p><pre dir="ltr"><code>SELECT b.name, COUNT(s.id) AS units, SUM(s.amount) AS revenue
+FROM Brands b
+JOIN Products p ON p.brand_id = b.id
+JOIN Sales s ON s.product_id = p.id
+GROUP BY b.id, b.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM + ORDER.</b></p>
+<h3>מאמנים לפי תוצאות</h3><p>3 טבלאות: Coaches, Clients, Results. דרג מאמנים לפי שיפור ממוצע.</p><pre dir="ltr"><code>SELECT co.name, COUNT(DISTINCT cl.id) AS clients, ROUND(AVG(r.improvement_pct), 1) AS avg_improvement
+FROM Coaches co
+JOIN Clients cl ON cl.coach_id = co.id
+JOIN Results r ON r.client_id = cl.id
+GROUP BY co.id, co.name
+ORDER BY avg_improvement DESC;</code></pre><p><b>AVG.</b></p>
+<h3>קווי אוטובוס פופולריים</h3><p>3 טבלאות: Lines, Stops, Passengers. דרג קווים לפי מספר נוסעים.</p><pre dir="ltr"><code>SELECT l.route_num, COUNT(p.id) AS passengers
+FROM Lines l
+JOIN Stops s ON s.line_id = l.id
+JOIN Passengers p ON p.stop_id = s.id
+GROUP BY l.id, l.route_num
+ORDER BY passengers DESC;</code></pre><p><b>COUNT through chain.</b></p>
+<h3>אומני קעקועים פופולריים</h3><p>3 טבלאות: Artists, Studios, Appointments. דרג אומנים לפי מספר תורים.</p><pre dir="ltr"><code>SELECT a.name, s.name AS studio, COUNT(ap.id) AS appointments
+FROM Artists a
+JOIN Studios s ON s.id = a.studio_id
+LEFT JOIN Appointments ap ON ap.artist_id = a.id
+GROUP BY a.id, a.name, s.name
+ORDER BY appointments DESC;</code></pre><p><b>COUNT.</b></p>
+<h3>צעצועים הכי נמכרים</h3><p>3 טבלאות: ToyTypes, Toys, Purchases. דרג קטגוריות לפי כמות מכירות.</p><pre dir="ltr"><code>SELECT t.name AS toy_type, SUM(p.qty) AS total_sold
+FROM ToyTypes t
+JOIN Toys ty ON ty.type_id = t.id
+JOIN Purchases p ON p.toy_id = ty.id
+GROUP BY t.id, t.name
+ORDER BY total_sold DESC;</code></pre><p><b>SUM.</b></p>
+<h3>רוכבי אופניים פעילים</h3><p>3 טבלאות: Cyclists, Routes, Rides. סכם ק"מ לכל רוכב.</p><pre dir="ltr"><code>SELECT c.name, COUNT(r.id) AS rides, SUM(ro.km) AS total_km
+FROM Cyclists c
+JOIN Rides r ON r.cyclist_id = c.id
+JOIN Routes ro ON ro.id = r.route_id
+GROUP BY c.id, c.name
+ORDER BY total_km DESC;</code></pre><p><b>SUM.</b></p>
+<h3>מורי נהיגה הכי מבוקשים</h3><p>3 טבלאות: Schools, Instructors, Lessons. ספור שיעורים לכל מורה.</p><pre dir="ltr"><code>SELECT i.name, COUNT(l.id) AS lessons
+FROM Instructors i
+LEFT JOIN Lessons l ON l.instructor_id = i.id
+GROUP BY i.id, i.name
+ORDER BY lessons DESC;</code></pre><p><b>COUNT.</b></p>
+<h3>מרשמים פעילים</h3><p>3 טבלאות: Pharmacies, Drugs, Prescriptions. ספור מרשמים לכל תרופה.</p><pre dir="ltr"><code>SELECT d.name, COUNT(p.id) AS prescriptions
+FROM Drugs d
+LEFT JOIN Prescriptions p ON p.drug_id = d.id
+GROUP BY d.id, d.name
+ORDER BY prescriptions DESC;</code></pre><p><b>COUNT per drug.</b></p>
+<h3>משלוחים יומיים</h3><p>3 טבלאות: Drivers, Orders, Deliveries. ספור משלוחים לכל יום.</p><pre dir="ltr"><code>SELECT delivered_at AS day, COUNT(*) AS deliveries
+FROM Deliveries
+GROUP BY delivered_at
+ORDER BY day;</code></pre><p><b>GROUP BY date.</b></p>
+<h3>צילומים לפי צלם</h3><p>3 טבלאות: Photographers, Sessions, Photos. ספור תמונות לכל צלם.</p><pre dir="ltr"><code>SELECT p.name, COUNT(DISTINCT s.id) AS sessions, COUNT(ph.id) AS photos
+FROM Photographers p
+JOIN Sessions s ON s.photographer_id = p.id
+JOIN Photos ph ON ph.session_id = s.id
+GROUP BY p.id, p.name
+ORDER BY photos DESC;</code></pre><p><b>COUNT nested.</b></p>
+<h3>מותגים פופולריים</h3><p>3 טבלאות: Brands, Products, Sales. דרג מותגים לפי הכנסות.</p><pre dir="ltr"><code>SELECT b.name, SUM(s.amount) AS revenue
+FROM Brands b
+JOIN Products p ON p.brand_id = b.id
+JOIN Sales s ON s.product_id = p.id
+GROUP BY b.id, b.name
+ORDER BY revenue DESC;</code></pre><p><b>SUM hierarchical.</b></p>
+<h3>ציון התקדמות תלמיד</h3><p>3 טבלאות: Coaches, Students, Assessments. חשב שיפור בציון ראשון לאחרון.</p><pre dir="ltr"><code>SELECT s.name,
+  MIN(a.score) AS first_score,
+  MAX(a.score) AS latest_score,
+  MAX(a.score) - MIN(a.score) AS improvement
+FROM Students s
+JOIN Assessments a ON a.student_id = s.id
+GROUP BY s.id, s.name
+ORDER BY improvement DESC;</code></pre><p><b>MIN vs MAX score.</b></p>
+<h2>כל התרגילים בדף (400)</h2>
+<ol><li>5 הקטגוריות עם הכי הרבה הכנסות</li><li>עומס עבודה של רופאים</li><li>דירוג סטודנטים עם דרישות מורכבות</li><li>זיהוי פעילות חשודה בחשבונות</li><li>אנליזת מעורבות משתמשים בסטרימינג</li><li>אורחים נאמנים במלונות</li><li>זיהוי מובילי דעה</li><li>ביצועי נהגים בשירות הסעות</li><li>אנליזת ביצועי משלוחים</li><li>אנליזת מנות במסעדות</li><li>אנליזת שוק נדל"ן</li><li>אנליזת ביטוח: יחס תשלומים/תביעות</li><li>אנליזת תעבורת חברת תעופה</li><li>אנליזת התנהגות שחקנים</li><li>אתגר סופי: אנליזת HR מורכבת</li><li>זיהוי תוכן ויראלי</li><li>ניתוח התקדמות סטודנטים בקורסים</li><li>מעקב כושר - שיאים אישיים</li><li>ניתוח טריידרים ברווחי - בקריפטו</li><li>אמנים מובילים לפי אזור</li><li>ניתוח לקוחות סלולר בסיכון Churn</li><li>זיהוי איומים באבטחת מידע</li><li>ניתוח הצלחת גיוס</li><li>ביצועי תיק השקעות</li><li>ניתוח מכירות רוקחות</li><li>אופטימיזציה של שליחים</li><li>ניתוח מכשירי בית חכם</li><li>ניתוח תביעות ביטוח רכב</li><li>ניתוח עיכובים בפרויקטים</li><li>ניתוח צריכת חשמל מסחרית</li><li>ניתוח שחקני NBA</li><li>ניתוח ביצועי כותבים בעיתון</li><li>ניתוח הזמנות חופשה</li><li>ניתוח הגשת בקשות שירות ציבורי</li><li>ניתוח יבול חקלאי</li><li>אופטימיזציית שרשרת אספקה</li><li>ניתוח תרומות לעמותות</li><li>ניתוח קמפיינים שיווקיים</li><li>ניתוח איכות מפעל</li><li>ניתוח שימוש בענן</li><li>ניתוח איכות אוויר</li><li>ניתוח שירות מנוי חודשי</li><li>ניתוח אג"ח ושכירויות</li><li>ניתוח מכשירי IoT</li><li>ניתוח שיעורים פרטיים</li><li>ניתוח תוכנית נאמנות</li><li>ניתוח תיקים משפטיים</li><li>ניתוח תחבורה ציבורית</li><li>ניתוח פרסום</li><li>ניתוח גנום - מחקר רפואי</li><li>זיהוי דיוג בדוא"ל</li><li>ניתוח עסקאות חשודות בהעלמת מס</li><li>אופטימיזציה ביצועי רובוטים</li><li>ניתוח מטופלים בטיפול נמרץ</li><li>ניתוח רשת טעינת חשמל</li><li>ניתוח שאלות מספרים בספריה</li><li>ניתוח שיחות רפואיות מרחוק</li><li>מרפאה וטרינרית</li><li>ניתוח מערכות סולאריות</li><li>ניתוח מנויי כושר</li><li>שוק רכבים יד שניה</li><li>אנליטיקת אפליקציות סלולר</li><li>פעילות בנקאות אונליין</li><li>אנליזת מכירות פומביות</li><li>ניתוח הזמנות במסעדות</li><li>אכלוס מלונות וביטולים</li><li>ניתוח סקרים ארגוניים</li><li>השכרת ציוד</li><li>שיווק משפיענים</li><li>אנליזת אירועי גיימינג</li><li>ניתוח התקני סטרימינג</li><li>ניתוח עסקאות כספומט</li><li>ניתוח מעברי גבול</li><li>ניתוח דואר וחבילות</li><li>ניתוח משלוחי רחפנים</li><li>ניתוח חניונים חכמים</li><li>ניתוח מסחר NFT</li><li>ניתוח אפליקציית היכרויות</li><li>ניתוח פודקאסטים</li><li>ניתוח חברות תקליטים</li><li>ניתוח הפקות סרטים</li><li>ניתוח סיבובי הופעות</li><li>ניתוח הימורי ספורט</li><li>ניתוח קזינו אונליין</li><li>ניתוח הגרלות</li><li>ניתוח אתר סקי</li><li>ניתוח ספנות</li><li>ניתוח חברת הובלה</li><li>ניתוח פארקי שעשועים</li><li>ניתוח גן חיות</li><li>ניהול מרתפי יין</li><li>מסחר בזכויות פליטה</li><li>ניתוח שוק עתיקות</li><li>ניהול ביץ' קלאבים</li><li>ניהול אקווריומים</li><li>אורווה ורכיבה</li><li>ניהול פסטיבל</li><li>סוכנויות נסיעות</li><li>סוכנות כישרונות</li><li>אתגר סופי: אנליטיקת מערכת מטריקות חברתית-עסקית</li><li>ניתוח מקורות זיהום אוויר</li><li>זיהוי הונאות ביטוח</li><li>אופטימיזציית עלויות ענן</li><li>ניהול צי רכבים</li><li>קמעונאות ציוד ספורט</li><li>תיאטרון והופעות</li><li>ניהול מחסן לוגיסטי</li><li>מרכז SOC - ניטור אבטחה</li><li>ביצועי קורסים אונליין</li><li>שירותי ממשל דיגיטליים</li><li>זיהוי הונאות בנקים</li><li>הפצת חיסונים</li><li>נסיעות משותפות</li><li>רשת מסעדות</li><li>מס נכסים מוניציפלי</li><li>איכות רשת סלולרית</li><li>תביעות ביטוח בריאות</li><li>חלקי חילוף לרכב</li><li>אימוץ חיות מחמד</li><li>תחנות כוח</li><li>הפקת סדרות טלוויזיה</li><li>חוות סולאריות</li><li>מימון המונים</li><li>משחקי VR</li><li>אתגר מסטר: מערכת אנליטיקה רב-תחומית</li><li>זיהוי הונאות בנקאיות - ניתוח רב-שכבתי</li><li>ניתוח Cohort של ARR ו-Churn</li><li>חיזוי נטישה ב-Telecom - מודל סיכון רב-ממדי</li><li>חישוב Loss Ratio ב-ביטוח רב-ענפי</li><li>חישוב PnL וביצועי סוחרים</li><li>ניתוח חולים בסיכון - מערכת בריאות</li><li>ניתוח ביצועי משלוחים רב-שלבי</li><li>זיהוי כוכבים ב-HR - מודל מתקדמים</li><li>ניתוח מחסור ויעילות מלאי</li><li>מודל סיכון אקדמי - סטודנטים בקצה</li><li>ניתוח רווחיות מסלולי טיסה</li><li>ניתוח רווחיות מסעדה</li><li>ניתוח LTV ושימור שחקנים</li><li>ניתוח השפעה ברשת חברתית</li><li>ניתוח שוק נדל"ן רב-משתני</li><li>ניתוח רווחיות נסיעות שיתוף</li><li>ניתוח תוכן ושימור ב-Streaming</li><li>ניתוח בחירות רב-מחוזי</li><li>ניתוח שחקנים וקבוצות</li><li>ניתוח איכות וזמני ייצור</li><li>מודל סיכון אשראי מתקדם - 10 טבלאות</li><li>ניתוח משפך המרה מלא - 10 טבלאות</li><li>ניתוח ROI של טיפולים - 10 טבלאות</li><li>אופטימיזציית שרשרת אספקה - 10 טבלאות</li><li>ניתוח HR מקיף - 10 טבלאות</li><li>ניתוח רשת חברתית פיננסית - 10 טבלאות</li><li>מערכת חינוך מקיפה - 10 טבלאות</li><li>ניתוח רב-צדדי של Marketplace - 10 טבלאות</li><li>ניתוח רשת חשמל - 10 טבלאות</li><li>ניתוח תפעולי תעופה מלא - 10 טבלאות</li><li>מציאת שירים פופולריים ברצף - Music Streaming</li><li>תפוסת חדרי מלון - חישוב חפיפות</li><li>ניתוח רווחיות מסחר קריפטו - LIFO/FIFO</li><li>היררכיית עובדים רקורסיבית - מנהל למטה</li><li>משתמשים עם רצף לוגינים יומיים - 5+ ימים</li><li>חישוב חציון שכר לפי מחלקה</li><li>3 המוצרים הנמכרים בכל קטגוריה (Top-N with ties)</li><li>ניתוח Retention - שחקנים שחזרו ביום אחרי הרשמה</li><li>תנועה גבוהה באצטדיון - 3+ ימים רצופים</li><li>ניתוח נסיעות חודשי - מה אחוז הביטולים?</li><li>ניתוח Box Office - מקום 2 בכל ז'אנר</li><li>ניתוח שעות שיא לאופניים שיתופיים</li><li>Funnel Analysis - הזמנה לאספקה</li><li>ניתוח ROI מודעות - חישוב Attribution</li><li>חישוב מס פרוגרסיבי - מדרגות</li><li>Duolingo - שמירת רצף לימוד</li><li>ניתוח Churn ו-Reactivation - SaaS</li><li>N-th הגבוה ביותר בכל מחלקה</li><li>אלגוריתם הקצאת מלאי חמדן (Greedy)</li><li>ניתוח שיחות - הודעה ראשונה ואחרונה בכל שיחה</li><li>ניתוח Stock Options - vesting schedule</li><li>Critical Path - Recursive Dependencies</li><li>זיהוי הזדמנויות Arbitrage בין בורסות</li><li>ניתוח התקפות סייבר - תבניות חריגות</li><li>Goodreads - המלצות לפי דמיון</li><li>זיהוי שרתים בעייתיים - 99 percentile</li><li>ניתוח סקרים - הצלבת תשובות</li><li>מערכת בית מרקחת - אינטראקציות תרופות</li><li>טבלת ליגה - חישוב נקודות ויחס שערים</li><li>ניתוח חזיון YouTube - שעות שיא ובוסטים</li><li>Airbnb - ניתוח תפוסה ומחירים דינמיים</li><li>ניתוח חוסר איזון בין היצע וביקוש</li><li>אופטימיזציית מסלול ליקוט במחסן</li><li>MRR Movement Analysis - New/Upgrade/Downgrade/Churn</li><li>המלצות תוכן - Collaborative Filtering</li><li>ניתוח חדר מיון - זמני המתנה לפי דחיפות</li><li>סינון מניות - חישוב מומנטום ו-Volatility</li><li>ניתוח מוקד טלפוני - First Call Resolution</li><li>תכנון חתונה - אופטימיזציית ספקים</li><li>ניתוח חיובי AWS - זיהוי בזבוז</li><li>עץ משפחה - מצא קשרים רחוקים</li><li>ניתוח רב-מכר בהוצאות לאור</li><li>ניתוח חברי מועדון כושר - חיזוי נטישה</li><li>ניתוח תביעות רכב - גורמי סיכון</li><li>מכירות אומנות - זיהוי מגמות לפי תקופה</li><li>ניתוח ביצועי בלוג - שעות שיא ונושאים</li><li>סוכנות רכב - אינדקס תקופת מכירה</li><li>רשת מלונות - ניתוח Cross-Property Analysis</li><li>ניתוח חקלאות מדויקת - תפוקה מול קלט</li><li>טורנירי E-sports - מודל דירוג Elo</li><li>אפליקציית היכרויות - מטריקת התאמה הדדית</li><li>מערכת הצבעה - זיהוי ערים סווינג</li><li>שירות שליחויות - חישוב נתיב אופטימלי</li><li>ניתוח קופונים - השפעה על AOV</li><li>ניתוח קווי אוטובוס - תאחור ותפוסה</li><li>מעקב חיות בר - דפוסי הגירה</li><li>ניתוח פודקאסטים - שיעור השלמת פרקים</li><li>ניתוח סוכנות פרסום - ROI לפי לקוח</li><li>מסחר מטבעות - זיהוי Pairs רווחיים</li><li>ניתוח איגוד מקצועי - שכר ועומס עבודה</li><li>בדיקות תברואה - חישוב ציון סיכון</li><li>Coursera - שיעור השלמת קורסים לפי מסלול</li><li>Cohort Analysis - שימור חברי מועדון לפי חודש הצטרפות</li><li>ניתוח תנועה - זיהוי צווארי בקבוק</li><li>עמותה - ניתוח תורמים ויעילות מסעות</li><li>Subscription Box - ניתוח שילוב מוצרים</li><li>ניתוח עיתון - מאמרים שעוברים את החדשות</li><li>אישור הלוואות - מודל החלטה אוטומטי</li><li>מערכת ניהול שריפות יער</li><li>ניתוח תפעולי שדה תעופה</li><li>מכירה פומבית - מחיר שני (Second-Price)</li><li>ניתוח SEO - מילות מפתח רווחיות</li><li>מוקד - זמני המתנה לפי אורך תור</li><li>ניתוח שליחויות - יעילות שעות שיא</li><li>זיהוי הונאה - Velocity Check</li><li>ניתוח Chatbot - שאלות לא נענות</li><li>Cohort עונתי - מכירות גלידה לפי טמפ'</li><li>ויראליות פוסטים - חישוב K-Factor</li><li>ניתוח חיפושים - שאילתות ללא תוצאה</li><li>Email Funnel - Sent→Opened→Clicked→Converted</li><li>מודל תמחור דינמי - מוניות</li><li>ניתוח הימורי ספורט - ROI לפי סוג</li><li>תוכנית הפניות - ROI מצטבר</li><li>חישוב שכר - שעות נוספות והפרשות</li><li>DAU/MAU + Stickiness Ratio</li><li>אחוז חזרה אחרי שחרור (Readmission)</li><li>ניתוח כרם יין - איכות לפי תנאים</li><li>ניתוח מצלמות אבטחה - שעות חמות</li><li>Newsletter - ניתוח אי-הסכמה</li><li>סחר חוץ - חישוב Spread על זוגות</li><li>ניתוח חנות חיות - מוצרים שמובילים לחזרה</li><li>ספרייה - ניתוח פיגורים והפסדים</li><li>מערכת פרטנרים אימון - חיפוש Match</li><li>טיסות איחור עוקבות - דפוס תאחור</li><li>מערכת רישוי - זמני המתנה למסמכים</li><li>בית מרקחת - מלאי קריטי</li><li>ניתוח ספק אינטרנט - מהירויות vs צרכים</li><li>שוק שכירויות - ניתוח מחירים לפי שכונה</li><li>ניתוח מרתון - דירוגים לפי קטגוריה</li><li>תחנת דלק - ניתוח רווחיות לפי דלק</li><li>מערכת Escrow - אישור עסקאות</li><li>קנסות תעבורה - הזדמנות גבייה</li><li>ניהול מתנדבים - מצרפיות שעות</li><li>DRM - זיהוי שיתוף סיסמאות</li><li>ארנק קריפטו - זיהוי תנועות חשודות</li><li>פנלים סולאריים - תפוקה לפי שעות יום</li><li>אולמות חתונה - תפוסה והכנסה</li><li>מד חשמל חכם - זיהוי דליפות</li><li>וטרינר - חיסונים שתאריך פג</li><li>מוניות - ניתוח רישיון לפי רווחיות</li><li>ABC Analysis - דירוג מוצרים לפי הכנסה</li><li>ניתוח SMS - דפוסי פעילות לפי שעה</li><li>ניתוח השקעות - דיוורסיפיקציה תיקים</li><li>תרופות גנריות vs מותג - חיסכון</li><li>כדורגל - מצב כושר שחקנים לפי גול-לדקה</li><li>ביטוח חיים - חישוב פרמיה לפי גיל וסיכון</li><li>ניתוח Wishlist - מעבר לקנייה</li><li>Last Mile - יעילות חלוקה אחרונה</li><li>אטרקציות תיירות - דירוג לפי טווח גילים</li><li>חשבונות לא פעילים - dormant accounts</li><li>מסעדה - ניתוח השעה הרווחית ביותר</li><li>מערכת שעות - זיהוי קונפליקטים</li><li>כריית מטבעות - אומדן ROI מינר</li><li>CI/CD - ניתוח Pipeline Failures</li><li>Live Concert - ניתוח שביעות רצון</li><li>מכרזי B2B - דירוג ספקים זוכים</li><li>תביעות ביטוח רפואי - חריגות חיוב</li><li>פרויקטי בנייה - ניתוח חריגות תקציב</li><li>חנות ספרים - ביקוש מול היצע לכותר</li><li>אימון אישי - חישוב מדדי התקדמות</li><li>מוסך - תיקונים תכופים לפי דגם</li><li>תמיכה - זמן פתרון לפי עדיפות</li><li>ניתוח 5G - תפוסת תאים לפי שעה</li><li>טיולים מאורגנים - שביעות רצון לפי מדריך</li><li>מכונות אוטומטיות - מוצרים שמובילים את המכירות</li><li>ניתוח מבוססת תפקיד - עלות מול תפוקה</li><li>POS - ניתוח קופות לפי שעה</li><li>מיון - איוש מול עומס</li><li>Cart Abandonment - שלבי נטישה</li><li>מטה-קרן - הקצאת השקעות</li><li>Cross-Dock - יעילות ניצול</li><li>פלאש סייל - מהירות מכירה</li><li>Influencer ROI - חישוב אפקטיביות</li><li>תוכניות נאמנות - דרגות והעלאה</li><li>Game Balance - דרגות שמובילות לחזרה</li><li>מתווכים - שיעור Listing→Sale</li><li>מלונות - תפוסה לפי עונה</li><li>OEE - Overall Equipment Effectiveness</li><li>סטרימינג - חישוב Royalties לאמן</li><li>מכשירים חכמים - דפוס שימוש יומי</li><li>ביטוח בריאות - תביעות מתואמות</li><li>Online Ordering - שיעור מנות מבוטלות</li><li>מכירת רכיבים - מלאי מת</li><li>מועד ב' - תלמידים שכשלו ב-2+ קורסים</li><li>רשת מסעדות - השוואה בין סניפים</li><li>MOOC - אחוזי השלמה לפי מקצוע</li><li>פוקר - דירוג שחקנים לפי Hand Win Rate</li><li>Account Management - חשבונות בסיכון</li><li>מסחר קריפטו - ניתוח Whale Activity</li><li>אתגר מסכם - 315 שאלות SQL בעברית!</li><li>מכירות לפי קטגוריה</li><li>עובדים לפי מחלקה</li><li>לקוחות הכי מבוזבזים</li><li>תלמידים עם ציון מעל 80</li><li>ביקורים אחרונים של מטופלים</li><li>חשבונות עם יתרה נמוכה</li><li>שחקנים פעילים השבוע</li><li>מחיר ממוצע למנה</li><li>משתמשים פעילים לתוכנית</li><li>משלוחים שבוצעו</li><li>תביעות בהמתנה</li><li>אמנים פופולריים</li><li>מחיר ממוצע לעיר</li><li>שיחות לפי לקוח</li><li>טיסות לפי יעד</li><li>פוסטים עם תגובות</li><li>השקעות לפי מנהל</li><li>שחקנים גולים</li><li>ספרים מושאלים</li><li>מכוניות לפי יצרן</li><li>חיות מחמד לפי בעלים</li><li>תוכן פופולרי</li><li>קמפיינים יעילים</li><li>אימונים בשבוע</li><li>תורמים מובילים</li><li>תוצאות לפי מועמד</li><li>מוצרים פופולריים בבית קפה</li><li>משתמשים פעילים בפורום</li><li>פריטים שנמכרו</li><li>תוצאות סקר</li><li>כרטיסים זמינים</li><li>ספרים לפי סופר</li><li>תפוסת קולנוע</li><li>תורים ספרים</li><li>פעולות חודשיות</li><li>טיפולים החודש</li><li>מוצרי מאפייה הכי נמכרים</li><li>מנויים פעילים</li><li>ארנקים פעילים</li><li>צמחים שצריך להשקות</li><li>מרשמים פעילים</li><li>אימונים פופולריים</li><li>מדריכים פופולריים</li><li>משלוחים יומיים</li><li>ציונים לפי קטגוריה</li><li>משרות פתוחות לפי תחום</li><li>צלמים לפי הזמנות</li><li>פרקים פופולריים</li><li>מתנדבים פעילים</li><li>מותגים מובילים</li><li>ספקים פופולריים</li><li>יקבים לפי מכירות</li><li>מאמנים לפי תוצאות</li><li>סדנאות עם הרשמות מלאות</li><li>פריטים בלי הצעה</li><li>קווי אוטובוס פופולריים</li><li>פיצריות הכי טובות</li><li>אינסטלטורים עם הזמנות</li><li>אומני קעקועים פופולריים</li><li>תלמידים לפי כיתה</li><li>שיעורים שצריך עוד מקום</li><li>צעצועים הכי נמכרים</li><li>שחקני שח עם נצחונות</li><li>הצגות הכי מבוקשות</li><li>רוכבי אופניים פעילים</li><li>פרויקטי נגרות</li><li>פרחים פופולריים</li><li>מורי נהיגה הכי מבוקשים</li><li>מתכונים פופולריים</li><li>קופות תרומה מובילות</li><li>מרשמים פעילים</li><li>שיעורים פופולריים</li><li>מדריכים מובילים</li><li>משלוחים יומיים</li><li>אחוז הצלחה בחידון</li><li>משרות פתוחות</li><li>צילומים לפי צלם</li><li>פרקים פופולריים</li><li>שעות התנדבות</li><li>מותגים פופולריים</li><li>ספקים מובילים</li><li>יקבים לפי מכירות</li><li>ציון התקדמות תלמיד</li><li>הרצאות פופולריות</li><li>פריטים ללא הצעות</li></ol>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
+<!-- about:start -->
+<style id="about-css">
+.about-page{max-width:900px;width:calc(100% - 2rem);margin:3rem auto 5.5rem;padding:1.75rem;box-sizing:border-box;border:1px solid rgba(127,140,160,.28);border-radius:18px;background:linear-gradient(135deg,rgba(45,111,255,.09),rgba(0,200,180,.05) 60%,transparent);line-height:1.75;font-size:15px;text-align:right}
+.about-page h2{font-size:1.3rem;font-weight:800;margin:0 0 .5rem;line-height:1.35}
+.about-page p{margin:.35rem 0}
+.about-page .ab-meta{font-size:12.5px;opacity:.72;margin-top:.6rem}
+.about-page .ab-h{font-size:13px;font-weight:700;opacity:.8;margin:1.25rem 0 .55rem}
+.about-page .ab-chips{display:flex;flex-wrap:wrap;gap:7px}
+.about-page .ab-chips span{font-size:12.5px;line-height:1.5;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.1)}
+.about-page details{border:1px solid rgba(127,140,160,.28);border-radius:12px;margin:.55rem 0;background:rgba(127,140,160,.06)}
+.about-page summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;font-size:14px;min-height:44px;box-sizing:border-box}
+.about-page details>div{padding:0 1rem 1rem}
+.about-page details ol,.about-page details ul{margin:0;padding-inline-start:1.3rem}
+.about-page li{margin:.35rem 0}
+.about-page li a{color:inherit}
+.about-page .ab-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.about-page .ab-links a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:9px 14px;border-radius:12px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.08);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;transition:border-color .2s,background .2s}
+.about-page .ab-links a::after{content:"\2190";opacity:.6}
+.about-page .ab-links a:hover,.about-page .ab-links a:focus-visible{border-color:currentColor;background:rgba(127,140,160,.16)}
+@media(max-width:520px){.about-page{padding:1.25rem 1.1rem}}
+</style>
+<section class="about-page" id="about-page" dir="rtl" lang="he" aria-labelledby="about-h">
+<h2 id="about-h">אתגרי SQL מתקדמים עם פתרונות</h2>
+<p>400 אתגרי SQL בעברית: 37 קלים, 148 בינוניים ו-215 קשים. בכל אתגר יש מבנה טבלאות, נתונים לדוגמה, הסבר לדרך הפתרון ושאילתה מלאה. הכול חינם, בלי הרשמה ובלי התקנה.</p>
+
+<div class="ab-h">להמשך לימוד</div>
+<div class="ab-links"><a href="sql-window-functions.html">מדריך פונקציות חלון</a><a href="sql-interview-questions.html">שאלות ראיון SQL</a><a href="sql-advanced-400.html">400 תרגילי SQL למתקדמים</a></div>
+<p class="ab-meta">הקורס והתרגול: אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL ו-Power BI · עודכן ב-28 בדצמבר 2026</p>
 </section>
 <!-- about:end -->
 

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<!-- prerender:head -->
+<script>document.documentElement.classList.add('has-js')</script>
+<style>.has-js .prerender{display:none}.prerender{max-width:900px;margin:2rem auto;padding:1rem 1.25rem;line-height:1.75}.prerender pre{overflow-x:auto;padding:.75rem;border:1px solid rgba(127,127,127,.35);border-radius:8px}</style>
+<noscript><style>html,body{overflow:auto!important;height:auto!important}</style></noscript>
+<!-- /prerender:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מדריך פונקציות DAX בעברית — 122 פונקציות | אלירן גרוסמן</title>
@@ -999,6 +1004,413 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 
 <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
+<!-- prerender:start -->
+<div class="prerender" dir="rtl">
+<h2>מדריך פונקציות DAX בעברית — 122 פונקציות</h2>
+<p>רפרנס DAX מלא בעברית: תחביר, כל פרמטר, דוגמאות קוד להעתקה, תרחישי שימוש ומלכודות נפוצות. 122 פונקציות עם חיפוש מיידי.</p>
+<h2>אגרגציה</h2>
+<h3>SUM</h3><p>מחברת את כל הערכים בעמודה מספרית אחת. מחזירה: מספר יחיד. תאים ריקים מדולגים.</p><pre dir="ltr"><code>SUM ( &lt;column&gt; )
+
+Total Sales = SUM ( Sales[Sales Amount] )
+
+Total Cost = SUM ( Sales[Total Product Cost] )</code></pre><p>צריך לחשב ביטוי בתוך השורה, כמו כמות × מחיר? SUM לא תדע — צריך SUMX. ניסיון להעביר לה ביטוי כמו כמות×מחיר — תיזרק שגיאה, צריך SUMX. שימוש בה על עמודת מפתח מספרית (ProductKey) מחזיר מספר חסר משמעות.</p>
+<h3>AVERAGE</h3><p>מחזירה את הממוצע החשבוני של עמודה מספרית. מחזירה: מספר יחיד: הסכום חלקי מספר התאים הלא-ריקים.</p><pre dir="ltr"><code>AVERAGE ( &lt;column&gt; )
+
+Avg Line = AVERAGE ( Sales[Sales Amount] )
+
+Avg Unit Price = AVERAGE ( Sales[Unit Price] )</code></pre><p>תאים ריקים לא נספרים במכנה — נקודה שמפתיעה רבים ומטה את הממוצע כלפי מעלה. הממוצע הוא ברמת השורה, לא ברמת הלקוח או ההזמנה — נסחו את השם בהתאם. תאים ריקים לא נספרים במכנה ומטים את התוצאה כלפי מעלה.</p>
+<h3>MIN</h3><p>מחזירה את הערך הנמוך ביותר בעמודה. מחזירה: הערך הנמוך ביותר.</p><pre dir="ltr"><code>MIN ( &lt;column&gt; )
+
+First Order = MIN ( 'Date'[Date] )
+
+Cheapest = MIN ( Product[List Price] )</code></pre><p>קיימת גם צורה עם שני ארגומנטים — MIN ( a, b ) — שמשווה בין שני ערכים בודדים. על עמודת טקסט תחזיר את הראשון לפי סדר אלפביתי — לרוב לא מה שרציתם.</p>
+<h3>MAX</h3><p>מחזירה את הערך הגבוה ביותר בעמודה. מחזירה: הערך הגבוה ביותר.</p><pre dir="ltr"><code>MAX ( &lt;column&gt; )
+
+Biggest Line = MAX ( Sales[Sales Amount] )
+
+Last Order = MAX ( Sales[Order Date] )</code></pre><p>עובדת גם על תאריכים ומחזירה את התאריך המאוחר ביותר — שימושי מאוד לתאריך העדכון האחרון. בשורת Total תחזיר את המקסימום של כל הדאטה, לא את המקסימום של השורות המוצגות.</p>
+<h3>COUNT</h3><p>סופרת כמה תאים לא-ריקים יש בעמודה. מחזירה: מספר שלם.</p><pre dir="ltr"><code>COUNT ( &lt;column&gt; )
+
+Filled Cells = COUNT ( Sales[Sales Amount] )</code></pre><p>לעמודת טקסט צריך COUNTA. לספירת שורות בלי תלות בעמודה — COUNTROWS. לא עובדת על טקסט — צריך COUNTA. לספירת שורות עדיף COUNTROWS.</p>
+<h3>COUNTA</h3><p>סופרת תאים לא-ריקים בעמודה מכל סוג, כולל טקסט ובוליאני. מחזירה: מספר שלם.</p><pre dir="ltr"><code>COUNTA ( &lt;column&gt; )
+
+Named Products = COUNTA ( Product[Model] )</code></pre><p>ההבדל היחיד מ-COUNT הוא שהיא מקבלת גם טקסט. ערך ריק ומחרוזת ריקה אינם אותו דבר.</p>
+<h3>COUNTBLANK</h3><p>סופרת כמה תאים <b>ריקים</b> יש בעמודה. מחזירה: מספר שלם. אם אין תאים ריקים — מחזירה 0.</p><pre dir="ltr"><code>COUNTBLANK ( &lt;column&gt; )
+
+Missing Colors = COUNTBLANK ( Product[Color] )</code></pre><p>כלי בדיקת איכות נתונים מצוין: מדד אחד מגלה כמה חורים יש בעמודה. מחזירה 0 ולא Blank כשאין חורים — שימו לב בתנאים.</p>
+<h3>COUNTROWS</h3><p>סופרת כמה שורות יש בטבלה. מחזירה: מספר השורות שנשארו אחרי הפילטרים הפעילים.</p><pre dir="ltr"><code>COUNTROWS ( [&lt;table&gt;] )
+
+Total Lines = COUNTROWS ( Sales )
+
+Big Customers = COUNTROWS ( FILTER ( Customer, [Total Sales] &gt; 5000 ) )</code></pre><p>הפונקציה הבטוחה ביותר לספירת עסקאות — לא תלויה באף עמודה ולא מושפעת מתאים ריקים. מקבלת טבלה ולא עמודה — טעות התחביר הנפוצה ביותר.</p>
+<h3>DISTINCTCOUNT</h3><p>סופרת כמה ערכים <b>שונים</b> יש בעמודה. מחזירה: מספר הערכים הייחודיים. ערך ריק נספר כערך לכל דבר.</p><pre dir="ltr"><code>DISTINCTCOUNT ( &lt;column&gt; )
+
+Total Customers = DISTINCTCOUNT ( Sales[CustomerKey] )</code></pre><p>לשאלה "כמה לקוחות?" זו התשובה תמיד. שימו לב למפתחות טכניים כמו 1- שנספרים גם הם. מפתחות טכניים כמו 1- נספרים גם הם. כבדה על עמודות בעלות קרדינליות גבוהה מאוד.</p>
+<h3>DISTINCTCOUNTNOBLANK</h3><p>כמו DISTINCTCOUNT, אבל בלי לספור את הערך הריק. מחזירה: מספר הערכים הייחודיים, ללא Blank.</p><pre dir="ltr"><code>DISTINCTCOUNTNOBLANK ( &lt;column&gt; )
+
+Real Customers = DISTINCTCOUNTNOBLANK ( Sales[CustomerKey] )</code></pre><p>נוספה ב-2020. לפניה נהגו לכתוב DISTINCTCOUNT ( … ) - 1 — פתרון שביר. לא נתמכת בגרסאות ישנות מאוד של Analysis Services.</p>
+<h3>MEDIAN</h3><p>מחזירה את החציון — הערך שמחצית מהערכים מתחתיו. מחזירה: מספר יחיד.</p><pre dir="ltr"><code>MEDIAN ( &lt;column&gt; )
+
+Median Line = MEDIAN ( Sales[Sales Amount] )</code></pre><p>עמידה בפני ערכים חריגים, ולכן לרוב מייצגת טוב יותר מהממוצע כשיש עסקאות ענק בודדות. כבדה יותר מ-AVERAGE על טבלאות גדולות.</p>
+<h3>PERCENTILE.INC</h3><p>מחזירה את הערך באחוזון מבוקש, כולל הקצוות. מחזירה: מספר יחיד.</p><pre dir="ltr"><code>PERCENTILE.INC ( &lt;column&gt;, &lt;k&gt; )
+
+P90 = PERCENTILE.INC ( Sales[Sales Amount], 0.9 )</code></pre><p>הגרסה EXC לא כוללת את הקצוות ודורשת k בין 0 ל-1 לא כולל. הפרמטר k הוא שבר בין 0 ל-1, לא אחוז — 0.9 ולא 90.</p>
+<h3>PRODUCT</h3><p>מכפילה את כל הערכים בעמודה זה בזה. מחזירה: מספר יחיד.</p><pre dir="ltr"><code>PRODUCT ( &lt;column&gt; )
+
+Growth Factor = PRODUCT ( Rates[Factor] )</code></pre><p>שימושית בעיקר לחישובי ריבית דריבית ותשואה מצטברת. ערך 0 אחד מאפס את כל התוצאה.</p>
+<h3>STDEV.P</h3><p>סטיית תקן של אוכלוסייה שלמה. מחזירה: מספר יחיד.</p><pre dir="ltr"><code>STDEV.P ( &lt;column&gt; )
+
+Sales StDev = STDEV.P ( Sales[Sales Amount] )</code></pre><p>לגרסת המדגם יש STDEV.S. אם הנתונים הם מדגם ולא כל האוכלוסייה — בחרו בה. אם הנתונים הם מדגם ולא כל האוכלוסייה — צריך STDEV.S.</p>
+<h2>איטרטורים</h2>
+<h3>SUMX</h3><p>מחשבת ביטוי בכל שורה של טבלה, ואז מחברת את התוצאות. מחזירה: מספר יחיד: סכום כל התוצאות.</p><pre dir="ltr"><code>SUMX ( &lt;table&gt;, &lt;expression&gt; )
+
+Revenue Before Discount =
+
+Weighted = SUMX ( Sales, Sales[Amount] * RELATED ( Rates[Rate] ) )</code></pre><p>זה הפתרון היחיד לכפל בין שתי עמודות באותה שורה. SUM מקבלת עמודה אחת בלבד. הרצה על טבלת עובדה ענקית עם ביטוי כבד — פוגע בביצועים. בלבול בסדר הארגומנטים: קודם הטבלה, אחר כך הביטוי.</p>
+<h3>AVERAGEX</h3><p>ממוצע של ביטוי שמחושב בכל שורה. מחזירה: מספר יחיד. שורות שמחזירות Blank לא נספרות במכנה.</p><pre dir="ltr"><code>AVERAGEX ( &lt;table&gt;, &lt;expression&gt; )
+
+Avg Order = AVERAGEX ( VALUES ( Sales[SalesOrderNumber] ), [Total Sales] )
+
+Avg Per Customer = AVERAGEX ( VALUES ( Sales[CustomerKey] ), [Total Sales] )</code></pre><p>התבנית החזקה: איטרציה על VALUES של מפתח, כדי לקבל ממוצע ברמת הזמנה או לקוח ולא ברמת שורה. איטרציה על טבלת העובדה במקום על VALUES של המפתח נותנת ממוצע ברמה הלא נכונה.</p>
+<h3>MAXX</h3><p>הערך הגבוה ביותר של ביטוי שמחושב בכל שורה. מחזירה: הערך הגבוה ביותר מבין התוצאות.</p><pre dir="ltr"><code>MAXX ( &lt;table&gt;, &lt;expression&gt; )
+
+Best Customer Sales = MAXX ( VALUES ( Sales[CustomerKey] ), [Total Sales] )</code></pre><p>הדרך למצוא "מי הכי גדול" לפי מדד ולא לפי עמודה גולמית. מחזירה את הערך, לא את השם. לשם צריך TOPN או FIRSTNONBLANKVALUE.</p>
+<h3>MINX</h3><p>הערך הנמוך ביותר של ביטוי שמחושב בכל שורה. מחזירה: הערך הנמוך ביותר מבין התוצאות.</p><pre dir="ltr"><code>MINX ( &lt;table&gt;, &lt;expression&gt; )
+
+Worst Month = MINX ( VALUES ( 'Date'[Month] ), [Total Sales] )</code></pre><p>אותו תחביר בדיוק כמו MAXX. שורות שמחזירות Blank מדולגות — לא הופכות למינימום.</p>
+<h3>COUNTX</h3><p>סופרת בכמה שורות הביטוי החזיר ערך לא-ריק. מחזירה: מספר שלם.</p><pre dir="ltr"><code>COUNTX ( &lt;table&gt;, &lt;expression&gt; )
+
+Profitable Lines = COUNTX ( Sales, IF ( Sales[Profit] &gt; 0, 1 ) )</code></pre><p>לרוב COUNTROWS עם FILTER קריאה יותר ומהירה יותר. ברוב המקרים COUNTROWS עם FILTER קריאה ומהירה יותר.</p>
+<h3>PRODUCTX</h3><p>מכפילה את תוצאות הביטוי מכל השורות. מחזירה: מספר יחיד.</p><pre dir="ltr"><code>PRODUCTX ( &lt;table&gt;, &lt;expression&gt; )
+
+Compound = PRODUCTX ( Rates, 1 + Rates[Rate] )</code></pre><p>התבנית הקלאסית לתשואה מצטברת לאורך תקופות. רגישה מאוד לערכי 0 ולערכים ריקים.</p>
+<h3>CONCATENATEX</h3><p>משרשרת ערכים משורות רבות למחרוזת אחת. מחזירה: מחרוזת אחת.</p><pre dir="ltr"><code>CONCATENATEX ( &lt;table&gt;, &lt;expression&gt;, [&lt;delimiter&gt;], [&lt;orderBy&gt;], [&lt;order&gt;] )
+
+Selected Colors =
+
+Top 3 = CONCATENATEX ( TOPN ( 3, VALUES ( Product[Model] ), [Total Sales] ),</code></pre><p>הכלי המרכזי לכותרות דינמיות: "מוצג עבור: אדום, כחול, שחור". בלי ORDER BY הסדר אינו מובטח. על רשימה ארוכה התוצאה בלתי קריאה — הגבילו עם TOPN.</p>
+<h3>RANKX</h3><p>מדרגת ערך מול כל הערכים בטבלה, על ידי השוואה. מחזירה: מספר שלם — המקום בדירוג.</p><pre dir="ltr"><code>RANKX ( &lt;table&gt;, &lt;expression&gt;, [&lt;value&gt;], [&lt;order&gt;], [&lt;ties&gt;] )
+
+Country Rank = RANKX ( ALL ( SalesTerritory[Country] ), [Total Sales] )
+
+Rank In Cat = RANKX ( ALLSELECTED ( Product[Model] ), [Total Sales] )</code></pre><p>ברירת המחדל היא DESC — הפוך מ-ORDERBY של פונקציות החלון, ששם ברירת המחדל ASC. עובדת בכל רמה, גם בקארד וגם בשורת Total. SUM גלמי במקום מדד בסוגריים — אין מעבר הקשר וכולם יקבלו מקום 2. בלי ALL, כל שורה מדרגת את עצמה מול עצמה ומקבלת 1.</p>
+<h2>סינון והקשר</h2>
+<h3>CALCULATE</h3><p>מריצה ביטוי אחרי ששינתה את הקשר הסינון. הפונקציה החשובה ביותר ב-DAX. מחזירה: ערך יחיד, מחושב בתוך הקשר הסינון החדש.</p><pre dir="ltr"><code>CALCULATE ( &lt;expression&gt;, [&lt;filter1&gt;], [&lt;filter2&gt;], … )
+
+Bikes Sales = CALCULATE ( [Total Sales],
+
+US FY2020 = CALCULATE ( [Total Sales],</code></pre><p>פסיק בין תנאים = AND אוטומטי. תנאי על עמודה <b>דורס</b> פילטר קיים על אותה עמודה — אלא אם עוטפים ב-KEEPFILTERS. תנאי על עמודה דורס פילטר קיים — לחיתוך צריך KEEPFILTERS. עמודה בלי שם טבלה נקראת כמדד וזורקת שגיאה. תנאי המבוסס על מדד חייב FILTER — בוליאני לא יעבוד.</p>
+<h3>CALCULATETABLE</h3><p>כמו CALCULATE, אבל מחזירה טבלה במקום ערך. מחזירה: טבלה.</p><pre dir="ltr"><code>CALCULATETABLE ( &lt;table&gt;, [&lt;filter1&gt;], … )
+
+Bike Rows = CALCULATETABLE ( Sales, Product[Category] = "Bikes" )</code></pre><p>שימושית בטבלאות מחושבות ובתוך משתנים. לרוב מהירה יותר מ-FILTER על אותה משימה. מחזירה טבלה — לא ניתן להציג אותה ישירות בקארד.</p>
+<h3>FILTER</h3><p>עוברת שורה-שורה על טבלה ומחזירה רק את השורות שענו TRUE. מחזירה: טבלה עם שורות המשנה בלבד.</p><pre dir="ltr"><code>FILTER ( &lt;table&gt;, &lt;condition&gt; )
+
+Premium Sales = CALCULATE ( [Total Sales],
+
+Loss Rows = COUNTROWS ( FILTER ( Sales,</code></pre><p>חובה כשהתנאי מבוסס על מדד. זו לולאה — מריצים אותה על הטבלה הקטנה ככל האפשר. הרצה על טבלת העובדה במקום על טבלת הממד — איטי מאוד. שכחת ALL בפנים כשרוצים להתעלם מהסלייסר.</p>
+<h3>ALL</h3><p>מסירה את כל הפילטרים מטבלה או מעמודות שצוינו. מחזירה: טבלה בלי הפילטרים שהוסרו. בשימוש כפילטר — מנקה את ההקשר.</p><pre dir="ltr"><code>ALL ( [&lt;table&gt; | &lt;column&gt;[, &lt;column&gt;]…] )
+
+All Sales = CALCULATE ( [Total Sales], ALL ( Sales ) )
+
+% of Total = DIVIDE ( [Total Sales],</code></pre><p>ALL לבד מוחקת ולא בוחרת. כדי גם למחוק וגם לבחור — מכניסים אותה לתוך FILTER. ALL לבד מוחקת ולא בוחרת. ALL על טבלה שלמה מוחקת גם פילטרים שרציתם לשמור.</p>
+<h3>ALLEXCEPT</h3><p>מנקה את כל הפילטרים מטבלה, חוץ מהעמודות שצוינו. מחזירה: טבלה עם הפילטרים ששמרתם בלבד.</p><pre dir="ltr"><code>ALLEXCEPT ( &lt;table&gt;, &lt;column&gt;[, &lt;column&gt;]… )
+
+Group Total = CALCULATE ( [Total Sales],</code></pre><p>התבנית של "אחוז מתוך הקבוצה שלי". שימו לב לסדר: הטבלה ראשונה, ואחריה העמודות. סדר הארגומנטים הפוך לאינטואיציה — הטבלה ראשונה. העמודות חייבות להיות מאותה טבלה שצוינה.</p>
+<h3>ALLSELECTED</h3><p>מסירה את סינון השורה, אך משאירה את מה שהמשתמש בחר בדוח. מחזירה: טבלה המשקפת את הבחירה החיצונית של המשתמש.</p><pre dir="ltr"><code>ALLSELECTED ( [&lt;table&gt; | &lt;column&gt;] )
+
+% of Selected = DIVIDE ( [Total Sales],</code></pre><p>"אחוז מכלל העסק" ← ALL · "אחוז ממה שאני מסתכל עליו" ← ALLSELECTED. ההתנהגות שלה בהיררכיות ובטבלאות מקוננות מורכבת ולא תמיד אינטואיטיבית.</p>
+<h3>REMOVEFILTERS</h3><p>מסירה פילטרים — שם קריא יותר ל-ALL כשמשתמשים בה כפילטר. מחזירה: משמשת רק כארגומנט פילטר בתוך CALCULATE.</p><pre dir="ltr"><code>REMOVEFILTERS ( [&lt;table&gt; | &lt;column&gt;]… )
+
+All Sales = CALCULATE ( [Total Sales], REMOVEFILTERS () )</code></pre><p>זהה ל-ALL מבחינה פונקציונלית, אבל הכוונה ברורה יותר בקריאה. נוספה ב-2019. משמשת רק כפילטר בתוך CALCULATE — לא כביטוי עצמאי.</p>
+<h3>KEEPFILTERS</h3><p>גורמת לפילטר לחתוך את הקיים במקום לדרוס אותו. מחזירה: משנה את אופן ההחלה של הפילטר בתוך CALCULATE.</p><pre dir="ltr"><code>KEEPFILTERS ( &lt;expression&gt; )
+
+Blue Intersect = CALCULATE ( [Total Sales],</code></pre><p>עוטפת את <b>הפילטר</b>, לא את הביטוי המחושב. עם סלייסר אדום פעיל, התוצאה תהיה ריקה — כי אין מוצר גם אדום וגם כחול. עוטפים בה את הפילטר ולא את הביטוי המחושב. תוצאה ריקה היא לרוב תשובה נכונה — החיתוך באמת ריק.</p>
+<h3>VALUES</h3><p>מחזירה את הערכים הייחודיים של עמודה בהקשר הנוכחי. מחזירה: טבלה. אם יש שורה ריקה בגלל שלמות-יחס — היא נכללת.</p><pre dir="ltr"><code>VALUES ( &lt;column&gt; | &lt;table&gt; )
+
+Countries = COUNTROWS ( VALUES ( SalesTerritory[Country] ) )</code></pre><p>הבסיס לאיטרציה ברמת מפתח: AVERAGEX ( VALUES ( … ), [מדד] ). כוללת שורה ריקה כשיש הפרת שלמות-יחס — לזה יש DISTINCT.</p>
+<h3>DISTINCT</h3><p>ערכים ייחודיים בעמודה, בלי השורה הריקה של שלמות-יחס. מחזירה: טבלה של ערכים ייחודיים.</p><pre dir="ltr"><code>DISTINCT ( &lt;column&gt; | &lt;table&gt; )
+
+Real Colors = COUNTROWS ( DISTINCT ( Product[Color] ) )</code></pre><p>ההבדל היחיד מ-VALUES הוא השורה הריקה. במודל תקין בלי הפרות שלמות — התוצאה זהה. במודל עם הפרות שלמות התוצאה שונה מ-VALUES — הבדל שקט ומסוכן.</p>
+<h3>RELATED</h3><p>מושכת ערך מטבלה בצד ה-1 של הקשר אל השורה הנוכחית. מחזירה: הערך התואם לשורה הנוכחית.</p><pre dir="ltr"><code>RELATED ( &lt;column&gt; )
+
+Category = RELATED ( Product[Category] )</code></pre><p>ה-VLOOKUP של DAX. דורשת Row Context — כלומר עמודה מחושבת או איטרטור. עובדת מצד ה-* אל צד ה-1 בלבד. לא עובדת במדד רגיל — דורשת Row Context. עובדת רק מצד ה-* אל צד ה-1.</p>
+<h3>RELATEDTABLE</h3><p>מחזירה את כל השורות הקשורות מצד ה-* של הקשר. מחזירה: טבלה של השורות הקשורות.</p><pre dir="ltr"><code>RELATEDTABLE ( &lt;table&gt; )
+
+Orders Count = COUNTROWS ( RELATEDTABLE ( Sales ) )</code></pre><p>הכיוון ההפוך של RELATED. שימושית בעמודה מחושבת בטבלת ממד: "כמה מכירות היו למוצר הזה". בטבלאות גדולות זו עמודה יקרה מאוד לחישוב.</p>
+<h3>LOOKUPVALUE</h3><p>שולפת ערך לפי התאמה של עמודה אחת או יותר — בלי קשר במודל. מחזירה: ערך יחיד.</p><pre dir="ltr"><code>LOOKUPVALUE ( &lt;result&gt;, &lt;search1&gt;, &lt;value1&gt;[, &lt;search2&gt;, &lt;value2&gt;]…, [&lt;alternate&gt;] )
+
+Rate = LOOKUPVALUE ( Rates[Rate], Rates[Currency], Sales[Currency] )</code></pre><p>איטית יותר מ-RELATED. אם קיים קשר — עדיף RELATED. איטית — אם יש קשר, RELATED עדיפה. שתי התאמות ומעלה מחזירות שגיאה, אלא אם ציינתם ערך חלופי.</p>
+<h3>EARLIER</h3><p>מחזירה ערך מהקשר שורה חיצוני יותר, כשיש הקשרים מקוננים. מחזירה: הערך של השורה מההקשר החיצוני.</p><pre dir="ltr"><code>EARLIER ( &lt;column&gt;, [&lt;number&gt;] )
+
+Rank In Category = COUNTROWS ( FILTER ( Product,</code></pre><p>מאז שהוצגו משתנים כמעט לא נחוצה — כותבים VAR ומשתמשים במשתנה. חשוב להכיר כי היא בכל קוד שנכתב לפני 2015. הטעות הנפוצה: לחשוב שהיא "השורה הקודמת" — היא ההקשר החיצוני. בקוד חדש עדיף VAR.</p>
+<h3>USERELATIONSHIP</h3><p>מפעילה קשר פסיבי לזמן החישוב. מחזירה: משמשת רק כארגומנט פילטר בתוך CALCULATE.</p><pre dir="ltr"><code>USERELATIONSHIP ( &lt;column1&gt;, &lt;column2&gt; )
+
+Sales By Ship Date = CALCULATE ( [Total Sales],</code></pre><p>הקשר חייב כבר להתקיים במודל, מוגדר כלא-פעיל. הפונקציה לא יוצרת קשר חדש. הקשר חייב להיות מוגדר במודל כלא-פעיל. חייבת לשבת בתוך CALCULATE.</p>
+<h3>CROSSFILTER</h3><p>משנה זמנית את כיוון הסינון של קשר קיים. מחזירה: משמשת רק כארגומנט פילטר בתוך CALCULATE.</p><pre dir="ltr"><code>CROSSFILTER ( &lt;column1&gt;, &lt;column2&gt;, &lt;direction&gt; )
+
+Products Sold = CALCULATE ( DISTINCTCOUNT ( Product[ProductKey] ),</code></pre><p>האלטרנטיבה המדודה לסינון דו-כיווני גלובלי, שפוגע בביצועים ועלול ליצור עמימות. סינון דו-כיווני עלול ליצור עמימות ולפגוע בביצועים — השתמשו במידה.</p>
+<h3>TREATAS</h3><p>מחילה ערכים של טבלה כסינון על עמודות — קשר וירטואלי בלי קשר פיזי. מחזירה: טבלת פילטר.</p><pre dir="ltr"><code>TREATAS ( &lt;tableExpression&gt;, &lt;column&gt;[, &lt;column&gt;]… )
+
+Apparel = CALCULATE ( [Total Sales],</code></pre><p>הדרך לחבר טבלת יעדים או טבלת פרמטרים בלי לבנות קשר במודל. סדר העמודות חייב להתאים לסדר בטבלה הווירטואלית.</p>
+<h3>SELECTEDVALUE</h3><p>מחזירה את הערך היחיד שנבחר, או ברירת מחדל אם יש יותר מאחד. מחזירה: ערך יחיד או ברירת המחדל.</p><pre dir="ltr"><code>SELECTEDVALUE ( &lt;column&gt;, [&lt;alternate&gt;] )
+
+Report Title = "מכירות · " &amp;</code></pre><p>מחליפה את התבנית הישנה IF ( HASONEVALUE ( … ), VALUES ( … ) ). כשנבחרו שני ערכים מקבלים את ברירת המחדל — לא את הראשון.</p>
+<h3>HASONEVALUE</h3><p>בודקת אם ההקשר מצומצם לערך יחיד בעמודה. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>HASONEVALUE ( &lt;column&gt; )
+
+Is Single = HASONEVALUE ( Product[Category] )</code></pre><p>ברוב המקרים SELECTEDVALUE קצרה וקריאה יותר. SELECTEDVALUE לרוב קצרה יותר ועושה את אותו הדבר.</p>
+<h3>ISINSCOPE</h3><p>בודקת אם העמודה נמצאת ברמת החישוב הנוכחית בהיררכיה. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>ISINSCOPE ( &lt;column&gt; )
+
+Level = SWITCH ( TRUE (),</code></pre><p>הכלי לכתוב מדד שמתנהג אחרת בשורת פירוט, בשורת סיכום ובשורת Total. שונה מ-HASONEVALUE: היא בודקת היררכיה, לא סינון.</p>
+<h3>ISFILTERED</h3><p>בודקת אם על העמודה חל סינון ישיר. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>ISFILTERED ( &lt;column&gt; | &lt;table&gt; )
+
+Has Filter = ISFILTERED ( Product[Category] )</code></pre><p>סינון <b>ישיר</b> בלבד. לסינון שהגיע דרך קשר יש ISCROSSFILTERED. תופסת רק סינון ישיר — לסינון דרך קשר צריך ISCROSSFILTERED.</p>
+<h3>ISCROSSFILTERED</h3><p>בודקת אם העמודה מסוננת ישירות או דרך קשר. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>ISCROSSFILTERED ( &lt;column&gt; | &lt;table&gt; )
+
+Affected = ISCROSSFILTERED ( Product[Category] )</code></pre><p>רחבה יותר מ-ISFILTERED: תופסת גם סינון שהגיע מטבלה אחרת. רחבה מאוד — כמעט תמיד TRUE במודל מחובר היטב.</p>
+<h2>פונקציות טבלה</h2>
+<h3>ADDCOLUMNS</h3><p>מוסיפה עמודות מחושבות לטבלה קיימת. מחזירה: הטבלה המקורית עם העמודות הנוספות.</p><pre dir="ltr"><code>ADDCOLUMNS ( &lt;table&gt;, &lt;name&gt;, &lt;expression&gt;[, &lt;name&gt;, &lt;expression&gt;]… )
+
+Summary = ADDCOLUMNS ( VALUES ( Product[Category] ),</code></pre><p>שמות העמודות במרכאות כפולות, והזוגות מופרדים בפסיקים. עובדת ב-Row Context, ולכן מדד בתוכה עובר Context Transition. מדד בתוכה עובר Context Transition — שימו לב לביצועים.</p>
+<h3>SELECTCOLUMNS</h3><p>בונה טבלה חדשה רק מהעמודות שציינתם. מחזירה: טבלה חדשה עם העמודות שהוגדרו בלבד.</p><pre dir="ltr"><code>SELECTCOLUMNS ( &lt;table&gt;, &lt;name&gt;, &lt;expression&gt;[, &lt;name&gt;, &lt;expression&gt;]… )
+
+Slim = SELECTCOLUMNS ( Product,</code></pre><p>ההבדל מ-ADDCOLUMNS: כאן מתחילים מדף ריק, שם מוסיפים על הקיים. שמות העמודות בפלט חייבים להיות ייחודיים.</p>
+<h3>SUMMARIZE</h3><p>מקבצת טבלה לפי עמודות. מחזירה: טבלה מקובצת.</p><pre dir="ltr"><code>SUMMARIZE ( &lt;table&gt;, &lt;groupBy&gt;[, &lt;groupBy&gt;]… )
+
+By Cat = SUMMARIZE ( Sales, Product[Category] )</code></pre><p><b>אזהרה:</b> הוספת עמודות מחושבות בתוך SUMMARIZE נחשבת היום דפוס שגוי. לצירוף קיבוץ וחישוב — ADDCOLUMNS מסביב, או SUMMARIZECOLUMNS. הוספת עמודות מחושבות בתוכה — דפוס שגוי שגורם לתוצאות שגויות.</p>
+<h3>SUMMARIZECOLUMNS</h3><p>הצבירה המודרנית: מקבצת, מסננת ומחשבת בקריאה אחת. מחזירה: טבלה מסוכמת, בלי צירופים ריקים.</p><pre dir="ltr"><code>SUMMARIZECOLUMNS ( &lt;groupBy&gt;…, [&lt;filterTable&gt;]…, [&lt;name&gt;, &lt;expression&gt;]… )
+
+EVALUATE</code></pre><p>מטפלת לבד ב-Context Transition ומאופטמת ל-VertiPaq. זו הפונקציה שמאחורי כמעט כל ויזואל. פונקציית שאילתה — לא נכתבת כמדד רגיל. לא תמיד ניתן להשתמש בה בתוך CALCULATE עם פילטרים חיצוניים.</p>
+<h3>ROLLUPADDISSUBTOTAL</h3><p>מוסיפה שורות סיכום אוטומטיות בתוך SUMMARIZECOLUMNS. מחזירה: עמודות קיבוץ עם שורות Subtotal ו-Total, ועמודת דגל בוליאנית לכל רמה.</p><pre dir="ltr"><code>ROLLUPADDISSUBTOTAL ( &lt;groupBy&gt;, &lt;name&gt;[, &lt;groupBy&gt;, &lt;name&gt;]… )
+
+SUMMARIZECOLUMNS (</code></pre><p>נכתבת <b>במקום</b> עמודות הקיבוץ, לא כארגומנט נוסף. נכתבת במקום עמודות הקיבוץ ולא כארגומנט נוסף.</p>
+<h3>GROUPBY</h3><p>מקבצת טבלה ומאפשרת אגרגציה על הקבוצה עם CURRENTGROUP. מחזירה: טבלה מקובצת.</p><pre dir="ltr"><code>GROUPBY ( &lt;table&gt;, [&lt;groupBy&gt;]…, [&lt;name&gt;, &lt;expression&gt;]… )
+
+G = GROUPBY ( Sales, Product[Category],</code></pre><p>לא מבצעת Context Transition, ולכן אי אפשר לקרוא בתוכה למדד רגיל. אין Context Transition — אי אפשר לקרוא בה למדד רגיל.</p>
+<h3>TOPN</h3><p>מחזירה את N השורות המובילות לפי ביטוי מיון. מחזירה: טבלה עם N שורות — או יותר, בתיקו.</p><pre dir="ltr"><code>TOPN ( &lt;n&gt;, &lt;table&gt;, [&lt;orderBy&gt;], [&lt;order&gt;]… )
+
+Top 3 = CALCULATE ( [Total Sales],</code></pre><p>לא שוברת שוויון: אם המקומות 3 ו-4 שווים — יוחזרו ארבע שורות. לא שוברת שוויון ועלולה להחזיר יותר מ-N שורות.</p>
+<h3>GENERATE</h3><p>Cross Join מבוקר: מעריכה את הטבלה השנייה מחדש לכל שורה בראשונה. מחזירה: טבלה משולבת.</p><pre dir="ltr"><code>GENERATE ( &lt;table1&gt;, &lt;table2&gt; )
+
+Top3PerCat = GENERATE ( VALUES ( Product[Category] ),</code></pre><p>שורות שהטבלה השנייה החזירה ריקות עבורן — נושרות. GENERATEALL שומרת אותן. יקרה מאוד — הטבלה השנייה מוערכת מחדש לכל שורה.</p>
+<h3>CROSSJOIN</h3><p>מכפלה קרטזית: כל שורה מול כל שורה. מחזירה: טבלה עם כל הצירופים.</p><pre dir="ltr"><code>CROSSJOIN ( &lt;table&gt;, &lt;table&gt;[, &lt;table&gt;]… )
+
+Matrix = CROSSJOIN ( VALUES ( Product[Category] ), VALUES ( 'Date'[Fiscal Year] ) )</code></pre><p>שימו לב לגודל: 100 × 100 = 10,000 שורות. גודל התוצאה הוא מכפלה — קל מאוד לפוצץ את הזיכרון.</p>
+<h3>UNION</h3><p>משרשרת טבלאות אחת מתחת לשנייה. מחזירה: טבלה מאוחדת, <b>עם</b> כפילויות.</p><pre dir="ltr"><code>UNION ( &lt;table&gt;, &lt;table&gt;[, &lt;table&gt;]… )
+
+All Keys = UNION ( VALUES ( Sales[CustomerKey] ), VALUES ( Returns[CustomerKey] ) )</code></pre><p>להסרת כפילויות עוטפים ב-DISTINCT. העמודות מותאמות לפי מיקום, לא לפי שם. ההתאמה לפי מיקום עמודה ולא לפי שם. לא מסירה כפילויות.</p>
+<h3>INTERSECT</h3><p>מחזירה רק את השורות שקיימות בשתי הטבלאות. מחזירה: טבלת החיתוך.</p><pre dir="ltr"><code>INTERSECT ( &lt;table1&gt;, &lt;table2&gt; )
+
+Repeat = INTERSECT ( [Buyers This Year], [Buyers Last Year] )</code></pre><p>הבסיס לניתוח לקוחות חוזרים. סדר העמודות חייב להיות זהה בשתי הטבלאות.</p>
+<h3>EXCEPT</h3><p>מה שיש בטבלה הראשונה ואין בשנייה. מחזירה: טבלה, בלי כפילויות.</p><pre dir="ltr"><code>EXCEPT ( &lt;table1&gt;, &lt;table2&gt; )
+
+Churned = EXCEPT ( [Buyers Last Year], [Buyers This Year] )</code></pre><p>תבנית ה-Churn הקלאסית: מי קנה אשתקד ולא קנה השנה. הכיוון חשוב — EXCEPT(A,B) שונה מ-EXCEPT(B,A).</p>
+<h3>DATATABLE</h3><p>מגדירה טבלה סטטית ישירות בקוד DAX. מחזירה: טבלה חדשה שאינה תלויה בשום מקור.</p><pre dir="ltr"><code>DATATABLE ( &lt;name&gt;, &lt;type&gt;[, &lt;name&gt;, &lt;type&gt;]…, { { &lt;value&gt;… }… } )
+
+Targets = DATATABLE (</code></pre><p>הסוגריים המסולסלים כפולים: חיצוני לכל האוסף, פנימי לכל שורה. משתלבת מצוין עם TREATAS. סוגריים מסולסלים כפולים — טעות תחבירית נפוצה. לא מתרעננת: שינוי דורש עריכת קוד.</p>
+<h3>ROW</h3><p>יוצרת טבלה בת שורה אחת מזוגות של שם וערך. מחזירה: טבלה בת שורה אחת.</p><pre dir="ltr"><code>ROW ( &lt;name&gt;, &lt;expression&gt;[, &lt;name&gt;, &lt;expression&gt;]… )
+
+R = ROW ( "Sales", [Total Sales], "Profit", [Total Profit] )</code></pre><p>שימושית בשאילתות בדיקה: מחזירים כמה מדדים בשורה אחת. לא מיועדת לשימוש כטבלה במודל.</p>
+<h3>NATURALINNERJOIN</h3><p>מצרפת שתי טבלאות לפי עמודות בעלות אותו שם. מחזירה: טבלה מצורפת, רק שורות שנמצאה להן התאמה.</p><pre dir="ltr"><code>NATURALINNERJOIN ( &lt;leftTable&gt;, &lt;rightTable&gt; )
+
+J = NATURALINNERJOIN ( TableA, TableB )</code></pre><p>הצירוף לפי <b>שם העמודה</b>, לא לפי מיקום. לשמירת כל השורות משמאל — NATURALLEFTOUTERJOIN. הצירוף לפי שם העמודה — שינוי שם שובר את הקוד בשקט.</p>
+<h3>CONTAINSROW</h3><p>בודקת אם שילוב ערכים קיים בטבלה. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>CONTAINSROW ( &lt;table&gt;, &lt;value&gt;[, &lt;value&gt;]… )
+
+Is Apparel = CONTAINSROW ( { "Clothing", "Accessories" },</code></pre><p>האופרטור IN הוא בדיוק סוכר תחבירי לפונקציה הזו. סדר הערכים חייב להתאים לסדר העמודות בטבלה.</p>
+<h3>EVALUATE</h3><p>מילת המפתח שפותחת שאילתת DAX. מחזירה: טבלה.</p><pre dir="ltr"><code>EVALUATE &lt;table&gt; [ORDER BY &lt;column&gt; [ASC|DESC]] [START AT …]
+
+EVALUATE</code></pre><p>לא נכתבת ב-Power BI Desktop הרגיל — אלא ב-DAX Studio, ב-Performance Analyzer וב-DAX query view. לא נכתבת בשדה הנוסחאות של Power BI Desktop.</p>
+<h2>פונקציות חלון</h2>
+<h3>ORDERBY</h3><p>קובעת לפי מה מסתדרת שורת המסדר. עוזרת בלבד — לא עומדת לבד. מחזירה: הגדרת מיון בתוך פונקציית חלון.</p><pre dir="ltr"><code>ORDERBY ( &lt;expression&gt;[, &lt;order&gt;][, &lt;expression&gt;, &lt;order&gt;]… )
+
+ORDERBY ( [Total Sales], DESC )</code></pre><p><b>ברירת המחדל היא ASC</b> — הפוך מ-RANKX. תמיד לכתוב את הכיוון במפורש. SUM גלמי בתוכה לא עובר הקשר וכל השורות ייצאו זהות. ברירת המחדל ASC — הפוכה מהציפייה בדירוג מכירות. SUM גלמי בתוכה לא עובר הקשר וכל השורות ייצאו זהות.</p>
+<h3>PARTITIONBY</h3><p>מפרקת את שורת המסדר לליגות נפרדות. קובעת איפה הספירה מתאפסת. מחזירה: הגדרת חלוקה בתוך פונקציית חלון.</p><pre dir="ltr"><code>PARTITIONBY ( &lt;column&gt;[, &lt;column&gt;]… )
+
+PARTITIONBY ( SalesTerritory[Group] )</code></pre><p>העמודה המחלקת חייבת להופיע <b>גם בתוך ה-ALL</b> של אותה פונקציה. הוויזואל חייב להציג את שתי הרמות. העמודה חייבת להופיע גם ב-ALL. הוויזואל חייב להציג את שתי הרמות, אחרת מוחזר ריק.</p>
+<h3>ROWNUMBER</h3><p>מספר סידורי ייחודי לכל שורה בשורת המסדר. מחזירה: מספר שלם, ייחודי בהכרח.</p><pre dir="ltr"><code>ROWNUMBER ( [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Row By Sales = ROWNUMBER (</code></pre><p>בתיקו מדויק המנוע לא יוכל להכריע. RANK, לעומתה, יודעת לחלוק מקום. בשורת Total מחזירה ריק. בתיקו מדויק המנוע לא יוכל להכריע. בשורת Total מחזירה ריק — מומלץ לכבות Totals.</p>
+<h3>RANK</h3><p>המקום בתחרות. בתיקו — שתי שורות חולקות מקום. מחזירה: מספר שלם — המקום.</p><pre dir="ltr"><code>RANK ( [&lt;ties&gt;], [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Country Rank = RANK (</code></pre><p>שובר השוויון הוא הפרמטר <b>הראשון</b> — ב-RANKX הוא החמישי. עונה רק ברמת הרשימה; בקארד ובשורת Total מחזירה ריק. שובר השוויון הוא הפרמטר הראשון — שונה מ-RANKX. בקארד ובשורת Total מחזירה ריק.</p>
+<h3>INDEX</h3><p>שולפת את השורה שיושבת במקום N בשורת המסדר. מחזירה: טבלה בת שורה אחת.</p><pre dir="ltr"><code>INDEX ( &lt;position&gt;, [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Leader Sales = CALCULATE ( [Total Sales],</code></pre><p>לבדה רק מחזירה שורה. העטיפה ב-CALCULATE היא שמזיזה את החישוב לשם. הבסיס לכל מדדי "השוואה למוביל". בלי CALCULATE מסביב לא יקרה כלום. המיקום הוא הארגומנט הראשון.</p>
+<h3>OFFSET</h3><p>זזה במרחק יחסי ממני — שכן אחד למעלה או למטה. מחזירה: טבלה בת שורה אחת, או ריק בקצה החלון.</p><pre dir="ltr"><code>OFFSET ( &lt;delta&gt;, [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+One Above = CALCULATE ( [Total Sales],</code></pre><p>לשורה הראשונה אין "מעליי" ולכן מוחזר ריק — זה קצה החלון, לא תקלה. בשורה הראשונה מוחזר ריק — זה קצה החלון ולא תקלה.</p>
+<h3>WINDOW</h3><p>מחזירה רצועה של שורות — מנקודת התחלה עד נקודת סיום. מחזירה: טבלה עם כל השורות שבטווח.</p><pre dir="ltr"><code>WINDOW ( &lt;from&gt;, &lt;fromType&gt;, &lt;to&gt;, &lt;toType&gt;, [&lt;relation&gt;], [&lt;orderBy&gt;], [&lt;blanks&gt;], [&lt;partitionBy&gt;], [&lt;matchBy&gt;] )
+
+Running Total = CALCULATE ( [Total Sales],</code></pre><p>שלושת הצירופים לזכור: 1,ABS→0,REL = מצטבר · 1,ABS→3,ABS = טופ קבוע · 1-,REL→0,REL = אני והשכן. ערבוב הסדר של המספרים והסוגים — כל קצה הוא זוג צמוד. REL במקום ABS הופך חלון קבוע לחלון נודד.</p>
+<h2>Time Intelligence</h2>
+<h3>CALENDAR</h3><p>יוצרת טבלת תאריכים רציפה בין שני תאריכים. מחזירה: טבלה בעמודה אחת בשם Date.</p><pre dir="ltr"><code>CALENDAR ( &lt;startDate&gt;, &lt;endDate&gt; )
+
+Dates = CALENDAR ( DATE ( 2017, 7, 1 ), DATE ( 2021, 6, 30 ) )</code></pre><p>הבסיס לטבלת תאריכים ב-DAX. אחריה מוסיפים עמודות עם ADDCOLUMNS ומסמנים Mark as date table. בלי Mark as date table פונקציות Time Intelligence לא יעבדו נכון.</p>
+<h3>CALENDARAUTO</h3><p>יוצרת טבלת תאריכים שמכסה אוטומטית את כל התאריכים במודל. מחזירה: טבלה בעמודה אחת בשם Date.</p><pre dir="ltr"><code>CALENDARAUTO ( [&lt;fiscalYearEndMonth&gt;] )
+
+Dates = CALENDARAUTO ( 6 )</code></pre><p>סורקת את כל עמודות התאריך במודל. נוח — אבל עמודת תאריך זרה אחת יכולה למתוח את הטווח לשנים מיותרות. עמודת תאריך זרה אחת מותחת את הטווח לעשרות שנים מיותרות.</p>
+<h3>DATEADD</h3><p>מזיזה את כל התאריכים בהקשר קדימה או אחורה. מחזירה: טבלת תאריכים מוזזת.</p><pre dir="ltr"><code>DATEADD ( &lt;dates&gt;, &lt;numberOfIntervals&gt;, &lt;interval&gt; )
+
+PY Sales = CALCULATE ( [Total Sales],</code></pre><p>דורשת טבלת תאריכים רציפה ומסומנת. גמישה יותר מ-SAMEPERIODLASTYEAR, שהיא מקרה פרטי שלה. דורשת טבלת תאריכים רציפה ומסומנת. בתקופות חלקיות מחזירה רק את הימים המקבילים.</p>
+<h3>SAMEPERIODLASTYEAR</h3><p>אותה תקופה בדיוק, שנה אחורה. מחזירה: טבלת תאריכים של השנה שעברה.</p><pre dir="ltr"><code>SAMEPERIODLASTYEAR ( &lt;dates&gt; )
+
+PY = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )</code></pre><p>שקולה ל-DATEADD ( … , -1, YEAR ) — רק קריאה יותר. בשנה מעוברת ההתנהגות ב-29.2 דורשת בדיקה.</p>
+<h3>TOTALYTD</h3><p>מצטבר מתחילת השנה ועד התאריך בהקשר. מחזירה: ערך מצטבר.</p><pre dir="ltr"><code>TOTALYTD ( &lt;expression&gt;, &lt;dates&gt;, [&lt;filter&gt;], [&lt;yearEndDate&gt;] )
+
+YTD = TOTALYTD ( [Total Sales], 'Date'[Date], "6/30" )</code></pre><p>לשנה פיסקלית שאינה מסתיימת בדצמבר — חובה לציין את הפרמטר האחרון. לשנה פיסקלית שאינה דצמבר — חובה לציין את הפרמטר האחרון.</p>
+<h3>DATESYTD</h3><p>מחזירה את כל התאריכים מתחילת השנה עד ההקשר הנוכחי. מחזירה: טבלת תאריכים.</p><pre dir="ltr"><code>DATESYTD ( &lt;dates&gt;, [&lt;yearEndDate&gt;] )
+
+YTD = CALCULATE ( [Total Sales], DATESYTD ( 'Date'[Date], "6/30" ) )</code></pre><p>הגרסה הטבלאית של TOTALYTD. גמישה יותר כי אפשר לשלב אותה עם פילטרים נוספים. מחזירה טבלה — צריך לעטוף ב-CALCULATE.</p>
+<h3>DATESBETWEEN</h3><p>כל התאריכים בין שני תאריכים מפורשים. מחזירה: טבלת תאריכים.</p><pre dir="ltr"><code>DATESBETWEEN ( &lt;dates&gt;, &lt;startDate&gt;, &lt;endDate&gt; )
+
+Range = CALCULATE ( [Total Sales],</code></pre><p>ארגומנט ריק פותח את הקצה: תאריך התחלה ריק = מתחילת הזמן. התאריכים חייבים להיות מטבלת התאריכים ולא מטבלת העובדה.</p>
+<h3>DATESINPERIOD</h3><p>טווח תאריכים באורך קבוע מתאריך התחלה. מחזירה: טבלת תאריכים.</p><pre dir="ltr"><code>DATESINPERIOD ( &lt;dates&gt;, &lt;startDate&gt;, &lt;numberOfIntervals&gt;, &lt;interval&gt; )
+
+Rolling 12M = CALCULATE ( [Total Sales],</code></pre><p>הפונקציה המרכזית לממוצע נע ולחלון 12 חודשים אחרונים. נקודת ההתחלה היא לרוב MAX של התאריך בהקשר, לא TODAY.</p>
+<h3>PARALLELPERIOD</h3><p>מזיזה תקופה שלמה, ותמיד מחזירה את התקופה במלואה. מחזירה: טבלת תאריכים של התקופה המלאה.</p><pre dir="ltr"><code>PARALLELPERIOD ( &lt;dates&gt;, &lt;numberOfIntervals&gt;, &lt;interval&gt; )
+
+PY Full = CALCULATE ( [Total Sales],</code></pre><p>ההבדל מ-DATEADD: אם ההקשר הוא מרץ בלבד, DATEADD יחזיר מרץ אשתקד, ואילו PARALLELPERIOD יחזיר את כל השנה שעברה. מחזירה תמיד תקופה מלאה — לא תמיד מה שרוצים.</p>
+<h3>FIRSTDATE</h3><p>התאריך הראשון בהקשר הנוכחי. מחזירה: טבלה בת שורה אחת עם התאריך המוקדם ביותר.</p><pre dir="ltr"><code>FIRSTDATE ( &lt;dates&gt; )
+
+Start = FIRSTDATE ( 'Date'[Date] )</code></pre><p>מחזירה טבלה ולא ערך — בניגוד ל-MIN. בהקשר שדורש ערך, DAX ממיר אוטומטית. מחזירה טבלה ולא ערך — שונה מ-MIN.</p>
+<h3>LASTDATE</h3><p>התאריך האחרון בהקשר הנוכחי. מחזירה: טבלה בת שורה אחת עם התאריך המאוחר ביותר.</p><pre dir="ltr"><code>LASTDATE ( &lt;dates&gt; )
+
+End = LASTDATE ( 'Date'[Date] )</code></pre><p>לערך אחרון של מדד יש LASTNONBLANK — שימושי במלאי ובמאזנים. לערך אחרון של מדד צריך LASTNONBLANK ולא LASTDATE.</p>
+<h3>ENDOFMONTH</h3><p>היום האחרון בחודש שבהקשר. מחזירה: טבלה בת שורה אחת.</p><pre dir="ltr"><code>ENDOFMONTH ( &lt;dates&gt; )
+
+EOM = ENDOFMONTH ( 'Date'[Date] )</code></pre><p>למשפחה שייכות גם STARTOFMONTH, ENDOFQUARTER, ENDOFYEAR ובנות זוגן. מחזירה טבלה בת שורה אחת.</p>
+<h3>PREVIOUSMONTH</h3><p>כל התאריכים של החודש הקודם. מחזירה: טבלת תאריכים.</p><pre dir="ltr"><code>PREVIOUSMONTH ( &lt;dates&gt; )
+
+PM = CALCULATE ( [Total Sales], PREVIOUSMONTH ( 'Date'[Date] ) )</code></pre><p>למשפחה שייכות PREVIOUSDAY, PREVIOUSQUARTER, PREVIOUSYEAR, וכן NEXTMONTH והמקבילות שלה. מחזירה את החודש כולו, גם אם ההקשר הוא יום בודד.</p>
+<h2>לוגיקה ומידע</h2>
+<h3>IF</h3><p>בודקת תנאי ומחזירה ערך אחד אם הוא מתקיים, אחר אם לא. מחזירה: אחד משני הערכים.</p><pre dir="ltr"><code>IF ( &lt;condition&gt;, &lt;resultIfTrue&gt;[, &lt;resultIfFalse&gt;] )
+
+Deal Size = IF ( Sales[Sales Amount] &gt; 5000, "גדולה", "רגילה" )</code></pre><p>הארגומנט השלישי אופציונלי. לשרשרת תנאים ארוכה — SWITCH ( TRUE (), … ) קריאה בהרבה. שרשור IF-בתוך-IF הופך במהירות לבלתי קריא — עברו ל-SWITCH.</p>
+<h3>SWITCH</h3><p>משווה ביטוי מול רשימת ערכים ומחזירה את ההתאמה הראשונה. מחזירה: התוצאה של ההתאמה הראשונה, או ברירת המחדל.</p><pre dir="ltr"><code>SWITCH ( &lt;expression&gt;, &lt;value&gt;, &lt;result&gt;[, &lt;value&gt;, &lt;result&gt;]…[, &lt;else&gt;] )
+
+Deal Tier = SWITCH ( TRUE (),</code></pre><p>חוק המפל: התנאי הראשון שמתקיים מנצח. סדרו תמיד מהמחמיר לקל, אחרת המדרגה העליונה לא תקרה לעולם. סדר התנאים קריטי — התנאי הראשון שמתקיים מנצח. שכחת הסוגריים ב-TRUE ().</p>
+<h3>TRUE</h3><p>מחזירה את הערך הלוגי אמת. מחזירה: TRUE.</p><pre dir="ltr"><code>TRUE ()
+
+SWITCH ( TRUE (), … )</code></pre><p>הסוגריים הריקים חובה. SWITCH ( TRUE, … ) בלי סוגריים תיזרוק שגיאה. בלי סוגריים ריקים — שגיאת תחביר.</p>
+<h3>NOT</h3><p>הופכת ערך לוגי. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>NOT ( &lt;logical&gt; )
+
+Not Bikes = NOT ( Product[Category] = "Bikes" )</code></pre><p>לרוב האופרטור &lt;&gt; קריא יותר. לרוב &lt;&gt; קריא יותר.</p>
+<h3>AND</h3><p>מחזירה TRUE רק אם שני התנאים מתקיימים. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>AND ( &lt;logical1&gt;, &lt;logical2&gt; )
+
+Both = AND ( [Total Sales] &gt; 1000, [Margin %] &gt; 0.1 )</code></pre><p>מוגבלת לשני ארגומנטים. לשרשור ארוך משתמשים באופרטור &amp;&amp;. מוגבלת לשני ארגומנטים.</p>
+<h3>OR</h3><p>מחזירה TRUE אם לפחות אחד מהתנאים מתקיים. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>OR ( &lt;logical1&gt;, &lt;logical2&gt; )
+
+Either = OR ( [Total Sales] &gt; 1000, [Units] &gt; 50 )</code></pre><p>גם היא מוגבלת לשניים. האופרטור || מקבל כמה שתרצו. מוגבלת לשני ארגומנטים — &amp;&amp; ו-|| גמישים יותר.</p>
+<h3>IN</h3><p>בודקת אם ערך נמצא ברשימה. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>&lt;value&gt; IN { &lt;value1&gt;, &lt;value2&gt;, … }
+
+Apparel = CALCULATE ( [Total Sales],</code></pre><p>סוגריים מסולסלים, לא עגולים — הרשימה היא בעצם טבלה אנונימית. סוכר תחבירי ל-CONTAINSROW. סוגריים מסולסלים ולא עגולים.</p>
+<h3>IFERROR</h3><p>מחזירה ערך חלופי אם הביטוי יצר שגיאה. מחזירה: הערך, או החלופה.</p><pre dir="ltr"><code>IFERROR ( &lt;value&gt;, &lt;valueIfError&gt; )
+
+Safe = IFERROR ( [A] / [B], 0 )</code></pre><p>לחלוקה עדיף DIVIDE — מהירה יותר ולא דורשת תפיסת שגיאה. מסתירה בעיות אמיתיות בדאטה — עדיף לתקן במקור.</p>
+<h3>COALESCE</h3><p>מחזירה את הביטוי הראשון שאינו ריק. מחזירה: הערך הראשון שאינו Blank.</p><pre dir="ltr"><code>COALESCE ( &lt;expression&gt;, &lt;expression&gt;[, &lt;expression&gt;]… )
+
+Sales Or Zero = COALESCE ( [Total Sales], 0 )</code></pre><p>עדיפה על IF ( ISBLANK ( X ), 0, X ) כי הביטוי מחושב פעם אחת בלבד. הפיכת ריק לאפס משנה ממוצעים וספירות — שקלו אם זה רצוי.</p>
+<h3>ISBLANK</h3><p>בודקת אם ערך ריק. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>ISBLANK ( &lt;value&gt; )
+
+Missing = ISBLANK ( [Total Sales] )</code></pre><p>שימו לב: ריק אינו אפס. בהשוואה מספרית DAX מתייחס לריק כאפס, אבל ISBLANK מבחין ביניהם. ריק אינו אפס, אבל בהשוואה מספרית DAX מתייחס אליו כאפס.</p>
+<h3>ISERROR</h3><p>בודקת אם הביטוי מחזיר שגיאה. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>ISERROR ( &lt;value&gt; )
+
+Bad = ISERROR ( VALUE ( Product[Code] ) )</code></pre><p>שימושית בעיקר בניקוי המרות טקסט למספר. IFERROR לרוב קצרה יותר.</p>
+<h3>USERPRINCIPALNAME</h3><p>מחזירה את כתובת הדוא"ל של המשתמש המחובר. מחזירה: מחרוזת.</p><pre dir="ltr"><code>USERPRINCIPALNAME ()
+
+UserSecurity[Email] = USERPRINCIPALNAME ()</code></pre><p>הבסיס לאבטחת שורות דינמית. ב-Desktop מחזירה את המשתמש המקומי — בודקים אותה עם View as roles. ב-Desktop מחזירה את המשתמש המקומי — בדקו עם View as roles.</p>
+<h3>PATH</h3><p>פורשת היררכיית אב-בן למחרוזת מסלול. מחזירה: מחרוזת עם מזהים מופרדים בקו אנכי, למשל "1|12|47".</p><pre dir="ltr"><code>PATH ( &lt;ID_column&gt;, &lt;parentID_column&gt; )
+
+Mgmt Path = PATH ( Employee[EmployeeKey], Employee[ManagerKey] )</code></pre><p>הסדר קריטי: המזהה ראשון, האב שני. סדר הפוך ייתן תוצאה שגויה בשקט. סדר הארגומנטים הפוך נותן תוצאה שגויה בשקט.</p>
+<h3>PATHITEM</h3><p>שולפת רמה מסוימת ממחרוזת מסלול. מחזירה: הערך באותה רמה, או Blank אם אין.</p><pre dir="ltr"><code>PATHITEM ( &lt;path&gt;, &lt;position&gt;[, &lt;type&gt;] )
+
+Level 2 = PATHITEM ( [Mgmt Path], 2, INTEGER )</code></pre><p>לספירה מהסוף יש PATHITEMREVERSE. לעומק המסלול — PATHLENGTH. ברירת המחדל היא TEXT — להשוואה מספרית ציינו INTEGER.</p>
+<h3>PATHLENGTH</h3><p>כמה רמות יש במסלול. מחזירה: מספר שלם.</p><pre dir="ltr"><code>PATHLENGTH ( &lt;path&gt; )
+
+Depth = PATHLENGTH ( [Mgmt Path] )</code></pre><p>שימושית לבניית עמודה לכל רמה בהיררכיה בעומק משתנה. על מסלול ריק מחזירה Blank.</p>
+<h3>VAR</h3><p>מגדירה משתנה שמחושב פעם אחת ונשמר. מחזירה: התוצאה של ביטוי ה-RETURN.</p><pre dir="ltr"><code>VAR &lt;name&gt; = &lt;expression&gt; [VAR &lt;name&gt; = &lt;expression&gt;]… RETURN &lt;result&gt;
+
+Margin =</code></pre><p>אין פסיקים בין הגדרות. משתנה מחושב פעם אחת בלבד — גם אם השתמשתם בו חמש פעמים. מחליף את EARLIER. משתנה נתפס ברגע ההגדרה ולא משתנה בהמשך גם אם ההקשר משתנה. RETURN אחד בלבד, ותמיד אחרון.</p>
+<h2>טקסט</h2>
+<h3>CONCATENATE</h3><p>מחברת שתי מחרוזות. מחזירה: מחרוזת אחת.</p><pre dir="ltr"><code>CONCATENATE ( &lt;text1&gt;, &lt;text2&gt; )
+
+Full = CONCATENATE ( Customer[First], Customer[Last] )</code></pre><p>מוגבלת לשניים. האופרטור &amp; מקבל כמה שתרצו וקריא יותר. מוגבלת לשניים — &amp; גמיש יותר.</p>
+<h3>COMBINEVALUES</h3><p>מחברת ערכים למחרוזת עם מפריד מובטח — למפתח משולב. מחזירה: מחרוזת אחת.</p><pre dir="ltr"><code>COMBINEVALUES ( &lt;delimiter&gt;, &lt;expression&gt;, &lt;expression&gt;[, &lt;expression&gt;]… )
+
+Key = COMBINEVALUES ( "|", SalesTerritory[Country], SalesTerritory[Region] )</code></pre><p>המפריד ראשון — בניגוד לאינטואיציה מאקסל. בטוחה יותר משרשור עם &amp; ליצירת מפתחות ל-RLS ולקשרים וירטואליים. המפריד הוא הארגומנט הראשון.</p>
+<h3>LEFT</h3><p>מחזירה תווים מתחילת המחרוזת. מחזירה: מחרוזת.</p><pre dir="ltr"><code>LEFT ( &lt;text&gt;, [&lt;numChars&gt;] )
+
+Prefix = LEFT ( Product[Code], 3 )</code></pre><p>בנות הזוג: RIGHT מהסוף, ו-MID מאמצע. אינדקס מבוסס 1 ולא 0.</p>
+<h3>MID</h3><p>מחזירה תווים מאמצע המחרוזת. מחזירה: מחרוזת.</p><pre dir="ltr"><code>MID ( &lt;text&gt;, &lt;start&gt;, &lt;numChars&gt; )
+
+Middle = MID ( Product[Code], 4, 2 )</code></pre><p>הספירה מתחילה מ-1, לא מ-0. התו הראשון הוא 1.</p>
+<h3>LEN</h3><p>אורך המחרוזת בתווים. מחזירה: מספר שלם.</p><pre dir="ltr"><code>LEN ( &lt;text&gt; )
+
+Code Length = LEN ( Product[Code] )</code></pre><p>רווחים נספרים. לניקוי רווחים מיותרים — TRIM. רווחים נספרים — נקו עם TRIM קודם.</p>
+<h3>TRIM</h3><p>מסירה רווחים מיותרים מתחילת וסוף המחרוזת. מחזירה: מחרוזת נקייה.</p><pre dir="ltr"><code>TRIM ( &lt;text&gt; )
+
+Clean = TRIM ( Customer[Name] )</code></pre><p>מסירה גם רווחים כפולים בתוך הטקסט, ומשאירה רווח בודד. עדיף לנקות ב-Power Query — שם זה רץ פעם אחת בלבד.</p>
+<h3>SUBSTITUTE</h3><p>מחליפה טקסט מסוים בטקסט אחר. מחזירה: מחרוזת.</p><pre dir="ltr"><code>SUBSTITUTE ( &lt;text&gt;, &lt;oldText&gt;, &lt;newText&gt;[, &lt;instanceNumber&gt;] )
+
+Clean = SUBSTITUTE ( Product[Name], "-", " " )</code></pre><p>רגישה לאותיות גדולות וקטנות — בניגוד לרוב DAX. להחלפה לפי מיקום יש REPLACE. רגישה לאותיות גדולות וקטנות — בניגוד לרוב DAX.</p>
+<h3>SEARCH</h3><p>מוצאת מיקום של טקסט בתוך טקסט, בלי רגישות לאותיות. מחזירה: מספר המיקום, או ערך ה-notFound.</p><pre dir="ltr"><code>SEARCH ( &lt;findText&gt;, &lt;withinText&gt;[, &lt;start&gt;][, &lt;notFound&gt;] )
+
+Pos = SEARCH ( "Road", Product[Model], 1, 0 )</code></pre><p>תמיד ציינו את הפרמטר הרביעי — אחרת מקבלים שגיאה במקום תשובה. FIND היא הגרסה הרגישה לאותיות. בלי הפרמטר הרביעי מקבלים שגיאה במקום תשובה.</p>
+<h3>FORMAT</h3><p>ממירה ערך למחרוזת לפי תבנית תצוגה. מחזירה: מחרוזת.</p><pre dir="ltr"><code>FORMAT ( &lt;value&gt;, &lt;formatString&gt;[, &lt;locale&gt;] )
+
+Label = FORMAT ( [Total Sales], "#,##0" )</code></pre><p><b>שימו לב:</b> התוצאה היא טקסט. מדד שעבר FORMAT יאבד מיון נכון ולא ייצג נכון בגרפים. התוצאה טקסט — מדד מפורמט מאבד מיון ולא מצויר נכון בגרף.</p>
+<h3>VALUE</h3><p>ממירה טקסט למספר. מחזירה: מספר.</p><pre dir="ltr"><code>VALUE ( &lt;text&gt; )
+
+Num = VALUE ( Product[CodeText] )</code></pre><p>זורקת שגיאה אם ההמרה נכשלת. עטפו ב-IFERROR או נקו את הנתונים ב-Power Query מראש. זורקת שגיאה על ערך שאינו מספרי.</p>
+<h3>CONTAINSSTRING</h3><p>בודקת אם מחרוזת מכילה טקסט מסוים. מחזירה: TRUE או FALSE.</p><pre dir="ltr"><code>CONTAINSSTRING ( &lt;withinText&gt;, &lt;findText&gt; )
+
+Is Road = CONTAINSSTRING ( Product[Model], "Road" )</code></pre><p>לא רגישה לאותיות ותומכת בתווים כלליים. הגרסה הרגישה: CONTAINSSTRINGEXACT. לא רגישה לאותיות — לגרסה הרגישה יש CONTAINSSTRINGEXACT.</p>
+<h2>מתמטיקה</h2>
+<h3>DIVIDE</h3><p>חלוקה בטוחה — בלי להתרסק כשהמכנה אפס. מחזירה: מספר, או הערך החלופי.</p><pre dir="ltr"><code>DIVIDE ( &lt;numerator&gt;, &lt;denominator&gt;[, &lt;alternateResult&gt;] )
+
+Margin % = DIVIDE ( [Total Profit], [Total Sales] )</code></pre><p>במדדים מקצועיים לא משתמשים בסלאש לעולם. תא אחד עם מכנה אפס מפיל ויזואל שלם. שימוש בסלאש במקומה מפיל את הוויזואל בחלוקה באפס.</p>
+<h3>ROUND</h3><p>מעגלת מספר למספר ספרות מבוקש. מחזירה: מספר מעוגל.</p><pre dir="ltr"><code>ROUND ( &lt;number&gt;, &lt;numDigits&gt; )
+
+R = ROUND ( [Total Sales], 0 )</code></pre><p>ROUNDUP ו-ROUNDDOWN מכריחות כיוון. MROUND מעגלת לכפולה. עיגול במדד משנה את הסכום הכולל — עדיף לעגל בפורמט התצוגה.</p>
+<h3>INT</h3><p>מעגלת כלפי מטה למספר שלם. מחזירה: מספר שלם.</p><pre dir="ltr"><code>INT ( &lt;number&gt; )
+
+Whole = INT ( 4.9 )</code></pre><p>למספרים שליליים INT מעגלת <b>מטה</b> (4.1- ← 5-), ואילו TRUNC פשוט חותכת (4-). על מספרים שליליים מתנהגת אחרת מ-TRUNC.</p>
+<h3>ABS</h3><p>הערך המוחלט — בלי סימן. מחזירה: מספר אי-שלילי.</p><pre dir="ltr"><code>ABS ( &lt;number&gt; )
+
+Gap = ABS ( [This Year] - [Last Year] )</code></pre><p>שימושית להצגת פערים בלי כיוון. מסתירה את כיוון השינוי — שמרו אותו בנפרד.</p>
+<h3>MOD</h3><p>שארית החלוקה. מחזירה: השארית.</p><pre dir="ltr"><code>MOD ( &lt;number&gt;, &lt;divisor&gt; )
+
+Is Even = MOD ( Sales[Order Quantity], 2 ) = 0</code></pre><p>שימושית לפיצול לקבוצות ולצביעת שורות לסירוגין. התנהגות עם מספרים שליליים.</p>
+<h3>POWER</h3><p>מעלה מספר בחזקה. מחזירה: מספר.</p><pre dir="ltr"><code>POWER ( &lt;number&gt;, &lt;power&gt; )
+
+Squared = POWER ( [Total Sales], 2 )</code></pre><p>לשורש ריבועי יש SQRT, ששקולה ל-POWER ( x, 0.5 ). בסיס שלילי בחזקה שברית מחזיר שגיאה.</p>
+<h3>CEILING</h3><p>מעגלת כלפי מעלה לכפולה הקרובה. מחזירה: מספר מעוגל כלפי מעלה.</p><pre dir="ltr"><code>CEILING ( &lt;number&gt;, &lt;significance&gt; )
+
+Bucket = CEILING ( Sales[Sales Amount], 100 )</code></pre><p>FLOOR היא ההפך. שתיהן שימושיות מאוד לחלוקה לקטגוריות מחיר. CEILING מעגלת מעלה גם למספרים שליליים.</p>
+<h2>תאריך ושעה</h2>
+<h3>DATE</h3><p>בונה תאריך משנה, חודש ויום. מחזירה: תאריך.</p><pre dir="ltr"><code>DATE ( &lt;year&gt;, &lt;month&gt;, &lt;day&gt; )
+
+Start = DATE ( 2020, 7, 1 )</code></pre><p>עדיפה על כתיבת תאריך כטקסט, שתלויה בהגדרות אזור. תאריך כטקסט תלוי בהגדרות אזור — השתמשו ב-DATE.</p>
+<h3>TODAY</h3><p>התאריך של היום, בלי שעה. מחזירה: תאריך.</p><pre dir="ltr"><code>TODAY ()
+
+Days Open = DATEDIFF ( Sales[Order Date], TODAY (), DAY )</code></pre><p>מתעדכנת ברענון, לא בזמן אמת. NOW מחזירה גם שעה. מתעדכנת ברענון בלבד ולא בזמן אמת.</p>
+<h3>DATEDIFF</h3><p>מספר היחידות בין שני תאריכים. מחזירה: מספר שלם.</p><pre dir="ltr"><code>DATEDIFF ( &lt;startDate&gt;, &lt;endDate&gt;, &lt;interval&gt; )
+
+Ship Days = DATEDIFF ( Sales[Order Date], Sales[Ship Date], DAY )</code></pre><p>סופרת מעברי גבול, לא תקופות מלאות: מ-31.12 ל-1.1 זו שנה אחת. סופרת מעברי גבול: מ-31.12 ל-1.1 זו שנה אחת.</p>
+<h3>EOMONTH</h3><p>היום האחרון בחודש, במרחק מספר חודשים. מחזירה: תאריך.</p><pre dir="ltr"><code>EOMONTH ( &lt;startDate&gt;, &lt;months&gt; )
+
+Month End = EOMONTH ( 'Date'[Date], 0 )</code></pre><p>שימושית לבניית עמודות בטבלת תאריכים ולחישובי מאזן סוף חודש. הפרמטר השני חובה — 0 לחודש הנוכחי.</p>
+<h3>YEAR</h3><p>מחלצת את השנה מתאריך. מחזירה: מספר שלם.</p><pre dir="ltr"><code>YEAR ( &lt;date&gt; )
+
+Yr = YEAR ( 'Date'[Date] )</code></pre><p>למשפחה שייכות MONTH, DAY, HOUR, MINUTE, SECOND — כולן באותו תחביר. על עמודת טקסט תיזרק שגיאה — המירו קודם.</p>
+<h3>WEEKNUM</h3><p>מספר השבוע בשנה. מחזירה: מספר בין 1 ל-54.</p><pre dir="ltr"><code>WEEKNUM ( &lt;date&gt;[, &lt;returnType&gt;] )
+
+Wk = WEEKNUM ( 'Date'[Date], 2 )</code></pre><p>שיטות ספירת שבועות משתנות בין מדינות — ציינו את הפרמטר במפורש. שיטות ספירה שונות בין מדינות — ציינו את הסוג.</p>
+<h3>WEEKDAY</h3><p>מספר היום בשבוע. מחזירה: מספר שלם.</p><pre dir="ltr"><code>WEEKDAY ( &lt;date&gt;[, &lt;returnType&gt;] )
+
+Is Weekend = WEEKDAY ( 'Date'[Date], 1 ) IN { 6, 7 }</code></pre><p>בישראל סוף השבוע הוא שישי-שבת — שימו לב לבחור את הסוג המתאים. בישראל סוף השבוע שישי-שבת — בחרו את הסוג המתאים.</p>
+</div>
+<script>document.querySelectorAll('.prerender').forEach(function(e){e.remove()})</script>
+<!-- prerender:end -->
 <script>
 (function(){
   "use strict";
