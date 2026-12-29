@@ -12,7 +12,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GROUP BY ו-HAVING ב-SQL — מדריך בעברית עם דוגמאות | SQL.course</title>
+<title>GROUP BY ו-HAVING ב-SQL — ההבדל מ-WHERE, עם דוגמאות | SQL.course</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -296,10 +296,10 @@ body{background:var(--tc1);color:var(--tc2);font-family:var(--font);line-height:
 html[data-theme="light"] .iq-sql{background:#f7f8fb}
 html[data-theme="light"] .iq-str{color:#9a6700}
 </style>
-<meta name="description" content="מדריך GROUP BY ב-SQL בעברית: COUNT, SUM ו-AVG לכל קבוצה, קיבוץ לפי כמה עמודות, WHERE מול HAVING, NULL, CASE ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.">
+<meta name="description" content="GROUP BY ו-HAVING ב-SQL בעברית: איך מקבצים ומסכמים, מתי כותבים HAVING ומתי WHERE, איך מוצאים כפילויות, סיכום לפי חודש ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="GROUP BY ו-HAVING ב-SQL: מדריך בעברית">
-<meta property="og:description" content="מדריך GROUP BY ב-SQL בעברית: COUNT, SUM ו-AVG לכל קבוצה, קיבוץ לפי כמה עמודות, WHERE מול HAVING, NULL, CASE ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.">
+<meta property="og:description" content="GROUP BY ו-HAVING ב-SQL בעברית: איך מקבצים ומסכמים, מתי כותבים HAVING ומתי WHERE, איך מוצאים כפילויות, סיכום לפי חודש ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://egrosman.co.il/sql-group-by.html">
 <link rel="alternate" hreflang="he" href="https://egrosman.co.il/sql-group-by.html">
@@ -311,12 +311,12 @@ html[data-theme="light"] .iq-str{color:#9a6700}
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://egrosman.co.il/og-cover.png">
-<meta name="twitter:title" content="GROUP BY ו-HAVING ב-SQL — מדריך בעברית עם דוגמאות | SQL.course">
-<meta name="twitter:description" content="מדריך GROUP BY ב-SQL בעברית: COUNT, SUM ו-AVG לכל קבוצה, קיבוץ לפי כמה עמודות, WHERE מול HAVING, NULL, CASE ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.">
+<meta name="twitter:title" content="GROUP BY ו-HAVING ב-SQL — ההבדל מ-WHERE, עם דוגמאות | SQL.course">
+<meta name="twitter:description" content="GROUP BY ו-HAVING ב-SQL בעברית: איך מקבצים ומסכמים, מתי כותבים HAVING ומתי WHERE, איך מוצאים כפילויות, סיכום לפי חודש ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.">
 <meta name="author" content="אלירן גרוסמן">
 <!--seo-jsonld-->
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GROUP BY ו-HAVING ב-SQL: מדריך בעברית", "description": "מדריך GROUP BY ב-SQL בעברית: COUNT, SUM ו-AVG לכל קבוצה, קיבוץ לפי כמה עמודות, WHERE מול HAVING, NULL, CASE ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.", "url": "https://egrosman.co.il/sql-group-by.html", "inLanguage": "he", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "אלירן גרוסמן", "jobTitle": "מרצה SQL ומנהל אנליסטים, Partner"}, "publisher": {"@type": "Organization", "name": "SQL.course", "url": "https://egrosman.co.il/"}, "about": ["SQL", "GROUP BY"], "isAccessibleForFree": true, "image": "https://egrosman.co.il/og-cover.png"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "מה עושה GROUP BY ב-SQL?", "acceptedAnswer": {"@type": "Answer", "text": "GROUP BY מקבץ שורות עם אותו ערך ומחזיר שורה אחת לכל קבוצה, בדרך כלל עם COUNT, SUM או AVG שמחשבות סיכום לכל קבוצה."}}, {"@type": "Question", "name": "מה ההבדל בין WHERE ל-HAVING?", "acceptedAnswer": {"@type": "Answer", "text": "WHERE מסנן שורות לפני הקיבוץ, ו-HAVING מסנן קבוצות אחרי GROUP BY ולכן יכול להכיל פונקציות צבירה."}}, {"@type": "Question", "name": "למה אני מקבל שגיאה only_full_group_by ב-MySQL?", "acceptedAnswer": {"@type": "Answer", "text": "יש ב-SELECT עמודה שאינה ב-GROUP BY ואינה בתוך פונקציית צבירה. מוסיפים אותה ל-GROUP BY או עוטפים אותה בפונקציה כמו MAX."}}, {"@type": "Question", "name": "אפשר לעשות GROUP BY על כמה עמודות?", "acceptedAnswer": {"@type": "Answer", "text": "כן. כל צירוף ייחודי של ערכים בעמודות הוא קבוצה, למשל GROUP BY city, category מחזיר שורה לכל עיר וקטגוריה."}}, {"@type": "Question", "name": "איך GROUP BY מתייחס ל-NULL?", "acceptedAnswer": {"@type": "Answer", "text": "כל ערכי ה-NULL נכנסים לקבוצה אחת. כדי לתת לה שם קריא משתמשים ב-COALESCE."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "GROUP BY ו-HAVING ב-SQL: מדריך בעברית", "description": "GROUP BY ו-HAVING ב-SQL בעברית: איך מקבצים ומסכמים, מתי כותבים HAVING ומתי WHERE, איך מוצאים כפילויות, סיכום לפי חודש ו-WITH ROLLUP, עם דוגמאות ופלט אמיתי.", "url": "https://egrosman.co.il/sql-group-by.html", "inLanguage": "he", "datePublished": "2026-12-22", "dateModified": "2026-12-29", "author": {"@type": "Person", "name": "אלירן גרוסמן", "jobTitle": "מרצה SQL ומנהל אנליסטים, Partner"}, "publisher": {"@type": "Organization", "name": "SQL.course", "url": "https://egrosman.co.il/"}, "about": ["SQL", "GROUP BY"], "isAccessibleForFree": true, "image": "https://egrosman.co.il/og-cover.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "מה עושה GROUP BY ב-SQL?", "acceptedAnswer": {"@type": "Answer", "text": "GROUP BY מקבץ שורות עם אותו ערך ומחזיר שורה אחת לכל קבוצה, בדרך כלל עם COUNT, SUM או AVG שמחשבות סיכום לכל קבוצה."}}, {"@type": "Question", "name": "מה ההבדל בין WHERE ל-HAVING?", "acceptedAnswer": {"@type": "Answer", "text": "WHERE מסנן שורות לפני הקיבוץ, ו-HAVING מסנן קבוצות אחרי GROUP BY ולכן יכול להכיל פונקציות צבירה."}}, {"@type": "Question", "name": "למה אני מקבל שגיאה only_full_group_by ב-MySQL?", "acceptedAnswer": {"@type": "Answer", "text": "יש ב-SELECT עמודה שאינה ב-GROUP BY ואינה בתוך פונקציית צבירה. מוסיפים אותה ל-GROUP BY או עוטפים אותה בפונקציה כמו MAX."}}, {"@type": "Question", "name": "אפשר לעשות GROUP BY על כמה עמודות?", "acceptedAnswer": {"@type": "Answer", "text": "כן. כל צירוף ייחודי של ערכים בעמודות הוא קבוצה, למשל GROUP BY city, category מחזיר שורה לכל עיר וקטגוריה."}}, {"@type": "Question", "name": "איך GROUP BY מתייחס ל-NULL?", "acceptedAnswer": {"@type": "Answer", "text": "כל ערכי ה-NULL נכנסים לקבוצה אחת. כדי לתת לה שם קריא משתמשים ב-COALESCE."}}, {"@type": "Question", "name": "אפשר לכתוב HAVING בלי GROUP BY?", "acceptedAnswer": {"@type": "Answer", "text": "כן. בלי GROUP BY כל הטבלה נחשבת קבוצה אחת, ולכן מתקבלת שורה אחת אם התנאי מתקיים, או אף שורה אם לא. למשל SELECT SUM(amount) FROM sales HAVING SUM(amount) > 5000."}}, {"@type": "Question", "name": "איך מוצאים כפילויות עם GROUP BY?", "acceptedAnswer": {"@type": "Answer", "text": "מקבצים לפי העמודה שאמורה להיות ייחודית ומוסיפים HAVING COUNT(*) > 1. כל שורה בתוצאה היא ערך שמופיע יותר מפעם אחת, ולידו מספר ההופעות."}}, {"@type": "Question", "name": "למה מתקבלת השגיאה Invalid use of group function?", "acceptedAnswer": {"@type": "Answer", "text": "כי פונקציית צבירה כמו SUM או COUNT נכתבה ב-WHERE, שרץ לפני הקיבוץ. מעבירים את התנאי ל-HAVING, אחרי GROUP BY."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://egrosman.co.il/"}, {"@type": "ListItem", "position": 2, "name": "מרכז ה-SQL", "item": "https://egrosman.co.il/sql.html"}, {"@type": "ListItem", "position": 3, "name": "GROUP BY ו-HAVING ב-SQL: מדריך בעברית", "item": "https://egrosman.co.il/sql-group-by.html"}]}</script>
 <!--seo-jsonld-->
 
@@ -762,9 +762,10 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
   <p class="hero-sub">איך מסכמים נתונים לפי קבוצות, מתי משתמשים ב-HAVING ואיך נמנעים מהשגיאות הנפוצות, עם פלט אמיתי לכל שאילתה</p>
 </div>
 <div class="iq-wrap">
+<p class="iq-intro"><strong>התשובה הקצרה:</strong> <code>GROUP BY</code> מחזיר שורה אחת לכל קבוצה, למשל סכום מכירות לכל עיר. <code>HAVING</code> מסנן את הקבוצות אחרי הסיכום, למשל רק ערים שהסכום שלהן עבר 1,000. תנאי על שורה בודדת כותבים ב-<code>WHERE</code>, ותנאי על <code>SUM</code>, <code>COUNT</code> או <code>AVG</code> כותבים ב-<code>HAVING</code>.</p>
 <p class="iq-intro"><strong>GROUP BY</strong> הוא הכלי שהופך טבלה של אלפי שורות לדוח: מכירות לפי חודש, לקוחות לפי עיר, הזמנות לפי קטגוריה. במדריך נעבור עליו צעד אחרי צעד על טבלה אחת קטנה, עם השאילתה והפלט שלה בכל שלב.</p>
-<p class="iq-meta">נכתב על ידי אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL · עודכן ב-22 בדצמבר 2026 · השאילתות נכתבו בתחביר שעובד ב-MySQL 8</p>
-<nav class="iq-toc" aria-label="תוכן העניינים"><a href="#what">מה GROUP BY עושה</a><a href="#basic">קיבוץ לפי עמודה אחת</a><a href="#multiple">קיבוץ לפי כמה עמודות</a><a href="#where-having">WHERE מול HAVING</a><a href="#count">COUNT(*), COUNT(עמודה) ו-COUNT(DISTINCT)</a><a href="#null">מה קורה ל-NULL</a><a href="#top">הקבוצות הגדולות ביותר</a><a href="#case">קיבוץ לפי קטגוריה שאתם מגדירים</a><a href="#rollup">שורת סיכום עם WITH ROLLUP</a><a href="#faq">שאלות נפוצות</a><a href="#next">איך ממשיכים</a></nav>
+<p class="iq-meta">נכתב על ידי אלירן גרוסמן, ראש צוות אנליסטים ב-Partner ומרצה ל-SQL · עודכן ב-29 בדצמבר 2026 · השאילתות נכתבו בתחביר שעובד ב-MySQL 8</p>
+<nav class="iq-toc" aria-label="תוכן העניינים"><a href="#what">מה GROUP BY עושה</a><a href="#basic">קיבוץ לפי עמודה אחת</a><a href="#multiple">קיבוץ לפי כמה עמודות</a><a href="#where-having">WHERE מול HAVING</a><a href="#having">HAVING עם COUNT ו-AVG</a><a href="#count">COUNT(*), COUNT(עמודה) ו-COUNT(DISTINCT)</a><a href="#null">מה קורה ל-NULL</a><a href="#top">הקבוצות הגדולות ביותר</a><a href="#case">קיבוץ לפי קטגוריה שאתם מגדירים</a><a href="#by-month">קיבוץ לפי חודש</a><a href="#rollup">שורת סיכום עם WITH ROLLUP</a><a href="#faq">שאלות נפוצות</a><a href="#next">איך ממשיכים</a></nav>
 <section class="iq-sec" id="what"><h2 class="iq-h2">מה GROUP BY עושה</h2>
 <p class="iq-p"><code>GROUP BY</code> לוקח שורות שיש להן אותו ערך ומכווץ אותן לשורה אחת לכל קבוצה. לבד הוא כמעט לא שימושי. הכוח שלו מגיע עם <strong>פונקציות צבירה</strong> שמחשבות משהו על כל קבוצה: <code>COUNT</code> סופרת, <code>SUM</code> סוכמת, <code>AVG</code> מחשבת ממוצע, ו-<code>MIN</code> ו-<code>MAX</code> מוצאות קצוות.</p>
 <p class="iq-p">כל הדוגמאות רצות על טבלת מכירות אחת עם 10 הזמנות. שימו לב להזמנה 7: אין לה עיר (NULL).</p>
@@ -803,6 +804,32 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 <span class="iq-kw">ORDER BY</span> total <span class="iq-kw">DESC</span>;</code></pre>
 <div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>customer</th><th>orders</th><th>total</th></tr><tr><td>Yossi</td><td>1</td><td>2500</td></tr><tr><td>Michal</td><td>2</td><td>1800</td></tr><tr><td>Dana</td><td>2</td><td>1400</td></tr></table></div></div>
 <p class="iq-p">סדר הביצוע מסביר את זה: <code>FROM</code>, אחר כך <code>WHERE</code>, אחר כך <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code> ובסוף <code>ORDER BY</code>. בשלב של WHERE הקבוצות עוד לא קיימות.</p>
+</section>
+<section class="iq-sec" id="having"><h2 class="iq-h2">HAVING בפועל: כפילויות, כמה תנאים ובלי GROUP BY</h2>
+<p class="iq-p">השימוש הנפוץ ביותר ב-<code>HAVING</code> הוא <code>COUNT(*) &gt; 1</code>: למצוא ערכים שמופיעים יותר מפעם אחת. כאן אלה לקוחות חוזרים, ואותה שאילתה על אימייל או על מספר הזמנה מוצאת כפילויות בנתונים:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> customer, <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> orders
+<span class="iq-kw">FROM</span> sales
+<span class="iq-kw">GROUP BY</span> customer
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt; 1
+<span class="iq-kw">ORDER BY</span> orders <span class="iq-kw">DESC</span>, customer;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>customer</th><th>orders</th></tr><tr><td>Dana</td><td>3</td></tr><tr><td>Michal</td><td>2</td></tr><tr><td>Yossi</td><td>2</td></tr></table></div></div>
+<p class="iq-p">אפשר לשלב כמה תנאים עם <code>AND</code> ו-<code>OR</code>, גם על פונקציות שונות. כאן נשארות רק קטגוריות עם 3 הזמנות לפחות וממוצע הזמנה מעל 300. Books יורדת, כי הממוצע שלה הוא 87:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> category,
+       <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> orders,
+       <span class="iq-kw">ROUND</span>(<span class="iq-kw">AVG</span>(amount)) <span class="iq-kw">AS</span> avg_order
+<span class="iq-kw">FROM</span> sales
+<span class="iq-kw">GROUP BY</span> category
+<span class="iq-kw">HAVING</span> <span class="iq-kw">COUNT</span>(*) &gt;= 3
+   <span class="iq-kw">AND</span> <span class="iq-kw">AVG</span>(amount) &gt; 300
+<span class="iq-kw">ORDER BY</span> avg_order <span class="iq-kw">DESC</span>;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (2 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>category</th><th>orders</th><th>avg_order</th></tr><tr><td>Electronics</td><td>4</td><td>1525</td></tr><tr><td>Clothing</td><td>3</td><td>317</td></tr></table></div></div>
+<p class="iq-p"><code>HAVING</code> עובד גם בלי <code>GROUP BY</code>. אז כל הטבלה היא קבוצה אחת, והתוצאה היא שורה אחת או כלום. הסכום כאן הוא 7,310, ולכן השורה מוחזרת. עם תנאי של מעל 10,000 לא הייתה חוזרת אף שורה:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> <span class="iq-kw">SUM</span>(amount) <span class="iq-kw">AS</span> total
+<span class="iq-kw">FROM</span> sales
+<span class="iq-kw">HAVING</span> <span class="iq-kw">SUM</span>(amount) &gt; 5000;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (שורה אחת)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>total</th></tr><tr><td>7310</td></tr></table></div></div>
+<div class="iq-out"><div class="iq-out-lbl">איפה כותבים את התנאי</div><div class="iq-scroll"><table class="data-table iq-table" dir="rtl" style="direction:rtl;text-align:right;font-family:var(--font)"><tr><th style="text-align:right">התנאי</th><th style="text-align:right">איפה כותבים</th><th style="text-align:right">דוגמה</th></tr><tr><td style="text-align:right">על שורה בודדת</td><td style="text-align:right">WHERE</td><td style="text-align:right"><code dir="ltr">WHERE amount &gt; 100</code></td></tr><tr><td style="text-align:right">על סכום, ספירה או ממוצע</td><td style="text-align:right">HAVING</td><td style="text-align:right"><code dir="ltr">HAVING SUM(amount) &gt; 1000</code></td></tr><tr><td style="text-align:right">על עמודת הקיבוץ עצמה</td><td style="text-align:right">WHERE</td><td style="text-align:right"><code dir="ltr">WHERE city = 'Haifa'</code></td></tr></table></div></div>
+<p class="iq-p">תנאי על עמודת הקיבוץ עובד גם ב-<code>HAVING</code>, אבל עדיף ב-<code>WHERE</code>: כך השורות המיותרות יורדות לפני הסיכום ולא אחריו. ואם כותבים פונקציית צבירה ב-<code>WHERE</code>, למשל <code>WHERE SUM(amount) &gt; 1000</code>, מתקבלת ב-MySQL השגיאה <code>Invalid use of group function</code>. הפתרון הוא להעביר את התנאי ל-<code>HAVING</code>.</p>
 </section>
 <section class="iq-sec" id="count"><h2 class="iq-h2">COUNT(*), COUNT(עמודה) ו-COUNT(DISTINCT)</h2>
 <p class="iq-p">שלוש ספירות שונות, ושלוש תשובות שונות. <code>COUNT(*)</code> סופר שורות, <code>COUNT(city)</code> סופר רק שורות שבהן city לא NULL, ו-<code>COUNT(DISTINCT customer)</code> סופר כמה לקוחות שונים יש:</p>
@@ -846,6 +873,17 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 <div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>size</th><th>orders</th><th>total</th></tr><tr><td>Large</td><td>3</td><td>5200</td></tr><tr><td>Medium</td><td>4</td><td>1850</td></tr><tr><td>Small</td><td>3</td><td>260</td></tr></table></div></div>
 <p class="iq-p">ב-MySQL אפשר לכתוב גם <code>GROUP BY size</code> עם הכינוי, אבל לא בכל מסד נתונים, ולכן כאן חזרנו על הביטוי. עוד על התחביר הזה ב<a href="sql-case-when.html">מדריך CASE WHEN</a>.</p>
 </section>
+<section class="iq-sec" id="by-month"><h2 class="iq-h2">קיבוץ לפי חודש</h2>
+<p class="iq-p">דוח חודשי הוא קיבוץ לפי ביטוי על התאריך. ב-MySQL משתמשים ב-<code>DATE_FORMAT</code>, וכוללים גם את השנה כדי שינואר של שנים שונות לא יתאחד לקבוצה אחת:</p>
+<pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> <span class="iq-kw">DATE_FORMAT</span>(order_date, <span class="iq-str">&#x27;%Y-%m&#x27;</span>) <span class="iq-kw">AS</span> month,
+       <span class="iq-kw">COUNT</span>(*) <span class="iq-kw">AS</span> orders,
+       <span class="iq-kw">SUM</span>(amount) <span class="iq-kw">AS</span> total
+<span class="iq-kw">FROM</span> sales
+<span class="iq-kw">GROUP BY</span> <span class="iq-kw">DATE_FORMAT</span>(order_date, <span class="iq-str">&#x27;%Y-%m&#x27;</span>)
+<span class="iq-kw">ORDER BY</span> month;</code></pre>
+<div class="iq-out"><div class="iq-out-lbl">פלט (3 שורות)</div><div class="iq-scroll"><table class="data-table iq-table" dir="ltr"><tr><th>month</th><th>orders</th><th>total</th></tr><tr><td>2026-01</td><td>3</td><td>3780</td></tr><tr><td>2026-02</td><td>3</td><td>810</td></tr><tr><td>2026-03</td><td>4</td><td>2720</td></tr></table></div></div>
+<p class="iq-p">עוד על עיצוב תאריכים ב<a href="sql-date-functions.html">מדריך פונקציות התאריך</a>.</p>
+</section>
 <section class="iq-sec" id="rollup"><h2 class="iq-h2">שורת סיכום עם WITH ROLLUP</h2>
 <p class="iq-p">ב-MySQL, <code>WITH ROLLUP</code> מוסיף שורת סיכום כללית בסוף התוצאה, ובקיבוץ לפי כמה עמודות גם שורת סיכום לכל קבוצה. בשורת הסיכום מופיע NULL במקום שם הקבוצה:</p>
 <pre class="iq-sql" dir="ltr"><code><span class="iq-kw">SELECT</span> category, <span class="iq-kw">SUM</span>(amount) <span class="iq-kw">AS</span> total
@@ -860,8 +898,12 @@ html[data-theme="light"] .egr-theme.egr-floating{background:rgba(255,255,255,.95
 <article class="iq-q"><h3 class="iq-h3">למה אני מקבל שגיאה only_full_group_by ב-MySQL?</h3><p class="iq-p">כי ב-SELECT יש עמודה שהיא לא חלק מה-GROUP BY ולא בתוך פונקציית צבירה. MySQL לא יודע איזה ערך להחזיר עבורה מתוך הקבוצה. הפתרון: להוסיף אותה ל-GROUP BY, או לעטוף אותה בפונקציה כמו MAX.</p></article>
 <article class="iq-q"><h3 class="iq-h3">אפשר לעשות GROUP BY על כמה עמודות?</h3><p class="iq-p">כן. כל צירוף ייחודי של הערכים בעמודות הופך לקבוצה. למשל GROUP BY city, category מחזיר שורה לכל עיר וקטגוריה שמופיעות יחד בנתונים.</p></article>
 <article class="iq-q"><h3 class="iq-h3">איך GROUP BY מתייחס ל-NULL?</h3><p class="iq-p">כל ערכי ה-NULL בעמודת הקיבוץ נכנסים לקבוצה אחת משלהם. כדי לתת לה שם קריא משתמשים ב-COALESCE, למשל COALESCE(city, 'לא ידוע').</p></article>
+<article class="iq-q"><h3 class="iq-h3">אפשר לכתוב HAVING בלי GROUP BY?</h3><p class="iq-p">כן. בלי GROUP BY כל הטבלה נחשבת קבוצה אחת, ולכן מתקבלת שורה אחת אם התנאי מתקיים, או אף שורה אם לא. למשל SELECT SUM(amount) FROM sales HAVING SUM(amount) &gt; 5000.</p></article>
+<article class="iq-q"><h3 class="iq-h3">איך מוצאים כפילויות עם GROUP BY?</h3><p class="iq-p">מקבצים לפי העמודה שאמורה להיות ייחודית ומוסיפים HAVING COUNT(*) &gt; 1. כל שורה בתוצאה היא ערך שמופיע יותר מפעם אחת, ולידו מספר ההופעות.</p></article>
+<article class="iq-q"><h3 class="iq-h3">למה מתקבלת השגיאה Invalid use of group function?</h3><p class="iq-p">כי פונקציית צבירה כמו SUM או COUNT נכתבה ב-WHERE, שרץ לפני הקיבוץ. מעבירים את התנאי ל-HAVING, אחרי GROUP BY.</p></article>
 </section>
-<section class="iq-sec" id="next"><h2 class="iq-h2">איך ממשיכים מכאן</h2><p class="iq-p">הדרך היחידה להבין את זה באמת היא לכתוב שאילתות בעצמכם. כל אלה חינמיים ורצים בדפדפן:</p><div class="iq-cta"><a href="targilei-group-by.html"><b>תרגילי GROUP BY ו-HAVING עם פתרונות</b><span>30 תרגילים עם פתרונות</span></a><a href="tirgul-kurs-3.html"><b>תרגול GROUP BY, HAVING ו-JOIN</b><span>60 שאלות עם הסברים משיעור 3 בקורס</span></a><a href="tirgul-kurs-7.html"><b>תרגול WITH ROLLUP</b><span>40 שאלות עם הסברים משיעור 7 בקורס</span></a><a href="sql-case-when.html"><b>CASE WHEN ב-SQL</b><span>תנאים בתוך שאילתה, עם דוגמאות ופלט</span></a><a href="sql-window-functions.html"><b>פונקציות חלון ב-SQL</b><span>סיכום לכל קבוצה בלי לאבד את השורות</span></a><a href="simulator-nw.html"><b>סימולטור SQL על Northwind</b><span>כותבים שאילתות ורואים תוצאה מיד</span></a><a href="sql-interview-questions.html"><b>שאלות ראיון SQL עם תשובות</b><span>24 שאלות נפוצות עם פלט</span></a><a href="sql-distinct.html"><b>DISTINCT ב-SQL</b><span>הסרת כפילויות ו-COUNT DISTINCT</span></a><a href="sql-null.html"><b>NULL ב-SQL</b><span>IS NULL, COALESCE ו-NULLIF</span></a><a href="sql-date-functions.html"><b>פונקציות תאריך</b><span>DATEDIFF ו-DATE_FORMAT</span></a></div></section></div>
+<section class="iq-sec" id="next"><h2 class="iq-h2">איך ממשיכים מכאן</h2><p class="iq-p">הדרך היחידה להבין את זה באמת היא לכתוב שאילתות בעצמכם. כל אלה חינמיים ורצים בדפדפן:</p><div class="iq-cta"><a href="targilei-group-by.html"><b>תרגילי GROUP BY ו-HAVING עם פתרונות</b><span>30 תרגילים עם פתרונות</span></a><a href="tirgul-kurs-3.html"><b>תרגול GROUP BY, HAVING ו-JOIN</b><span>60 שאלות עם הסברים משיעור 3 בקורס</span></a><a href="tirgul-kurs-7.html"><b>תרגול WITH ROLLUP</b><span>40 שאלות עם הסברים משיעור 7 בקורס</span></a><a href="sql-case-when.html"><b>CASE WHEN ב-SQL</b><span>תנאים בתוך שאילתה, עם דוגמאות ופלט</span></a><a href="sql-window-functions.html"><b>פונקציות חלון ב-SQL</b><span>סיכום לכל קבוצה בלי לאבד את השורות</span></a><a href="simulator-nw.html"><b>סימולטור SQL על Northwind</b><span>כותבים שאילתות ורואים תוצאה מיד</span></a><a href="sql-interview-questions.html"><b>שאלות ראיון SQL עם תשובות</b><span>24 שאלות נפוצות עם פלט</span></a><a href="sql-distinct.html"><b>DISTINCT ב-SQL</b><span>הסרת כפילויות ו-COUNT DISTINCT</span></a><a href="sql-null.html"><b>NULL ב-SQL</b><span>IS NULL, COALESCE ו-NULLIF</span></a><a href="sql-numeric-functions.html"><b>פונקציות מספרים ב-SQL</b><span>ROUND, אחוזים ועיגול ממוצעים</span></a>
+<a href="sql-date-functions.html"><b>פונקציות תאריך</b><span>DATEDIFF ו-DATE_FORMAT</span></a></div></section></div>
 <script>
 function toggleMenu(){
   document.getElementById('hamburger').classList.toggle('open');
