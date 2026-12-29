@@ -16,6 +16,6 @@
 - אקסל עם פייתון: קריאה, כתיבה ועיצוב | openpyxl, pandas read excel, python excel | 140, 20, 20 | לא נמצא מדריך בעברית בחיפוש. באתר יש רק שורת read_excel אחת, ו-openpyxl לא מוזכר | חוקר, 29.12
 - התקנת פייתון, pip ו-VS Code, כולל "pip is not recognized" | pip install, התקנת פייתון, הורדת פייתון | 480, 40, 30 | באתר יש התקנה ל-MySQL בלבד. יש מדריכים בעברית, אז היתרון הוא פתרון לשגיאות. הביטוי pip install כללי | חוקר, 29.12
 - שיפור pandas-course: groupby ו-merge | pandas groupby, pandas merge | 110 כל אחד | יש שיעורים. להוסיף תשובה ישירה והשוואה ל-GROUP BY ו-JOIN ב-SQL, לא דף נפרד | חוקר, 29.12
-- LIKE ותווים כלליים | like sql | 50 | מונח בלי מענה | 28.12
+- שיפור sql-string-functions: LIKE ותווים כלליים | like sql | 50 | יש פרק בדף, להרחיב אותו ולא לבנות דף נפרד, לפי החלטת המנהל 29.12 | 28.12
 - סכמת כוכב | star schema | 50 | ביקוש | 28.12
 - מה זה Power BI | מה זה power bi | 50 | ביקוש | 28.12
