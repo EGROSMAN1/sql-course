@@ -52,8 +52,7 @@
   "name": "Python + Pandas Playground",
   "operatingSystem": "Any (Web)",
   "applicationCategory": "EducationalApplication",
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ILS"},
-  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "ratingCount": "47"}
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ILS"}
 }
 </script>
 
@@ -1903,7 +1902,7 @@ df = pd.DataFrame({
     "name": ["A","B","C","D","E"],
     "score": [85, np.nan, 90, np.nan, 75]
 })
-df["score"] = df["score"].fillna(df["score"].mean())</code></pre><p>Hint: First calculate the column's average, then pass it to <code>fillna</code>. Note that the average ignores the missing values.</p><p>fillna fills in missing values. Important: the average is computed only over the existing values - (85+90+75)/3 = 83.33, not divided by five. This environment has no numpy, so missing data is marked with None, which is exactly what pandas displays as NaN. Prefer explicit assignment (df[col] = df[col].fillna(...)) over inplace=True, which was removed in pandas 3.</p>
+df["score"] = df["score"].fillna(df["score"].mean())</code></pre><p>Hint: First calculate the column's average, then pass it to <code>fillna</code>. Note that the average ignores the missing values.</p><p>fillna fills in missing values. Important: the average is computed only over the existing values - (85+90+75)/3 = 83.33, not divided by five. This environment has no numpy, so missing data is marked with None, which is exactly what pandas displays as NaN. Prefer explicit assignment (df[col] = df[col].fillna(...)) over df[col].fillna(..., inplace=True): since pandas 3 that form does not change the original table.</p>
 <h3>Melt - Wide to Long</h3><p>Given a DataFrame in wide format with columns Q1,Q2,Q3,Q4. Convert it to long format. Save it in <code>result</code> with columns <code>name, quarter, value</code>.</p><pre dir="ltr"><code>import pandas as pd
 
 df = pd.DataFrame({
@@ -2527,7 +2526,6 @@ function runPython(code, opts={}){
    RUN & SUBMIT
    ============================================================ */
 async function runCode(){
-  autoSwitchToResults();
   if (isRunning){ return; }  // Silently ignore double-clicks
   if (!skulptReady){ toast('Waiting for loading...', '', 1500); return; }
   const code = $('codeEditor').value;
@@ -3498,8 +3496,10 @@ function showDataPreview(){
  * Update URL hash and document.title based on current exercise
  * Critical for SEO indexing of all 220 exercises
  */
+var userActed = false;
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { userActed = true; }, { once: true, capture: true }));
 function updateSEOMetadata(){
-  if (!currentExercise) return;
+  if (!currentExercise || !userActed) return;  // keep the page title and description on first load
   try {
     // Generate SEO-friendly slug
     const track = currentExercise.track;
@@ -3541,7 +3541,7 @@ function loadFromHash(){
     const ex = EXERCISES.find(e => e.track === track && e.num === num);
     if (ex){
       switchMode(track);
-      loadExercise(ex);
+      loadExercise(ex.id);
       return true;
     }
   } catch(e){
@@ -5507,7 +5507,7 @@ const PANDAS_EXERCISES = [
     tags: ['fillna','NaN'],
     desc: 'Given a DataFrame with NaN values in the <code>score</code> column. Fill the missing values with the column average. Save as <code>df</code>.',
     hint: "First calculate the column's average, then pass it to <code>fillna</code>. Note that the average ignores the missing values.",
-    explain: "fillna fills in missing values. Important: the average is computed only over the existing values - (85+90+75)/3 = 83.33, not divided by five. This environment has no numpy, so missing data is marked with None, which is exactly what pandas displays as NaN. Prefer explicit assignment (df[col] = df[col].fillna(...)) over inplace=True, which was removed in pandas 3.",
+    explain: "fillna fills in missing values. Important: the average is computed only over the existing values - (85+90+75)/3 = 83.33, not divided by five. This environment has no numpy, so missing data is marked with None, which is exactly what pandas displays as NaN. Prefer explicit assignment (df[col] = df[col].fillna(...)) over df[col].fillna(..., inplace=True): since pandas 3 that form does not change the original table.",
     starter: 'import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    "name": ["A","B","C","D","E"],\n    "score": [85, np.nan, 90, np.nan, 75]\n})\n# fill NaN with the mean\n',
     solution: 'import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    "name": ["A","B","C","D","E"],\n    "score": [85, np.nan, 90, np.nan, 75]\n})\ndf["score"] = df["score"].fillna(df["score"].mean())',
     tests: [
