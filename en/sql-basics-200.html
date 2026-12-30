@@ -1052,13 +1052,13 @@ li.CodeMirror-hint-active { background:var(--accent); color:#04302d; font-weight
   direction:ltr; unicode-bidi:isolate; }
 
 /* The button that opens the data from the question strip — a real button, not a label */
-#qbarData { cursor:pointer; border-color:var(--accent); color:var(--accent);
+#qbarData, #exLink { cursor:pointer; border-color:var(--accent); color:var(--accent);
   background:var(--accent-dim); min-height:34px; padding:0 12px;
   display:inline-flex; align-items:center; font-weight:600; }
-#qbarData:hover { background:rgba(0,212,200,.22); }
+#qbarData:hover, #exLink:hover { background:rgba(0,212,200,.22); }
 
 @media (max-width:900px) {
-  #qbarData { min-height:44px; padding:0 14px; font-size:13px; }
+  #qbarData, #exLink { min-height:44px; padding:0 14px; font-size:13px; }
   .exdata-all { min-height:44px; font-size:12.5px; padding:0 13px; }
   .dtable-h { min-height:48px; font-size:13.5px; }
   .dmore { min-height:44px; }
@@ -1168,7 +1168,7 @@ li.CodeMirror-hint-active { background:var(--accent); color:#04302d; font-weight
   .exdata-all { min-height:44px; font-size:12.5px; padding:0 13px; }
   .dtable-h   { min-height:48px; font-size:13.5px; }
   .dmore      { min-height:44px; }
-  #qbarData   { min-height:44px; padding:0 14px; font-size:13px; }
+  #qbarData, #exLink   { min-height:44px; padding:0 14px; font-size:13px; }
 }
 
 /* ============================================================
@@ -2845,6 +2845,27 @@ function renderList() {
   $('list').innerHTML = html;
 }
 
+/* קישור ישיר לתרגיל: כתובת שמסתיימת ב-#ex-17 פותחת את תרגיל 17 */
+function hashId() {
+  var m = /^#ex-(\d+)$/.exec(location.hash);
+  var id = m ? parseInt(m[1], 10) : null;
+  return EX.some(function (e) { return e.id === id; }) ? id : null;
+}
+function copyExLink() {
+  var url = location.href.split(/[?#]/)[0] + '#ex-' + state.cur.id;
+  function ok() { toast('Link to this exercise copied'); }
+  function fallback() {
+    var t = document.createElement('textarea'), done = false;
+    t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { done = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (done) ok(); else window.prompt('Copy this link:', url);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback);
+  else fallback();
+}
+
 function loadExercise(id) {
   var x = EX.filter(function (e) { return e.id === id; })[0];
   if (!x) return;
@@ -2871,7 +2892,11 @@ function loadExercise(id) {
     + '<span class="pts">' + x.points + ' points</span>'
     + '<span>·</span><span>' + TOPIC_NAME[x.level] + '</span>'
     + '<span>·</span><span>Exercise ' + x.id + ' out of ' + EX.length + '</span>'
-    + (x.tags || []).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
+    + (x.tags || []).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('')
+    + '<button type="button" class="tbl-pill" id="exLink" aria-label="Copy a direct link to this exercise">Copy link</button>';
+  $('exLink').addEventListener('click', copyExLink);
+  /* מי שהגיע בקישור ישיר ועבר תרגיל: הכתובת מתעדכנת איתו */
+  if (hashId() !== null && hashId() !== id) history.replaceState(null, '', '#ex-' + id);
 
   var body = '<details class="disclosure hint"><summary>Hint</summary><div class="inner">' + x.hint + '</div></details>';
   body += '<details class="disclosure sol" id="solBox"><summary>Show full solution</summary><div class="inner">'
@@ -3176,7 +3201,11 @@ function boot() {
   try { initEvents(); } catch (e) {}
   updateStats();
   renderList();
-  var last = store.get(KEY.last, EX[0].id);
+  window.addEventListener('hashchange', function () {
+    var h = hashId();
+    if (h !== null && h !== state.cur.id) { loadExercise(h); scrollToTop(); }
+  });
+  var last = hashId() !== null ? hashId() : store.get(KEY.last, EX[0].id);
   loadExercise(EX.some(function (e) { return e.id === last; }) ? last : EX[0].id);
 }
 

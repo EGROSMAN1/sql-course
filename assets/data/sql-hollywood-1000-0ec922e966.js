@@ -1,6 +1,6 @@
 
 /* ============================================================
-   500 תרגילי SQL למתקדמים — לוגיקת הסימולטור
+   1000 תרגילי SQL מכל הרמות — לוגיקת הסימולטור
    מסד הנתונים רץ בדפדפן (SQLite דרך sql.js) ומשובץ בקובץ עצמו,
    ולכן הדף עובד גם בלי חיבור לאינטרנט.
    ============================================================ */
@@ -19,8 +19,8 @@ function escapeHtml(s) {
 }
 
 /* ---------- אחסון מקומי ---------- */
-var KEY = { done: 'sqlnba500_done', code: 'sqlnba500_code', xp: 'sqlnba500_xp', last: 'sqlnba500_last',
-            seen: 'sqlnba500_seen', ui: 'sqlnba500_ui' };
+var KEY = { done: 'sqlhw1000_done', code: 'sqlhw1000_code', xp: 'sqlhw1000_xp', last: 'sqlhw1000_last',
+            seen: 'sqlhw1000_seen', ui: 'sqlhw1000_ui' };
 var store = {
   get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -35,7 +35,7 @@ var store = {
 var OLD_STARTERS = ["SELECT", "SELECT *", "SELECT\nFROM products", "SELECT name", "SELECT order_id,", "SELECT name, department", "SELECT name,", "SELECT name, price", "SELECT order_id, product_id", "SELECT employee_id,", "SELECT * FROM products", "SELECT name, city\nFROM customers", "SELECT\nFROM order_items", "SELECT * FROM customers", "SELECT name, department\nFROM employees", "SELECT name, country", "SELECT order_id, status\nFROM orders", "SELECT name, price\nFROM products", "SELECT name, price FROM products", "SELECT name, salary\nFROM employees", "SELECT name, stock", "SELECT name, city\nFROM customers\nWHERE country = 'Israel'", "SELECT name, country\nFROM customers\nWHERE country = 'UK'", "SELECT name, is_active\nFROM customers", "SELECT name, price\nFROM products\nWHERE price >= 100", "SELECT name, country, is_active\nFROM customers", "SELECT order_id, order_date\nFROM orders", "SELECT name, signup_date", "SELECT customer_id, name\nFROM customers", "SELECT name, category\nFROM products", "SELECT order_id, customer_id, total", "SELECT name, price\nFROM products\nWHERE category = 'Electronics'", "SELECT order_id, product_id, quantity * unit_price\nFROM order_items", "SELECT name\nFROM products", "SELECT name, department, salary\nFROM employees", "SELECT name, country\nFROM customers", "SELECT name, hire_date\nFROM employees", "SELECT name, price * stock\nFROM products", "SELECT product_id, name\nFROM products", "SELECT name, price\nFROM products\nORDER BY price DESC", "SELECT order_id, total\nFROM orders", "SELECT country\nFROM customers", "SELECT city\nFROM customers", "SELECT country, is_active\nFROM customers", "SELECT COUNT(*)\nFROM products", "SELECT order_id, customer_id, total\nFROM orders", "SELECT order_id, customer_id\nFROM orders", "SELECT name, signup_date\nFROM customers", "SELECT name\nFROM customers", "SELECT employee_id, name\nFROM employees\nWHERE manager_id = NULL", "SELECT name, manager_id\nFROM employees", "SELECT name, country\nFROM customers\nWHERE is_active = 1", "SELECT name\nFROM products\nWHERE price > 1000", "SELECT product_id, quantity, unit_price\nFROM order_items\nWHERE order_id = 101", "SELECT name, price\nFROM products\nWHERE category = 'Furniture'", "SELECT name, salary\nFROM employees\nWHERE department = 'IT'", "SELECT name\nFROM employees\nWHERE department = 'Sales'", "SELECT name, price, stock\nFROM products", "SELECT order_id, status\nFROM orders\nWHERE status = 'pending'", "SELECT name\nFROM customers\nWHERE country = 'Israel'", "SELECT name\nFROM products\nWHERE category = 'Electronics'", "SELECT name\nFROM employees\nWHERE department = 'Support'", "SELECT order_id, order_date\nFROM orders\nWHERE status = 'cancelled'", "SELECT name, LENGTH(name)\nFROM employees\nWHERE department = 'Marketing'", "SELECT name\nFROM customers\nWHERE country = 'UK'", "SELECT\nFROM customers", "SELECT COUNT(*)\nFROM orders", "SELECT COUNT(*)\nFROM customers", "SELECT COUNT(city)\nFROM customers", "SELECT COUNT(customer_id)\nFROM orders", "SELECT total\nFROM orders", "SELECT ROUND(SUM(total), 2)\nFROM orders", "SELECT quantity\nFROM order_items", "SELECT price\nFROM products", "SELECT name, salary\nFROM employees\nWHERE department = 'Sales'", "SELECT salary\nFROM employees", "SELECT MIN(price)\nFROM products", "SELECT order_date\nFROM orders", "SELECT hire_date\nFROM employees\nWHERE department = 'Support'", "SELECT quantity * unit_price\nFROM order_items", "SELECT ROUND(SUM(quantity * unit_price), 2)\nFROM order_items", "SELECT COUNT(*)\nFROM orders\nWHERE status = 'completed'", "SELECT COUNT(*), MIN(price)\nFROM products", "SELECT status\nFROM orders", "SELECT category\nFROM products", "SELECT department\nFROM employees", "SELECT status, SUM(total)\nFROM orders", "SELECT category, AVG(price)\nFROM products", "SELECT department, MIN(salary)\nFROM employees", "SELECT customer_id\nFROM orders", "SELECT product_id, quantity\nFROM order_items", "SELECT customer_id, status\nFROM orders", "SELECT category, COUNT(*)\nFROM products", "SELECT category, MAX(price)\nFROM products", "SELECT order_date, COUNT(*)\nFROM orders", "SELECT category, COUNT(*)\nFROM products\nGROUP BY category", "SELECT department, COUNT(*)\nFROM employees\nGROUP BY department", "SELECT country, COUNT(*)\nFROM customers\nGROUP BY country", "SELECT customer_id, SUM(total)\nFROM orders\nGROUP BY customer_id", "SELECT customer_id, COUNT(*)\nFROM orders\nWHERE status = 'completed'", "SELECT order_id\nFROM orders", "SELECT order_id, total\nFROM orders\nWHERE status = 'pending'", "SELECT o.order_id\nFROM orders o", "SELECT total\nFROM orders o", "SELECT order_id, product_id, quantity\nFROM order_items\nWHERE order_id = 101", "SELECT oi.order_id, oi.quantity\nFROM order_items oi", "SELECT oi.quantity\nFROM order_items oi", "SELECT oi.order_id, oi.product_id, oi.quantity\nFROM order_items oi", "SELECT c.name\nFROM customers c", "SELECT c.name\nFROM customers c\nWHERE c.country = 'Israel'", "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id", "SELECT e.name\nFROM employees e", "SELECT COUNT(*)\nFROM orders o", "SELECT COUNT(*)\nFROM order_items oi", "SELECT c.name\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id", "SELECT c.country\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id", "SELECT p.category\nFROM order_items oi\nINNER JOIN products p ON oi.product_id = p.product_id", "SELECT name,\n  CASE\n  END\nFROM products", "SELECT SUM(\n)\nFROM orders", "SELECT strftime('%Y', hire_date)\nFROM employees", "SELECT strftime('%m', order_date), COUNT(*)\nFROM orders", "SELECT order_id\nFROM orders\nWHERE customer_id = 1", "SELECT name, hire_date\nFROM employees\nWHERE department = 'Support'", "SELECT name, LENGTH(name)\nFROM products", "SELECT name\nFROM products\nWHERE name LIKE 'Laptop%'", "SELECT category\nFROM products\nGROUP BY category", "SELECT order_id, strftime('%m', order_date)\nFROM orders", "SELECT o.order_id, o.total\nFROM orders o", "SELECT category, ROUND(AVG(price), 2)\nFROM products", "SELECT status, COUNT(*)\nFROM orders\nGROUP BY status", "SELECT c.name, COUNT(*)\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id", "SELECT o.order_id, c.name\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id", "SELECT strftime('%Y-%m', order_date), SUM(total)\nFROM orders", "SELECT p.name, SUM(oi.quantity)\nFROM order_items oi\nINNER JOIN products p ON oi.product_id = p.product_id"];
 
 (function clearLegacyDrafts() {
-  if (store.get('sqlnba500_blank', false)) return;
+  if (store.get('sqlhw1000_blank', false)) return;
   try {
     var norm = function (s) { return String(s || '').replace(/\r/g, '').trim(); };
     var known = {};
@@ -46,7 +46,7 @@ var OLD_STARTERS = ["SELECT", "SELECT *", "SELECT\nFROM products", "SELECT name"
     }
     store.set(KEY.code, kept);
   } catch (e) {}
-  store.set('sqlnba500_blank', true);
+  store.set('sqlhw1000_blank', true);
 })();
 
 var state = {
@@ -75,11 +75,11 @@ function toast(msg, ms) {
   toastTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 2200);
 }
 
-var DIFF_LABEL = {2:'בינוני', 3:'קשה', 4:'מומחה'};
-var DIFF_CSS   = {2:'d-med', 3:'d-hard', 4:'d-expert'};
-function DIFF_NAME(x){ return DIFF_LABEL[x.diff] || 'מתקדם'; }
+var DIFF_LABEL = {1:'קל', 2:'בינוני', 3:'קשה', 4:'מומחה'};
+var DIFF_CSS   = {1:'d-easy', 2:'d-med', 3:'d-hard', 4:'d-expert'};
+function DIFF_NAME(x){ return DIFF_LABEL[x.diff] || 'בינוני'; }
 function DIFF_CLASS(x){ return DIFF_CSS[x.diff] || 'd-med'; }
-var TOPIC_NAME = {"1": "פונקציות חלון — ROW_NUMBER, RANK, DENSE_RANK", "2": "PARTITION BY — חלונות בתוך קבוצה ועונה", "3": "סכומים מצטברים וממוצעים נעים", "4": "LAG ו-LEAD — משחק מול משחק", "5": "מסגרות חלון — ROWS, RANGE, FIRST_VALUE", "6": "NTILE, אחוזונים והתפלגות", "7": "CTE — פירוק שאילתה לשלבים", "8": "CTE רקורסיבי", "9": "תת-שאילתות מתואמות ו-EXISTS", "10": "חיבורים עצמיים (SELF JOIN)", "11": "ANTI-JOIN, SEMI-JOIN ופעולות קבוצה", "12": "צבירה מותנית וטבלאות ציר", "13": "טבלת דירוג, אחוז ניצחונות וקונפרנס", "14": "רצפים, פערים ואיים — רצפי ניצחונות", "15": "תאריכים, back-to-back וימי מנוחה", "16": "טקסט ומחרוזות", "17": "NULL ולוגיקה שלוש-ערכית", "18": "Top-N בכל קבוצה", "19": "מדדים מנורמלים — per-36 ו-per-game", "20": "יעילות קליעה — FG%, 3P%, eFG%, TS%", "21": "דאבל-דאבל, טריפל-דאבל וספירה מותנית", "22": "פלייאוף — סדרות, יתרון בית והכרעות", "23": "חמישייה פותחת מול ספסל", "24": "דראפט, גיל, ותק ופרסים", "25": "דוחות משולבים — שילוב טכניקות"};
+var TOPIC_NAME = {"1": "SELECT ובחירת עמודות", "2": "WHERE — סינון שורות", "3": "AND, OR ו-NOT", "4": "ORDER BY ו-LIMIT", "5": "DISTINCT וספירה בסיסית", "6": "IN, BETWEEN ו-LIKE", "7": "NULL — IS NULL ו-IS NOT NULL", "8": "חישובים, עמודות מחושבות וכינויים", "9": "פונקציות צבירה", "10": "GROUP BY", "11": "HAVING", "12": "CASE WHEN", "13": "INNER JOIN", "14": "LEFT JOIN", "15": "חיבור שלוש טבלאות ויותר", "16": "טבלאות קשר — יחס רבים לרבים", "17": "תת-שאילתות ב-WHERE", "18": "תת-שאילתות בעמודות וב-FROM", "19": "UNION ו-UNION ALL", "20": "פונקציות טקסט", "21": "פונקציות תאריך", "22": "מספרים, עיגול ואחוזים", "23": "COALESCE, IFNULL ו-NULLIF", "24": "צבירה מותנית", "25": "GROUP BY מתקדם", "26": "מיון וסדר תוצאה", "27": "יחסים, שיעורים ואחוזים", "28": "דוחות בסיסיים מרובי טבלאות", "29": "ROW_NUMBER, RANK ו-DENSE_RANK", "30": "PARTITION BY", "31": "סכומים מצטברים וממוצעים נעים", "32": "LAG ו-LEAD", "33": "מסגרות חלון — ROWS ו-RANGE", "34": "NTILE ואחוזונים", "35": "CTE — פירוק שאילתה לשלבים", "36": "CTE רקורסיבי", "37": "תת-שאילתות מתואמות ו-EXISTS", "38": "חיבורים עצמיים (SELF JOIN)", "39": "ANTI-JOIN ו-SEMI-JOIN", "40": "INTERSECT ו-EXCEPT", "41": "טבלאות ציר", "42": "Top-N בכל קבוצה", "43": "רצפים, פערים ואיים", "44": "NULL ולוגיקה שלוש-ערכית", "45": "כתיבה יעילה ושכתוב שאילתות", "46": "שאילתות רב-שלביות", "47": "ניתוח קופות ורווחיות", "48": "ניתוח פרסים וקריירות", "49": "ניתוח דירוגים וביקורות", "50": "דוחות אנליסט משולבים"};
 
 function setKernel(cls, txt) {
   var el = $('kernel');
@@ -685,6 +685,27 @@ function renderList() {
   $('list').innerHTML = html;
 }
 
+/* קישור ישיר לתרגיל: כתובת שמסתיימת ב-#ex-17 פותחת את תרגיל 17 */
+function hashId() {
+  var m = /^#ex-(\d+)$/.exec(location.hash);
+  var id = m ? parseInt(m[1], 10) : null;
+  return EX.some(function (e) { return e.id === id; }) ? id : null;
+}
+function copyExLink() {
+  var url = location.href.split(/[?#]/)[0] + '#ex-' + state.cur.id;
+  function ok() { toast('הקישור לתרגיל הועתק'); }
+  function fallback() {
+    var t = document.createElement('textarea'), done = false;
+    t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { done = document.execCommand('copy'); } catch (e) {}
+    t.remove();
+    if (done) ok(); else window.prompt('העתיקו את הקישור:', url);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fallback);
+  else fallback();
+}
+
 function loadExercise(id) {
   var x = EX.filter(function (e) { return e.id === id; })[0];
   if (!x) return;
@@ -711,7 +732,11 @@ function loadExercise(id) {
     + '<span class="pts">' + x.points + ' נקודות</span>'
     + '<span>·</span><span>' + TOPIC_NAME[x.level] + '</span>'
     + '<span>·</span><span>תרגיל ' + x.id + ' מתוך ' + EX.length + '</span>'
-    + (x.tags || []).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
+    + (x.tags || []).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('')
+    + '<button type="button" class="tbl-pill" id="exLink" aria-label="העתקת קישור ישיר לתרגיל הזה">העתק קישור</button>';
+  $('exLink').addEventListener('click', copyExLink);
+  /* מי שהגיע בקישור ישיר ועבר תרגיל: הכתובת מתעדכנת איתו */
+  if (hashId() !== null && hashId() !== id) history.replaceState(null, '', '#ex-' + id);
 
   var body = '<details class="disclosure hint"><summary>רמז</summary><div class="inner">' + x.hint + '</div></details>';
   body += '<details class="disclosure sol" id="solBox"><summary>הצג פתרון מלא</summary><div class="inner">'
@@ -1016,7 +1041,11 @@ function boot() {
   try { initEvents(); } catch (e) {}
   updateStats();
   renderList();
-  var last = store.get(KEY.last, EX[0].id);
+  window.addEventListener('hashchange', function () {
+    var h = hashId();
+    if (h !== null && h !== state.cur.id) { loadExercise(h); scrollToTop(); }
+  });
+  var last = hashId() !== null ? hashId() : store.get(KEY.last, EX[0].id);
   loadExercise(EX.some(function (e) { return e.id === last; }) ? last : EX[0].id);
 }
 
