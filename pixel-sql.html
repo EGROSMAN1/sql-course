@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>רצית שולחן, קיבלת כיסא: ציור ב-SQL | SQL.course</title>
+<meta name="description" content="לוח של 15 על 15 פיקסלים הוא טבלה, וכל תנאי WHERE מצייר עליו תמונה. שש טעויות SQL נפוצות שרואים בעיניים, וציור חופשי.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080C14">
+<script>try{var t=localStorage.getItem('egr-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#080C14;--bg2:#0D1220;--bg3:#111828;--line:rgba(255,255,255,.12);--cell:#151D2D;--text:#F1F5FF;--text2:#9AA8BC;--cyan:#00E5FF;--green:#00E5A0;--orange:#FFB020;--onfill:#04121A;--font:'Heebo',sans-serif;--mono:'IBM Plex Mono',monospace}
+html[data-theme="light"]{color-scheme:light;--bg:#eef0f4;--bg2:#fff;--bg3:#e4e8f0;--line:rgba(0,0,0,.16);--cell:#dfe4ed;--text:#18243f;--text2:#4a535f;--cyan:#00718a;--green:#007a55;--orange:#a85c00;--onfill:#fff}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;min-height:40px}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+[hidden]{display:none!important}
+.topnav{border-bottom:1px solid var(--line);padding:.4rem 1.25rem;display:flex;align-items:center;gap:1.1rem}
+.topnav a{text-decoration:none;font-size:13px;font-weight:700;display:inline-flex;align-items:center;min-height:40px}
+.topnav button{margin-inline-start:auto;background:none;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:13px;color:var(--text2)}
+.wrap{max-width:1040px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+h1{font-size:2.1rem;font-weight:900;line-height:1.2}
+.sub{color:var(--text2);font-size:15px;margin:.35rem 0 1.1rem;max-width:62ch}
+.levels{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.levels button{min-width:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg2);font-weight:700;font-size:14px}
+.levels button[aria-current="true"]{border-color:var(--cyan);color:var(--cyan)}
+.levels button.done{background:var(--green);color:var(--onfill);border-color:var(--green)}
+.levels button.done[aria-current="true"]{outline:2px solid var(--cyan);outline-offset:2px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:1rem 2.5rem;grid-template-areas:"head board" "edit board";grid-template-rows:auto 1fr;align-items:start}
+.head{grid-area:head;display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
+.head h2{font-size:1.45rem;font-weight:900;line-height:1.3}
+.head p{color:var(--text2);font-size:15px;margin-top:.3rem}
+.goal{flex:0 0 92px;text-align:center;font-size:12px;color:var(--text2)}
+.mini{display:grid;grid-template-columns:repeat(15,1fr);direction:ltr;width:92px;height:92px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--cell)}
+.mini i.on{background:var(--text)}
+.boardwrap{grid-area:board;min-width:0}
+.board{direction:ltr;display:grid;grid-template-columns:18px repeat(15,minmax(0,1fr));gap:2px;touch-action:manipulation}
+.ax{font:10px/1 var(--mono);color:var(--text2);display:flex;align-items:center;justify-content:center;min-width:0}
+.px{aspect-ratio:1;background:var(--cell);border-radius:3px;position:relative;cursor:pointer}
+.px.ok{background:var(--cyan)}
+.px.extra{background:var(--orange)}
+.px.extra::before,.px.extra::after{content:'';position:absolute;inset:45% 22%;height:10%;background:var(--onfill);transform:rotate(45deg)}
+.px.extra::after{transform:rotate(-45deg)}
+.px.miss{border:2px dashed var(--text2)}
+.px.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
+.won .px.ok{background:var(--green)}
+@media(prefers-reduced-motion:no-preference){.px.in{animation:pop .28s backwards}@keyframes pop{from{transform:scale(.2);opacity:0}}}
+.legend{display:flex;gap:.35rem 1.1rem;flex-wrap:wrap;font-size:13px;color:var(--text2);margin-top:.6rem;padding-inline-end:18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .px{width:14px;height:14px;display:inline-block;cursor:default}
+.row{font-size:13px;color:var(--text2);min-height:22px;margin-top:.25rem}
+.row code{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;color:var(--text)}
+.edit{grid-area:edit;min-width:0}
+.sql{direction:ltr;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:15px}
+.sql:focus-within{border-color:var(--cyan)}
+.sql label{display:block;color:var(--text2);line-height:1.6}
+.sql label b{color:var(--cyan);font-weight:600}
+textarea{display:block;width:100%;background:none;border:0;outline:0;resize:none;color:var(--text);font:16px/1.6 var(--mono);direction:ltr;text-align:left;min-height:78px}
+.chips{direction:ltr;display:flex;gap:6px;flex-wrap:wrap;margin:.6rem 0}
+.chips button{font:600 13px var(--mono);background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-width:40px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:none;border-radius:10px;padding:0 15px;font-size:14px;font-weight:700}
+.btn.main{background:var(--cyan);border-color:var(--cyan);color:var(--onfill);min-width:112px}
+.btn:disabled{opacity:.55;cursor:default}
+.count{font-size:13px;color:var(--text2);margin-inline-start:auto}
+.status{margin-top:.8rem;font-size:15px;min-height:26px}
+.status.err{color:var(--orange)}
+.status code,.say code{font-family:var(--mono);font-size:.92em;direction:ltr;unicode-bidi:isolate}
+.say{margin-top:.8rem;background:var(--bg3);border-radius:12px;padding:1rem 1.1rem;font-size:15px}
+.say h3{font-size:1.15rem;color:var(--green);font-weight:900}
+.say p{margin:.3rem 0 .7rem}
+.friend{background:var(--bg3);border-radius:10px;padding:.6rem .9rem;margin-bottom:1rem;font-size:15px}
+.about{border-top:1px solid var(--line);margin-top:3rem;padding-top:1.5rem;max-width:70ch;font-size:15px;color:var(--text2)}
+.about h2{color:var(--text);font-size:1.2rem;margin-bottom:.4rem}
+.about p{margin-bottom:.7rem}
+.about pre{direction:ltr;text-align:left;font:13px/1.7 var(--mono);color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;margin-bottom:.7rem}
+@media(max-width:900px){.game{display:block}.boardwrap{max-width:440px;margin:.9rem auto}}
+@media(max-width:480px){.wrap{padding:.9rem .9rem 3rem}h1{font-size:1.55rem}.sub{font-size:14px;margin-bottom:.8rem}.levels{margin-bottom:.9rem;gap:5px}.levels button{min-width:38px;padding:0 8px}.head h2{font-size:1.2rem}.head p{font-size:14px}.goal{flex-basis:76px}.mini{width:76px;height:76px}.topnav{padding:.2rem .9rem}}
+</style>
+</head>
+<body>
+<div class="topnav"><a href="index.html">דף הבית</a><a href="sql.html">כל ה-SQL</a><button id="theme" type="button">מצב בהיר</button></div>
+<main class="wrap">
+<h1>רצית שולחן, קיבלת כיסא</h1>
+<p class="sub">כל פיקסל בלוח הוא שורה בטבלה, וה-WHERE מחליט מי נדלק. תקנו את התנאי כך שהציור ייצא כמו המטרה.</p>
+<div class="friend" id="friend" hidden></div>
+<nav class="levels" id="levels" aria-label="שלבים"></nav>
+<section class="game" id="game">
+  <div class="head"><div><h2 id="title"></h2><p id="story"></p></div>
+    <div class="goal" id="goal"><div class="mini" id="mini" role="img" aria-label="ציור המטרה"></div>המטרה</div></div>
+  <div class="boardwrap">
+    <div class="board" id="board" role="img" aria-label="לוח הפיקסלים"></div>
+    <div class="legend" id="legend"><span><i class="px ok"></i>בול</span><span><i class="px extra"></i>מיותר</span><span><i class="px miss"></i>חסר</span></div>
+    <div class="row" id="row">לחיצה על פיקסל מראה את השורה שלו בטבלה.</div>
+  </div>
+  <div class="edit">
+    <div class="sql"><label for="cond"><b>SELECT</b> x, y <b>FROM</b> pixels <b>WHERE</b></label>
+      <textarea id="cond" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="300"></textarea></div>
+    <div class="chips" id="chips" role="group" aria-label="הוספה לתנאי"></div>
+    <div class="acts"><button class="btn main" id="run" type="button" disabled>טוען...</button><button class="btn" id="hint" type="button">רמז</button><button class="btn" id="reset" type="button">מההתחלה</button><span class="count" id="count"></span></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="say" id="say" hidden></div>
+  </div>
+</section>
+<section class="about">
+  <h2>למה השולחן הפך לכיסא</h2>
+  <p>ב-SQL התנאי AND מחושב לפני OR. לכן כאן הדרישה "רק מתחת למשטח" חלה רק על הרגל הימנית, והשמאלית נמשכת לכל הגובה. השאילתה מחזירה 32 שורות:</p>
+  <pre>SELECT x, y FROM pixels
+WHERE y = 8 AND x BETWEEN 3 AND 13
+   OR x = 3 OR x = 13 AND y &gt; 8</pre>
+  <p>זוג סוגריים סביב שתי הרגליים מחזיר את השולחן, 25 שורות:</p>
+  <pre>SELECT x, y FROM pixels
+WHERE y = 8 AND x BETWEEN 3 AND 13
+   OR (x = 3 OR x = 13) AND y &gt; 8</pre>
+  <p>הטבלה <code>pixels</code> מכילה 225 שורות: <code>x</code> משמאל לימין, <code>y</code> מלמעלה למטה, ו-<code>ink</code>, צבע שמשמש בשלב האחרון. הנתונים מומצאים. השאילתות רצות בדפדפן שלכם על SQLite, וההתקדמות נשמרת רק בו.</p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},N=15,db=null,cur=0,targets=[],inks={},KEY='egr-pixels-v1',best={},last=[];
+try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+if(typeof best!=='object')best={};
+
+var HEART=['...............','...............','...###...###...','..#####.#####..','.######/######.','.#####/#######.','.######/######.','..######/####..','...####/####...','....##/####....','.....##/##.....','......#/#......','......./.......','...............','...............'];
+
+var L=[
+{t:'רצית שולחן, קיבלת כיסא',d:'חסרים כאן שני תווים',w:'שולחן. אפשר להגיש.',s:'בלעדיהם, הרגל השמאלית ממשיכה עד התקרה.',
+ q:'y = 8 AND x BETWEEN 3 AND 13\nOR x = 3 OR x = 13 AND y > 8',a:'y = 8 AND x BETWEEN 3 AND 13\nOR (x = 3 OR x = 13) AND y > 8',
+ h:'AND מחושב לפני OR. איזה חלק של התנאי צריך להיות קבוצה אחת?',l:'AND קודם ל-OR, כמו שכפל קודם לחיבור. כשיש גם וגם בתנאי אחד, סוגריים אומרים למה התכוונתם.',k:['sql-for-beginners.html','SQL למתחילים']},
+{t:'רצית מסגרת, קיבלת ארבע נקודות',w:'מסגרת. אפשר לתלות.',s:'ביקשתם את הקצה של x ואת הקצה של y. רק הפינות נמצאות בשניהם.',
+ q:'x IN (1, 15) AND y IN (1, 15)',a:'x IN (1, 15) OR y IN (1, 15)',
+ h:'פיקסל באמצע הצלע העליונה: האם הוא מקיים את שני התנאים, או רק אחד?',l:'בדיבור אומרים "הצדדים וגם למעלה ולמטה". ב-SQL, AND דורש ששני התנאים יתקיימו באותה שורה, ולכן כאן צריך OR.',k:['practice.html','תרגול SQL לפי נושאים']},
+{t:"רצית לוח שחמט, קיבלת פיג'מה",w:'שחמט. הלבן מתחיל.',s:'השארית של x לבדה מציירת פסים. מי עוד צריך להשתתף בחשבון?',
+ q:'x % 2 = 0',a:'(x + y) % 2 = 0',
+ h:'במשבצות הדלוקות, בדקו אם הסכום של x ושל y זוגי.',l:'הסימן % מחזיר שארית מחלוקה. בלי הסוגריים, השארית תחושב רק על y, כי % קודם לחיבור.',k:['sql-numeric-functions.html','פונקציות מספריות']},
+{t:'רצית בייגלה, קיבלת פיצה',w:'בייגלה. בלי שומשום, אבל בייגלה.',s:'התנאי מגביל את המרחק מהמרכז רק מבחוץ. לבייגלה יש גם גבול מבפנים.',
+ q:'(x-8)*(x-8) + (y-8)*(y-8) <= 40',a:'(x-8)*(x-8) + (y-8)*(y-8) BETWEEN 10 AND 40',
+ h:'המספר 40 הוא המרחק מהמרכז בריבוע. החור נגמר ב-10. יש מילה אחת לטווח עם שני גבולות.',l:'BETWEEN כולל את שני הקצוות: גם 10 וגם 40 בפנים. זה חשוב במיוחד בתאריכים, שם הקצה השני הוא מקור קבוע לטעויות.',k:['sql-date-functions.html','פונקציות תאריך']},
+{t:'רצית חלון, קיבלת שתי דלתות',w:'חלון. נכנס אור.',s:'ביקשתם "לא הריבוע שבאמצע". ה-NOT הספיק להגיע רק לחצי מהמשפט.',
+ q:'NOT x BETWEEN 5 AND 11\nAND y BETWEEN 5 AND 11',a:'NOT (x BETWEEN 5 AND 11\nAND y BETWEEN 5 AND 11)',
+ h:'NOT נצמד לתנאי הראשון שאחריו. איך גורמים לו לחול על שניהם?',l:'NOT קודם ל-AND. בלי סוגריים הוא שולל רק את התנאי הראשון. אפשר גם להפוך כל תנאי בנפרד, ואז AND הופך ל-OR.',k:['reference.html','מילון הפקודות']},
+{t:'רצית לב, קיבלת לב שבור',w:'לב שלם.',s:'ביקשתם כל פיקסל שהצבע שלו אינו none. חלק מהלב בכל זאת לא הגיע. לחצו על פיקסל חסר.',
+ q:"ink <> 'none'",a:"ink <> 'none' OR ink IS NULL",
+ h:'בפיקסלים החסרים ink הוא NULL. מה מחזירה השוואה של NULL למשהו?',l:'השוואה עם NULL לא מחזירה אמת וגם לא שקר, ולכן WHERE משמיט את השורה בלי להודיע. ככה נעלמים לקוחות מדוחות.',k:['sql-null.html','המדריך ל-NULL']}
+];
+var FREE={t:'ציור חופשי',s:'אין מטרה ואין טעות. כתבו תנאי, ושלחו את הציור למישהו.',q:'(x * y) % 4 = 0'};
+
+/* רשימת מילים מותרות: תנאי יכול להגיע מקישור של אדם אחר, ולכן לא מריצים SQL כללי */
+var OK=/^(x|y|ink|and|or|not|between|in|is|null|like|abs|min|max|round|true|false|case|when|then|else|end)$/i;
+function check(c){
+  if(!c.trim())return 'התנאי ריק. נסו למשל y = 8.';
+  if(c.length>300)return 'עד 300 תווים.';
+  if(/["`\u201c\u201d\u05f4]/.test(c))return "טקסט ב-SQL כותבים בין גרשיים בודדים, למשל 'red'.";
+  var r=c.replace(/'[^']*'/g,' 0 ');
+  if(/'/.test(r))return 'יש גרש שלא נסגר.';
+  if(/;|--|\/\*/.test(r))return 'כאן כותבים רק את התנאי, בלי נקודה-פסיק ובלי הערות.';
+  var w=r.match(/[^\s\d()+\-*\/%<>=!,.|&~]+[^\s()+\-*\/%<>=!,.|&~]*/g)||[];
+  for(var i=0;i<w.length;i++)if(!OK.test(w[i]))return 'המילה '+w[i]+' לא זמינה כאן. בטבלה יש x, y ו-ink.';
+  return '';
+}
+function rows(c){var r=db.exec('SELECT x, y FROM pixels WHERE '+c);return r.length?r[0].values:[]}
+function heb(m){
+  var k=/near "([^"]*)"/.exec(m);
+  if(/incomplete/.test(m))return 'התנאי נקטע באמצע. אולי חסר סוגר או ערך.';
+  if(k)return 'SQL נתקע ליד '+k[1]+'. בדקו מה חסר ממש לפניו.';
+  if(/aggregate/.test(m))return 'MIN ו-MAX צריכות כאן שני ערכים, למשל MAX(x, y).';
+  return 'התנאי לא רץ: '+m;
+}
+function len(c){return c.replace(/\s+/g,'').length}
+function key(x,y){return x+','+y}
+function set(rs){var o={};rs.forEach(function(r){o[key(r[0],r[1])]=1});return o}
+
+/* לוח */
+var cells={};
+(function(){
+  var b=$('board'),x,y,e;
+  function ax(t){var a=document.createElement('span');a.className='ax';a.textContent=t;b.appendChild(a)}
+  ax('');for(x=1;x<=N;x++)ax(x);
+  for(y=1;y<=N;y++){ax(y);for(x=1;x<=N;x++){e=document.createElement('i');e.className='px';e.dataset.x=x;e.dataset.y=y;b.appendChild(e);cells[key(x,y)]=e}}
+  b.addEventListener('click',function(ev){
+    var d=ev.target.dataset;if(!d||!d.x||!db)return;
+    Object.keys(cells).forEach(function(k){cells[k].classList.remove('sel')});ev.target.classList.add('sel');
+    var v=inks[key(d.x,d.y)];
+    $('row').textContent='השורה בטבלה: ';var c=document.createElement('code');
+    c.textContent='x = '+d.x+', y = '+d.y+', ink = '+(v===null?'NULL':"'"+v+"'");$('row').appendChild(c);
+  });
+  var m=$('mini');for(y=0;y<N*N;y++)m.appendChild(document.createElement('i'));
+})();
+function paint(rs){
+  var got=set(rs),want=targets[cur],r={ok:0,extra:0,miss:0},i=0;
+  for(var y=1;y<=N;y++)for(var x=1;x<=N;x++){
+    var k=key(x,y),c='';
+    if(got[k])c=(!want||want[k])?'ok':'extra';else if(want&&want[k])c='miss';
+    if(c)r[c]++;
+    var e=cells[k];e.className='px'+(c?' '+c:'');e.style.animationDelay='';
+    if(c&&c!=='miss'){void e.offsetWidth;e.classList.add('in');e.style.animationDelay=(x+y)*7+'ms'}
+  }
+  $('board').setAttribute('aria-label','לוח הפיקסלים: '+(r.ok+r.extra)+' דלוקים'+(want?', '+r.extra+' מיותרים, '+r.miss+' חסרים':''));
+  return r;
+}
+function status(t,err){$('status').textContent=t;$('status').classList.toggle('err',!!err)}
+function plural(n,one,many){return n===1?one:n+' '+many}
+function run(){
+  if(!db)return;
+  var c=$('cond').value,e=check(c);
+  $('say').hidden=true;$('game').classList.remove('won');
+  if(e){status(e,true);return}
+  var rs;try{rs=rows(c)}catch(x){status(heb(x.message),true);return}
+  last=rs;var r=paint(rs),n=rs.length;
+  if(cur===L.length){status(n?plural(n,'שורה אחת, פיקסל אחד.','שורות, וכל אחת היא פיקסל.'):'0 שורות. התנאי תקין, פשוט אין פיקסל שמקיים אותו.');freeSay();return}
+  if(!r.extra&&!r.miss){win(c,n);return}
+  status((n?plural(n,'שורה אחת','שורות'):'0 שורות')+': '+r.ok+' בול, '+r.extra+' מיותרות, '+r.miss+' חסרות.');
+}
+function el(t,txt,cls){var e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
+function btn(txt,fn,main){var b=el('button',txt,'btn'+(main?' main':''));b.type='button';b.onclick=fn;return b}
+function win(c,n){
+  var l=L[cur],k=len(c),old=best[cur],s=$('say');
+  $('game').classList.add('won');status(plural(n,'שורה אחת','שורות')+', בדיוק כמו המטרה.');
+  if(!(old>0)||k<old){best[cur]=k;try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}}
+  tabs();s.textContent='';s.appendChild(el('h3',l.w));s.appendChild(el('p',l.l));
+  var o=len(l.a),p=el('p');
+  p.textContent='פתרתם ב-'+k+' תווים. '+(k<o?'הפתרון שלנו ארוך יותר, '+o+'.':k===o?'בדיוק כמו הפתרון שלנו.':'הפתרון שלנו: '+o+'.')+(old>0&&old<k?' השיא שלכם: '+old+'.':'')+' ';
+  var a=el('a',l.k[1]);a.href=l.k[0];p.appendChild(el('span','עוד על הנושא: '));p.appendChild(a);s.appendChild(p);
+  var d=el('div','','acts');
+  d.appendChild(btn(cur<L.length-1?'לשלב הבא':'לציור חופשי',function(){go(cur+1)},true));
+  d.appendChild(btn('לאתגר חבר',function(){
+    copy(l.t+'. תיקנתי את זה ב-'+k+' תווים של SQL, תרדו מזה: '+base()+'#s='+(cur+1)+'-'+k,this)}));
+  s.appendChild(d);s.hidden=false;
+}
+function freeSay(){
+  var s=$('say'),d=el('div','','acts');s.textContent='';
+  d.appendChild(btn('העתקת קישור לציור',function(){copy(base()+'#d='+encodeURIComponent($('cond').value),this)},true));
+  d.appendChild(btn('שמירה כתמונה',save));s.appendChild(d);s.hidden=false;
+}
+function base(){return location.href.split('#')[0]}
+function copy(t,b){
+  var o=b.textContent;
+  function ok(){b.textContent='הועתק';setTimeout(function(){b.textContent=o},1600)}
+  function old(){var a=el('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();var y=false;try{y=document.execCommand('copy')}catch(e){}a.remove();if(y)ok();else status('ההעתקה נחסמה. זה הטקסט: '+t)}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,old);else old();
+}
+function save(){
+  var c=el('canvas'),g=c.getContext('2d'),z=60,p=90,on=set(last);c.width=c.height=z*N+p*2;
+  g.fillStyle='#080C14';g.fillRect(0,0,c.width,c.height);
+  for(var y=1;y<=N;y++)for(var x=1;x<=N;x++){g.fillStyle=on[key(x,y)]?'#00E5FF':'#151D2D';g.fillRect(p+(x-1)*z+3,p+(y-1)*z+3,z-6,z-6)}
+  g.textAlign='center';g.direction='ltr';g.fillStyle='#9AA8BC';
+  var q='WHERE '+$('cond').value.replace(/\s+/g,' ').trim(),f=30;g.font=f+'px "IBM Plex Mono",monospace';
+  while(f>14&&g.measureText(q).width>c.width-p){f--;g.font=f+'px "IBM Plex Mono",monospace'}
+  if(g.measureText(q).width<=c.width-40)g.fillText(q,c.width/2,p/2+10);
+  g.font='26px Heebo,sans-serif';g.fillText('egrosman.co.il',c.width/2,c.height-p/2+10);
+  var a=el('a');a.download='sql-pixels.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+}
+function tabs(){
+  var n=$('levels');n.textContent='';
+  for(var i=0;i<=L.length;i++)(function(i){
+    var b=el('button',i<L.length?String(i+1):'ציור חופשי');b.type='button';
+    if(i<L.length)b.setAttribute('aria-label','שלב '+(i+1)+(best[i]>0?', נפתר':''));
+    if(best[i]>0)b.className='done';if(i===cur)b.setAttribute('aria-current','true');
+    b.onclick=function(){go(i)};n.appendChild(b)})(i);
+}
+function size(){var t=$('cond');t.style.height='auto';t.style.height=Math.max(78,t.scrollHeight)+'px';$('count').textContent=len(t.value)+' תווים בלי רווחים'}
+function go(i,q){
+  cur=i;var f=i===L.length,l=f?FREE:L[i];tabs();
+  $('title').textContent=l.d||l.t;$('story').textContent=l.s;$('goal').hidden=f;$('legend').hidden=f;$('hint').hidden=f;
+  $('hint').textContent='רמז';$('row').textContent='לחיצה על פיקסל מראה את השורה שלו בטבלה.';
+  if(!f&&db){var m=$('mini').children;for(var k=0;k<N*N;k++)m[k].className=targets[i][key(k%N+1,Math.floor(k/N)+1)]?'on':''}
+  $('cond').value=q||l.q;size();run();
+}
+function runTap(){if(matchMedia('(pointer:coarse)').matches)$('cond').blur();run();if(innerWidth<=900)$('board').scrollIntoView({block:'nearest'})}
+$('run').onclick=runTap;
+$('reset').onclick=function(){go(cur)};
+$('hint').onclick=function(){
+  if(this.textContent==='רמז'){status(L[cur].h);this.textContent='הראו פתרון'}
+  else{$('cond').value=L[cur].a;size();status('זה הפתרון שלנו. לחצו "ציירו".')}
+};
+$('cond').addEventListener('input',size);
+$('cond').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();runTap()}});
+['(',')','AND','OR','NOT','BETWEEN','=','<','>','%','IS NULL'].forEach(function(s){
+  var b=el('button',s);b.type='button';b.onclick=function(){
+    var t=$('cond'),a=t.selectionStart,z=t.selectionEnd,v=t.value,w=/[A-Z]/.test(s);
+    var p=w&&a&&!/[\s(]/.test(v[a-1])?' ':'',q=w&&!/^[\s)]/.test(v.slice(z))?' ':'';
+    if(v.length-(z-a)+(p+s+q).length>300)return;
+    t.value=v.slice(0,a)+p+s+q+v.slice(z);t.focus();t.selectionStart=t.selectionEnd=a+(p+s+q).length;size()};
+  $('chips').appendChild(b)});
+$('theme').onclick=function(){
+  var h=document.documentElement,t=h.getAttribute('data-theme')==='light'?'dark':'light';h.setAttribute('data-theme',t);
+  try{localStorage.setItem('egr-theme',t)}catch(e){}label()};
+function label(){$('theme').textContent=document.documentElement.getAttribute('data-theme')==='light'?'מצב כהה':'מצב בהיר'}
+label();
+
+function route(){
+  var h=location.hash,m,f=$('friend');f.hidden=true;
+  if((m=/^#s=(\d)-(\d{1,3})$/.exec(h))&&m[1]>=1&&m[1]<=L.length){
+    f.textContent='אתגר מחבר: השלב הזה נפתר ב-'+m[2]+' תווים. אפשר בפחות?';f.hidden=false;go(m[1]-1);return}
+  if(m=/^#d=(.+)$/.exec(h)){
+    try{var q=decodeURIComponent(m[1]).slice(0,300);f.textContent='מישהו צייר לכם את זה ב-SQL. שנו מספר אחד ותראו מה קורה.';f.hidden=false;go(L.length,q);return}catch(e){f.hidden=true}}
+  go(0);
+}
+window.addEventListener('hashchange',function(){if(db)route()});
+
+function start(SQL){
+  db=new SQL.Database();db.run('CREATE TABLE pixels (x INTEGER, y INTEGER, ink TEXT)');
+  var st=db.prepare('INSERT INTO pixels VALUES (?,?,?)');
+  for(var y=1;y<=N;y++)for(var x=1;x<=N;x++){var c=HEART[y-1][x-1],v=c==='#'?'red':c==='/'?null:'none';inks[key(x,y)]=v;st.run([x,y,v])}
+  st.free();
+  targets=L.map(function(l){return set(rows(l.a))});
+  $('run').disabled=false;$('run').textContent='ציירו';route();
+}
+var CDN=['https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/','https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/'];
+function load(i){
+  if(i>=CDN.length){$('run').textContent='לא נטען';status('מנוע ה-SQL לא נטען. בדקו את החיבור לרשת ורעננו את הדף.',true);return}
+  var s=el('script');s.src=CDN[i]+(i?'sql-wasm.js':'sql-wasm.min.js');
+  s.onerror=function(){load(i+1)};
+  s.onload=function(){initSqlJs({locateFile:function(f){return CDN[i]+f}}).then(start,function(){load(i+1)})};
+  document.head.appendChild(s);
+}
+$('title').textContent=L[0].d;$('story').textContent=L[0].s;$('cond').value=L[0].q;size();tabs();load(0);
+})();
+</script>
+</body>
+</html>
