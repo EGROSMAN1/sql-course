@@ -373,7 +373,7 @@ initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10
         <div class="q-title">${escapeHtml(q.title)}</div>
         <span class="badge cat">${escapeHtml(q.category)}</span>
         <span class="lc-ref">${escapeHtml(q.leetcode_ref || '')}</span>
-        <span class="badge diff-hard"><span class="dot hard"></span>קשה</span>
+        <span class="diff-badge diff-${q.difficulty || 'hard'}">${q.difficulty === 'easy' ? 'קל' : q.difficulty === 'medium' ? 'בינוני' : 'קשה'}</span>
         <button type="button" class="fav-btn ${isFav(q.num) ? 'active' : ''}" id="fav-btn" title="מועדף">★</button>
         <button type="button" class="q-close" id="q-close" aria-label="סגור את השאלה">סגור</button>
       </div>
